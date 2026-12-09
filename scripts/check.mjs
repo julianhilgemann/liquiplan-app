@@ -15,7 +15,7 @@
 //      in both languages; a few fixed searches find what they should;
 //   4. every example (LP.presetIds) is optimised; its plan must pass the app's own verification, and its T* and placements
 //      must equal scripts/baseline.json (skipped with a note when HiGHS did not load: the fallback solver may differ).
-//      Two examples are optimised a second time with a limit on the number of new deposits (LIMITS): the plan must keep
+//      Three examples are optimised a second time with a limit on the number of new deposits (LIMITS): the plan must keep
 //      it, must not reach a later month than the plan without the limit, and must equal its own baseline entry;
 //   5. the search without a time limit: one run that ends by itself with the plan of the usual budgets, and one that is
 //      ended by hand and must keep a verified plan;
@@ -34,6 +34,9 @@ import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
+import { bankUiSmoke } from './check-bank-ui.mjs';
+import { bankEditorSmoke } from './check-bank-editor.mjs';
+import { bankImportSmoke } from './check-bank-import.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist', 'index.html');
@@ -43,7 +46,7 @@ const flag = (name) => args.includes('--' + name);
 const opt = (name, dflt) => { const a = args.find((x) => x.startsWith('--' + name + '=')); return a ? a.split('=')[1] : dflt; };
 const BROWSERS = opt('browser', 'chromium') === 'all' ? ['chromium', 'firefox', 'webkit'] : [opt('browser', 'chromium')];
 const WIDTHS = [360, 768, 1440];
-const LIMITS = { g: 4, ruhestand: 6 }; // examples that are also optimised with a limit on the number of new deposits
+const LIMITS = { g: 4, demo: 6, ruhestand: 6 }; // examples that are also optimised with a limit on the number of new deposits
 
 // ---------- reporting ----------
 const failures = [], warnings = [], notes = [];
@@ -69,6 +72,14 @@ section('Translations');
   const { de, en } = sandbox.LP.i18n, dk = Object.keys(de), ek = Object.keys(en);
   const onlyDe = dk.filter((k) => !(k in en)), onlyEn = ek.filter((k) => !(k in de));
   check(!onlyDe.length && !onlyEn.length, `de.js and en.js have the same ${dk.length} keys`, [onlyDe.length && 'only in de: ' + onlyDe.join(', '), onlyEn.length && 'only in en: ' + onlyEn.join(', ')].filter(Boolean).join('; '));
+}
+
+// Bank-input-model regression checks also run when a browser is unavailable.
+section('Bank input model');
+{
+  const r = spawnSync(process.execPath, [join(ROOT, 'scripts', 'check-bank-model.mjs')], { cwd: ROOT, encoding: 'utf8' });
+  console.log((r.stdout || '').trim());
+  check(r.status === 0, 'bank model regression suite', (r.stderr || '').trim());
 }
 
 // ---------- 3.–7. in the browser ----------
@@ -129,6 +140,13 @@ async function inBrowser(name) {
     section(tag('Page'));
     await page.goto(url); await settle(600);
     check(await page.evaluate(() => !!(window.LP && LP.app && LP.app.handbook)), tag('dist/index.html starts from file://'));
+
+    section(tag('Bank input model UI'));
+    for (const r of await page.evaluate(bankUiSmoke)) check(r.ok, tag(r.name));
+    section(tag('Bank editor'));
+    for (const r of await page.evaluate(bankEditorSmoke)) check(r.ok, tag(r.name));
+    section(tag('Bank and holdings import'));
+    for (const r of await page.evaluate(bankImportSmoke)) check(r.ok, tag(r.name));
 
     // ----- handbook: every chapter, both languages -----
     section(tag('Handbook'));
@@ -197,7 +215,8 @@ async function inBrowser(name) {
 
     // ----- the examples: optimise, verify, compare with the baseline -----
     section(tag('Plans'));
-    const presets = await page.evaluate(() => LP.presetIds.slice());
+    const presets = await page.evaluate(() => ['g'].concat(LP.presetIds));
+    const loadLegacyG = async () => { await page.evaluate(() => LP.app.applyState(LP.presets.g())); await settle(200); };
     await page.click('#emptyExample'); await settle(300);
     // optimises what is loaded and checks the plan; `limit`: the highest number of new deposits it may hold
     const plan = async (id, key, limit) => {
@@ -220,7 +239,7 @@ async function inBrowser(name) {
         `baseline T* ${b.Tstar} digest ${b.digest} (${b.rateScenario}), now T* ${r.Tstar} digest ${r.digest} (${r.scenario})`);
     };
     for (const id of presets) {
-      await page.selectOption('#selPreset', id); await settle(200);
+      if(id === 'g') await loadLegacyG(); else { await page.selectOption('#selPreset', id); await settle(200); }
       await plan(id, id, null);
       if (!LIMITS[id]) continue; // the same example with a limit on the number of new deposits
       await page.evaluate((n) => LP.app.touch((st) => { st.trancheCap = { on: true, max: n }; }, true), LIMITS[id]); await settle(200);
@@ -235,7 +254,7 @@ async function inBrowser(name) {
       for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
       return { solver: v.res.solver, Tstar: v.sim.Tstar, digest: h.toString(16).padStart(8, '0'), verified: LP.sim.verify(v.P, v.res).ok, ended: (v.res.stages || {}).unlimited || null, steps: v.res.trace ? v.res.trace.steps.length : 0 };
     });
-    await page.selectOption('#selPreset', 'g'); await settle(200);
+    await loadLegacyG();
     await page.evaluate((n) => LP.app.touch((st) => { st.trancheCap = { on: true, max: n }; st.unlimited = true; }, true), LIMITS.g); await settle(200);
     await page.click('#btnOptimize');
     if (check(await result(), tag(`g+max${LIMITS.g}, without a time limit: ended by itself`), 'no result within 5 minutes')) {

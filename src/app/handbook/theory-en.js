@@ -13,7 +13,7 @@
       aria: 'Plane of the amounts a (across) and b (up) with the feasible region, conditions 1 to 4, the contour of the objective and the path of the simplex. Arrow keys: step forward and back.',
       axA: 'a · 12 months', axB: 'b · 24 months',
       back: 'Back', next: 'Next', play: 'Play', pause: 'Pause', reset: 'Start again',
-      cons: ['a + b ≤ 90: the buffer stays today.', 'Month 12: payment Z, the buffer stays.', 'a ≤ 60: limit at bank A', 'b ≤ 60: cap at bank B'], binding: 'binding',
+      cons: ['a + b ≤ 90: the buffer stays today.', 'Month 12: payment Z, the buffer stays.', 'a ≤ 60: limit at bank A', 'b ≤ 60: limit at bank B'], binding: 'binding',
       r12: 'Rate 12 months', r24: 'Rate 24 months', z: 'Payment Z in month 12', grid: 'Show whole steps of €10,000',
       hint: 'Condition 2 can also be dragged by the round handle on the right. In the picture, the arrow keys step forward and back.',
       corner: 'a = {a}; b = {b}', start: 'Start', step: 'Step {i} of {n}', optimum: 'Optimum', gain: 'Gain over overnight money: {z}',
@@ -37,8 +37,8 @@ $$c_{24} = (1 + 2\,r_{24}) - (1 + g)^2$$
 <ol class="th-cons">
 <li>Today the buffer stays in the account. $$a + b \le 90$$</li>
 <li>In month 12 the money not placed, with a year's interest, and the repaid 12-month deposit carry the payment, and the buffer is still there afterwards. The 24-month deposit is still locked. $$\begin{aligned} &(1+g)(100 - a - b) \\ &\quad + (1 + r_{12})\,a - Z \;\ge\; 10 \end{aligned}$$</li>
-<li>Cap at bank A: $a \le 60$.</li>
-<li>Cap at bank B: $b \le 60$. And of course $a \ge 0$ and $b \ge 0$.</li>
+<li>Limit at bank A: $a \le 60$.</li>
+<li>Limit at bank B: $b \le 60$. And of course $a \ge 0$ and $b \ge 0$.</li>
 </ol>
 <p>Every point $(a, b)$ that meets all conditions is a feasible plan. Together they form the <em>feasible region</em>, a polygon. Points with the same objective lie on parallel lines $c_{12}\,a + c_{24}\,b = \text{const}$. The best plan lies where the highest of these lines still touches the polygon: at a corner, or along a whole edge if the line runs parallel to it.</p>`],
         ['th-lp-walk', 'The simplex method, step by step', R`<p>The chart solves the small model with the app's embedded simplex (<code>LP.simplex</code>), the same code that solves the LPs in the worker when HiGHS is missing and that the branch and bound builds on. This code really reached every corner shown while solving; nothing is drawn in advance.</p>
@@ -60,7 +60,7 @@ $$\begin{gathered} n_{\tau k} \in \{0, 1, 2, \dots\} \\ \text{placement} = D \cd
 <p>the number of steps of the {denom|denomination} $D$ that go into product $k$ at the start of month $\tau$; the product's maximum amount is its upper bound. Existing holdings and {pin|pinned tranches} are not unknowns: their payments enter the model as fixed numbers.</p>`],
         ['th-model-balance', 'Monthly balance and safety lead', R`<p>Liquidity $s_t$ (current account and overnight money together) follows the balance, month by month,</p>
 $$\begin{aligned} s_t = {} & (1 + \rho_t)\,s_{t-1} + \mathit{net}_t \\ & + A_t - D \textstyle\sum_k n_{t k} - S_t \end{aligned}$$
-<p>with $\rho_t = r^{TG}_t / 12$, the opening balance as $s_{-1}$, $\mathit{net}_t$ = inflows minus need and spending, $A_t$ = payouts from deposits and $S_t$ = tax. A month is only safe, though, when the money is really available. A maturity can arrive late, so the final payout of a deposit only counts after the {lead|safety lead} of $\lambda$ months. With $R_t$, the final payouts of months $t - \lambda + 1$ to $t$, the hard condition is</p>
+<p>with $\rho_t = r^{TG}_t / 12$, the opening balance as $s_{-1}$, $\mathit{net}_t$ = inflows minus need and spending, $A_t$ = payouts from deposits and $S_t$ = tax. A payout counts in the month in which its money reaches the current account after the {procdays|processing days after maturity} and the transfer days. A month is only safe, though, when the money is really available. A maturity can arrive late, so the final payout of a deposit only counts after the {lead|safety lead} of $\lambda$ months. With $R_t$, the final payouts of months $t - \lambda + 1$ to $t$, the hard condition is</p>
 $$u_t = s_t - R_t \;\ge\; f_t \qquad (t = 0, \dots, T).$$
 <p>$f_t$ is the {sockel|buffer} or the minimum from the monthly grid. The code makes $u_t$ itself the variable: the condition becomes a plain lower bound instead of another row, and what $R_t$ does in later months appears as a factor in the column of each placement. Yearly interest payouts count at once; only the final payout waits for the lead.</p>`],
         ['th-model-pay', 'What €1 in a deposit pays out', R`<p>For a deposit with annual rate $r$ and a term of $L$ months, $n = \lfloor (L-1)/12 \rfloor$ full years before the last stretch and $f = L - 12n$ months in that stretch (<code>unitFlows</code>):</p>
@@ -134,7 +134,7 @@ $$n_{\tau k} \le M_k \, y_{\tau k}, \qquad \sum_{\tau, k} y_{\tau k} \le N .$$
         ['th-check-repro', 'Same inputs, same plan', R`<p>No limit of the optimisation depends on seconds. The embedded solver measures on its work clock; for yes/no questions HiGHS sees, instead of the clock, a counter that goes up by one each time it is read; powers such as $(1+r)^n$ come from multiplication, because <code>Math.pow</code> can differ in the last bit between browsers, and that is enough to send the search down another branch. So the same inputs with the same LP solver give the same plan on every device. Only the watchdog measures real time, and it is generous, so that a slow device is not mistaken for a hang.</p>`],
         ['th-check-limits', 'What the checks do not promise', R`<ul>
 <li>The simulator shows that the plan holds, not that it is the best. It is the best in the sense of the stages: on the candidate set and within the search budget. The LP bounds say how far away a better plan could be at most.</li>
-<li>Model and simulator simplify in the same way: current account and overnight money are one pot, tax is settled in December, processing days after maturity are folded into the safety lead in whole months. The simulator finds calculation errors, not modelling errors.</li>
+<li>Model and simulator simplify in the same way: current account and overnight money are one pot, tax is settled in December, processing days after maturity count in whole months. The simulator finds calculation errors, not modelling errors.</li>
 <li>Future rates are assumptions. The scenario comparison optimises each rate assumption on its own; the Excel file also recomputes the plan with shifted rates.</li>
 <li>The “shortfall in the following month” is a true lower bound with freely divisible amounts; with whole steps it is the smallest one the search found.</li>
 </ul>`]

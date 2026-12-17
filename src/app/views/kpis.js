@@ -17,7 +17,7 @@
     box.classList.remove('skeleton');
     if (!v && A.lastError) { tile('hero bad', A.term('tstar', t('k_safe')), '–', esc(t('v_hint'))); return; }
     if (!v) { // no result yet: same tiles as the result, so nothing jumps when it arrives
-      tile('hero', A.term('tstar', t('k_safe')), '–', esc(t(A.busy ? 's_solving' : 'k_notRun'))); tile('', esc(t('k_runway')), '–', '&nbsp;'); tile('', esc(t('k_interest')), '–', '&nbsp;<br>&nbsp;');
+      tile('hero', A.term('tstar', t('k_safe')), '–', esc(A.busy ? V.busyText() : t('k_notRun'))); tile('', esc(t('k_runway')), '–', '&nbsp;'); tile('', esc(t('k_interest')), '–', '&nbsp;<br>&nbsp;');
       tile('wide', A.term('base', t('k_gain')), '–', '&nbsp;'); tile('k-lock', esc(t('k_locked')), '–', '&nbsp;'); tile('full', esc(t('k_next')), '–', '', 'sm'); return;
     }
     var P = v.P, T = v.sim.Tstar, H = P.H, res = v.res, sub;
@@ -35,9 +35,14 @@
       var u = res.stages && res.stages.unlimited;
       return (out ? '<br>' + esc(out) : '') + (u ? '<br>' + esc(t(u === 'stopped' ? 'k_moreStopped' : 'k_moreDone')) : '');
     };
-    var seeHow = function (n) { n.appendChild(el('button', { type: 'button', class: 'rp-link', 'aria-controls': 'replay', text: t('rp_see'), onclick: function () { A.replay.open(); } })); }; // the step-by-step view of this result
+    var seeHow = function (n) { if(v.engine==='fifo')return; n.appendChild(el('button', { type: 'button', class: 'rp-link', 'aria-controls': 'replay', text: t('rp_see'), onclick: function () { A.replay.open(); } })); A.replay.sync(); }; // the step-by-step view of this result
     if (T < 0) seeHow(tile('hero bad', A.term('tstar', t('k_safe')), esc(t('k_none')), ''));
     else if (T >= H - 1) seeHow(tile('hero', A.term('tstar', t('k_safe')), '≥ ' + esc(mLabel(P, T, true)), esc(t('k_safeAll')) + limitNote() + gridNote(res) + solverNote(res)));
+    else if (v.engine === 'fifo') { // what falls short first: the minimum liquidity at month end, or a payment
+      var sm = v.sim, fs = sm.firstShort;
+      sub = esc(t('k_firstGap', { m: mLabel(P, T + 1, true) })) + (fs >= 0 ? ' · ' + esc(sm.shortKind === 'payment' ? t('fre_shortPay', { a: A.eur(sm.shortfall) }) : t('fre_shortFloor', { b: A.eur(sm.shortBalance), f: A.eur(P.floor[fs]) })) : '');
+      tile('hero', A.term('tstar', t('k_safe')), esc(mLabel(P, T, true)), sub);
+    }
     else {
       var slack = res.slack != null && res.slack > 0.005 ? res.slack : (res.slackLP != null && res.slackLP > 0.005 ? res.slackLP : null);
       sub = esc(t('k_firstGap', { m: mLabel(P, T + 1, true) })) + ' · ' + A.term('slack', slack != null ? t('k_slack', { a: A.eur(slack) }) : t('k_slackPlan', { a: A.eur(v.sim.shortfall) }));
@@ -46,16 +51,17 @@
       sub += limitNote() + gridNote(res) + solverNote(res);
       seeHow(tile('hero', A.term('tstar', t('k_safe')), esc(mLabel(P, T, true)), sub));
     }
-    tile('', esc(t('k_runway')), esc(t('k_months', { n: T + 1 })), esc(t('k_years', { y: new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 }).format((T + 1) / 12) })));
+    tile('', esc(t('k_runway')), esc(V.monthsText(T + 1)), esc(t('k_years', { y: new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 }).format((T + 1) / 12) })));
     var g1 = T - v.base.tg.Tstar, g2 = T - v.base.naive.Tstar, sg = function (n) { return (n > 0 ? '+' : '') + n; };
     box.appendChild(el('div', { class: 'kpi wide' }, el('div', { class: 'lab', html: A.term('base', t('k_gain')) }), el('div', { class: 'duo' },
       el('div', null, el('div', { class: 'val', text: sg(g1) + ' M' }), el('div', { class: 'sub', text: t('k_gainTG') })),
-      el('div', null, el('div', { class: 'val', text: sg(g2) + ' M' }), el('div', { class: 'sub', text: t('k_gainNaive') })))));
+      el('div', null, el('div', { class: 'val', text: sg(g2) + ' M' }), el('div', { class: 'sub', text: t('k_gainNaive') }))),
+      v.engine === 'fifo' ? el('div', { class: 'sub', text: t('fre_gainNote') }) : null)); // FIFORev plans by date, the comparison plans by month
     // the total counts overnight money and deposits; the line below says how much the deposits earn (the ladder spreadsheet holds only those)
     tile('', esc(t('k_interest')), esc(A.eur(v.sim.interestToT)), esc(t('k_interestDep', { d: A.eur(v.sim.interestDepToT) })) + '<br>' + esc(t('k_interestSub', { t: A.eur(v.sim.taxToT) })));
     tile('k-lock', esc(t('k_locked')), esc(A.pct(100 * v.sim.lockShareAvg, 0)), esc(t('k_lockedSub', { p: A.pct(100 * v.sim.lockSharePeak, 0) })));
     var acts = V.buildActions(v), first = null;
-    for (var i = 0; i < acts.length; i++) if (acts[i].type === 'place') { first = acts[i]; break; }
+    for (var i = 0; i < acts.length; i++) if (v.engine==='fifo' ? ['place','transfer','withdrawal','top-up','closure'].includes(acts[i].type)&&!['automatic-interest','external-payment'].includes(acts[i].role) : acts[i].type === 'place') { first = acts[i]; break; }
     tile('full', esc(t('k_next')), first ? '<strong>' + esc(first.when) + ':</strong> ' + esc(first.text) : esc(t('k_noAction')), '', 'sm');
   }
 

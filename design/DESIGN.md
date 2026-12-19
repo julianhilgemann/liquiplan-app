@@ -107,6 +107,17 @@ The inventory is the gallery. A new component brings: its class in the styleshee
 
 ## Open
 
-- Brand hue: green in dark and blue in light (as the mockups the owner picked from), or one hue in both themes. The tokens allow either; the first round shows green and blue.
-- Navigation and the toolbar: the mockups show three views (Überblick, Leiter, Cashflow) and two controls (Eingaben, Optimieren); the live app has nine sections and a full toolbar. Which sections become primary and where the rest go is the owner's decision.
-- Whether the timeline replaces the *Verlauf* section or stands beside it.
+For the owner to decide:
+
+- **Brand hue.** Green in dark and blue in light (as built, and what the colour worker recommends: on black the green button is the one saturated accent and a blue one would blend with the blue chart; in light a green headline tile reads like a status colour), or one hue in both themes. The tokens allow either.
+- **Navigation and the toolbar.** The mockups show three views (Überblick, Leiter, Cashflow) and two controls (Eingaben, Optimieren); the app has ten sections in one row of pill tabs and a full toolbar. Controls stay at 32 px because the German toolbar has about 5 px to spare in its one row at 1360 px; mockup B's 44 px pills need 150 to 200 px more, so fewer controls in the row. Which sections become primary and which controls move into a menu or the inputs panel is open.
+- **The timeline and *Verlauf*.** The timeline shows everything *Verlauf* shows except zooming and switching series on and off. Replace it, or keep both.
+- **The timeline's readout without a selected month:** the start of the plan (as built), the last covered month, or the first month of the shortfall.
+- **Overview tiles:** on a phone "Als Nächstes" comes second, after the headline tile (mockup B has it last); the tiles keep the label "Zinsen bis T*" where B says "Zinsen bis zum Engpass"; the interest bars are per calendar year, so the first and last are partial; the cost of a limit on new deposits is behind the disclosure.
+
+Not done yet:
+
+- The ladder spreadsheet (`src/app/ladder-xlsx.js`) still uses the old chart palette.
+- The changelog, the handbook and the README wait until the design is settled (the check prints 10 README link warnings until then).
+- The redesign has been checked in Chromium only; Firefox and WebKit, a real phone and a real screen reader are open.
+- The page modes (wizard, step-by-step view, handbook) have no gallery specimens of their own; the screenshot views show them in place.

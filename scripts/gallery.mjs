@@ -113,7 +113,8 @@ const tokens = new Map(); // name → { name, line, value (first block), comment
   });
 }
 const NAMED = /^(transparent|white|black|red|green|blue|gray|grey|orange|yellow|currentColor)$/i;
-function resolved(v, seen = new Set()) { const m = /^var\((--[\w-]+)\)$/.exec(v); if (!m || seen.has(m[1]) || !tokens.has(m[1])) return v; seen.add(m[1]); return resolved(tokens.get(m[1]).value, seen); }
+function resolved(v, seen = new Set()) { const sw = /^var\(--if-light,\s*(.+?)\)\s+var\(--if-dark,/.exec(v); if (sw) return resolved(sw[1].trim(), seen); // a colour in both themes: its kind is that of the light half
+  const m = /^var\((--[\w-]+)\)$/.exec(v); if (!m || seen.has(m[1]) || !tokens.has(m[1])) return v; seen.add(m[1]); return resolved(tokens.get(m[1]).value, seen); }
 function kind(t) {
   const n = t.name, v = resolved(t.value);
   if (/^--(r|radius)(-|$)/.test(n)) return 'radius';

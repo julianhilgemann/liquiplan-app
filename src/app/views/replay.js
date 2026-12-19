@@ -294,7 +294,7 @@
     var items = balanceItems(); if (s.kind === 'probe') items = items.filter(function (it) { return it.key !== 'short'; });
     var legendOpt = toggleLegend($('rpLegend'), 'chartReplay', items, S.off);
     var ch = chart('chartReplay'); if (!ch) return;
-    var b = balances(P, simOf(src), S.off), shortName = t('shortfall');
+    var b = balances(P, simOf(src), S.off, 'chartReplay'), shortName = t('shortfall');
     if (faded) b.series.forEach(function (se) { if (se.areaStyle) se.areaStyle.opacity = 0.3; });
     if (s.kind === 'probe' && s.T != null) { // the path without new deposits, the months asked about tinted
       b.series.forEach(function (se) { if (se.name === shortName && se.markArea) { se.markArea.data = []; se.markArea.label.show = false; } });

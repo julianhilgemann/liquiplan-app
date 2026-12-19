@@ -45,7 +45,7 @@ if (existsSync(lint) && /\.(css|js)$/.test(file)) {
   const linted = run([lint, file]);
   if (linted.status === 1) {
     problems.push('design-lint, ' + relative(root, file) + ':\n' + (linted.stdout || '').trim() +
-      '\nA colour belongs in src/styles/tokens.css as a token, in the light block and both dark blocks (design/DESIGN.md, Tokens).');
+      '\nA colour belongs in src/styles/tokens.css as a token, written once with its light and its dark value: --x: var(--if-light, <light>) var(--if-dark, <dark>) (design/DESIGN.md, Tokens).');
   }
 }
 

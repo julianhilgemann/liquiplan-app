@@ -1,0 +1,84 @@
+/* ---------- timeline (Zeitachse): three bands on one month axis, a cursor through all three, a readout beside or above ---------- */
+/* the section's own layout: the readout sits beside the bands when the section is wide, above them when it is not */
+.za-body { container: za / inline-size; }
+.za-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); align-items: start; }
+.za-read { order: -1; min-width: 0; }
+@container za (min-width: 860px) {
+  .za-grid { grid-template-columns: minmax(0, 1fr) 264px; gap: var(--sp-8); }
+  .za-read { order: 0; }
+}
+.za-hint-touch { display: none; }
+@media (pointer: coarse) { .za-hint-fine { display: none; } .za-hint-touch { display: inline; } }
+.main.stale #sec-zeit { opacity: 0.5; }
+
+/* the bands: one SVG drawn at the width of its box, so every band shares the same month positions */
+.za-plot { position: relative; min-width: 0; touch-action: pan-y; cursor: crosshair; border-radius: var(--r-sm); -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.za-plot:focus { outline: none; }
+.za-plot:focus-visible { outline: 2px solid var(--focus); outline-offset: 6px; }
+.za-plot .empty { cursor: default; }
+.za-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.za-svg text { font-family: var(--font); font-size: var(--fs-xs); fill: var(--muted); font-variant-numeric: tabular-nums; }
+.za-svg .za-band-l { fill: var(--ink-2); font-weight: 600; }
+.za-svg .za-halo { paint-order: stroke; stroke: var(--za-ground); stroke-width: 3px; stroke-linejoin: round; }
+.za-svg .za-note { fill: var(--muted); font-size: var(--fs-sm); }
+.za-grid-l { stroke: var(--grid); stroke-width: 1; fill: none; shape-rendering: crispEdges; }
+.za-base { stroke: var(--axis); stroke-width: 1; fill: none; shape-rendering: crispEdges; }
+.za-area { stroke: var(--za-ground); stroke-width: 1.5; stroke-linejoin: round; }
+.za-floor { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.za-gap { fill: var(--c-crit); fill-opacity: 0.12; }
+.za-gap-line { fill: var(--c-crit); }
+.za-svg .za-gap-l { fill: var(--crit); font-weight: 600; }
+.za-up { fill: var(--ink-2); }
+.za-dn { fill: var(--muted); }
+.za-cur { display: none; pointer-events: none; }
+.za-svg.on .za-cur { display: inline; }
+.za-cur-line { fill: var(--ink); }
+.za-cur-dot { fill: var(--ink); stroke: var(--za-ground); stroke-width: 2; }
+/* with a cursor, what is not part of that month steps back */
+.za-rung, .za-bar { transition: opacity 0.12s; }
+.za-svg.on .za-rung:not(.at), .za-svg.on .za-bar:not(.at) { opacity: 0.3; }
+@media (prefers-reduced-motion: reduce) { .za-rung, .za-bar { transition: none; } }
+
+/* series colours: the same in the stack, the rungs and the readout's keys */
+.za-k-giro { fill: var(--c-giro); background: var(--c-giro); }
+.za-k-tg { fill: var(--c-tg); background: var(--c-tg); }
+.za-k-f1 { fill: var(--c-f1); background: var(--c-f1); }
+.za-k-f2 { fill: var(--c-f2); background: var(--c-f2); }
+.za-k-f3 { fill: var(--c-f3); background: var(--c-f3); }
+.za-k-f4 { fill: var(--c-f4); background: var(--c-f4); }
+.za-k-ex { fill: var(--c-ex); background: var(--c-ex); }
+.za-k-transit { fill: var(--muted); background: var(--muted); }
+
+/* the readout: the month under the cursor, or the start */
+.za-r-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px var(--sp-3); font-size: var(--fs-sm); color: var(--muted); }
+.za-r-when { color: var(--ink-2); font-weight: 500; }
+.za-r-total { margin-top: var(--sp-1); font-size: var(--fs-xl); font-weight: 600; letter-spacing: -0.015em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.za-r-split { margin-top: 2px; font-size: var(--fs-sm); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.za-r-state { margin-top: 2px; font-size: var(--fs-sm); color: var(--muted); font-variant-numeric: tabular-nums; }
+.za-r-state.bad { color: var(--crit); font-weight: 600; }
+.za-rows { list-style: none; margin: var(--sp-3) 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); column-gap: var(--sp-6); }
+.za-row { display: flex; align-items: center; gap: var(--sp-2); min-height: 32px; border-top: 1px solid var(--line); font-size: var(--fs-sm); }
+.za-row i { flex: none; width: 10px; height: 10px; border-radius: 3px; }
+.za-row .n { flex: 1; min-width: 0; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.za-row .v { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.za-row.zero .v { color: var(--muted); font-weight: 400; }
+.za-r-sub { margin-top: var(--sp-4); padding-bottom: var(--sp-1); font-size: var(--fs-sm); color: var(--muted); }
+.za-flows { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
+.za-flows .za-row .n { color: var(--ink-2); }
+/* above the bands: the month's flows side by side, label over figure; the series in two columns where they fit */
+@container za (max-width: 859.98px) {
+  /* the bands sit below: the readout keeps its height from month to month, so they never move under the finger */
+  .za-r-head { flex-wrap: nowrap; }
+  .za-r-head > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .za-r-when { flex: none; }
+  .za-read.gap .za-r-state { min-height: calc(2 * 1.4 * var(--fs-sm)); line-height: 1.4; }
+  .za-r-sub { margin-top: var(--sp-3); }
+  .za-flows { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--sp-4); }
+  .za-flows .za-row { flex-direction: column; align-items: flex-start; gap: 0; min-height: 0; padding-top: var(--sp-1); }
+  .za-flows .za-row .n { flex: none; max-width: 100%; }
+}
+@container za (max-width: 519.98px) { .za-rows .za-row { min-height: 28px; } }
+@container za (min-width: 520px) and (max-width: 859.98px) {
+  .za-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.za-live { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

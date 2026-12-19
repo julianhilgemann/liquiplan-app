@@ -91,7 +91,8 @@
 
 /* ---------- placeholders before a result ---------- */
 .kpis.skeleton .kpi.hero .lab { color: var(--hero-ink); }
-.kpis.skeleton .kpi.hero .sk, .kpis.skeleton .ov-next .sk { background: var(--inverse-line); }
+.kpis.skeleton .kpi.hero .sk { background: var(--hero-line); }
+.kpis.skeleton .ov-next .sk { background: var(--inverse-line); }
 .kpis.skeleton .ov-next .lab { color: var(--inverse-ink); }
 
 /* ---------- the grid by the width it has ---------- */

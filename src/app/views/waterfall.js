@@ -43,24 +43,25 @@
     var host = $('chartWf'), hNew = Math.max(260, rows.length * 40 + 40) + 'px';
     if (host.style.height !== hNew) { host.style.height = hNew; if (charts.chartWf) charts.chartWf.resize(); }
     var ch = chart('chartWf'); if (!ch) return;
-    var ax = axisStyle(), fam = A.css('--font'), ink = A.css('--ink'), ink2 = A.css('--ink-2'), lineC = A.css('--line-2'), col = { up: A.css('--c-up'), down: A.css('--c-down'), tot: A.css('--c-tot') };
+    var ax = axisStyle(), fam = A.css('--font'), fs = V.px('--fs-sm'), ink = A.css('--ink'), ink2 = A.css('--ink-2'), lineC = A.css('--axis'), col = { up: A.css('--c-up'), down: A.css('--c-down'), tot: A.css('--c-tot') };
     var narrow = window.matchMedia('(max-width: 720px)').matches, neg = rows.some(function (r) { return r.lo < 0; });
-    var measure = document.createElement('canvas').getContext('2d'); measure.font = '600 12px ' + fam;
+    var measure = document.createElement('canvas').getContext('2d'); measure.font = '600 ' + fs + 'px ' + fam;
     function textWidth(s) { return measure ? measure.measureText(s).width : s.length * 7; }
     function lab(r) { return r.kind === 'tot' ? A.eur(r.raw) : (r.zero ? '–' : (r.raw < 0 ? '−' : '+') + A.eur(Math.abs(r.raw))); }
     ch.setOption({
       animation: false, grid: { left: 8, right: 28, top: 4, bottom: 4, containLabel: true },
       yAxis: Object.assign({ type: 'category', inverse: true, data: rows.map(function (r) { return r.name; }) }, ax, { axisLine: { show: false }, splitLine: { show: false },
-        axisLabel: Object.assign({}, ax.axisLabel, { color: ink2, fontSize: 12, lineHeight: 14 }, narrow ? { width: 84, overflow: 'break' } : { width: 150, overflow: 'truncate' }) }),
+        axisLabel: Object.assign({}, ax.axisLabel, { color: ink2, fontSize: fs, lineHeight: 15 }, narrow ? { width: 84, overflow: 'break' } : { width: 150, overflow: 'truncate' }) }),
       xAxis: Object.assign({ type: 'value', boundaryGap: [neg ? '18%' : 0, '18%'], splitNumber: narrow ? 2 : 5 }, ax, { axisLine: { show: false }, axisLabel: Object.assign({}, ax.axisLabel, { formatter: compact, hideOverlap: true }) }),
       tooltip: Object.assign({ trigger: 'item', formatter: function (q) { var r = rows[q.dataIndex]; return '<strong>' + esc(lab(r)) + '</strong><br><span style="color:' + ink2 + '">' + esc(r.name) + ' · ' + esc(p.label) + '</span>'; } }, tipStyle()),
       series: [{
         type: 'custom', encode: { x: [0, 1], y: 2 }, data: rows.map(function (r, k) { return [r.lo, r.hi, k]; }),
         renderItem: function (params, api) {
-          var k = params.dataIndex, r = rows[k], a = api.coord([r.lo, k]), b = api.coord([r.hi, k]), h = Math.min(22, Math.max(10, api.size([0, 1])[1] * 0.55)), left = r.kind === 'down';
+          var k = params.dataIndex, r = rows[k], a = api.coord([r.lo, k]), b = api.coord([r.hi, k]), h = Math.min(18, Math.max(10, api.size([0, 1])[1] * 0.5)), left = r.kind === 'down';
           if (left && a[0] - 8 - textWidth(lab(r)) < params.coordSys.x) left = false; // no room left of the bar (phones): the amount goes to its right, clear of the row's name
-          var kids = [{ type: 'rect', shape: { x: a[0], y: a[1] - h / 2, width: r.zero ? 0 : Math.max(2, b[0] - a[0]), height: h, r: 3 }, style: { fill: col[r.kind] } },
-            { type: 'text', silent: true, x: left ? a[0] - 8 : b[0] + 8, y: a[1], style: { text: lab(r), fill: r.kind === 'tot' ? ink : ink2, font: (r.kind === 'tot' ? '600 ' : '') + '12px ' + fam, align: left ? 'right' : 'left', verticalAlign: 'middle' } }];
+          var w = r.zero ? 0 : Math.max(2, b[0] - a[0]); // a floating bar: both ends are data ends, so both are round; a short bar stays a bar, not a dot
+          var kids = [{ type: 'rect', shape: { x: a[0], y: a[1] - h / 2, width: w, height: h, r: Math.min(h / 2, w / 4) }, style: { fill: col[r.kind] } },
+            { type: 'text', silent: true, x: left ? a[0] - 8 : b[0] + 8, y: a[1], style: { text: lab(r), fill: r.kind === 'tot' ? ink : ink2, font: (r.kind === 'tot' ? '600 ' : '') + fs + 'px ' + fam, align: left ? 'right' : 'left', verticalAlign: 'middle' } }];
           if (k < rows.length - 1) { var c1 = api.coord([r.end, k]), c2 = api.coord([r.end, k + 1]); kids.push({ type: 'line', silent: true, shape: { x1: c1[0], y1: c1[1] + h / 2, x2: c2[0], y2: c2[1] - h / 2 }, style: { stroke: lineC, lineWidth: 1 } }); }
           return { type: 'group', children: kids };
         }

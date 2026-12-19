@@ -23,7 +23,7 @@ What each mockup got wrong, to be avoided:
 
 A change is made at the lowest layer that can carry it.
 
-1. **Tokens** (`src/styles/tokens.css`): every colour, radius, spacing step, type step, control height and shadow, for light and dark. The only file where such a value is a number.
+1. **Tokens** (`src/styles/tokens.css`): every colour, radius, spacing step, type step, control height and shadow. The only file where such a value is a number. A colour is written once with both themes side by side, `--x: var(--if-light, <light>) var(--if-dark, <dark>)`; the theme blocks set only those two switches. `node scripts/contrast.mjs` computes every listed pair of text and ground in light, dark and both with Increase Contrast.
 2. **Components** (`src/styles/*.css`, one file per part of the page): classes that read tokens. A component has one definition; a view that needs a variation gets a modifier class on the component, defined beside it.
 3. **Views** (`src/markup/`, `src/app/views/`): markup that uses component classes. A view's own stylesheet holds layout (grid, order, breakpoints), and reads tokens for any value it needs.
 4. **Charts** (ECharts options in `src/app/views/`): read tokens with `A.css('--token')` when they draw, and are redrawn on a theme change.
@@ -43,25 +43,25 @@ Names are an interface: stylesheets, charts and the gallery read them. Changing 
 | Brand | `--brand`, `--brand-ink`, `--brand-muted`, `--brand-text`, `--brand-soft` | the brand colour as a ground, text on it, secondary text on it, the brand as text on a surface, a tint |
 | Main action | `--cta`, `--cta-hover`, `--cta-active`, `--cta-ink` | *Optimieren* and nothing else on a screen |
 | Neutral action | `--accent`, `--accent-hover`, `--accent-ink` | the strongest neutral control (`.btn.primary`), a checked box |
-| Headline tile | `--hero-bg`, `--hero-ink`, `--hero-muted` | "Liquidität gesichert bis": a brand tile in light, plain text on black in dark |
+| Headline tile | `--hero-bg`, `--hero-ink`, `--hero-muted`, `--hero-line` | "Liquidität gesichert bis": a brand tile in light, plain text on black in dark; `-line` is a quiet mark on it |
 | Opposite tile | `--inverse`, `--inverse-ink`, `--inverse-muted`, `--inverse-line` | one tile per screen in the opposite tone ("Als Nächstes") |
 | Card | `--card-bg`, `--card-sep` | the ground of a result section and the hairline above it: a white tile in light, no ground and a hairline in dark |
 | State | `--good`, `--warn`, `--crit` with `-bg`; `--override`; `--link`, `--focus`, `--ring` | status text and its ground; an overridden input; link, focus outline, focus halo |
-| Chart series | `--c-giro`, `--c-tg`, `--c-f1` … `--c-f4`, `--c-ex` | current account, call money, new deposits by term (four steps), existing holdings |
-| Chart marks | `--c-opt`, `--c-naive`, `--c-crit`, `--c-up`, `--c-down`, `--c-tot`, `--grid`, `--axis` | strategy lines, the shortfall, waterfall rise, fall and total, grid and axis |
+| Chart series | `--c-giro`, `--c-tg`, `--c-f1` … `--c-f4`, `--c-ex`, each with `-ink` | current account, call money, new deposits by term (four steps), existing holdings; `-ink` is the text colour on that fill |
+| Chart marks | `--c-opt`, `--c-naive`, `--c-crit`, `--c-crit-band`, `--c-up`, `--c-down`, `--c-tot`, `--grid`, `--axis` | strategy lines, the shortfall and its band, waterfall rise, fall and total, grid and axis |
 | Chips | `--chip-<kind>`, `--chip-<kind>-ink` | the kinds of action in a list |
 | Shape | `--r-sm`, `--r`, `--r-lg`, `--r-xl`, `--r-pill` | field, popover and small card, card, tile, control |
 | Space | `--sp-1` … `--sp-10` | the 4 px grid; gaps and paddings take a step |
 | Type | `--fs-xs` … `--fs-2xl`, `--fs-hero`; `--font`, `--mono` | label, small, body, title, figure, large figure, headline figure |
 | Controls | `--h-ctl-sm`, `--h-ctl`, `--h-ctl-lg` | control heights; `-lg` is the touch size |
-| Depth | `--shadow-pop`, `--shadow-thumb` | a popover, a raised thumb; tiles carry no shadow |
+| Depth | `--shadow-pop`, `--shadow-thumb`, `--o-disabled` | a popover, a raised thumb; tiles carry no shadow; the opacity of a disabled control |
 
 ## Themes
 
 - **Dark** is the black of A. Content stands on `--bg`; `--surface` appears only where something has to lift (a popover, the opposite tile, a field). Separation comes from space and hairlines. The brand and the main action are green.
 - **Light** is the tile board of B. `--bg` is a light neutral, tiles are white without an outline, the headline tile is brand blue with white text, the opposite tile is near-black. The brand and the main action are blue.
 - Both themes share every shape, size and position: switching the theme changes colour and nothing else.
-- Increase Contrast (`prefers-contrast: more`) keeps working: it strengthens lines and secondary text through tokens.
+- Increase Contrast (`prefers-contrast: more`) strengthens lines and secondary text through tokens, in both themes.
 
 ## Typography
 
@@ -77,7 +77,7 @@ The system font stack (`--font`), as the live app has it. Figures are proportion
 ## Charts
 
 - A chart shows where the money is, by kind, over time. The series order and meaning are fixed: current account, call money, new deposits by term, existing holdings.
-- The palette is one family: liquid money (current account, call money) in one hue pair, new deposits as a single-hue ramp from light (short term) to dark (long term), existing holdings set apart, the shortfall in the critical colour and nowhere else. Neighbouring series differ in lightness as well as hue, so the stack reads in greyscale and for colour-vision deficiencies. Both themes use the same hues, adjusted in lightness for their ground.
+- The palette is one family: liquid money (current account, call money) in jade, new deposits as a cobalt ramp from light (short term) to dark (long term), existing holdings in stone, the shortfall in the critical colour and nowhere else. Flows (money back, money placed) are neutral. Neighbouring series differ in lightness as well as hue, so the stack reads in greyscale and for colour-vision deficiencies. Both themes use the same hues, adjusted in lightness for their ground.
 - Bars have round ends, grid lines are hairlines (`--grid`), axis labels are `--muted` at `--fs-xs`.
 - The timeline is the main chart: three bands on one month axis (balances, the ladder with one rung per deposit, money back and money placed), one cursor through all three, and a readout of the month under the cursor. It stands directly on the ground of its theme.
 
@@ -92,6 +92,9 @@ The inventory is the gallery. A new component brings: its class in the styleshee
 | 2026-12-19 | Direction as above, from the owner's notes on mockups A, B and C. |
 | 2026-12-19 | Token names added for brand, main action, headline tile, opposite tile, shape, space, type, control heights and depth. |
 | 2026-12-19 | Tiles and cards lose their outline in both themes (`--card-line` is transparent); the ground separates them. |
+| 2026-12-19 | Each colour token is written once with both themes side by side; the theme blocks set two switches. |
+| 2026-12-19 | Chart palette: jade for liquid money, a cobalt ramp for new deposits, stone for existing holdings; validated for lightness steps and colour-vision deficiencies (worst touching pair ΔE 16 in light, 15.5 in dark). Known limits: the palest deposit step is 1.27:1 against white and the darkest 2.2:1 against black, so both rely on their neighbours and the legend. |
+| 2026-12-19 | The timeline draws its three bands as one SVG on one scale; its readout is the legend; its layout follows the width of its section, not of the window. |
 
 ## Open
 

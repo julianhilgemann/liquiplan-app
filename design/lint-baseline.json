@@ -1,9 +1,6 @@
 {
   "note": "Per file and rule, the number of design-system literals written outside src/styles/tokens.css when this was last updated. A file may not have more. Rewrite with: node scripts/design-lint.mjs --update",
   "files": {
-    "src/app/views/shared.js": {"colour": 1},
-    "src/app/views/strategies.js": {"colour": 1},
-    "src/app/views/timeline.js": {"colour": 1},
     "src/styles/controls.css": {"colour": 1}
   }
 }

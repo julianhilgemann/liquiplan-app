@@ -1,0 +1,39 @@
+<!-- Shows src/styles/cards.css, handbook.css and replay.css: the lists, pager, search and results of the handbook and the step-by-step view (cards and list items shared with the wizard) -->
+<h2>Handbook and step by step</h2>
+
+<h3>The handbook's search: a field standing alone, so a pill</h3>
+<div class="gx-row">
+  <div class="gx-item" data-label="rest" style="width: 360px"><div class="hb-field"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.8" cy="6.8" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.3 10.3l3.9 3.9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><input type="text" id="hbQ" placeholder="Handbuch durchsuchen"><kbd class="hb-key" aria-hidden="true">/</kbd></div></div>
+  <div class="gx-item has-q" data-label="with a query, focus" style="width: 360px"><div class="hb-field"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.8" cy="6.8" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.3 10.3l3.9 3.9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><input type="text" id="hbQ" class="is-focus" value="Sockel"><kbd class="hb-key" aria-hidden="true">/</kbd><button type="button" class="hb-clear" aria-label="Leeren"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div></div>
+</div>
+
+<h3>Chapter list and step list: cards with list items (.wiz-item), the current one on a fill</h3>
+<div class="gx-row" style="align-items: start">
+  <div class="gx-item" data-label="handbook: .hb-menu" style="width: 264px">
+    <nav class="hb-menu" style="position: static; max-height: none"><ol class="wiz-steps hb-steps">
+      <li class="hb-g"><span class="hb-grp">Einstieg</span><ol class="wiz-steps hb-steps"><li><a class="wiz-item hb-item" href="#" aria-current="page"><span class="no">1</span><span class="tt">Was Liquiplan ist</span></a></li><li><a class="wiz-item hb-item is-hover" href="#"><span class="no">2</span><span class="tt">Schnellstart</span></a></li><li><a class="wiz-item hb-item is-focus" href="#"><span class="no">3</span><span class="tt">Daten eingeben</span></a></li></ol></li>
+    </ol><p class="hb-ver"><a href="#">Version 1.7</a></p></nav>
+  </div>
+  <div class="gx-item" data-label="step by step: .rp-menu" style="width: 304px">
+    <nav class="rp-menu" style="position: static; max-height: none"><ol class="wiz-steps rp-steps">
+      <li class="rp-grp">Horizont finden</li>
+      <li><button type="button" class="wiz-item rp-item" aria-current="step"><span class="no">2</span><span class="tt">Reicht es?</span><span class="mo">März 2031</span><span class="meta ok"></span></button></li>
+      <li><button type="button" class="wiz-item rp-item"><span class="no">3</span><span class="tt">Reicht es?</span><span class="mo">Mai 2031</span><span class="meta no"></span></button></li>
+      <li><button type="button" class="wiz-item rp-item"><span class="no">8</span><span class="tt">Kürzer, gestückelt</span><span class="mo">Apr. 2031</span><span class="meta dash"></span></button></li>
+    </ol></nav>
+  </div>
+</div>
+
+<h3>Previous and next chapter (.hb-pg: a card that is a link)</h3>
+<nav class="hb-pager">
+  <a class="hb-pg prev" href="#"><span class="k">Zurück</span><span class="tt">Was Liquiplan ist</span></a>
+  <a class="hb-pg next is-hover" href="#"><span class="k">Weiter (hover)</span><span class="tt">Daten eingeben</span></a>
+</nav>
+
+<h3>Search results, nothing found, the kinds of a change</h3>
+<div class="hb-res">
+  <p class="hb-count">2 Treffer</p>
+  <ol class="hb-hits"><li class="hb-hit" aria-selected="true"><span class="hb-hit-path">Glossar</span><span class="hb-hit-t">Sockel</span><span class="hb-hit-x">Der Betrag, der auf dem Girokonto immer bleiben soll.</span></li><li class="hb-hit is-hover"><span class="hb-hit-path">Bedienung › Daten eingeben</span><span class="hb-hit-t">Bedarf und Puffer</span><span class="hb-hit-x">Monatsbedarf, Indexierung und Sockel.</span></li></ol>
+  <div class="hb-none"><p class="hb-none-h">Nichts gefunden</p><p>Ein anderes Wort versuchen, oder im <a href="#">Glossar</a> nachsehen.</p></div>
+</div>
+<div class="hb-text"><ul class="hb-log"><li><span class="hb-kind new">Neu</span><span>Zwei Rechenverfahren nebeneinander.</span></li><li><span class="hb-kind improved">Verbessert</span><span>Banken und Produkte getrennt.</span></li><li><span class="hb-kind fixed">Behoben</span><span>Ein Spalt unter dem Titel.</span></li></ul></div>

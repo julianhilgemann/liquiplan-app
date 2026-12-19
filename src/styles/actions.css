@@ -1,50 +1,51 @@
 /* ---------- actions ---------- */
-.acts { border: 1px solid var(--line); border-radius: var(--r); overflow: auto; max-height: 560px; }
-.acts-tbl tr.grp td { background: var(--surface-2); padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: left; }
+.acts { border: 1px solid var(--line); border-radius: var(--r-lg); overflow: auto; max-height: 560px; }
+.acts-tbl tr.grp td { background: var(--surface-2); padding: var(--sp-2) var(--sp-3); border-bottom: 1px solid var(--line); text-align: left; }
 .acts-tbl tbody tr.grp:not(:first-child) td { border-top: 1px solid var(--line-2); }
 .acts-tbl .grp-when { font-weight: 600; }
-.acts-tbl .grp-sum { float: right; margin-left: 16px; color: var(--ink-2); font-size: 12.5px; }
-.acts-tbl td { padding-top: 8px; padding-bottom: 8px; }
+.acts-tbl .grp-sum { float: right; margin-left: var(--sp-4); color: var(--ink-2); font-size: var(--fs-sm); }
+.acts-tbl td { padding-top: var(--sp-2); padding-bottom: var(--sp-2); }
 .acts-tbl td.amt { font-weight: 600; }
 .acts-tbl tr.mat td { color: var(--ink-2); }
 .acts-tbl tr.mat td.amt { font-weight: 400; }
-.acts-tbl .tag { display: inline-block; font-size: 11.5px; font-weight: 500; padding: 0 8px; line-height: 20px; border-radius: 999px; background: var(--fill); color: var(--ink-2); margin-right: 6px; }
+/* the kind of an action: a chip in the colour of its kind */
+.acts-tbl .tag { display: inline-block; font-size: var(--fs-xs); font-weight: 500; padding: 0 var(--sp-2); line-height: 20px; border-radius: var(--r-pill); background: var(--fill); color: var(--ink-2); margin-right: 6px; }
 .acts-tbl tr.place .tag:first-child { background: var(--chip-place); color: var(--chip-place-ink); }
 .acts-tbl tr.mat .tag:first-child { background: var(--chip-mat); color: var(--chip-mat-ink); }
-/* FIFORev's further action types, in Liquiplan's chip style */
+/* FIFORev's further kinds of action: chips like the others */
 .acts-tbl tr.withdrawal .tag:first-child { background: var(--chip-withdrawal); color: var(--chip-withdrawal-ink); }
 .acts-tbl tr.transfer .tag:first-child { background: var(--chip-transfer); color: var(--chip-transfer-ink); }
 .acts-tbl tr.top-up .tag:first-child { background: var(--chip-top-up); color: var(--chip-top-up-ink); }
 .acts-tbl tr.closure .tag:first-child { background: var(--chip-closure); color: var(--chip-closure-ink); }
-.acts-tbl .action-detail { font-weight: normal; font-size: 11px; margin-top: 3px; white-space: normal; }
-.fre-result-line { justify-content: space-between; margin-bottom: 10px; }
-.fre-result-details { margin-bottom: 12px; }
+.acts-tbl .action-detail { font-weight: normal; font-size: var(--fs-xs); margin-top: 3px; white-space: normal; }
+.fre-result-line { justify-content: space-between; margin-bottom: var(--sp-3); }
+.fre-result-details { margin-bottom: var(--sp-3); }
 .fre-result-details:not([open]) { padding: 0; background: transparent; border: 0; color: var(--ink-2); }
-.fre-result-details > summary { cursor: pointer; font-weight: 500; font-size: 13px; }
-.fre-result-details[open] > summary { margin-bottom: 10px; }
+.fre-result-details > summary { cursor: pointer; font-weight: 500; font-size: var(--fs-sm); }
+.fre-result-details[open] > summary { margin-bottom: var(--sp-3); }
 /* the details panel: both methods side by side, measured by the app's rule (views/fiforev-comparison.js) */
-.fre-cmp td { white-space: normal; vertical-align: top; min-width: 8.5rem; background: var(--surface); }
+.fre-cmp td { white-space: normal; vertical-align: top; min-width: 8.5rem; background: var(--ground, var(--surface)); }
 .fre-cmp tbody th { min-width: 7.5rem; }
-.fre-cmp tbody th { position: sticky; left: 0; top: auto; z-index: 1; background: var(--surface); text-align: left; vertical-align: top; font-size: 13px; font-weight: 500; color: var(--ink); padding: 6px 6px 6px 12px; border-bottom: 1px solid var(--line); }
+.fre-cmp tbody th { position: sticky; left: 0; top: auto; z-index: 1; background: var(--ground, var(--surface)); text-align: left; vertical-align: top; font-size: var(--fs-sm); font-weight: 500; color: var(--ink); padding: 6px 6px 6px var(--sp-3); border-bottom: 1px solid var(--line); }
 .fre-cmp tbody tr:last-child th { border-bottom: 0; }
-.fre-result-details .tblwrap + p { margin: 8px 0 0; }
-.fre-h { font-size: 13.5px; font-weight: 600; margin: 14px 0 6px; }
-.fre-notes, .fre-reasons, .fre-compat ul { margin: 4px 0 0; padding-left: 20px; }
-.fre-notes li, .fre-compat li { margin: 3px 0; font-size: 13px; line-height: 1.45; }
-.fre-cmp .fre-reasons { text-align: left; font-size: 12.5px; }
-.fre-compat { margin-top: 12px; }
-.fre-compat > summary { cursor: pointer; font-size: 13px; color: var(--ink-2); }
-#freRefusal, #freNote { margin-bottom: 12px; }
-#freRefusal p, #freNote p { margin: 4px 0 0; }
-.scen-more { margin-bottom: 10px; }
+.fre-result-details .tblwrap + p { margin: var(--sp-2) 0 0; }
+.fre-h { font-size: var(--fs-md); font-weight: 600; margin: var(--sp-4) 0 6px; }
+.fre-notes, .fre-reasons, .fre-compat ul { margin: var(--sp-1) 0 0; padding-left: var(--sp-5); }
+.fre-notes li, .fre-compat li { margin: 3px 0; font-size: var(--fs-sm); line-height: 1.45; }
+.fre-cmp .fre-reasons { text-align: left; font-size: var(--fs-sm); }
+.fre-compat { margin-top: var(--sp-3); }
+.fre-compat > summary { cursor: pointer; font-size: var(--fs-sm); color: var(--ink-2); }
+#freRefusal, #freNote { margin-bottom: var(--sp-3); }
+#freRefusal p, #freNote p { margin: var(--sp-1) 0 0; }
+.scen-more { margin-bottom: var(--sp-3); }
 @media (max-width: 720px) {
   .acts-tbl thead { display: none; }
   .acts-tbl, .acts-tbl tbody { display: block; }
-  .acts-tbl tr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  .acts-tbl tr { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2) var(--sp-3); padding: var(--sp-3); border-bottom: 1px solid var(--line); }
   .acts-tbl tr.grp { display: block; padding: 0; border: 0; }
   .acts-tbl td, .acts-tbl td:first-child { display: block; position: static; padding: 0; border: 0; text-align: left; white-space: normal; background: transparent; }
-  .acts-tbl tr.grp td { padding: 9px 12px; background: var(--surface-2); border-bottom: 1px solid var(--line); }
-  .acts-tbl td::before { content: attr(data-l); display: block; font-size: 11px; font-weight: 400; color: var(--muted); }
+  .acts-tbl tr.grp td { padding: var(--sp-2) var(--sp-3); background: var(--surface-2); border-bottom: 1px solid var(--line); }
+  .acts-tbl td::before { content: attr(data-l); display: block; font-size: var(--fs-xs); font-weight: 400; color: var(--muted); }
   .acts-tbl tr.grp td::before { content: none; }
   .acts-tbl .grp-sum { float: none; display: block; margin: 2px 0 0; }
 }

@@ -4,58 +4,62 @@
   .top { background: var(--bar); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
 }
 @media (prefers-reduced-transparency: reduce) { .top { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; } }
-.top-in { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 8px 20px; max-width: 1680px; margin: 0 auto; }
+.top-in { display: flex; flex-wrap: wrap; align-items: center; gap: 10px var(--sp-3); padding: var(--sp-2) var(--sp-5); max-width: 1680px; margin: 0 auto; }
 .brand { display: flex; flex-direction: column; justify-content: center; margin-right: auto; min-width: 0; }
-.brand span { font-size: 12px; color: var(--muted); white-space: nowrap; }
-.ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.brand span { font-size: var(--fs-sm); color: var(--muted); white-space: nowrap; }
+.ctl { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
 .top .ctl { align-items: flex-end; gap: 6px; }
-.top .ctl label { display: flex; flex-direction: column; gap: 2px; font-size: 11.5px; font-weight: 500; color: var(--muted); }
-.top .btn, .top select { font-size: 13px; }
-.top .btn { padding: 0 12px; }
+.top .ctl label { display: flex; flex-direction: column; gap: 2px; font-size: var(--fs-xs); font-weight: 500; color: var(--muted); }
+.top .ctl label > span { padding-left: var(--sp-2); } /* the label starts where the text of its field does */
+.top .btn, .top select { font-size: var(--fs-sm); }
+.top .btn { padding: 0 var(--sp-3); }
 .top .btn.icon { padding: 0; }
-.top .btn.cta { padding: 0 14px 0 11px; }
+.top .btn.cta { padding: 0 var(--sp-4) 0 var(--sp-3); }
 .top .seg button { padding: 0 9px; }
 
 #btnReplay svg { width: 15px; height: 15px; flex: none; }
 /* "Rechenweg" keeps its label only where the one-row toolbar has room for it (measured: German needs 1471px); below, an icon */
-@media (min-width: 721px) and (max-width: 1519px) { #app:not(.rp) #btnReplay { width: 32px; padding: 0; } #app:not(.rp) #btnReplay span { display: none; } }
-@media (pointer: coarse) and (min-width: 721px) and (max-width: 1519px) { #app:not(.rp) #btnReplay { width: 44px; } }
+@media (min-width: 721px) and (max-width: 1519px) { #app:not(.rp) #btnReplay { width: var(--h-ctl); padding: 0; } #app:not(.rp) #btnReplay span { display: none; } }
+@media (pointer: coarse) and (min-width: 721px) and (max-width: 1519px) { #app:not(.rp) #btnReplay { width: var(--h-ctl-lg); } }
 #selPreset { width: 8.75rem; }
 #selScenario { width: 11.25rem; } /* fits „Eigene Leitzinsschritte“ */
 /* solver status: a fixed slot so changing text never moves the toolbar */
-.badge { display: inline-flex; align-items: center; gap: 7px; width: 11rem; height: 32px; padding: 0 2px; font-size: 12.5px; color: var(--ink-2); white-space: nowrap; flex: none; }
+.badge { display: inline-flex; align-items: center; gap: 7px; width: 11rem; height: var(--h-ctl); padding: 0 2px; font-size: var(--fs-sm); color: var(--ink-2); white-space: nowrap; flex: none; }
 .badge > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
-.badge.ok .dot { background: var(--good); } .badge.busy .dot { background: #e0a100; } .badge.err .dot { background: var(--crit); }
+.badge.ok .dot { background: var(--good); } .badge.busy .dot { background: var(--warn); } .badge.err .dot { background: var(--crit); }
 .progress { display: none; } /* progress lives in the dialog below */
 .progress i { display: block; height: 100%; width: 0; background: var(--accent); }
 .menu { position: relative; }
 .menu > .btn::after { content: ""; width: 6px; height: 6px; margin: -3px 0 0 2px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); opacity: 0.7; }
-.menu-pop { position: absolute; right: 0; top: calc(100% + 6px); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); box-shadow: 0 10px 32px rgba(0, 0, 0, 0.18), 0 1px 3px rgba(0, 0, 0, 0.08); padding: 5px; min-width: 260px; display: none; z-index: 40; }
+/* a popover: lifted on --surface, the shadow carries the edge (and, in dark, a ring) */
+.menu-pop { position: absolute; right: 0; top: calc(100% + 6px); background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--shadow-pop); padding: var(--sp-1); min-width: 260px; display: none; z-index: 40; }
 .menu.open .menu-pop { display: grid; gap: 1px; }
-.menu-pop button { text-align: left; border: 0; background: transparent; padding: 7px 10px; border-radius: 6px; font-size: 13.5px; }
-.menu-pop button:hover, .menu-pop button:focus-visible { background: var(--focus); color: #ffffff; outline: 0; }
+.menu-pop button { text-align: left; border: 0; background: transparent; padding: var(--sp-2) var(--sp-3); border-radius: var(--r); font-size: var(--fs-md); }
+.menu-pop button:hover { background: var(--fill); }
+.menu-pop button:active { background: var(--fill-2); }
+.menu-pop button:focus-visible { background: var(--fill); outline: 2px solid var(--focus); outline-offset: -2px; }
 @media (max-width: 1599px) { .brand span { display: none; } }
 /* without its subtitle the title stands on the line of the buttons, not above it */
-@media (min-width: 721px) and (max-width: 1599px) { .brand { align-self: flex-end; min-height: 32px; } }
-@media (pointer: coarse) and (min-width: 721px) and (max-width: 1599px) { .brand { min-height: 44px; } }
+@media (min-width: 721px) and (max-width: 1599px) { .brand { align-self: flex-end; min-height: var(--h-ctl); } }
+@media (pointer: coarse) and (min-width: 721px) and (max-width: 1599px) { .brand { min-height: var(--h-ctl-lg); } }
 /* from 1600 px the page is no wider than 1680 px, so the analysis's toolbar has no more room than at 1599 px and keeps
    the same form there; the wizard, the step-by-step view, the handbook and the blank start have room for the subtitle */
 @media (min-width: 1600px) {
   #app:not(.wiz):not(.rp):not(.hb):not(.blank) .brand span { display: none; }
-  #app:not(.wiz):not(.rp):not(.hb):not(.blank) .brand { align-self: flex-end; min-height: 32px; }
+  #app:not(.wiz):not(.rp):not(.hb):not(.blank) .brand { align-self: flex-end; min-height: var(--h-ctl); }
   #app:not(.wiz):not(.rp):not(.hb):not(.blank) #btnMenu { padding: 0 9px; gap: 3px; }
   #app:not(.wiz):not(.rp):not(.hb):not(.blank) #btnMenu svg { display: block; }
   #app:not(.wiz):not(.rp):not(.hb):not(.blank) #btnMenu span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
-@media (pointer: coarse) and (min-width: 1600px) { #app:not(.wiz):not(.rp):not(.hb):not(.blank) .brand { min-height: 44px; } }
+@media (pointer: coarse) and (min-width: 1600px) { #app:not(.wiz):not(.rp):not(.hb):not(.blank) .brand { min-height: var(--h-ctl-lg); } }
 /* the toolbar stays pinned only where it fits on one row */
 @media (min-width: 1360px) { .top { position: sticky; top: 0; } }
 /* there the page modes keep the analysis's toolbar height (--top-h) with the controls in the same place: what is pinned
    below it (the handbook's search) sits flush, and nothing in the toolbar moves when a mode opens or closes */
 @media (min-width: 1360px) { #app.wiz .top-in, #app.rp .top-in, #app.hb .top-in { min-height: calc(var(--top-h) - 1px); } #app.wiz .top .ctl, #app.rp .top .ctl, #app.hb .top .ctl { align-self: flex-end; } }
 
-.menu-pop .menu-heading { padding: 7px 10px 3px; font-size: 11px; color: var(--muted); font-weight: 600; border-top: 1px solid var(--line); }
+.menu-pop .menu-heading { margin-top: var(--sp-1); padding: var(--sp-2) var(--sp-3) 2px; font-size: var(--fs-xs); color: var(--muted); font-weight: 600; border-top: 1px solid var(--line); }
 .menu-pop { max-height: 65vh; overflow-y: auto; }
 
 /* The method (views/fiforev-comparison.js) and, when both are compared, the order of the two runs join the row. The
@@ -72,16 +76,16 @@
   :lang(en) #app.cmp #freEngine { width: 14rem; }
 }
 @media (max-width: 720px) { #freEngine, #freMode { width: 100%; } } /* they fill their column, as the examples do */
-#btnMenu svg { display: none; width: 16px; height: 16px; flex: none; }
+#btnMenu svg { display: none; width: var(--sp-4); height: var(--sp-4); flex: none; }
 @media (min-width: 721px) {
   .top .ctl { gap: 5px; }
   .top .btn:not(.cta):not(.icon) { padding: 0 10px; }
   /* the status: a fixed slot of two short lines, so that "Geprüft, mit Hinweisen · 2,1 s" fits without moving anything */
   .badge { width: 8.75rem; }
-  .badge > span:last-child { white-space: normal; line-height: 1.15; font-size: 12px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+  .badge > span:last-child { white-space: normal; line-height: 1.15; font-size: var(--fs-xs); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
 }
 @media (min-width: 721px) and (max-width: 1599px) {
-  .top-in { padding-left: 16px; padding-right: 16px; }
+  .top-in { padding-left: var(--sp-4); padding-right: var(--sp-4); }
   #app:not(.wiz):not(.blank) #btnMenu { padding: 0 9px; gap: 3px; }
   #app:not(.wiz):not(.blank) #btnMenu svg { display: block; }
   #app:not(.wiz):not(.blank) #btnMenu span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -91,7 +95,7 @@
 @media (min-width: 721px) { #app.cmp:not(.wiz):not(.rp):not(.hb):not(.blank) .brand { display: none; } }
 @media (min-width: 1360px) { #app.cmp:not(.wiz):not(.rp):not(.hb):not(.blank) .top .ctl { margin-left: auto; } }
 @media (min-width: 721px) and (pointer: fine) {
-  .menu-pop button { padding: 5px 9px; }
-  .menu-pop .menu-heading { padding: 5px 9px 2px; }
+  .menu-pop button { padding: 6px var(--sp-3); }
+  .menu-pop .menu-heading { padding: 6px var(--sp-3) 2px; }
 }
-.menu-pop button[aria-disabled="true"] { opacity: 0.5; }
+.menu-pop button[aria-disabled="true"] { opacity: var(--o-disabled); }

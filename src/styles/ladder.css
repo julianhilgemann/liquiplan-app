@@ -1,27 +1,28 @@
 /* ---------- ladder (Gantt) ---------- */
 /* spreadsheet download beside the Jahr/Gesamt switch: as tall as the switch, a small green sheet glyph */
-.btn.xl-dl { font-size: 13px; padding: 0 12px 0 9px; }
-.btn.xl-dl[aria-disabled="true"] { opacity: 0.4; cursor: default; }
+.btn.xl-dl { font-size: var(--fs-sm); padding: 0 var(--sp-3) 0 var(--sp-2); }
+.btn.xl-dl[aria-disabled="true"] { opacity: var(--o-disabled); cursor: default; }
 .btn.xl-dl[aria-disabled="true"]:hover, .btn.xl-dl[aria-disabled="true"]:active { background: var(--fill); }
 .main.stale .btn.xl-dl[aria-disabled="true"] { opacity: 0.6; } /* the section is dimmed already: a little fainter than the switch beside it */
-.xl-ico { width: 16px; height: 16px; flex: none; color: var(--good); }
+.xl-ico { width: var(--sp-4); height: var(--sp-4); flex: none; color: var(--good); }
 .xl-ico path { stroke: var(--surface); }
 @media (max-width: 359px) { #sec-ladder .card-head .seg button { padding: 0 8px; } } /* switch and Download stay on one row at 320px */
-.gantt-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.gantt-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--ground, var(--surface)); }
 .gantt { position: relative; min-width: 640px; }
-.g-axis { position: sticky; top: 0; height: 26px; border-bottom: 1px solid var(--line); font-size: 11.5px; color: var(--muted); }
+.g-axis { position: sticky; top: 0; height: 26px; border-bottom: 1px solid var(--line); font-size: var(--fs-xs); color: var(--muted); }
 .g-axis span { position: absolute; top: 6px; padding-left: 5px; white-space: nowrap; }
 .g-axis span.y { color: var(--ink-2); font-weight: 600; }
 .g-row { position: relative; height: 26px; }
-.g-bar { position: absolute; top: 4px; height: 18px; border-radius: 4px; border: 0; padding: 0 6px; font-size: 11.5px; font-weight: 500; line-height: 18px; color: #fff; text-align: left; overflow: hidden; white-space: nowrap; min-width: 4px; }
-.g-bar.light { color: #0b1a2e; }
+/* each bar's text colour is set beside its fill by views/ladder.js: var(--c-<series>-ink) */
+.g-bar { position: absolute; top: 4px; height: 18px; border-radius: 4px; border: 0; padding: 0 6px; font-size: var(--fs-xs); font-weight: 500; line-height: 18px; text-align: left; overflow: hidden; white-space: nowrap; min-width: 4px; }
 .g-bar.pin { box-shadow: inset 0 0 0 2px var(--ink); }
 .g-bar.sel { outline: 2px solid var(--ink); outline-offset: 1px; }
 .g-line { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px solid var(--accent); z-index: 1; pointer-events: none; }
-.g-line span { position: absolute; top: 4px; left: 5px; font-size: 11px; color: var(--accent); font-weight: 600; white-space: nowrap; background: var(--surface); padding: 0 3px; border-radius: 3px; }
+.g-line span { position: absolute; top: 4px; left: 5px; font-size: 11px; color: var(--accent); font-weight: 600; white-space: nowrap; background: var(--ground, var(--surface)); padding: 0 3px; border-radius: 3px; }
 .g-line span.flip { left: auto; right: 5px; }
 .g-grid { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px solid var(--line-2); pointer-events: none; }
 .g-grid.q { border-left-color: var(--grid); }
-.detail { margin-top: 10px; border-radius: var(--r); padding: 12px 14px; background: var(--surface-2); display: grid; gap: 10px; font-size: 13.5px; }
-.detail dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px 16px; margin: 0; }
-.detail dt { font-size: 12px; color: var(--muted); } .detail dd { margin: 0; }
+/* the details of one deposit: lifted once on its card */
+.detail { margin-top: var(--sp-3); border-radius: var(--r-lg); padding: var(--sp-3) var(--sp-4); background: var(--surface-2); display: grid; gap: var(--sp-3); font-size: var(--fs-md); }
+.detail dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--sp-2) var(--sp-4); margin: 0; }
+.detail dt { font-size: var(--fs-xs); color: var(--muted); } .detail dd { margin: 0; }

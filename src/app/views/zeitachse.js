@@ -146,12 +146,15 @@
     out.push('<g>' + bars.join('') + '</g>');
     out.push('<path class="za-base" d="M' + padX + ' ' + base3 + 'H' + R + '"/>');
 
+    // the shortfall's line and the cursor go below the labels: the labels' halo keeps them readable where a line crosses
+    var gx = m.first >= 0 && m.first < M ? X(m.first) : -1;
+    if (gx >= 0) out.push('<rect class="za-gap-line" x="' + r1(gx - 0.75) + '" y="' + (t1 - 8) + '" width="1.5" height="' + (b3 - t1 + 12) + '"/>');
+    out.push('<g class="za-cur" id="zaCur"><rect class="za-cur-line" x="-0.75" y="' + (t1 - 8) + '" width="1.5" height="' + (b3 - t1 + 12) + '"/><circle class="za-cur-dot" id="zaCurDot" cx="0" cy="0" r="4.5"/></g>');
     // band labels, then the shortfall's label beside its line where it does not meet them
     var lab = [[t('za_bandBal'), 14], [t('za_bandLad'), t2 - 10], [t('za_bandFlow'), t3 - 10]];
-    lab.forEach(function (l) { out.push('<text class="za-band-l" x="' + padX + '" y="' + r1(l[1]) + '">' + esc(l[0]) + '</text>'); });
-    if (m.first >= 0 && m.first < M) {
-      var gx = X(m.first), gl = t('za_gapFrom', { m: A.monthLabel(P.months[m.first], true) }), glw = textW(gl, fs, 600), bandW = textW(lab[0][0], fs, 600);
-      out.push('<rect class="za-gap-line" x="' + r1(gx - 0.75) + '" y="' + (t1 - 8) + '" width="1.5" height="' + (b3 - t1 + 12) + '"/>');
+    lab.forEach(function (l) { out.push('<text class="za-band-l za-halo" x="' + padX + '" y="' + r1(l[1]) + '">' + esc(l[0]) + '</text>'); });
+    if (gx >= 0) {
+      var gl = t('za_gapFrom', { m: A.monthLabel(P.months[m.first], true) }), glw = textW(gl, fs, 600), bandW = textW(lab[0][0], fs, 600);
       // in the row of the band labels: left of the line, right of it, or at the right edge; inside the band only where none fits
       var free = padX + bandW + 16, gxl = gx - 6 - glw >= free ? [gx - 6, 'end', 14] : gx + 6 >= free && gx + 6 + glw <= W ? [gx + 6, 'start', 14]
         : W - glw >= free ? [W, 'end', 14] : [Math.min(R, Math.max(gx + 6 + glw, padX + glw)), 'end', t1 + 16];
@@ -167,8 +170,6 @@
       var lx = X(i); if (lx + yl > W || lx < lastX + yl + 4) continue;
       out.push('<text x="' + r1(lx) + '" y="' + (b3 + 20) + '">' + mo.y + '</text>'); lastX = lx;
     }
-    // the cursor
-    out.push('<g class="za-cur" id="zaCur"><rect class="za-cur-line" x="-0.75" y="' + (t1 - 8) + '" width="1.5" height="' + (b3 - t1 + 12) + '"/><circle class="za-cur-dot" id="zaCurDot" cx="0" cy="0" r="4.5"/></g>');
 
     var plot = $('zaPlot');
     plot.innerHTML = '<svg class="za-svg" viewBox="0 0 ' + W + ' ' + Ht + '" width="' + W + '" height="' + Ht + '" aria-hidden="true" focusable="false" style="--za-ground:' + ground() + '">' + out.join('') + '</svg>';

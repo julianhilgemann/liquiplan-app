@@ -20,7 +20,8 @@
 //   --themes   light, dark (default both): the system setting the page sees (prefers-color-scheme), as the app follows it
 //   --langs    de, en (default de)
 //   --preset   the example loaded before Optimieren: a key of LP.presets (demo, g, ruhestand, zinsfalle; default demo, the
-//              example the app itself offers first)
+//              example the app itself offers first). It is chosen in the toolbar's example select, as a person chooses it,
+//              so the toolbar shows its name; g is not offered there and is loaded as own data
 //   --out      folder for the pictures and the contact sheet (default dist/shots)
 //   --no-build do not run node build.mjs first
 //
@@ -152,7 +153,15 @@ async function inContext(dpr, widths) {
 
     const others = views.filter((v) => v !== 'blank' && v !== 'gallery');
     if (!others.length) return;
-    await page.evaluate((p) => { LP.app.applyState(LP.presets[p]()); }, PRESET); await settle(300);
+    // the example as a person loads it: from the start, "Beispiel laden"; then the example select in the toolbar, so the
+    // page shows the example's name and its note. An example the select does not offer (g) goes through the import
+    // path and shows as own data.
+    await page.evaluate((p) => {
+      const ex = document.getElementById('emptyExample'), s = document.getElementById('selPreset');
+      if (ex && ex.offsetParent) ex.click();
+      if ((LP.presetIds || []).includes(p) && [...s.options].some((o) => o.value === p)) { s.value = p; s.dispatchEvent(new Event('change')); }
+      else LP.app.applyState(LP.presets[p]());
+    }, PRESET); await settle(300);
     await page.click('#btnOptimize');
     const ok = await page.waitForFunction(() => LP.app.view && !LP.app.busy && !LP.app.stale, null, { timeout: 300000 }).then(() => true, () => false);
     if (!ok) fail('no result within 5 minutes after Optimieren');

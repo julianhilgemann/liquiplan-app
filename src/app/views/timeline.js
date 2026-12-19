@@ -38,7 +38,7 @@
     var none = x.map(function () { return null; });
     series.push({ name: t('seriesFloor'), type: 'line', symbol: 'none', data: floor, step: 'end', lineStyle: { width: 1.5, type: [5, 4], color: A.css('--ink') }, itemStyle: { color: A.css('--ink') }, z: 5 });
     series.push({ name: t('shortfall'), type: 'line', symbol: 'none', data: none, itemStyle: { color: A.css('--c-crit') }, silent: true,
-      markArea: { silent: true, itemStyle: { color: A.css('--c-crit-band'), opacity: 1 }, label: { show: areas.length > 0, position: 'insideTop', distance: 8, color: A.css('--crit'), fontFamily: A.css('--font'), fontSize: fs, fontWeight: 600, formatter: t('shortfall') }, data: areas } });
+      markArea: { silent: true, itemStyle: { color: A.css('--c-crit-band'), opacity: 1 }, label: { show: areas.length > 0, position: 'insideTop', distance: 8, color: A.css('--crit'), fontFamily: A.css('--font'), fontSize: fs, formatter: t('shortfall') }, data: areas } });
     function tip(ps) {
       var idx = ps[0].dataIndex, tt = idx - 1, html = '<strong>' + esc(x[idx]) + '</strong>', liqSum = 0, lockSum = 0;
       seriesDefs.forEach(function (s, si) { var val = data[s[0]][idx]; if (si < 2) liqSum += val; else if(s[0]!=='transit')lockSum += val; if (val && !off[s[0]]) html += '<br>' + sw(A.css(s[2])) + '<span style="color:' + A.css('--ink-2') + '">' + esc(nameOf(s)) + '</span><strong style="float:right;margin-left:16px">' + A.eur(val) + '</strong>'; });

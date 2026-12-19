@@ -51,7 +51,12 @@
       selectedDataBackground: { lineStyle: { color: A.css('--muted'), width: 1 }, areaStyle: { color: A.css('--fill-2'), opacity: 1 } } };
   }
   function compact(v) { return Math.abs(v) >= 10000 ? A.n0(v / 1000) + ' Tsd.' : A.n0(v); }
-  function sw(color) { return '<span style="display:inline-block;width:12px;height:0;border-top:2px solid ' + color + ';border-radius:1px;margin-right:7px;vertical-align:middle"></span>'; } // tooltip key: a short stroke, not a box
+  // tooltip key, as in the legends: a short stroke for a line, a round key for an area or a bar (with a hairline ring, so
+  // the lightest series still shows on the tooltip's ground)
+  function sw(color, line) {
+    return line ? '<span style="display:inline-block;width:12px;height:0;border-top:2px solid ' + color + ';border-radius:1px;margin-right:7px;vertical-align:middle"></span>'
+      : '<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:' + color + ';box-shadow:inset 0 0 0 1px var(--line);margin:0 8px 0 1px;vertical-align:-1px"></span>';
+  }
 
   function solverNote(res) { return res.solver && !/^FIFORev(?:\s|$)/.test(res.solver) && res.solver !== 'HiGHS' ? '<br>' + esc(t('k_fallback')) : ''; } // the LP solver decides which plan is found
   function gridNote(res) { var g = 0; (res.notes || []).forEach(function (n) { if (n.indexOf('grid_') === 0) g = +n.slice(5); }); return g > 1 ? '<br>' + esc(t('k_grid', { n: g })) : ''; }

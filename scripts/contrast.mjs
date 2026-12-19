@@ -61,8 +61,9 @@ const PAIRS = [
   ['--accent-ink', '--accent', TEXT, 'the strongest neutral button'],
   ['--accent-ink', '--accent-hover', TEXT, 'the strongest neutral button, hover'],
   // the headline tile and the opposite tile
-  ['--hero-ink', ['--bg', '--hero-bg'], LARGE, 'the headline figure'],
-  ['--hero-muted', ['--bg', '--hero-bg'], TEXT, 'the headline tile\'s label'],
+  ['--hero-ink', ['--bg', '--hero-bg'], TEXT, 'the headline tile: figure, label and link'],
+  ['--hero-muted', ['--bg', '--hero-bg'], TEXT, 'the headline tile: secondary line and notes'],
+  ['--ink-2', ['--bg', '--crit-bg'], TEXT, 'the headline tile without a plan: secondary line'],
   ['--inverse-ink', '--inverse', TEXT, 'text on the opposite tile'],
   ['--inverse-muted', '--inverse', TEXT, 'secondary text on the opposite tile'],
   // states

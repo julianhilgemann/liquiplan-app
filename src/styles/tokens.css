@@ -56,7 +56,7 @@
      brand colour as text on a surface */
   --brand:         var(--if-light, #2f5bea) var(--if-dark, #00d47e);
   --brand-ink:     var(--if-light, #ffffff) var(--if-dark, #00210f);
-  --brand-muted:   var(--if-light, rgba(255, 255, 255, 0.88)) var(--if-dark, rgba(0, 33, 15, 0.78));
+  --brand-muted:   var(--if-light, rgba(255, 255, 255, 0.9)) var(--if-dark, rgba(0, 33, 15, 0.78));
   --brand-text:    var(--if-light, #2450d8) var(--if-dark, #00d47e);
   --brand-soft:    var(--if-light, rgba(47, 91, 234, 0.1)) var(--if-dark, rgba(0, 212, 126, 0.14));
   --cta:           var(--if-light, #2f5bea) var(--if-dark, #00d47e);
@@ -69,6 +69,7 @@
   --hero-bg:       var(--if-light, var(--brand)) var(--if-dark, transparent);
   --hero-ink:      var(--if-light, var(--brand-ink)) var(--if-dark, var(--ink));
   --hero-muted:    var(--if-light, var(--brand-muted)) var(--if-dark, var(--muted));
+  --hero-line:     var(--if-light, rgba(255, 255, 255, 0.24)) var(--if-dark, var(--line)); /* a hairline or quiet mark on it */
   --inverse:       var(--if-light, #1d1d1f) var(--if-dark, var(--surface));
   --inverse-ink:   var(--if-light, #f5f5f7) var(--if-dark, var(--ink));
   --inverse-muted: var(--if-light, #a1a1a6) var(--if-dark, var(--muted));

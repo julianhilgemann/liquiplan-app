@@ -6,10 +6,10 @@
 .run-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); }
 .run-head h2 { font-size: var(--fs-lg); }
 .run-time { flex: none; font-size: var(--fs-sm); color: var(--muted); }
-/* the bar: the brand colour on a neutral fill, with a moving sheen while the search runs (the toolbar with its main action
-   is behind the scrim, so the dialog is the only thing in that colour) */
+/* the bar: neutral, --ink on --fill, with a moving sheen while the search runs (the main-action colour stays Optimieren's) */
 .run-bar { height: var(--sp-2); border-radius: var(--r-pill); background: var(--fill); overflow: hidden; }
-.run-bar i { display: block; height: 100%; width: 0; border-radius: inherit; --sheen: color-mix(in srgb, var(--brand) 55%, var(--surface)); background: linear-gradient(90deg, var(--brand) 0%, var(--brand) 35%, var(--sheen) 50%, var(--brand) 65%, var(--brand) 100%); background-size: 220% 100%; animation: runSheen 1.6s linear infinite; }
+.run-bar i { display: block; height: 100%; width: 0; border-radius: inherit; --sheen: color-mix(in srgb, var(--ink) 45%, var(--surface)); background: linear-gradient(90deg, var(--ink) 0%, var(--ink) 35%, var(--sheen) 50%, var(--ink) 65%, var(--ink) 100%); background-size: 220% 100%; animation: runSheen 1.6s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .run-bar i { animation: none; background: var(--ink); } }
 @keyframes runSheen { from { background-position: 110% 0; } to { background-position: -110% 0; } }
 .run-now { margin: 0; font-size: var(--fs-md); font-weight: 500; min-height: 1.45em; }
 .run-steps { list-style: none; margin: 0; padding: var(--sp-3) 0 0; border-top: 1px solid var(--line); display: grid; gap: 1px; }
@@ -19,7 +19,7 @@
 .run-steps .ic { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--line-2); display: grid; place-items: center; box-sizing: border-box; }
 .run-steps li.done .ic { background: var(--good); border-color: var(--good); }
 .run-steps li.done .ic::after { content: ""; width: 4px; height: 8px; margin-top: -2px; border: solid var(--surface); border-width: 0 2px 2px 0; transform: rotate(45deg); }
-.run-steps li.now .ic { border: 2px solid var(--fill-2); border-top-color: var(--brand); animation: runSpin 0.8s linear infinite; }
+.run-steps li.now .ic { border: 2px solid var(--fill-2); border-top-color: var(--ink); animation: runSpin 0.8s linear infinite; }
 @keyframes runSpin { to { transform: rotate(360deg); } }
 .run-sub { grid-column: 2; font-size: var(--fs-xs); font-weight: 400; color: var(--ink-2); }
 .run-best { margin: 0; padding: var(--sp-2) var(--sp-3); border-radius: var(--r); background: var(--fill); font-size: var(--fs-sm); color: var(--ink-2); }

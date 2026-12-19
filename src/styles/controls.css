@@ -37,7 +37,7 @@ textarea { width: 100%; min-height: 110px; font: var(--fs-sm)/1.5 var(--mono); }
 .btn.cta.sm { padding: 0 var(--sp-3) 0 var(--sp-2); }
 .btn.cta.sm svg { width: 13px; height: 13px; }
 /* a calculation is waiting (no result yet, or one older than the inputs): a dot on the corner */
-.btn.cta.due::after { content: ""; position: absolute; top: -2px; right: -2px; width: 9px; height: 9px; border-radius: 50%; background: var(--attention, var(--c-giro)); box-shadow: 0 0 0 2px var(--surface); }
+.btn.cta.due::after { content: ""; position: absolute; top: -2px; right: -2px; width: 9px; height: 9px; border-radius: 50%; background: var(--attention); box-shadow: 0 0 0 2px var(--surface); }
 /* greyed out: nothing to optimise yet (the label fades; opacity on the whole button drew a lighter box behind it in Chromium) */
 .btn.cta[disabled] { background: var(--fill); color: var(--muted); opacity: 1; }
 .btn.cta[disabled] > * { opacity: 0.75; }
@@ -54,7 +54,7 @@ textarea { width: 100%; min-height: 110px; font: var(--fs-sm)/1.5 var(--mono); }
 .btn.ghost:hover:not([disabled]) { background: var(--fill); }
 .btn.ghost:active:not([disabled]) { background: var(--fill-2); }
 .btn.ghost.danger { color: var(--crit); }
-.btn.ghost.danger.armed, .btn.ghost.danger.armed:hover { background: var(--crit); color: var(--crit-ink, var(--bg)); }
+.btn.ghost.danger.armed, .btn.ghost.danger.armed:hover { background: var(--crit); color: var(--crit-ink); }
 /* a button with only an icon: a circle */
 .btn.icon { width: var(--h-ctl); padding: 0; }
 .btn.icon svg { width: 18px; height: 18px; flex: none; }
@@ -64,6 +64,16 @@ textarea { width: 100%; min-height: 110px; font: var(--fs-sm)/1.5 var(--mono); }
    (.es-acts .btn until its markup carries the class) */
 .btn.lg, .es-acts .btn { min-height: var(--h-ctl-lg); padding: 0 var(--sp-6); }
 .btn.lg.cta, .es-acts .btn.cta { padding-left: var(--sp-5); }
+
+/* a disclosure (<details class="disclosure"><summary>…</summary>…</details>): the label with a chevron before it that turns
+   down when open, the hand on hover, the app's focus ring around a pill. The summary takes the colour of its context. */
+.disclosure > summary { list-style: none; display: inline-flex; align-items: center; gap: var(--sp-2); min-height: var(--h-ctl-sm); padding-right: var(--sp-2); border-radius: var(--r-pill); cursor: pointer; font-weight: 500; -webkit-user-select: none; user-select: none; }
+.disclosure > summary::-webkit-details-marker { display: none; }
+.disclosure > summary::before { content: ""; flex: none; width: 6px; height: 6px; margin: 0 2px 0 var(--sp-1); border-right: 1.6px solid var(--muted); border-bottom: 1.6px solid var(--muted); transform: rotate(-45deg); transition: transform 0.15s ease-out; }
+.disclosure[open] > summary::before { transform: translateY(-2px) rotate(45deg); }
+.disclosure > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (pointer: coarse) { .disclosure > summary { min-height: var(--h-ctl-lg); } }
+@media (prefers-reduced-motion: reduce) { .disclosure > summary::before { transition: none; } }
 
 /* segmented control: equal segments in a pill, a raised thumb marks the selection, the label weight never changes */
 .seg { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 2px; background: var(--fill); border-radius: var(--r-pill); flex: none; }

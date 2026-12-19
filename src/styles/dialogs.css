@@ -2,7 +2,7 @@
 /* a toast: the opposite tone of the page, so that it reads as passing over it (near-black in light; in dark a lifted surface
    with the ring of --shadow-pop, which keeps the black page calm) */
 .toast { background: var(--inverse); color: var(--inverse-ink); padding: var(--sp-3) var(--sp-4); border-radius: var(--r-lg); font-size: var(--fs-md); box-shadow: var(--shadow-pop); }
-.toast.err { background: var(--crit); color: var(--crit-ink, var(--bg)); }
+.toast.err { background: var(--crit); color: var(--crit-ink); }
 /* a dialog: lifted on --surface over the scrim */
 .modal { position: fixed; inset: 0; z-index: 110; background: var(--scrim); display: none; align-items: center; justify-content: center; padding: var(--sp-4); }
 .modal.open { display: flex; }

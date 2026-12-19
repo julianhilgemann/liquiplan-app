@@ -21,10 +21,35 @@
     if (!charts[id]) charts[id] = window.echarts.init($(id), null, { renderer: 'canvas' });
     return charts[id];
   }
-  function axisStyle() {
-    return { axisLine: { lineStyle: { color: A.css('--axis') } }, axisTick: { show: false }, axisLabel: { color: A.css('--muted'), fontFamily: A.css('--font'), fontSize: 11 }, splitLine: { lineStyle: { color: A.css('--grid'), type: 'solid' } } };
+  function px(token) { return parseFloat(A.css(token)) || 0; } // a size token ("11.5px") as a number for ECharts
+  /* The colour a chart stands on: the background of the nearest ancestor that has one (a white tile in light, the page in
+     dark). Stacked areas are separated by a line of it, and markers wear a ring of it, so they read as gaps, not strokes. */
+  function ground(id) {
+    for (var n = id ? $(id) : null; n && n.nodeType === 1; n = n.parentNode) {
+      var c = getComputedStyle(n).backgroundColor;
+      if (c && c !== 'transparent' && !/^rgba\(.*,\s*0\)$/.test(c)) return c;
+    }
+    return A.css('--bg');
   }
-  function tipStyle() { return { transitionDuration: 0, padding: [8, 12], backgroundColor: A.css('--surface'), borderColor: A.css('--line'), textStyle: { color: A.css('--ink'), fontFamily: A.css('--font'), fontSize: 12 }, extraCssText: 'border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.16);max-width:300px;white-space:normal;' }; }
+  // axes: no ticks, a hairline grid, labels in the tertiary text colour at the label size
+  function axisStyle() {
+    return { axisLine: { lineStyle: { color: A.css('--axis'), width: 1 } }, axisTick: { show: false }, axisLabel: { color: A.css('--muted'), fontFamily: A.css('--font'), fontSize: px('--fs-xs') }, splitLine: { lineStyle: { color: A.css('--grid'), width: 1, type: 'solid' } } };
+  }
+  // the tooltip: a popover (surface, popover radius and shadow), text at the small size
+  function tipStyle() {
+    return { transitionDuration: 0, padding: [px('--sp-2'), px('--sp-3')], backgroundColor: A.css('--surface'), borderWidth: 0, textStyle: { color: A.css('--ink'), fontFamily: A.css('--font'), fontSize: px('--fs-sm') },
+      extraCssText: 'border-radius:' + A.css('--r') + ';box-shadow:' + A.css('--shadow-pop') + ';max-width:300px;white-space:normal;' };
+  }
+  // the zoom slider under a time chart: a quiet track with the series' outline, the window in the neutral fill, round handles
+  function zoomSlider(endValue) {
+    var line2 = A.css('--line-2');
+    return { type: 'slider', startValue: 0, endValue: endValue, height: 20, bottom: 8, brushSelect: false, borderColor: A.css('--line'), borderRadius: px('--r-sm'), backgroundColor: 'transparent',
+      fillerColor: A.css('--fill'), textStyle: { color: A.css('--muted'), fontFamily: A.css('--font'), fontSize: px('--fs-xs') },
+      handleStyle: { color: A.css('--surface'), borderColor: A.css('--field-line'), borderWidth: 1 }, moveHandleStyle: { color: line2, opacity: 1 },
+      emphasis: { handleStyle: { borderColor: A.css('--ink-2') }, moveHandleStyle: { color: A.css('--muted') } },
+      dataBackground: { lineStyle: { color: line2, width: 1 }, areaStyle: { color: A.css('--line'), opacity: 1 } },
+      selectedDataBackground: { lineStyle: { color: A.css('--muted'), width: 1 }, areaStyle: { color: A.css('--fill-2'), opacity: 1 } } };
+  }
   function compact(v) { return Math.abs(v) >= 10000 ? A.n0(v / 1000) + ' Tsd.' : A.n0(v); }
   function sw(color) { return '<span style="display:inline-block;width:12px;height:0;border-top:2px solid ' + color + ';border-radius:1px;margin-right:7px;vertical-align:middle"></span>'; } // tooltip key: a short stroke, not a box
 
@@ -67,7 +92,7 @@
   }
 
   V.charts = charts; V.hasData = hasData; V.mLabel = mLabel; V.bucketOf = bucketOf; V.SERIES = SERIES; V.chart = chart; V.axisStyle = axisStyle;
-  V.tipStyle = tipStyle; V.compact = compact; V.sw = sw; V.solverNote = solverNote; V.gridNote = gridNote; V.toggleLegend = toggleLegend;
+  V.tipStyle = tipStyle; V.zoomSlider = zoomSlider; V.ground = ground; V.px = px; V.compact = compact; V.sw = sw; V.solverNote = solverNote; V.gridNote = gridNote; V.toggleLegend = toggleLegend;
   V.depName = depName; V.trancheBank = trancheBank;
   /* The plan on screen in legends, cards and columns: the optimiser's words for its own plans, the method's for a plan
      from FIFORev ("Optimiert" → "FIFORev", "T* optimiert" → "T* FIFORev", the scenario card's hint). */

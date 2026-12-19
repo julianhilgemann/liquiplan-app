@@ -25,13 +25,15 @@
   --line:          var(--if-light, #e5e5ea) var(--if-dark, #262629);
   --line-2:        var(--if-light, #d1d1d6) var(--if-dark, #3a3a3c);
   --card-line:     transparent;
-  --field-line:    var(--if-light, #8e8e93) var(--if-dark, #75757b);
+  --field-line:    var(--if-light, #86868b) var(--if-dark, #75757b);
   --fill:          var(--if-light, rgba(118, 118, 128, 0.12)) var(--if-dark, rgba(118, 118, 128, 0.24));
   --fill-2:        var(--if-light, rgba(118, 118, 128, 0.2)) var(--if-dark, rgba(118, 118, 128, 0.34));
   --fill-3:        var(--if-light, rgba(118, 118, 128, 0.28)) var(--if-dark, rgba(118, 118, 128, 0.44));
   --thumb:         var(--if-light, #ffffff) var(--if-dark, #636366);
   --bar:           var(--if-light, rgba(255, 255, 255, 0.8)) var(--if-dark, rgba(28, 28, 30, 0.78));
   --scrim:         var(--if-light, rgba(0, 0, 0, 0.32)) var(--if-dark, rgba(0, 0, 0, 0.55));
+  /* a disabled control is drawn at this opacity: its label keeps 3:1, legible and visibly off */
+  --o-disabled:    0.55;
 
   /* the strongest neutral control, links and focus */
   --accent:        var(--if-light, #1d1d1f) var(--if-dark, #f5f5f7);
@@ -54,7 +56,7 @@
      brand colour as text on a surface */
   --brand:         var(--if-light, #2f5bea) var(--if-dark, #00d47e);
   --brand-ink:     var(--if-light, #ffffff) var(--if-dark, #00210f);
-  --brand-muted:   var(--if-light, rgba(255, 255, 255, 0.8)) var(--if-dark, rgba(0, 33, 15, 0.72));
+  --brand-muted:   var(--if-light, rgba(255, 255, 255, 0.88)) var(--if-dark, rgba(0, 33, 15, 0.78));
   --brand-text:    var(--if-light, #2450d8) var(--if-dark, #00d47e);
   --brand-soft:    var(--if-light, rgba(47, 91, 234, 0.1)) var(--if-dark, rgba(0, 212, 126, 0.14));
   --cta:           var(--if-light, #2f5bea) var(--if-dark, #00d47e);
@@ -76,37 +78,51 @@
   --card-bg:       var(--if-light, var(--surface)) var(--if-dark, transparent);
   --card-sep:      var(--if-light, transparent) var(--if-dark, var(--line));
 
-  /* chart series: current account, call money, new deposits by term (four steps), existing holdings */
-  --c-giro:        var(--if-light, #eda100) var(--if-dark, #c98500);
-  --c-tg:          var(--if-light, #1baf7a) var(--if-dark, #199e70);
-  --c-f1:          var(--if-light, #86b6ef) var(--if-dark, #86b6ef);
-  --c-f2:          var(--if-light, #3987e5) var(--if-dark, #3987e5);
-  --c-f3:          var(--if-light, #1c5cab) var(--if-dark, #256abf);
-  --c-f4:          var(--if-light, #0d366b) var(--if-dark, #184f95);
-  --c-ex:          var(--if-light, #6250d6) var(--if-dark, #9085e9);
-  /* chart marks: strategy lines, the shortfall, the waterfall's rise, fall and total, grid and axis */
-  --c-opt:         var(--if-light, #2a78d6) var(--if-dark, #3987e5);
-  --c-naive:       var(--if-light, #eb6834) var(--if-dark, #d95926);
-  --c-crit:        #d03b3b;
-  --c-up:          var(--if-light, #2a78d6) var(--if-dark, #3987e5);
-  --c-down:        var(--if-light, #d03b3b) var(--if-dark, #e5534b);
-  --c-tot:         var(--if-light, #6e6e73) var(--if-dark, #98989f);
-  --grid:          var(--if-light, #ececf0) var(--if-dark, #2c2c2e);
+  /* chart series, one family: liquid money a jade pair (current account deep, call money lighter), new deposits a cobalt
+     ramp on the brand's blue from light (short term) to dark (long term), existing holdings warm stone. Every pair that
+     can touch in the stack differs in lightness as well as hue (design/DESIGN.md, Charts). Same hues in both themes. */
+  --c-giro:        var(--if-light, #04654c) var(--if-dark, #057558);
+  --c-tg:          var(--if-light, #26a078) var(--if-dark, #34a981);
+  --c-f1:          var(--if-light, #d7e5ff) var(--if-dark, #cddfff);
+  --c-f2:          var(--if-light, #83aaf7) var(--if-dark, #7fa4ed);
+  --c-f3:          var(--if-light, #3e67cd) var(--if-dark, #476ece);
+  --c-f4:          var(--if-light, #152c84) var(--if-dark, #223e97);
+  --c-ex:          #dab78c;
+  /* a label inside a series' fill (the ladder's bars): white on the deep fills, near-black on the light ones */
+  --c-giro-ink:    #ffffff;
+  --c-tg-ink:      #0b1a2e;
+  --c-f1-ink:      #0b1a2e;
+  --c-f2-ink:      #0b1a2e;
+  --c-f3-ink:      #ffffff;
+  --c-f4-ink:      #ffffff;
+  --c-ex-ink:      #0b1a2e;
+  /* chart marks: the strategy lines (the optimised ladder in the deposits' blue, all in call money in call money's jade,
+     the naive plan copper), the shortfall and its band, the waterfall's money in, money out and balance */
+  --c-opt:         var(--if-light, var(--c-f3)) var(--if-dark, #608fed);
+  --c-naive:       var(--if-light, #cb6620) var(--if-dark, #fcba89);
+  --c-crit:        var(--if-light, #d33b36) var(--if-dark, #e9504d);
+  --c-crit-band:   var(--if-light, rgba(211, 59, 54, 0.12)) var(--if-dark, rgba(233, 80, 77, 0.18));
+  --c-up:          var(--c-tg);
+  --c-down:        var(--if-light, #a05f38) var(--if-dark, #a3623b);
+  --c-tot:         var(--if-light, #3a3d44) var(--if-dark, #c7cbd3);
+  /* hairline grid and axis */
+  --grid:          var(--if-light, #ececf0) var(--if-dark, #232326);
   --axis:          var(--if-light, #d1d1d6) var(--if-dark, #3a3a3c);
 
-  /* chips: the kinds of action in a list, a tint and its text */
-  --chip-place:           var(--if-light, rgba(42, 120, 214, 0.13)) var(--if-dark, rgba(57, 135, 229, 0.24));
-  --chip-place-ink:       var(--if-light, #0b4f9e) var(--if-dark, #9cc6ff);
-  --chip-mat:             var(--if-light, rgba(27, 175, 122, 0.15)) var(--if-dark, rgba(25, 158, 112, 0.26));
-  --chip-mat-ink:         var(--if-light, #0a6646) var(--if-dark, #7fdcb5);
-  --chip-withdrawal:      var(--if-light, rgba(138, 93, 31, 0.13)) var(--if-dark, rgba(224, 186, 116, 0.15));
-  --chip-withdrawal-ink:  var(--if-light, #8a5d1f) var(--if-dark, #e0ba74);
-  --chip-transfer:        var(--if-light, rgba(104, 81, 155, 0.13)) var(--if-dark, rgba(201, 182, 244, 0.15));
-  --chip-transfer-ink:    var(--if-light, #68519b) var(--if-dark, #c9b6f4);
-  --chip-top-up:          var(--if-light, rgba(23, 108, 115, 0.13)) var(--if-dark, rgba(130, 216, 221, 0.15));
-  --chip-top-up-ink:      var(--if-light, #176c73) var(--if-dark, #82d8dd);
-  --chip-closure:         var(--if-light, rgba(139, 47, 47, 0.13)) var(--if-dark, rgba(239, 163, 163, 0.15));
-  --chip-closure-ink:     var(--if-light, #8b2f2f) var(--if-dark, #efa3a3);
+  /* chips: the kinds of action in a list, a tint and its text, in the hues of the chart (placement cobalt, maturity jade,
+     withdrawal stone) and three of their own */
+  --chip-place:           var(--if-light, rgba(80, 122, 223, 0.13)) var(--if-dark, rgba(97, 141, 243, 0.22));
+  --chip-place-ink:       var(--if-light, #2b4c9f) var(--if-dark, #adc7ff);
+  --chip-mat:             var(--if-light, rgba(21, 150, 111, 0.13)) var(--if-dark, rgba(52, 169, 129, 0.22));
+  --chip-mat-ink:         var(--if-light, #046247) var(--if-dark, #84dcb8);
+  --chip-withdrawal:      var(--if-light, rgba(166, 117, 55, 0.13)) var(--if-dark, rgba(185, 135, 73, 0.22));
+  --chip-withdrawal-ink:  var(--if-light, #72480b) var(--if-dark, #edbd86);
+  --chip-transfer:        var(--if-light, rgba(141, 108, 194, 0.13)) var(--if-dark, rgba(159, 126, 214, 0.22));
+  --chip-transfer-ink:    var(--if-light, #5d408a) var(--if-dark, #d1b9fe);
+  --chip-top-up:          var(--if-light, rgba(15, 145, 156, 0.13)) var(--if-dark, rgba(49, 164, 175, 0.22));
+  --chip-top-up-ink:      var(--if-light, #045e66) var(--if-dark, #7bd9e3);
+  --chip-closure:         var(--if-light, rgba(198, 90, 79, 0.13)) var(--if-dark, rgba(219, 109, 96, 0.22));
+  --chip-closure-ink:     var(--if-light, #8c2e26) var(--if-dark, #ffb0a5);
 
   /* depth: a popover, a raised thumb; tiles carry no shadow */
   --shadow-pop:    var(--if-light, 0 10px 32px rgba(0, 0, 0, 0.18), 0 1px 3px rgba(0, 0, 0, 0.08)) var(--if-dark, 0 10px 32px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--line-2));

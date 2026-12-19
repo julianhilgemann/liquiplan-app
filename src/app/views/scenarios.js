@@ -39,13 +39,14 @@
     });
     tb.appendChild(body);
     if (!ch) return;
-    var ax = axisStyle();
+    var ax = axisStyle(), fs = V.px('--fs-xs'), bar = 12;
     ch.setOption({
       animation: false, grid: { left: 6, right: 44, top: 8, bottom: 24, containLabel: true },
       yAxis: Object.assign({ type: 'category', data: names, inverse: true }, ax, { splitLine: { show: false }, axisLabel: Object.assign({}, ax.axisLabel, { width: 120, overflow: 'break', color: A.css('--ink-2') }) }),
-      xAxis: Object.assign({ type: 'value', name: t('monthsAxis'), nameLocation: 'middle', nameGap: 24, nameTextStyle: { color: A.css('--muted'), fontSize: 11 } }, ax, { axisLine: { show: false } }),
-      tooltip: Object.assign({ trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: function (ps) { return '<strong>' + esc(ps[0].name) + '</strong>' + ps.map(function (q) { return '<br>' + sw(q.color) + esc(q.seriesName) + ': ' + (q.value == null ? '…' : q.value + ' M'); }).join(''); } }, tipStyle()),
-      series: cols.map(function (c, i) { return { name: V.planLabel(c[0]), type: 'bar', data: d[i], barMaxWidth: 14, barGap: '25%', itemStyle: { color: A.css(c[1]), borderRadius: [0, 4, 4, 0] }, label: { show: true, position: 'right', color: A.css('--ink-2'), fontSize: 11, formatter: function (q) { return q.value == null ? '' : q.value + ' M'; } } }; })
+      xAxis: Object.assign({ type: 'value', name: t('monthsAxis'), nameLocation: 'middle', nameGap: 24, nameTextStyle: { color: A.css('--muted'), fontFamily: A.css('--font'), fontSize: fs } }, ax, { axisLine: { show: false } }),
+      tooltip: Object.assign({ trigger: 'axis', axisPointer: { type: 'shadow', shadowStyle: { color: A.css('--fill') } }, formatter: function (ps) { return '<strong>' + esc(ps[0].name) + '</strong>' + ps.map(function (q) { return '<br>' + sw(q.color) + esc(q.seriesName) + ': ' + (q.value == null ? '…' : q.value + ' M'); }).join(''); } }, tipStyle()),
+      // bars grow from the axis: square there, round at the end the value is read from
+      series: cols.map(function (c, i) { return { name: V.planLabel(c[0]), type: 'bar', data: d[i], barMaxWidth: bar, barGap: '30%', itemStyle: { color: A.css(c[1]), borderRadius: [0, bar / 2, bar / 2, 0] }, label: { show: true, position: 'right', color: A.css('--ink-2'), fontFamily: A.css('--font'), fontSize: fs, formatter: function (q) { return q.value == null ? '' : q.value + ' M'; } } }; })
     }, true);
   }
 

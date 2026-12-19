@@ -41,7 +41,7 @@
       x.push(A.monthLabel(P.months[i])); floor.push(P.floor[i]);
       STRATS.forEach(function (s) { var sm = sims[s[0]]; data[s[0]].push(Math.round(tot ? sm.s[i] + sm.locked[i]+(sm.transit?sm.transit[i]:0) : sm.s[i])); });
     }
-    var surface = A.css('--surface'), ax = axisStyle(), last = 0;
+    var ring = V.ground('chartStrat'), ax = axisStyle(), last = 0;
     STRATS.forEach(function (s) { last = Math.max(last, sims[s[0]].Tstar); });
     var zoomEnd = last >= 0 && last < H - 13 ? last + 13 : H, top = 0, low = 0;
     STRATS.forEach(function (s) { data[s[0]].forEach(function (y) { if (y > top) top = y; if (y < low) low = y; }); });
@@ -49,21 +49,21 @@
     var series = STRATS.map(function (s, si) {
       var c = A.css(s[2]), fs = sims[s[0]].firstShort;
       return { name: V.planLabel(s[1]), type: 'line', symbol: 'none', data: data[s[0]], z: 4 - si, lineStyle: { width: 2, color: c, cap: 'round', join: 'round' }, itemStyle: { color: c }, emphasis: { disabled: true },
-        markPoint: fs >= 0 ? { silent: true, symbol: 'circle', symbolSize: 10, itemStyle: { color: c, borderColor: surface, borderWidth: 2 }, label: { show: false }, data: [{ coord: [fs + 1, data[s[0]][fs + 1]] }] } : undefined };
+        markPoint: fs >= 0 ? { silent: true, symbol: 'circle', symbolSize: 10, itemStyle: { color: c, borderColor: ring, borderWidth: 2 }, label: { show: false }, data: [{ coord: [fs + 1, data[s[0]][fs + 1]] }] } : undefined };
     });
-    if (!tot) series.push({ name: t('seriesFloor'), type: 'line', symbol: 'none', data: floor, step: 'end', lineStyle: { width: 2, type: 'dashed', color: A.css('--ink') }, itemStyle: { color: A.css('--ink') }, z: 5 });
+    if (!tot) series.push({ name: t('seriesFloor'), type: 'line', symbol: 'none', data: floor, step: 'end', lineStyle: { width: 1.5, type: [5, 4], color: A.css('--ink') }, itemStyle: { color: A.css('--ink') }, z: 5 });
     ch.setOption({
       animation: false, legend: legendOpt(), grid: { left: 6, right: 28, top: 14, bottom: 52, containLabel: true },
       xAxis: Object.assign({ type: 'category', boundaryGap: false, data: x }, ax, { splitLine: { show: false } }),
-      yAxis: Object.assign({ type: 'value', min: yMin, name: t(tot ? 'str_axis_tot' : 'str_axis_liq'), nameLocation: 'end', nameTextStyle: { color: A.css('--muted'), fontSize: 11, align: 'left' } }, ax, { axisLine: { show: false }, axisLabel: Object.assign({}, ax.axisLabel, { formatter: compact }) }),
-      tooltip: Object.assign({ trigger: 'axis', axisPointer: { type: 'line', lineStyle: { color: A.css('--muted') } }, formatter: function (ps) {
+      yAxis: Object.assign({ type: 'value', min: yMin, name: t(tot ? 'str_axis_tot' : 'str_axis_liq'), nameLocation: 'end', nameTextStyle: { color: A.css('--muted'), fontFamily: A.css('--font'), fontSize: V.px('--fs-xs'), align: 'left' } }, ax, { axisLine: { show: false }, axisLabel: Object.assign({}, ax.axisLabel, { formatter: compact }) }),
+      tooltip: Object.assign({ trigger: 'axis', axisPointer: { type: 'line', lineStyle: { color: A.css('--muted'), width: 1 } }, formatter: function (ps) {
         var idx = ps[0].dataIndex, tt = idx - 1, html = '<strong>' + esc(x[idx]) + '</strong>';
         STRATS.forEach(function (s) { if (stratOff[s[0]]) return; var sm = sims[s[0]], bad = tt >= 0 && !sm.ok[tt];
           html += '<br>' + sw(A.css(s[2])) + '<span style="color:' + A.css('--ink-2') + '">' + esc(V.planLabel(s[1])) + (bad ? ' · ' + esc(t('shortfall')) : '') + '</span><strong style="float:right;margin-left:16px">' + A.eur(data[s[0]][idx]) + '</strong>'; });
         if (!tot && tt >= 0 && !stratOff.floor) html += '<br><span style="color:' + A.css('--ink-2') + '">' + esc(t('seriesFloor')) + ': ' + A.eur(P.floor[tt]) + '</span>';
         return html;
       } }, tipStyle()),
-      dataZoom: [{ type: 'inside', startValue: 0, endValue: zoomEnd }, { type: 'slider', startValue: 0, endValue: zoomEnd, height: 20, bottom: 8, borderColor: A.css('--line-2'), textStyle: { color: A.css('--muted') }, brushSelect: false, fillerColor: 'rgba(120,120,128,0.16)', dataBackground: { lineStyle: { color: A.css('--line-2') }, areaStyle: { color: A.css('--line') } } }],
+      dataZoom: [{ type: 'inside', startValue: 0, endValue: zoomEnd }, V.zoomSlider(zoomEnd)],
       series: series
     }, true);
   }

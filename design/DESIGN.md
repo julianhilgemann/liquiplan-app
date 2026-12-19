@@ -38,6 +38,7 @@ Names are an interface: stylesheets, charts and the gallery read them. Changing 
 | --- | --- | --- |
 | Ground | `--bg`, `--surface`, `--surface-2` | page, a tile or card on it, something lifted on a tile |
 | Text | `--ink`, `--ink-2`, `--muted` | primary, secondary, tertiary; all three pass 4.5:1 on `--bg` and `--surface` |
+| Toolbar | `--bar` | the translucent ground of the pinned toolbar: white in light, black in dark |
 | Lines | `--line`, `--line-2`, `--card-line`, `--field-line` | hairline, stronger hairline, a tile's outline (transparent where the ground separates), a field's outline |
 | Fills | `--fill`, `--fill-2`, `--fill-3`, `--thumb` | resting, hover and pressed ground of a neutral control; the raised thumb of a switch or segment |
 | Brand | `--brand`, `--brand-ink`, `--brand-muted`, `--brand-text`, `--brand-soft` | the brand colour as a ground, text on it, secondary text on it, the brand as text on a surface, a tint |
@@ -46,9 +47,9 @@ Names are an interface: stylesheets, charts and the gallery read them. Changing 
 | Headline tile | `--hero-bg`, `--hero-ink`, `--hero-muted`, `--hero-line` | "Liquidität gesichert bis": a brand tile in light, plain text on black in dark; `-line` is a quiet mark on it |
 | Opposite tile | `--inverse`, `--inverse-ink`, `--inverse-muted`, `--inverse-line` | one tile per screen in the opposite tone ("Als Nächstes") |
 | Card | `--card-bg`, `--card-sep` | the ground of a result section and the hairline above it: a white tile in light, no ground and a hairline in dark |
-| State | `--good`, `--warn`, `--crit` with `-bg`; `--override`; `--link`, `--focus`, `--ring` | status text and its ground; an overridden input; link, focus outline, focus halo |
+| State | `--good`, `--warn`, `--crit` with `-bg`; `--crit-ink`; `--attention`; `--override`; `--link`, `--focus`, `--ring` | status text and its ground; text on the critical colour; a calculation is due (the dot on *Optimieren*); an overridden input; link, focus outline, focus halo |
 | Chart series | `--c-giro`, `--c-tg`, `--c-f1` … `--c-f4`, `--c-ex`, each with `-ink` | current account, call money, new deposits by term (four steps), existing holdings; `-ink` is the text colour on that fill |
-| Chart marks | `--c-opt`, `--c-naive`, `--c-crit`, `--c-crit-band`, `--c-up`, `--c-down`, `--c-tot`, `--grid`, `--axis` | strategy lines, the shortfall and its band, waterfall rise, fall and total, grid and axis |
+| Chart marks | `--c-opt`, `--c-tg`, `--c-naive`; `--c-crit`, `--c-crit-band`; `--c-up`, `--c-down`, `--c-tot`; `--grid`, `--axis` | the three plans (optimised, everything in call money, naive), one colour each in every view; the shortfall and its band; waterfall rise, fall and total in neutral greys; grid and axis |
 | Chips | `--chip-<kind>`, `--chip-<kind>-ink` | the kinds of action in a list |
 | Shape | `--r-sm`, `--r`, `--r-lg`, `--r-xl`, `--r-pill` | field, popover and small card, card, tile, control |
 | Space | `--sp-1` … `--sp-10` | the 4 px grid; gaps and paddings take a step |
@@ -61,6 +62,7 @@ Names are an interface: stylesheets, charts and the gallery read them. Changing 
 - **Dark** is the black of A. Content stands on `--bg`; `--surface` appears only where something has to lift (a popover, the opposite tile, a field). Separation comes from space and hairlines. The brand and the main action are green.
 - **Light** is the tile board of B. `--bg` is a light neutral, tiles are white without an outline, the headline tile is brand blue with white text, the opposite tile is near-black. The brand and the main action are blue.
 - Both themes share every shape, size and position: switching the theme changes colour and nothing else.
+- Before a result every overview tile is quiet (`.kpi.quiet`: card ground, no brand or opposite tone, no dots). The brand headline tile and the opposite tile appear with a result.
 - Increase Contrast (`prefers-contrast: more`) strengthens lines and secondary text through tokens, in both themes.
 
 ## Typography
@@ -71,7 +73,9 @@ The system font stack (`--font`), as the live app has it. Figures are proportion
 
 - Controls are pills (`--r-pill`): buttons, the segmented control, tabs, chips, the theme switch. Icon buttons are circles.
 - Tiles take `--r-xl`, cards inside a view `--r-lg`, popovers and dialogs `--r-lg`, fields `--r-sm`.
-- One main action per screen carries `--cta`. Every other button is neutral (`--fill` or `--accent`).
+- One main action per screen carries `--cta`. Every other button is neutral (`--fill` or `--accent`), and so are the progress bar and the spinner.
+- A button on the opposite tile is `.btn.on-inverse`. A field that stands alone (the handbook search) is a pill. `details > summary` is `.disclosure`, with a chevron that turns.
+- `--h-ctl` is 32 px, the density of the live app; `.btn.lg` is the 44 px pill of mockup B for places with room. A card sets `--ground`, which sticky cells and labels inside it read to stay opaque.
 - Touch targets are at least 44 px on coarse pointers (`--h-ctl-lg`).
 
 ## Charts
@@ -94,6 +98,7 @@ The inventory is the gallery. A new component brings: its class in the styleshee
 | 2026-12-19 | Tiles and cards lose their outline in both themes (`--card-line` is transparent); the ground separates them. |
 | 2026-12-19 | Each colour token is written once with both themes side by side; the theme blocks set two switches. |
 | 2026-12-19 | Chart palette: jade for liquid money, a cobalt ramp for new deposits, stone for existing holdings; validated for lightness steps and colour-vision deficiencies (worst touching pair ΔE 16 in light, 15.5 in dark). Known limits: the palest deposit step is 1.27:1 against white and the darkest 2.2:1 against black, so both rely on their neighbours and the legend. |
+| 2026-12-19 | After the independent look: quiet tiles before a result; one colour per plan in every view; neutral waterfall flows; neutral progress bar; `.disclosure`, `.btn.on-inverse`, `.btn.lg` as shared components. |
 | 2026-12-19 | The timeline draws its three bands as one SVG on one scale; its readout is the legend; its layout follows the width of its section, not of the window. |
 
 ## Open

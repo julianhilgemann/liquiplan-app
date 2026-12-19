@@ -161,7 +161,7 @@
    if(fifo){
      host.append(el('p',{class:'small muted',text:t('fre_ownNote')}));
      host.append(el('h3',{class:'fre-h',text:t('fre_notesTitle')}),el('ul',{class:'fre-notes'},fifoSentences(fifo.view).map(s=>el('li',{text:s}))));
-     const d=el('details',{class:'fre-compat'},el('summary',{text:t('fre_compat')}));
+     const d=el('details',{class:'fre-compat disclosure'},el('summary',{text:t('fre_compat')}));
      d.append(el('ul',{},fifo.view.compatibility.issues.map(i=>el('li',{},el('strong',{text:t('fre_sev_'+i.severity)+': '}),document.createTextNode(issueText(i))))));
      host.append(d);
    }

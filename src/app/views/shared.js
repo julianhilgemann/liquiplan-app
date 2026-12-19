@@ -18,7 +18,14 @@
   var SERIES = [['giro', 'seriesGiro', '--c-giro'], ['tg', 'seriesTG', '--c-tg'], ['f1', 'seriesF1', '--c-f1'], ['f2', 'seriesF2', '--c-f2'], ['f3', 'seriesF3', '--c-f3'], ['f4', 'seriesF4', '--c-f4'], ['ex', 'seriesEx', '--c-ex']];
   function chart(id) {
     if (!window.echarts) { var n = $(id); if (!n.firstChild) n.appendChild(el('div', { class: 'empty', text: t('chartsOff') })); return null; }
-    if (!charts[id]) charts[id] = window.echarts.init($(id), null, { renderer: 'canvas' });
+    if (!charts[id]) {
+      /* data-drawn on the chart's node: set when ECharts has finished drawing, removed while new options are applied,
+         so a script (scripts/shots.mjs, a check) can wait for [data-drawn] instead of reading ECharts' internals */
+      var node = $(id), inst = window.echarts.init(node, null, { renderer: 'canvas' }), set = inst.setOption;
+      inst.setOption = function () { node.removeAttribute('data-drawn'); return set.apply(inst, arguments); };
+      inst.on('finished', function () { node.setAttribute('data-drawn', ''); });
+      charts[id] = inst;
+    }
     return charts[id];
   }
   function px(token) { return parseFloat(A.css(token)) || 0; } // a size token ("11.5px") as a number for ECharts

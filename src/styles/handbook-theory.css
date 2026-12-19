@@ -5,7 +5,7 @@
 .th-eq > mjx-container[jax="SVG"][display="true"] { margin: 0 !important; }
 .th-eq[tabindex]:focus-visible { outline-offset: 0; border-radius: var(--r-sm); }
 /* a formula cut off at the right fades out there until it is scrolled to its end */
-.th-eq.th-over:not(.th-end) { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }
+.th-eq.th-over:not(.th-end) { -webkit-mask-image: linear-gradient(to right, var(--ink) calc(100% - 32px), transparent); mask-image: linear-gradient(to right, var(--ink) calc(100% - 32px), transparent); } /* a mask reads only the alpha */
 .th-m { white-space: nowrap; }
 .th-m mjx-container[jax="SVG"] { overflow: visible; }
 mjx-container[jax="SVG"] { color: inherit; }
@@ -13,14 +13,15 @@ mjx-container[jax="SVG"] { color: inherit; }
 .prose .th-cons .th-eq { margin: 6px 0 4px; }
 /* while MathJax loads the TeX is shown faint; if it cannot load, the TeX stays, set as code */
 .th-wait .th-eq, .th-wait .th-m { opacity: 0.35; }
-.th-raw .th-eq { font: 12.5px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; background: var(--surface-2); border-radius: var(--r); padding: 8px 12px; }
+.th-raw .th-eq { font: var(--fs-sm)/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; background: var(--surface-2); border-radius: var(--r); padding: 8px 12px; }
 .th-raw .th-m { font-family: var(--mono); font-size: 0.9em; white-space: normal; overflow-wrap: anywhere; }
 .th-mjnote { margin: 0 0 14px; }
 
 /* the chart: plot, steps and words on the left, conditions and controls on the right (stacked when narrow) */
-.th-fig { container-type: inline-size; margin: 14px 0 16px; padding: 14px; font-size: 13.5px; line-height: 1.45; }
+/* a card inside the chapter's card: outlined by a hairline in both themes, no ground of its own */
+.card.th-fig { --pad-x: var(--sp-4); container-type: inline-size; margin: var(--sp-4) 0; padding: var(--sp-4); border-color: var(--line); border-radius: var(--r-lg); background: none; font-size: var(--fs-md); line-height: 1.45; }
 .th-fig-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin-bottom: 10px; }
-.th-fig-h strong { font-size: 14px; }
+.th-fig-h strong { font-size: var(--fs-md); }
 .th-fig-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px 18px; }
 @container (min-width: 520px) { .th-fig-grid { grid-template-columns: minmax(0, 1fr) 210px; } }
 .th-main, .th-side { min-width: 0; }
@@ -55,7 +56,7 @@ mjx-container[jax="SVG"] { color: inherit; }
 .th-grip { stroke: var(--ink-2); stroke-width: 1; }
 .th-knob, .th-grip { pointer-events: none; } /* the 44 px circle under them takes the pointer */
 .th-hd.drag .th-knob, .th-hd:hover .th-knob { stroke: var(--ink); fill: var(--fill-2); }
-.th-ctl { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.th-ctl { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--sp-3); }
 .th-status { margin-top: 10px; }
 .th-status p { margin: 0 0 4px; }
 .th-status .pill { margin-left: 4px; vertical-align: 1px; }
@@ -66,9 +67,9 @@ mjx-container[jax="SVG"] { color: inherit; }
 .th-num { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1.25px solid var(--line-2); font-size: 11px; font-weight: 600; }
 .th-leg li.on .th-num { background: var(--ink); border-color: var(--ink); color: var(--surface); }
 .th-sl { margin-bottom: 8px; }
-.th-sl-h { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
+.th-sl-h { display: flex; justify-content: space-between; gap: var(--sp-2); font-size: var(--fs-sm); }
 .th-sl-h output { font-variant-numeric: tabular-nums; color: var(--ink-2); white-space: nowrap; }
 .th-sl input[type="range"] { margin: 4px 0 0; min-height: 28px; }
-.th-gridchk { margin: 10px 0 6px; font-size: 13px; }
+.th-gridchk { margin: var(--sp-3) 0 6px; font-size: var(--fs-sm); }
 .th-hint { margin: 6px 0 0; }
 @media (pointer: coarse) { .th-sl input[type="range"] { min-height: 44px; } .th-gridchk { min-height: 44px; } .th-gridchk input { width: 20px; height: 20px; } }

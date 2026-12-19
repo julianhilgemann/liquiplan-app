@@ -11,9 +11,9 @@ node build.mjs           # src/ → dist/index.html; open that file from file://
 node build.mjs --watch   # rebuild on every change in src/
 node scripts/changelog.mjs   # the app's changelog → CHANGELOG.md and the README's "What's new"
 node scripts/check.mjs   # build, then drive the app in a headless browser (see "Checking a change")
-node scripts/shots.mjs   # screenshots: three widths, both themes; --views=all --langs=de,en for everything; dist/shots/index.html shows the run
+node scripts/shots.mjs   # screenshots of the demo's overview: three widths, both themes; --views=all --langs=de,en for every view (about five minutes); dist/shots/index.html shows the run; exit 1 on sideways overflow or a page error
 node scripts/gallery.mjs # dist/gallery.html: every token and component as the code has them
-node scripts/design-lint.mjs   # colour values outside src/styles/tokens.css, against design/lint-baseline.json
+node scripts/design-lint.mjs   # colour values outside src/styles/tokens.css, against design/lint-baseline.json; --update lowers the baseline after literals were removed
 ```
 
 ## What the code relies on
@@ -34,7 +34,7 @@ node scripts/design-lint.mjs   # colour values outside src/styles/tokens.css, ag
 `design/DESIGN.md` is the design system: the direction and the owner's criteria, the layers (tokens, components, views, charts), the role of every token group, and the decisions that are settled or open. Read it before changing anything a user sees and before briefing a worker who will.
 
 - **The loop** for a change to the look is the `ui-change` skill: token, component in the gallery, view, screenshots, check. A piece of interface work is finished when its screenshots have been looked at.
-- **The gallery** shows the system as the code has it. A component exists when it has a specimen in `design/gallery/`.
+- **The gallery** shows the system as the code has it. A component exists when it has a specimen in `design/gallery/`; hover, pressed and focus are shown there with the classes `.is-hover`, `.is-active` and `.is-focus`, and the page ends with the classes that have no specimen yet.
 - **A hook** (`.claude/settings.json` → `scripts/hooks/after-edit.mjs`) rebuilds `dist/index.html` after every edit under `src/` and runs the design lint on the edited file; its message says what to fix. The lint is a ratchet: a file may hold fewer literals than its baseline, never more.
 - **Skills for design work:** `ui-change` (this repository) for every change; `dataviz` before a chart colour or mark; `unslop` for polish.
 - **The mockups** the direction comes from are kept out of git in `design/reference/` of the main checkout; a worker in a worktree reads them by absolute path.

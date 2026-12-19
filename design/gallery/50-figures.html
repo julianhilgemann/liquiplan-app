@@ -1,0 +1,30 @@
+<!-- Shows src/styles/kpis.css and empty-state.css: the figure tiles (.kpis, .kpi with hero, wide, full, k-lock, bad) and their skeleton -->
+<h2>Figure tiles</h2>
+
+<h3>After Optimieren (markup as views/kpis.js writes it)</h3>
+<section class="kpis">
+  <div class="kpi hero"><div class="lab"><span class="term" tabindex="0">Liquidität gesichert bis</span></div><div class="val">April 2031</div><div class="sub">Erster Engpass: Mai 2031 · <span class="term" tabindex="0">Fehlbetrag im Folgemonat: mind. 1.422 €</span></div><button type="button" class="rp-link">Rechenweg ansehen</button></div>
+  <div class="kpi"><div class="lab">Reichweite</div><div class="val">52 Monate</div><div class="sub">≈ 4,3 Jahre</div></div>
+  <div class="kpi wide"><div class="lab"><span class="term" tabindex="0">Gewonnene Monate</span></div><div class="duo"><div><div class="val">+2 M</div><div class="sub">ggü. „Alles im Tagesgeld“</div></div><div><div class="val">+44 M</div><div class="sub">ggü. naivem Plan</div></div></div></div>
+  <div class="kpi"><div class="lab">Zinsen bis T*</div><div class="val">5.043 €</div><div class="sub">davon Festgeld 4.447 €<br>brutto; Steuer 0 €</div></div>
+  <div class="kpi k-lock"><div class="lab">Gebundenes Kapital</div><div class="val">75 %</div><div class="sub">Ø bis T*; Spitze 94 %</div></div>
+  <div class="kpi full"><div class="lab">Nächste Aktion</div><div class="val sm"><strong>Sofort (Mo 04.01.2027):</strong> 2.800 € Tagesgeld → Festgeld 6 M (Bank A · Flex, 2,75 %), fällig 05.07.2027</div></div>
+</section>
+
+<h3>No plan (hero bad)</h3>
+<section class="kpis">
+  <div class="kpi hero bad"><div class="lab">Liquidität gesichert bis</div><div class="val">Sofortiger Engpass</div></div>
+  <div class="kpi"><div class="lab">Reichweite</div><div class="val">0 Monate</div></div>
+</section>
+
+<h3>Skeleton (ready to calculate: .kpis.skeleton, .sk)</h3>
+<section class="kpis skeleton">
+  <div class="kpi hero"><div class="lab">Liquidität gesichert bis</div><div class="val"><span class="sk" style="width:9em"></span></div><div class="sub"><span class="sk" style="width:14em"></span></div></div>
+  <div class="kpi"><div class="lab">Reichweite</div><div class="val"><span class="sk" style="width:5em"></span></div><div class="sub"><span class="sk" style="width:4em"></span></div></div>
+  <div class="kpi"><div class="lab">Zinsen bis T*</div><div class="val"><span class="sk" style="width:5em"></span></div><div class="sub"><span class="sk" style="width:7em"></span></div></div>
+</section>
+
+<h3>Out of date (.main.stale): the results fade until the next Optimieren</h3>
+<main class="main stale">
+  <section class="kpis"><div class="kpi hero"><div class="lab">Liquidität gesichert bis</div><div class="val">April 2031</div></div><div class="kpi"><div class="lab">Reichweite</div><div class="val">52 Monate</div></div></section>
+</main>

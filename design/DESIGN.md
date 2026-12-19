@@ -84,6 +84,10 @@ The system font stack (`--font`), as the live app has it. Figures are proportion
 - The palette is one family: liquid money (current account, call money) in jade, new deposits as a cobalt ramp from light (short term) to dark (long term), existing holdings in stone, the shortfall in the critical colour and nowhere else. Flows (money back, money placed) are neutral. Neighbouring series differ in lightness as well as hue, so the stack reads in greyscale and for colour-vision deficiencies. Both themes use the same hues, adjusted in lightness for their ground.
 - Bars have round ends, grid lines are hairlines (`--grid`), axis labels are `--muted` at `--fs-xs`.
 - The timeline is the main chart: three bands on one month axis (balances, the ladder with one rung per deposit, money back and money placed), one cursor through all three, and a readout of the month under the cursor. It stands directly on the ground of its theme.
+  - The flows band uses a square-root scale and its label says so; the readout carries the exact amounts.
+  - A rung is at least 12 px long and starts at its true start.
+  - The cursor has two states: under the pointer (a line and a dot), and held by a click, a tap or a key (heads at both ends of the line and a pill in the readout; a second click, Escape or the pill releases it).
+  - Below a section width of 860 px the top of the readout (month, total, available against bound, covered or not) stays at the top of the window while a finger drags.
 
 ## Components
 

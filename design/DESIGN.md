@@ -45,6 +45,7 @@ Names are an interface: stylesheets, charts and the gallery read them. Changing 
 | Neutral action | `--accent`, `--accent-hover`, `--accent-ink` | the strongest neutral control (`.btn.primary`), a checked box |
 | Headline tile | `--hero-bg`, `--hero-ink`, `--hero-muted` | "Liquidität gesichert bis": a brand tile in light, plain text on black in dark |
 | Opposite tile | `--inverse`, `--inverse-ink`, `--inverse-muted`, `--inverse-line` | one tile per screen in the opposite tone ("Als Nächstes") |
+| Card | `--card-bg`, `--card-sep` | the ground of a result section and the hairline above it: a white tile in light, no ground and a hairline in dark |
 | State | `--good`, `--warn`, `--crit` with `-bg`; `--override`; `--link`, `--focus`, `--ring` | status text and its ground; an overridden input; link, focus outline, focus halo |
 | Chart series | `--c-giro`, `--c-tg`, `--c-f1` … `--c-f4`, `--c-ex` | current account, call money, new deposits by term (four steps), existing holdings |
 | Chart marks | `--c-opt`, `--c-naive`, `--c-crit`, `--c-up`, `--c-down`, `--c-tot`, `--grid`, `--axis` | strategy lines, the shortfall, waterfall rise, fall and total, grid and axis |

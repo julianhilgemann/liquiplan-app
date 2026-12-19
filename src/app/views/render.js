@@ -30,7 +30,7 @@
     $('btnInputs').setAttribute('aria-label', t('inputs')); $('btnInputs').title = t('inputs');
     A.fillSelects();
     var nav = $('nav'); nav.innerHTML = '';
-    ['chart', 'strat', 'ladder', 'waterfall', 'actions', 'scen', 'grid', 'method', 'test'].forEach(function (k) {
+    ['zeit', 'chart', 'strat', 'ladder', 'waterfall', 'actions', 'scen', 'grid', 'method', 'test'].forEach(function (k) {
       nav.appendChild(el('button', { type: 'button', text: t('nav_' + k), onclick: function () { $('sec-' + k).scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); } }));
     });
     $('methodBody').innerHTML = LP.i18n.method[A.lang].map(function (p) { return p.replace(/\{(\w+)\}/g, function (m, k) { return LP.i18n.gloss[k] ? A.term(k) : m; }); }).join('');
@@ -43,10 +43,10 @@
     if (ready) { var pid = A.state.presetId; $('readyText').textContent = (LP.presetIds.indexOf(pid) >= 0 ? t('e_readyEx', { p: t('p_' + pid) }) : t('e_readyOwn')) + ' ' + t('e_readyRun'); }
     $('btnOptimize').classList.toggle('due', !A.busy && !empty && (ready || !!A.stale)); // dot = a calculation is waiting: no result yet, or one older than the inputs
     renderKpis(); if (gate) { if (!A.busy) V.badgeDone(); return; } // the result views stay hidden until there is a result
-    renderMain(); renderStrat(); renderLadder(); renderWf(); renderActions(); renderScen(); renderGrid();
+    V.renderZeit(); renderMain(); renderStrat(); renderLadder(); renderWf(); renderActions(); renderScen(); renderGrid();
   }
   A.renderAll = renderAll;
-  A.resizeCharts = function () { Object.keys(charts).forEach(function (k) { charts[k].resize(); }); if (A.view) renderLadder(); };
+  A.resizeCharts = function () { Object.keys(charts).forEach(function (k) { charts[k].resize(); }); V.renderZeit(true); if (A.view) renderLadder(); };
 
   V.renderAll = renderAll;
 })();

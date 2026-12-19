@@ -98,4 +98,4 @@
   .menu-pop button { padding: 6px var(--sp-3); }
   .menu-pop .menu-heading { padding: 6px var(--sp-3) 2px; }
 }
-.menu-pop button[aria-disabled="true"] { opacity: 0.5; }
+.menu-pop button[aria-disabled="true"] { opacity: var(--o-disabled); }

@@ -114,7 +114,7 @@
       if (li === laneEnd.length) { lanes.push(el('div', { class: 'g-row' })); g.appendChild(lanes[li]); }
       laneEnd[li] = Math.max(tr.due, tr.start + Math.ceil((w + 4) / ppm));
       var label = (tr.exactDates?A.eur2(tr.amount):A.eur(tr.amount)) + ' · ' + A.pct(tr.rate * 100) + (w >= 200 && trancheBank(P, tr) ? ' · ' + trancheBank(P, tr) : ''), title = trancheTitle(P, tr);
-      var bar = el('button', { type: 'button', class: 'g-bar' + (b === 'f1' ? ' light' : '') + (tr.pinned ? ' pin' : '') + (lad.open === ri ? ' sel' : ''), style: 'left:' + x0 + 'px;width:' + w + 'px;background:' + A.css('--c-' + b), title: title, 'aria-label': title,
+      var bar = el('button', { type: 'button', class: 'g-bar' + (tr.pinned ? ' pin' : '') + (lad.open === ri ? ' sel' : ''), style: 'left:' + x0 + 'px;width:' + w + 'px;background:' + A.css('--c-' + b) + ';color:var(--c-' + b + '-ink)', title: title, 'aria-label': title,
         onclick: function () { lad.open = ri; Array.prototype.forEach.call(g.querySelectorAll('.g-bar.sel'), function (n) { n.classList.remove('sel'); }); bar.classList.add('sel'); var box = $('trancheDetail'); box.innerHTML = ''; box.appendChild(trancheDetail(tr)); } }, w >= 104 ? label : (w >= 52 ? A.n0(tr.amount / 1000) + 'k' : ''));
       lanes[li].appendChild(bar);
     });
@@ -150,7 +150,7 @@
       var b = tr.kind === 'existing' ? 'ex' : bucketOf(tr.term), before = tr.start < j0, after = tr.due > j0 + 12;
       var cap = el('div', { class: 'yv-cap' }, el('span', { class: 'yv-main', text: (tr.exactDates?A.eur2(tr.amount):A.eur(tr.amount)) + ' · ' + trancheName(P, tr) + ' · ' + A.pct(tr.rate * 100) }),
         el('span', { class: 'yv-side', text: (trancheBank(P, tr, false) ? trancheBank(P, tr, false) + ' · ' : '') + (tr.exactDates ? (tr.exactDates.value||t('start'))+' → '+tr.exactDates.due : mLabel(P, tr.start) + ' → ' + (tr.due < H ? mLabel(P, tr.due) : '> ' + mLabel(P, H - 1))) + (tr.pinned ? ' · ' + t('d_pinned') : '') }));
-      var bar = el('span', { class: 'yv-bar' + (before ? ' cut-l' : '') + (after ? ' cut-r' : '') + (tr.pinned ? ' pin' : ''), style: 'left:' + ((a0 - j0) / 12 * 100) + '%;width:' + ((a1 - a0) / 12 * 100) + '%;background:' + A.css('--c-' + b) });
+      var bar = el('span', { class: 'yv-bar' + (before ? ' cut-l' : '') + (after ? ' cut-r' : '') + (tr.pinned ? ' pin' : ''), style: 'left:' + ((a0 - j0) / 12 * 100) + '%;width:' + ((a1 - a0) / 12 * 100) + '%;background:' + A.css('--c-' + b) + ';color:var(--c-' + b + '-ink)' });
       var row = el('button', { type: 'button', class: 'yv-row' + (lad.open === ri ? ' sel' : ''), 'aria-expanded': lad.open === ri ? 'true' : 'false', 'aria-label': trancheTitle(P, tr),
         onclick: function () { lad.open = lad.open === ri ? null : ri; renderLadder(); } }, cap, el('span', { class: 'yv-track' }, bar, tsIn ? el('i', { class: 'yv-t', style: 'left:' + tsPos + '%' }) : null));
       rowsBox.appendChild(row);

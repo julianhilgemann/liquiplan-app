@@ -1,0 +1,67 @@
+<!-- Shows src/styles/controls.css: .btn and its kinds (also .btn.xl-dl from ladder.css, .btn.ghost.danger from wizard.css, .rp-link from replay.css) -->
+<h2>Buttons</h2>
+
+<h3>Default</h3>
+<div class="gx-row">
+  <div class="gx-item" data-label="default"><button class="btn" type="button">Assistent</button></div>
+  <div class="gx-item" data-label="hover"><button class="btn is-hover" type="button">Assistent</button></div>
+  <div class="gx-item" data-label="pressed"><button class="btn is-active" type="button">Assistent</button></div>
+  <div class="gx-item" data-label="focus"><button class="btn is-focus" type="button">Assistent</button></div>
+  <div class="gx-item" data-label="disabled"><button class="btn" type="button" disabled>Assistent</button></div>
+</div>
+
+<h3>primary</h3>
+<div class="gx-row">
+  <div class="gx-item" data-label="default"><button class="btn primary" type="button">Übernehmen</button></div>
+  <div class="gx-item" data-label="hover"><button class="btn primary is-hover" type="button">Übernehmen</button></div>
+  <div class="gx-item" data-label="pressed"><button class="btn primary is-active" type="button">Übernehmen</button></div>
+  <div class="gx-item" data-label="focus"><button class="btn primary is-focus" type="button">Übernehmen</button></div>
+  <div class="gx-item" data-label="disabled"><button class="btn primary" type="button" disabled>Übernehmen</button></div>
+</div>
+
+<h3>cta: the one main action (Optimieren)</h3>
+<div class="gx-row">
+  <div class="gx-item" data-label="default"><button class="btn cta" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.25 8a5.25 5.25 0 1 1-1.54-3.71" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M12.6 1.9v2.9H9.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Optimieren</span></button></div>
+  <div class="gx-item" data-label="hover"><button class="btn cta is-hover" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.25 8a5.25 5.25 0 1 1-1.54-3.71" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M12.6 1.9v2.9H9.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Optimieren</span></button></div>
+  <div class="gx-item" data-label="pressed"><button class="btn cta is-active" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.25 8a5.25 5.25 0 1 1-1.54-3.71" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M12.6 1.9v2.9H9.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Optimieren</span></button></div>
+  <div class="gx-item" data-label="focus"><button class="btn cta is-focus" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.25 8a5.25 5.25 0 1 1-1.54-3.71" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M12.6 1.9v2.9H9.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Optimieren</span></button></div>
+  <div class="gx-item" data-label="due (a calculation is waiting)"><button class="btn cta due" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.25 8a5.25 5.25 0 1 1-1.54-3.71" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M12.6 1.9v2.9H9.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Optimieren</span></button></div>
+  <div class="gx-item" data-label="disabled (blank start)"><button class="btn cta" type="button" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.25 8a5.25 5.25 0 1 1-1.54-3.71" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M12.6 1.9v2.9H9.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Optimieren</span></button></div>
+  <div class="gx-item" data-label="cta sm (stale note)"><button class="btn sm cta" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.25 8a5.25 5.25 0 1 1-1.54-3.71" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M12.6 1.9v2.9H9.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Optimieren</span></button></div>
+</div>
+
+<h3>ghost, danger</h3>
+<div class="gx-row">
+  <div class="gx-item" data-label="ghost"><button class="btn ghost" type="button">Schließen</button></div>
+  <div class="gx-item" data-label="ghost hover"><button class="btn ghost is-hover" type="button">Schließen</button></div>
+  <div class="gx-item" data-label="ghost focus"><button class="btn ghost is-focus" type="button">Schließen</button></div>
+  <div class="gx-item" data-label="ghost disabled"><button class="btn ghost" type="button" disabled>Schließen</button></div>
+  <div class="gx-item" data-label="sm ghost danger"><button class="btn sm ghost danger" type="button">Neu beginnen</button></div>
+  <div class="gx-item" data-label="danger armed"><button class="btn sm ghost danger armed" type="button">Neu beginnen?</button></div>
+</div>
+
+<h3>icon, sm</h3>
+<div class="gx-row">
+  <div class="gx-item" data-label="icon"><button class="btn icon" type="button" aria-label="Eingaben"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
+  <div class="gx-item" data-label="icon hover"><button class="btn icon is-hover" type="button" aria-label="Eingaben"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
+  <div class="gx-item" data-label="sm"><button class="btn sm" type="button">Alle Überschreibungen zurücksetzen</button></div>
+  <div class="gx-item" data-label="sm hover"><button class="btn sm is-hover" type="button">Duplizieren</button></div>
+  <div class="gx-item" data-label="sm (pager arrows)"><div class="ctl nowrap"><button class="btn sm" type="button" aria-label="zurück">‹</button><select aria-label="Periode"><option>2027</option></select><button class="btn sm" type="button" aria-label="weiter">›</button></div></div>
+</div>
+
+<h3>Download beside a switch (xl-dl), link-style button (rp-link)</h3>
+<div class="gx-row">
+  <div class="gx-item" data-label="xl-dl"><button class="btn xl-dl" type="button"><svg class="xl-ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" rx="2.5" fill="currentColor"></rect><path d="M1.5 5.75h13M1.5 10.1h13M5.9 5.75v8.75M10.2 5.75v8.75" fill="none" stroke-width="1.1"></path></svg><span>Download</span></button></div>
+  <div class="gx-item" data-label="xl-dl aria-disabled"><button class="btn xl-dl" type="button" aria-disabled="true"><svg class="xl-ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" rx="2.5" fill="currentColor"></rect><path d="M1.5 5.75h13M1.5 10.1h13M5.9 5.75v8.75M10.2 5.75v8.75" fill="none" stroke-width="1.1"></path></svg><span>Download</span></button></div>
+  <div class="gx-item" data-label="rp-link"><button type="button" class="rp-link">Rechenweg ansehen</button></div>
+  <div class="gx-item" data-label="rp-link hover"><button type="button" class="rp-link is-hover">Rechenweg ansehen</button></div>
+</div>
+
+<h3>On a tile</h3>
+<div class="gx-panel"><div class="gx-row">
+  <button class="btn" type="button">Als Datei sichern</button>
+  <button class="btn primary" type="button">Übernehmen</button>
+  <button class="btn ghost" type="button">Schließen</button>
+  <button class="btn sm" type="button">Kopieren</button>
+  <button class="btn sm ghost" type="button">Entfernen</button>
+</div></div>

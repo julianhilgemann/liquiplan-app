@@ -1,0 +1,32 @@
+<!-- Shows src/styles/wizard.css: the wizard's chapter menu (.wiz-menu, .wiz-item) and its questions (.wiz-body, .q, .wrow) as wizard.js builds them -->
+<h2>Wizard</h2>
+<div class="wizard" style="padding: 0; max-width: none">
+<div class="wiz-head"><h2>Assistent</h2><p class="wiz-lead">Sechs Kapitel; die Pflichtkapitel zuerst.</p></div>
+<div class="wiz-grid">
+  <nav class="wiz-menu" aria-label="Kapitel" style="position: static">
+    <ol class="wiz-steps">
+      <li><button type="button" class="wiz-item" aria-current="step"><span class="no">1</span><span class="tt">Startliquidität</span><span class="meta ok" title="erledigt"><span class="sr">erledigt</span></span><span class="chev" aria-hidden="true"></span></button></li>
+      <li><button type="button" class="wiz-item"><span class="no">2</span><span class="tt">Wirtschaftliche Ausgangslage</span><span class="meta">Pflicht</span><span class="chev" aria-hidden="true"></span></button></li>
+      <li><button type="button" class="wiz-item is-hover"><span class="no">3</span><span class="tt">Erwartete Leitzinsschritte (hover)</span><span class="meta">2</span><span class="chev" aria-hidden="true"></span></button></li>
+      <li class="sep" aria-hidden="true"></li>
+      <li><button type="button" class="wiz-item is-focus"><span class="no">4</span><span class="tt">Banken &amp; Produkte (focus)</span><span class="meta">5</span><span class="chev" aria-hidden="true"></span></button></li>
+    </ol>
+    <div class="wiz-menu-foot"><button class="btn sm ghost" type="button">Demo-Szenario laden</button><button class="btn sm ghost danger" type="button">Neu beginnen</button></div>
+  </nav>
+  <div class="wiz-main">
+    <button type="button" class="wiz-tomenu">Kapitel</button>
+    <div class="card wiz-body"><h3>1 · Startliquidität</h3><div class="wiz-kind">Pflichtkapitel</div>
+      <div class="q"><div class="ql"><span class="qn">01</span><label>Wie hoch ist Ihre sofort verfügbare Liquidität (Girokonto)?</label><span class="qh">Geld, das direkt verfügbar ist. Beispiel: 2.500</span></div><input type="text" inputmode="decimal" placeholder="2.500"></div>
+      <div class="q"><div class="ql"><span class="qn">01a</span><span>Haben Sie ein Konto mit wöchentlichem Zugriff (Tagesgeld)?</span></div><div class="seg" role="group"><button type="button" aria-pressed="true">Ja</button><button type="button" aria-pressed="false">Nein</button></div></div>
+      <div class="q sub"><div class="ql"><span class="qn">01b</span><label>Aktueller Kontostand</label></div><input type="text" inputmode="decimal" placeholder="10.000" value="1,2,3" aria-invalid="true"><span class="f-err">Keine gültige Zahl: „1,2,3“. Der bisherige Wert bleibt bestehen.</span></div>
+      <div class="wrow"><div class="wrow-head"><span>Festgeld 1 · Bank A</span><div class="wrow-acts"><button class="btn sm ghost" type="button">Duplizieren</button><button class="btn sm ghost" type="button">Entfernen</button></div></div>
+        <div class="q"><div class="ql"><span class="qn"></span><label>Betrag (€)</label></div><input type="text" value="12.000"></div>
+        <details class="wiz-more"><summary>Vertrag und Auszahlung (optional)</summary></details>
+      </div>
+      <p class="wiz-norows small muted">Noch keine weiteren Zahlungen.</p>
+      <div class="wiz-add"><button class="btn sm" type="button">Anlage hinzufügen</button></div>
+    </div>
+    <div class="wiz-foot"><button class="btn" type="button">Zurück</button><button class="btn primary" type="button">Weiter</button></div>
+  </div>
+</div>
+</div>

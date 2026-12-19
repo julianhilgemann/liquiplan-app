@@ -1,0 +1,29 @@
+<!-- Shows src/styles/tables.css and actions.css (.fre-cmp, .fre-result-details): tables, the month grid with its editable cells, the comparison panel -->
+<h2>Tables</h2>
+
+<h3>.tblwrap table.tbl: the month grid (tr.short, tr.tstar, td.in with an override .ov)</h3>
+<div class="tblwrap"><table class="tbl"><thead><tr><th>Monat</th><th>Wiederk. Ein</th><th>Bedarf</th><th>Extra-Bedarf</th><th><span class="term" tabindex="0">Min.-Liquidität</span></th><th>Netto</th><th>Liquidität</th><th>Gebunden</th><th>Status</th></tr></thead><tbody>
+<tr><td>Jan. 2027</td><td></td><td>0</td><td class="in"><input type="text" inputmode="decimal" placeholder="0" aria-label="Extra-Bedarf"><button type="button" class="rs" aria-label="zurücksetzen">×</button></td><td class="in"><input type="text" placeholder="2.500" aria-label="Min.-Liquidität"><button type="button" class="rs" aria-label="zurücksetzen">×</button></td><td>0</td><td>8.450</td><td>61.600</td><td><span class="pill ok">OK</span></td></tr>
+<tr><td>Feb. 2027</td><td>200</td><td>1.500</td><td class="in ov"><input type="text" value="800" aria-label="Extra-Bedarf"><button type="button" class="rs" aria-label="zurücksetzen">×</button></td><td class="in"><input type="text" placeholder="2.500" class="is-hover" aria-label="Min.-Liquidität (hover)"><button type="button" class="rs" aria-label="zurücksetzen">×</button></td><td>-2.100</td><td>6.364</td><td>61.600</td><td><span class="pill ok">OK</span></td></tr>
+<tr class="tstar"><td>Apr. 2031</td><td>200</td><td>1.700</td><td class="in"><input type="text" placeholder="0" class="is-focus" aria-label="Extra-Bedarf (focus)"><button type="button" class="rs" aria-label="zurücksetzen">×</button></td><td class="in"><input type="text" placeholder="2.500" aria-label="Min.-Liquidität"><button type="button" class="rs" aria-label="zurücksetzen">×</button></td><td>-1.500</td><td>2.611</td><td>0</td><td><span class="pill warn">T*</span></td></tr>
+<tr class="short"><td>Mai 2031</td><td>200</td><td>1.700</td><td class="in"><input type="text" placeholder="0" aria-label="Extra-Bedarf"><button type="button" class="rs" aria-label="zurücksetzen">×</button></td><td class="in"><input type="text" placeholder="2.500" aria-label="Min.-Liquidität"><button type="button" class="rs" aria-label="zurücksetzen">×</button></td><td>-1.500</td><td>1.111</td><td>0</td><td><span class="pill bad">Engpass</span></td></tr>
+</tbody></table></div>
+
+<h3>With a caption, and text columns (.l)</h3>
+<div class="tblwrap"><table class="tbl" id="scenTable"><caption class="small muted">Der naive Plan berücksichtigt keine Grenzen je Bank; sein Ergebnis kann die eingestellten Grenzen überschreiten.</caption><thead><tr><th class="l">Szenario</th><th>T* optimiert</th><th>Alles im Tagesgeld</th><th>Naiv</th><th>Zinsen bis T*</th></tr></thead><tbody>
+<tr><td>Eigene Leitzinsschritte ●</td><td>52 M (Apr. 2031)</td><td>50 M</td><td>8 M</td><td>5.043 €</td></tr>
+<tr><td>Zinsen fallen ab 2028 um 1 Pp</td><td>51 M (März 2031)</td><td>50 M</td><td>8 M</td><td>4.631 €</td></tr>
+</tbody></table></div>
+
+<h3>The comparison panel (details.card.fre-result-details, .fre-cmp)</h3>
+<details class="card fre-result-details" open><summary>Details &amp; Vergleich</summary>
+<p class="small muted">Beide Ergebnisse werden nach derselben Regel gemessen.</p>
+<div class="tblwrap"><table class="tbl fre-cmp"><thead><tr><th></th><th>Optimierung (MILP)</th><th>FIFORev</th></tr></thead><tbody>
+<tr><th scope="row">Monate</th><td>52 Monate</td><td>51 Monate</td></tr>
+<tr><th scope="row">Status</th><td>Fertig</td><td>Fertig<ul class="fre-reasons"><li>eine Anlage weniger</li></ul></td></tr>
+</tbody></table></div>
+<p class="fre-h">Hinweise von FIFORev</p><ul class="fre-notes"><li>Wöchentlicher Zugriff geht nur in FIFORev ein.</li></ul>
+<details class="fre-compat"><summary>Was beide Verfahren unterschiedlich rechnen</summary><ul><li>FIFORev rechnet taggenau.</li></ul></details>
+</details>
+<details class="card fre-result-details"><summary>Details &amp; Vergleich (closed)</summary></details>
+<div class="ctl fre-result-line"><span class="small">Ergebnis: Optimierung (MILP)</span><label><span>Angezeigtes Ergebnis</span> <select><option>Optimierung (MILP)</option></select></label></div>

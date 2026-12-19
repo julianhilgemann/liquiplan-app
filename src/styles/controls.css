@@ -42,6 +42,13 @@ textarea { width: 100%; min-height: 110px; font: var(--fs-sm)/1.5 var(--mono); }
 .btn.cta[disabled] { background: var(--fill); color: var(--muted); opacity: 1; }
 .btn.cta[disabled] > * { opacity: 0.75; }
 .btn.cta[disabled]::after { display: none; }
+/* the strongest button on a tile in the opposite tone ("Als Nächstes", the floating stale note): the opposite again.
+   The stale note's Optimieren repeats the toolbar's, which already carries the main-action colour, so it takes this look. */
+.btn.on-inverse, .stale-note .btn.cta { background: var(--inverse-ink); color: var(--inverse); font-weight: 600; }
+.btn.on-inverse:hover:not([disabled]), .stale-note .btn.cta:hover:not([disabled]) { background: var(--inverse-muted); }
+.btn.on-inverse:active:not([disabled]), .stale-note .btn.cta:active:not([disabled]) { background: var(--inverse-muted); box-shadow: inset 0 0 0 100vmax var(--fill-2); }
+.btn.on-inverse:focus-visible, .stale-note .btn.cta:focus-visible { outline-color: var(--inverse-ink); }
+.btn.on-inverse[disabled] { opacity: 0.45; }
 /* a quiet action written as a link */
 .btn.ghost { background: transparent; color: var(--link); }
 .btn.ghost:hover:not([disabled]) { background: var(--fill); }

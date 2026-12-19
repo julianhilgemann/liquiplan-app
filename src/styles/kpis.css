@@ -4,6 +4,7 @@
 .kpis { container-type: inline-size; min-width: 0; }
 .ov { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); }
 .ov > .hero, .ov > .ov-next, .ov > .k-gain { grid-column: 1 / -1; }
+.ov > .ov-next { align-self: start; } /* as tall as its list (views/kpis.js fills it to the headline tile's height), never stretched */
 
 /* ---------- a tile ---------- */
 .kpi { position: relative; min-width: 0; display: flex; flex-direction: column; gap: var(--sp-1); padding: var(--sp-5); border-radius: var(--r-xl); background: var(--card-bg); }
@@ -34,11 +35,12 @@
 .ov-dr .d.e { visibility: hidden; }
 .ov-cap { font-size: var(--fs-sm); font-weight: 500; color: var(--hero-ink); margin-top: var(--sp-2); }
 
-/* the notes on a result, one level down */
+/* the notes on a result, one level down: a .disclosure (controls.css) in the tile's colours */
 .ov-notes { font-size: var(--fs-sm); color: var(--hero-muted); margin-top: var(--sp-2); }
-.ov-notes > summary { cursor: pointer; color: var(--hero-ink); font-weight: 500; min-height: var(--h-ctl-sm); line-height: var(--h-ctl-sm); }
+.ov-notes > summary { color: var(--hero-ink); }
+.ov-notes > summary:focus-visible { outline-color: var(--hero-ink); } /* the focus blue would vanish on the brand tile */
+.ov-notes > summary::before { border-color: var(--hero-muted); }
 .ov-notes > ul { margin: var(--sp-1) 0 0; padding-left: var(--sp-4); display: grid; gap: var(--sp-1); }
-@media (pointer: coarse) { .ov-notes > summary { min-height: var(--h-ctl-lg); line-height: var(--h-ctl-lg); } }
 
 /* ---------- "Als Nächstes": the tile in the opposite tone ---------- */
 .kpi.ov-next { background: var(--inverse); color: var(--inverse-ink); }
@@ -53,9 +55,8 @@
 .ov-rs { font-size: var(--fs-xs); color: var(--inverse-muted); overflow-wrap: anywhere; }
 .ov-ra { font-size: var(--fs-md); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ov-next .ov-more { padding-top: var(--sp-2); border-top: 1px solid var(--inverse-line); }
-.btn.ov-all { margin-top: auto; align-self: stretch; min-height: var(--h-ctl-lg); border-radius: var(--r-pill); background: var(--inverse-ink); color: var(--inverse); font-weight: 600; }
-.btn.ov-all:hover:not([disabled]) { background: var(--inverse-muted); }
-.ov-next > :nth-last-child(2) { margin-bottom: var(--sp-3); }
+/* its button is .btn.on-inverse (controls.css); here only where it sits */
+.btn.ov-all { margin-top: var(--sp-3); align-self: stretch; min-height: var(--h-ctl-lg); }
 
 /* ---------- the figure tiles ---------- */
 .ov-fig::before { content: ""; position: absolute; top: 0; left: var(--sp-5); right: var(--sp-5); border-top: 1px solid var(--card-sep); }
@@ -86,14 +87,18 @@
 .ov-rn { color: var(--ink-2); }
 .ov-rv { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ov-run.me .ov-rn { color: var(--ink); font-weight: 600; }
-.ov-rb { grid-column: 1 / -1; height: var(--sp-2); min-width: var(--sp-1); border-radius: var(--r-pill); background: var(--c-tot); }
-.ov-run.me .ov-rb { background: var(--c-opt); }
+/* each plan in the colour the strategy and scenario charts give it */
+.ov-rb { grid-column: 1 / -1; height: var(--sp-2); min-width: var(--sp-1); border-radius: var(--r-pill); background: var(--c-opt); }
+.ov-rb.p-tg { background: var(--c-tg); }
+.ov-rb.p-nv { background: var(--c-naive); }
 
-/* ---------- placeholders before a result ---------- */
-.kpis.skeleton .kpi.hero .lab { color: var(--hero-ink); }
-.kpis.skeleton .kpi.hero .sk { background: var(--hero-line); }
-.kpis.skeleton .ov-next .sk { background: var(--inverse-line); }
-.kpis.skeleton .ov-next .lab { color: var(--inverse-ink); }
+/* ---------- placeholders before a result: every tile quiet ----------
+   The headline tile and "Als Nächstes" take the figure tiles' ground and hairline, their own tones fall back to the
+   neutral ones, and the headline figure is a figure-sized bar; the placeholder bars are .sk (empty-state.css) */
+.kpi.quiet { --hero-bg: var(--card-bg); --hero-ink: var(--ink); --hero-muted: var(--muted); --inverse: var(--card-bg); --inverse-ink: var(--ink); --inverse-muted: var(--muted); }
+.kpi.quiet::before { content: ""; position: absolute; top: 0; left: var(--sp-5); right: var(--sp-5); border-top: 1px solid var(--card-sep); }
+.kpi.quiet.hero .val { font-size: var(--fs-xl); }
+.kpi.quiet.hero .lab, .kpi.quiet.ov-next .lab { color: var(--muted); font-weight: 600; } /* as the figure tiles' labels before a result */
 
 /* ---------- the grid by the width it has ---------- */
 @container (min-width: 640px) {
@@ -107,4 +112,7 @@
   .ov > .ov-next { grid-column: 2; grid-row: 1 / span 3; }
   .ov > .ov-fig { grid-column: 3; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; column-gap: var(--sp-5); }
   .ov-fig .ov-viz { margin-top: 0; padding-top: 0; }
+  /* before a result the five placeholders stand in one row, as low as the figure tiles */
+  .kpis.skeleton .ov { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .kpis.skeleton .ov > .kpi { grid-column: auto; grid-row: auto; display: flex; align-items: stretch; }
 }

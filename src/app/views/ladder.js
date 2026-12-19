@@ -114,8 +114,9 @@
       if (li === laneEnd.length) { lanes.push(el('div', { class: 'g-row' })); g.appendChild(lanes[li]); }
       laneEnd[li] = Math.max(tr.due, tr.start + Math.ceil((w + 4) / ppm));
       var label = (tr.exactDates?A.eur2(tr.amount):A.eur(tr.amount)) + ' · ' + A.pct(tr.rate * 100) + (w >= 200 && trancheBank(P, tr) ? ' · ' + trancheBank(P, tr) : ''), title = trancheTitle(P, tr);
+      var kLabel = A.n0(tr.amount / 1000) + 'k', kFits = w >= 12 + 7 * kLabel.length; // the short label when the bar holds it: the bar's padding and about 7 px a character
       var bar = el('button', { type: 'button', class: 'g-bar' + (tr.pinned ? ' pin' : '') + (lad.open === ri ? ' sel' : ''), style: 'left:' + x0 + 'px;width:' + w + 'px;background:' + A.css('--c-' + b) + ';color:var(--c-' + b + '-ink)', title: title, 'aria-label': title,
-        onclick: function () { lad.open = ri; Array.prototype.forEach.call(g.querySelectorAll('.g-bar.sel'), function (n) { n.classList.remove('sel'); }); bar.classList.add('sel'); var box = $('trancheDetail'); box.innerHTML = ''; box.appendChild(trancheDetail(tr)); } }, w >= 104 ? label : (w >= 52 ? A.n0(tr.amount / 1000) + 'k' : ''));
+        onclick: function () { lad.open = ri; Array.prototype.forEach.call(g.querySelectorAll('.g-bar.sel'), function (n) { n.classList.remove('sel'); }); bar.classList.add('sel'); var box = $('trancheDetail'); box.innerHTML = ''; box.appendChild(trancheDetail(tr)); } }, w >= 104 ? label : (kFits ? kLabel : ''));
       lanes[li].appendChild(bar);
     });
     if (sim.Tstar >= 0 && sim.Tstar < H - 1) g.appendChild(el('div', { class: 'g-line', style: 'left:' + ((sim.Tstar + 1) * ppm) + 'px' }, el('span', { class: xT > W - 110 ? 'flip' : null, text: 'T* ' + mLabel(P, sim.Tstar) })));

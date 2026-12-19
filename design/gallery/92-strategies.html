@@ -1,5 +1,11 @@
 <!-- Shows src/styles/strategies.css: the strategy cards (.strats, .strat and its parts) -->
 <h2>Strategy cards</h2>
+
+<h3>The three plans: one colour each, wherever a plan appears (strategy lines, scenario bars, the overview's reach bars)</h3>
+<p class="gx-note">--c-opt the optimised ladder (or FIFORev's plan), --c-tg all in call money, --c-naive the naive plan. No text sits on them.</p>
+<div class="gx-panel"><div class="legend" style="margin:0"><span><i style="background: var(--c-opt)"></i>Optimiert</span><span><i style="background: var(--c-tg)"></i>Alles im Tagesgeld</span><span><i style="background: var(--c-naive)"></i>Naiv zinsmaximierend</span></div>
+<div class="kpis" style="margin-top: 16px; max-width: 360px"><div class="ov-runs"><div class="ov-run me"><span class="ov-rn">Optimiert</span><span class="ov-rv">52 Monate</span><i class="ov-rb p-opt" aria-hidden="true" style="width:43.3%"></i></div><div class="ov-run"><span class="ov-rn">Alles im Tagesgeld</span><span class="ov-rv">50 Monate</span><i class="ov-rb p-tg" aria-hidden="true" style="width:41.7%"></i></div><div class="ov-run"><span class="ov-rn">Naiv zinsmaximierend</span><span class="ov-rv">8 Monate</span><i class="ov-rb p-nv" aria-hidden="true" style="width:6.7%"></i></div></div></div></div>
+
 <section class="card" id="sec-strat">
 <div class="card-head"><h2>Strategievergleich</h2><div class="seg" role="group"><button type="button" aria-pressed="true">Verfügbar</button><button type="button" aria-pressed="false">Gesamtvermögen</button></div></div>
 <div class="strats">

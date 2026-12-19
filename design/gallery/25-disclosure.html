@@ -1,0 +1,20 @@
+<!-- Shows src/styles/controls.css: the disclosure (details.disclosure > summary) -->
+<h2>Disclosure</h2>
+
+<h3>.disclosure: a chevron that turns down when open, the hand on hover, the focus ring around a pill</h3>
+<div class="gx-row">
+  <div class="gx-item" data-label="closed"><details class="disclosure"><summary>Details &amp; Vergleich</summary><p class="small muted">Beide Verfahren nebeneinander.</p></details></div>
+  <div class="gx-item" data-label="open"><details class="disclosure" open><summary>Details &amp; Vergleich</summary><p class="small muted">Beide Verfahren nebeneinander.</p></details></div>
+  <div class="gx-item" data-label="focus"><details class="disclosure"><summary class="is-focus">Details &amp; Vergleich</summary></details></div>
+</div>
+
+<h3>In a result section (.card.fre-result-details), closed and open</h3>
+<details class="card fre-result-details disclosure"><summary>Details &amp; Vergleich</summary><p class="small muted">Beide Verfahren nebeneinander, gemessen an einer Regel.</p></details>
+<details class="card fre-result-details disclosure" open><summary>Details &amp; Vergleich</summary><p class="small muted">Beide Verfahren nebeneinander, gemessen an einer Regel.</p></details>
+
+<h3>On the headline tile (.ov-notes): the tile's own colours</h3>
+<section class="kpis" aria-label="Überblick"><div class="ov"><div class="kpi hero"><div class="lab">Liquidität gesichert bis</div><div class="val">Juli 2042</div>
+  <details class="disclosure ov-notes"><summary>Ein Hinweis zur Berechnung</summary><ul><li>Höchstens 12 neue Anlagen: eingehalten.</li></ul></details>
+  <details class="disclosure ov-notes" open><summary>2 Hinweise zur Berechnung</summary><ul><li>Höchstens 12 neue Anlagen: eingehalten.</li><li>Gerechnet auf einem Raster von 100 €.</li></ul></details>
+  <details class="disclosure ov-notes"><summary class="is-focus">Ein Hinweis zur Berechnung (focus)</summary></details>
+</div></div></section>

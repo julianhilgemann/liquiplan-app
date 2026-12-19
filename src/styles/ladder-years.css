@@ -1,7 +1,7 @@
 /* ---------- ladder, one year per page ---------- */
 .pager { display: flex; align-items: center; gap: 6px; margin-bottom: var(--sp-3); }
 .ctl.nowrap { flex-wrap: nowrap; } /* arrows and their select stay on one line */
-.pager > .btn, .ctl.nowrap > .btn { align-self: stretch; } /* as tall as the control beside them */
+.ctl.nowrap > .btn { align-self: stretch; } /* as tall as the control beside them; the year pager's arrows are circles */
 .yrs { flex: 0 1 auto; min-width: 0; } /* the years: pill tabs (controls.css) between the arrows */
 .pager > .btn.icon { flex: none; }
 .gantt.yv { min-width: 0; width: 100%; }

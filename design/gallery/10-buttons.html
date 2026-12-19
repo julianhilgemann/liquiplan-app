@@ -1,4 +1,4 @@
-<!-- Shows src/styles/controls.css: .btn and its kinds (also .btn.xl-dl from ladder.css, .btn.ghost.danger from wizard.css, .rp-link from replay.css) -->
+<!-- Shows src/styles/controls.css: .btn and its kinds, all pills (also .btn.xl-dl from ladder.css, .rp-link from replay.css) -->
 <h2>Buttons</h2>
 
 <h3>Default</h3>
@@ -55,6 +55,24 @@
   <div class="gx-item" data-label="xl-dl aria-disabled"><button class="btn xl-dl" type="button" aria-disabled="true"><svg class="xl-ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" rx="2.5" fill="currentColor"></rect><path d="M1.5 5.75h13M1.5 10.1h13M5.9 5.75v8.75M10.2 5.75v8.75" fill="none" stroke-width="1.1"></path></svg><span>Download</span></button></div>
   <div class="gx-item" data-label="rp-link"><button type="button" class="rp-link">Rechenweg ansehen</button></div>
   <div class="gx-item" data-label="rp-link hover"><button type="button" class="rp-link is-hover">Rechenweg ansehen</button></div>
+</div>
+
+<h3>lg: the way forward and back in a page mode (wizard, step by step), the empty state's actions</h3>
+<div class="gx-row">
+  <div class="gx-item" data-label="lg"><button class="btn lg" type="button">Zurück</button></div>
+  <div class="gx-item" data-label="lg hover"><button class="btn lg is-hover" type="button">Zurück</button></div>
+  <div class="gx-item" data-label="lg disabled"><button class="btn lg" type="button" disabled>Zurück</button></div>
+  <div class="gx-item" data-label="lg primary"><button class="btn lg primary" type="button">Weiter</button></div>
+  <div class="gx-item" data-label="lg primary pressed"><button class="btn lg primary is-active" type="button">Weiter</button></div>
+</div>
+
+<h3>on-inverse: the strongest button on the tile in the opposite tone ("Als Nächstes")</h3>
+<div class="gx-row" style="background: var(--inverse); color: var(--inverse-ink); padding: 16px; border-radius: var(--r-xl)">
+  <div class="gx-item" data-label="default"><button class="btn on-inverse" type="button">Alle Aufträge ansehen</button></div>
+  <div class="gx-item" data-label="hover"><button class="btn on-inverse is-hover" type="button">Alle Aufträge ansehen</button></div>
+  <div class="gx-item" data-label="pressed"><button class="btn on-inverse is-active" type="button">Alle Aufträge ansehen</button></div>
+  <div class="gx-item" data-label="focus"><button class="btn on-inverse is-focus" type="button">Alle Aufträge ansehen</button></div>
+  <div class="gx-item" data-label="disabled"><button class="btn on-inverse" type="button" disabled>Alle Aufträge ansehen</button></div>
 </div>
 
 <h3>On a tile</h3>

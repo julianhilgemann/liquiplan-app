@@ -1,0 +1,26 @@
+<!-- Shows src/styles/ladder.css and ladder-years.css: the ladder as a whole (.gantt and its bars) and one year (.yv-*), the detail panel (.detail) -->
+<h2>Ladder</h2>
+
+<h3>Gesamt: .gantt-wrap .gantt (bars: default, .light, .pin, .sel; the T* line .g-line; grid .g-grid, .q)</h3>
+<div class="gantt-wrap"><div class="gantt" style="width: 760px">
+  <div class="g-grid q" style="left: 95px"></div><div class="g-grid q" style="left: 190px"></div><div class="g-grid" style="left: 285px"></div><div class="g-grid q" style="left: 380px"></div><div class="g-grid q" style="left: 475px"></div><div class="g-grid" style="left: 570px"></div><div class="g-grid q" style="left: 665px"></div>
+  <div class="g-line" style="left: 610px"><span>T* Apr. 2031</span></div><div class="g-line" style="left: 740px"><span class="flip">near the end (.flip)</span></div>
+  <div class="g-axis"><span style="left: 95px">Apr</span><span style="left: 190px">Okt</span><span class="y" style="left: 285px">2028</span><span style="left: 380px">Apr</span><span style="left: 475px">Okt</span><span class="y" style="left: 570px">2029</span><span style="left: 665px">Apr</span></div>
+  <div class="g-row"><button type="button" class="g-bar" style="left: 0; width: 90px; background: var(--c-ex)">12k</button><button type="button" class="g-bar" style="left: 120px; width: 260px; background: var(--c-f2)">1.300 € · 3,35 % · Bank B · Klassik</button></div>
+  <div class="g-row"><button type="button" class="g-bar light" style="left: 0; width: 150px; background: var(--c-f1)">2.800 € · 2,75 %</button><button type="button" class="g-bar" style="left: 170px; width: 420px; background: var(--c-f3)">2.900 € · 3,60 % · Bank B · Plus</button></div>
+  <div class="g-row"><button type="button" class="g-bar pin" style="left: 40px; width: 300px; background: var(--c-f2)">pinned (.pin)</button><button type="button" class="g-bar sel" style="left: 380px; width: 330px; background: var(--c-f4)">selected (.sel)</button></div>
+</div></div>
+<div class="detail"><dl><div><dt>Produkt</dt><dd>Festgeld 24 M · Plus</dd></div><div><dt>Bank</dt><dd>Bank B</dd></div><div><dt>Betrag</dt><dd>2.900 €</dd></div><div><dt>Zins p. a.</dt><dd>3,60 %</dd></div><div><dt>Fällig am</dt><dd>02.08.2029</dd></div></dl><div><button class="btn sm" type="button">Fixieren</button></div></div>
+
+<h3>Jahr: .gantt.yv (.yv-head with .off and .ts, .yv-row with .yv-cap, .yv-track, .yv-bar .cut-l .cut-r .pin, .yv-t, .yv-sum)</h3>
+<div class="gantt-wrap"><div class="gantt yv">
+  <div class="yv-head"><span class="off">Jan</span><span>Feb</span><span>Mär</span><span class="ts">Apr</span><span>Mai</span><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Okt</span><span>Nov</span><span>Dez</span></div>
+  <div class="yv-rows">
+    <button type="button" class="yv-row"><span class="yv-cap"><span class="yv-main">2.800 € · Festgeld 6 M · 2,75 %</span><span class="yv-side">Bank A · Flex · Jan. 2027 → Juli 2027</span></span><span class="yv-track"><span class="yv-bar" style="left: 0%; width: 50%; background: var(--c-f1)"></span><i class="yv-t" style="left: 29%"></i></span></button>
+    <button type="button" class="yv-row is-hover"><span class="yv-cap"><span class="yv-main">2.900 € · Festgeld 24 M · 3,60 % (hover)</span><span class="yv-side">Bank B · Plus · Aug. 2027 → Aug. 2029</span></span><span class="yv-track"><span class="yv-bar cut-r" style="left: 58%; width: 42%; background: var(--c-f3)"></span></span></button>
+    <button type="button" class="yv-row sel" aria-expanded="true"><span class="yv-cap"><span class="yv-main">12.000 € · Festgeld 1 · 2,20 % (.sel)</span><span class="yv-side">Bank A · fixiert</span></span><span class="yv-track"><span class="yv-bar cut-l pin" style="left: 0%; width: 30%; background: var(--c-ex)"></span></span></button>
+    <div class="detail"><dl><div><dt>Bank</dt><dd>Bank A</dd></div><div><dt>Betrag</dt><dd>12.000 €</dd></div></dl></div>
+    <div class="yv-tstar" style="left: 29%"><i>T*</i></div>
+  </div>
+  <div class="yv-sum">2027: 3 Anlagen · angelegt 21.600 € · fällig 12.066 € · T* im April</div>
+</div></div>

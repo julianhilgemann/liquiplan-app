@@ -1,0 +1,32 @@
+<!-- Shows src/styles/toolbar.css: the toolbar (.top, .brand, .ctl) and the Export / Import menu popover (.menu, .menu-pop, .menu-heading) -->
+<h2>Toolbar and menu</h2>
+
+<h3>.top with .brand and .ctl (the toolbar's own media rules apply at the page's width)</h3>
+<header class="top" style="position: relative"><div class="top-in">
+  <div class="brand"><h1>Liquiditätsplaner</h1><span>Festgeld-Leiter mit Überlebenshorizont</span></div>
+  <div class="ctl">
+    <button class="btn" type="button">Assistent</button>
+    <button class="btn cta" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.25 8a5.25 5.25 0 1 1-1.54-3.71" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M12.6 1.9v2.9H9.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Optimieren</span></button>
+    <span class="badge ok"><span class="dot"></span><span>Geprüft · 2,8 s</span></span>
+    <div class="seg" role="group"><button type="button" aria-pressed="true">DE</button><button type="button" aria-pressed="false">EN</button></div>
+  </div>
+</div></header>
+
+<h3>.menu.open: the popover with headings, hover and a disabled item</h3>
+<div class="gx-stage" style="height: 470px">
+  <div class="menu open" style="position: absolute; right: 16px; top: 12px">
+    <button class="btn" type="button" aria-haspopup="true" aria-expanded="true"><span>Export / Import</span></button>
+    <div class="menu-pop" role="menu">
+      <button type="button" role="menuitem">HTML herunterladen</button>
+      <button type="button" role="menuitem" class="is-hover">Excel herunterladen (hover)</button>
+      <button type="button" role="menuitem" aria-disabled="true">Berechnungsergebnisse als JSON exportieren (disabled)</button>
+      <button type="button" role="menuitem">Gesamtplan als JSON exportieren</button>
+      <button type="button" role="menuitem">Gesamtplan aus JSON importieren</button>
+      <div class="menu-heading" role="presentation">Banken &amp; Produkte</div>
+      <button type="button" role="menuitem">Banken importieren — aktualisieren / hinzufügen</button>
+      <button type="button" role="menuitem">Alle Banken exportieren</button>
+      <div class="menu-heading" role="presentation">Bestände</div>
+      <button type="button" role="menuitem">Bestände exportieren</button>
+    </div>
+  </div>
+</div>

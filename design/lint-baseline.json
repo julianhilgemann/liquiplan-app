@@ -1,0 +1,18 @@
+{
+  "note": "Per file and rule, the number of design-system literals written outside src/styles/tokens.css when this was last updated. A file may not have more. Rewrite with: node scripts/design-lint.mjs --update",
+  "files": {
+    "src/app/views/shared.js": {"colour": 1},
+    "src/app/views/strategies.js": {"colour": 1},
+    "src/app/views/timeline.js": {"colour": 1},
+    "src/styles/controls.css": {"colour": 17},
+    "src/styles/dialogs.css": {"colour": 5},
+    "src/styles/handbook-theory.css": {"colour": 2},
+    "src/styles/ladder.css": {"colour": 2},
+    "src/styles/methodology.css": {"colour": 1},
+    "src/styles/progress.css": {"colour": 7},
+    "src/styles/shell.css": {"colour": 1},
+    "src/styles/stale.css": {"colour": 1},
+    "src/styles/toolbar.css": {"colour": 4},
+    "src/styles/wizard.css": {"colour": 1}
+  }
+}

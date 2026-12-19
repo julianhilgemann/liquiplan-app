@@ -1,0 +1,99 @@
+# Liquiplan design system
+
+The reference for anyone who changes how Liquiplan looks. It says what the system is made of, what each part is for, and which decisions are settled. Values are in `src/styles/tokens.css`; this file names roles and rules and repeats no value.
+
+## Direction
+
+One system, two themes, one timeline. The owner chose from three mockups (2026-12-17); their words are the criteria a change is judged by.
+
+| Taken from | What | The owner's words |
+| --- | --- | --- |
+| A | The dark theme: black page, content straight on it, few surfaces, one green main action | "clean and minimalistic", "I like how the Optimieren button stands out in Green" |
+| B | The light theme and the shape of every UI element: borderless white tiles with a large radius, pill buttons and tabs, the blue, bars with round ends, compact tiles such as "Als Nächstes" and "Liquidität gesichert bis" | "very round corners", "compactness of displayed informations", "the visual appeal of the UI Elements" |
+| C | The timeline: balances, ladder and cash flow on one month axis with one cursor; the ladder and cash-flow pages | "the interactive timeline seems the most interesting feature" |
+| The live app | Type, consistency, the full set of features | "Typography closer to what we currently have", "stay somewhat in that level of consistency" |
+
+What each mockup got wrong, to be avoided:
+
+- A: one line on a gradient reads as a stock-trading app, and it shows too little ("Granularity of displayed info is poor"). A chart shows the composition of the money, not one total.
+- B, C: chart colours picked like a spreadsheet's defaults. Chart colours are designed as one palette (see Charts).
+- C: grey bordered panels around everything ("bland"), monospaced figures ("Typography is poor").
+
+## Layers
+
+A change is made at the lowest layer that can carry it.
+
+1. **Tokens** (`src/styles/tokens.css`): every colour, radius, spacing step, type step, control height and shadow, for light and dark. The only file where such a value is a number.
+2. **Components** (`src/styles/*.css`, one file per part of the page): classes that read tokens. A component has one definition; a view that needs a variation gets a modifier class on the component, defined beside it.
+3. **Views** (`src/markup/`, `src/app/views/`): markup that uses component classes. A view's own stylesheet holds layout (grid, order, breakpoints), and reads tokens for any value it needs.
+4. **Charts** (ECharts options in `src/app/views/`): read tokens with `A.css('--token')` when they draw, and are redrawn on a theme change.
+
+The gallery (`node scripts/gallery.mjs`, then `dist/gallery.html`) shows layers 1 and 2 as the code has them. A component exists when it has a specimen there.
+
+## Tokens
+
+Names are an interface: stylesheets, charts and the gallery read them. Changing a value is a design decision; adding, renaming or removing a name is a change to the system and is recorded under Decisions.
+
+| Group | Names | Role |
+| --- | --- | --- |
+| Ground | `--bg`, `--surface`, `--surface-2` | page, a tile or card on it, something lifted on a tile |
+| Text | `--ink`, `--ink-2`, `--muted` | primary, secondary, tertiary; all three pass 4.5:1 on `--bg` and `--surface` |
+| Lines | `--line`, `--line-2`, `--card-line`, `--field-line` | hairline, stronger hairline, a tile's outline (transparent where the ground separates), a field's outline |
+| Fills | `--fill`, `--fill-2`, `--fill-3`, `--thumb` | resting, hover and pressed ground of a neutral control; the raised thumb of a switch or segment |
+| Brand | `--brand`, `--brand-ink`, `--brand-muted`, `--brand-text`, `--brand-soft` | the brand colour as a ground, text on it, secondary text on it, the brand as text on a surface, a tint |
+| Main action | `--cta`, `--cta-hover`, `--cta-active`, `--cta-ink` | *Optimieren* and nothing else on a screen |
+| Neutral action | `--accent`, `--accent-hover`, `--accent-ink` | the strongest neutral control (`.btn.primary`), a checked box |
+| Headline tile | `--hero-bg`, `--hero-ink`, `--hero-muted` | "Liquidität gesichert bis": a brand tile in light, plain text on black in dark |
+| Opposite tile | `--inverse`, `--inverse-ink`, `--inverse-muted`, `--inverse-line` | one tile per screen in the opposite tone ("Als Nächstes") |
+| State | `--good`, `--warn`, `--crit` with `-bg`; `--override`; `--link`, `--focus`, `--ring` | status text and its ground; an overridden input; link, focus outline, focus halo |
+| Chart series | `--c-giro`, `--c-tg`, `--c-f1` … `--c-f4`, `--c-ex` | current account, call money, new deposits by term (four steps), existing holdings |
+| Chart marks | `--c-opt`, `--c-naive`, `--c-crit`, `--c-up`, `--c-down`, `--c-tot`, `--grid`, `--axis` | strategy lines, the shortfall, waterfall rise, fall and total, grid and axis |
+| Chips | `--chip-<kind>`, `--chip-<kind>-ink` | the kinds of action in a list |
+| Shape | `--r-sm`, `--r`, `--r-lg`, `--r-xl`, `--r-pill` | field, popover and small card, card, tile, control |
+| Space | `--sp-1` … `--sp-10` | the 4 px grid; gaps and paddings take a step |
+| Type | `--fs-xs` … `--fs-2xl`, `--fs-hero`; `--font`, `--mono` | label, small, body, title, figure, large figure, headline figure |
+| Controls | `--h-ctl-sm`, `--h-ctl`, `--h-ctl-lg` | control heights; `-lg` is the touch size |
+| Depth | `--shadow-pop`, `--shadow-thumb` | a popover, a raised thumb; tiles carry no shadow |
+
+## Themes
+
+- **Dark** is the black of A. Content stands on `--bg`; `--surface` appears only where something has to lift (a popover, the opposite tile, a field). Separation comes from space and hairlines. The brand and the main action are green.
+- **Light** is the tile board of B. `--bg` is a light neutral, tiles are white without an outline, the headline tile is brand blue with white text, the opposite tile is near-black. The brand and the main action are blue.
+- Both themes share every shape, size and position: switching the theme changes colour and nothing else.
+- Increase Contrast (`prefers-contrast: more`) keeps working: it strengthens lines and secondary text through tokens.
+
+## Typography
+
+The system font stack (`--font`), as the live app has it. Figures are proportional-width tabular numerals of the same font (`font-variant-numeric: tabular-nums`); `--mono` is for code and raw data only. Weight carries hierarchy before size does: 400 body, 500 labels, 600 titles and figures, 700 the headline figure. Large figures tighten their letter-spacing; text at body size keeps it at zero. Numbers are formatted the German way in both languages (`A.eur`, `A.pct`).
+
+## Shape and controls
+
+- Controls are pills (`--r-pill`): buttons, the segmented control, tabs, chips, the theme switch. Icon buttons are circles.
+- Tiles take `--r-xl`, cards inside a view `--r-lg`, popovers and dialogs `--r-lg`, fields `--r-sm`.
+- One main action per screen carries `--cta`. Every other button is neutral (`--fill` or `--accent`).
+- Touch targets are at least 44 px on coarse pointers (`--h-ctl-lg`).
+
+## Charts
+
+- A chart shows where the money is, by kind, over time. The series order and meaning are fixed: current account, call money, new deposits by term, existing holdings.
+- The palette is one family: liquid money (current account, call money) in one hue pair, new deposits as a single-hue ramp from light (short term) to dark (long term), existing holdings set apart, the shortfall in the critical colour and nowhere else. Neighbouring series differ in lightness as well as hue, so the stack reads in greyscale and for colour-vision deficiencies. Both themes use the same hues, adjusted in lightness for their ground.
+- Bars have round ends, grid lines are hairlines (`--grid`), axis labels are `--muted` at `--fs-xs`.
+- The timeline is the main chart: three bands on one month axis (balances, the ladder with one rung per deposit, money back and money placed), one cursor through all three, and a readout of the month under the cursor. It stands directly on the ground of its theme.
+
+## Components
+
+The inventory is the gallery. A new component brings: its class in the stylesheet of its part of the page, a specimen in `design/gallery/`, both themes, the states it has (default, hover, focus, pressed, disabled, invalid).
+
+## Decisions
+
+| Date | Decision |
+| --- | --- |
+| 2026-12-19 | Direction as above, from the owner's notes on mockups A, B and C. |
+| 2026-12-19 | Token names added for brand, main action, headline tile, opposite tile, shape, space, type, control heights and depth. |
+| 2026-12-19 | Tiles and cards lose their outline in both themes (`--card-line` is transparent); the ground separates them. |
+
+## Open
+
+- Brand hue: green in dark and blue in light (as the mockups the owner picked from), or one hue in both themes. The tokens allow either; the first round shows green and blue.
+- Navigation and the toolbar: the mockups show three views (Überblick, Leiter, Cashflow) and two controls (Eingaben, Optimieren); the live app has nine sections and a full toolbar. Which sections become primary and where the rest go is the owner's decision.
+- Whether the timeline replaces the *Verlauf* section or stands beside it.

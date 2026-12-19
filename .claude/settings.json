@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"${CLAUDE_PROJECT_DIR}/scripts/hooks/after-edit.mjs\"; [ -f \"$f\" ] || exit 0; node \"$f\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -11,6 +11,9 @@ node build.mjs           # src/ → dist/index.html; open that file from file://
 node build.mjs --watch   # rebuild on every change in src/
 node scripts/changelog.mjs   # the app's changelog → CHANGELOG.md and the README's "What's new"
 node scripts/check.mjs   # build, then drive the app in a headless browser (see "Checking a change")
+node scripts/shots.mjs   # screenshots: three widths, both themes; --views=all --langs=de,en for everything; dist/shots/index.html shows the run
+node scripts/gallery.mjs # dist/gallery.html: every token and component as the code has them
+node scripts/design-lint.mjs   # colour values outside src/styles/tokens.css, against design/lint-baseline.json
 ```
 
 ## What the code relies on
@@ -21,10 +24,22 @@ node scripts/check.mjs   # build, then drive the app in a headless browser (see 
 - **Build guards.** `build.mjs` rejects `</script` and `<!--` in `.js` files and `</style` in `.css` files; write such text as two joined strings.
 - **Libraries** load from jsDelivr at pinned versions listed in `A.CDN` (`src/app/ui/dom.js`). A new one goes there and into the README's dependency table.
 - **Two languages, always.** Short UI strings are keys in `src/app/i18n/de.js` and `en.js`; a view takes every word from there, and the check rejects text written into `src/app/views/` as `tr('…', '…')` or `A.lang === 'de' ? '…' : '…'`. A key missing in English silently shows the German text, so add both in the same edit. German is neutral (no "du"); English uses British spelling. Numbers are formatted the German way in both languages (`A.eur`, `A.pct`).
-- **Tokens, both themes.** Colours come from `src/styles/tokens.css`; charts read them with `A.css('--token')` when they draw and are redrawn on a theme change.
+- **Tokens, both themes.** Colours, radii, spacing and type steps come from `src/styles/tokens.css`, which carries light once and dark twice (system setting, switch); charts read them with `A.css('--token')` when they draw and are redrawn on a theme change.
 - **Full-page views are page modes.** The wizard (`#app.wiz`), the step-by-step view (`#app.rp`) and the handbook (`#app.hb`) each put a class on `#app`, hide the workspace and trim the toolbar. A new full-page view follows that pattern.
 - **Plans are deterministic.** The same inputs give the same plan on every machine, with either method. The one exception is a search without a time limit that was ended by hand (`stages.unlimited === 'stopped'`). A change outside `src/core/` and `src/solver/` leaves every plan identical; a change inside them, or in `src/app/views/fiforev-result.js` for FIFORev's plans, states which plans move and why, and rewrites `scripts/baseline.json` with `node scripts/check.mjs --update-baseline` (the check compares every example's plan of both methods with it; FIFORev's entries must be the same in every browser).
 - **Results render from `A.view`** and only after *Optimieren*. A control bound to results follows `A.view`, `A.stale` and `A.busy`.
+
+## Design system
+
+`design/DESIGN.md` is the design system: the direction and the owner's criteria, the layers (tokens, components, views, charts), the role of every token group, and the decisions that are settled or open. Read it before changing anything a user sees and before briefing a worker who will.
+
+- **The loop** for a change to the look is the `ui-change` skill: token, component in the gallery, view, screenshots, check. A piece of interface work is finished when its screenshots have been looked at.
+- **The gallery** shows the system as the code has it. A component exists when it has a specimen in `design/gallery/`.
+- **A hook** (`.claude/settings.json` → `scripts/hooks/after-edit.mjs`) rebuilds `dist/index.html` after every edit under `src/` and runs the design lint on the edited file; its message says what to fix. The lint is a ratchet: a file may hold fewer literals than its baseline, never more.
+- **Skills for design work:** `ui-change` (this repository) for every change; `dataviz` before a chart colour or mark; `unslop` for polish.
+- **The mockups** the direction comes from are kept out of git in `design/reference/` of the main checkout; a worker in a worktree reads them by absolute path.
+
+**While the redesign is in progress** (branches named `redesign/…` and the workers' `rd/…`): it is iterated locally and shown to the owner before anything is released, so nothing is pushed, and the changelog, the handbook and the README wait until the owner has settled the design; a worker reports what they will need to say. Everything else in this file holds on those branches.
 
 ## Three documents move with the code
 
@@ -53,9 +68,11 @@ Every run that delegates work or has more than a few steps is tracked on the use
 
 ## Delegating
 
-The orchestrator scopes, briefs, tracks, integrates and releases; workers execute.
+The orchestrator scopes, briefs, tracks, integrates and releases; workers execute. Every piece of work a worker can do is delegated, and independent pieces run in parallel.
 
-- Workers run on Opus (`model: "opus"`), each in its own worktree (`isolation: "worktree"`) on its own branch, and commit there without pushing.
+- Workers run on Opus (`model: "opus"`), each in its own worktree (`isolation: "worktree"`) on its own branch, and commit there without pushing. Interface work goes to the `ui-builder` agent and the look at an integrated build to `design-qa` (`.claude/agents/`).
+- A worktree starts from the commit the orchestrator's checkout is on: commit what the workers share (token names, section ids, the brief's interfaces) before the first one starts.
+- Each worker owns a list of files; what it needs elsewhere it reports as a request.
 - A brief carries the user's own words, what done looks like, the constraints from this file, how to verify, and the report expected back.
 - Where two workers' code meets, the orchestrator fixes the interface in both briefs, word for word, before either starts.
 - Each worker updates its own row on the tracker; the orchestrator owns the run, the milestones and the checks.

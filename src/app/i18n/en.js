@@ -29,7 +29,7 @@
     s_scen: 'Scenarios …', s_main: 'main thread (no worker)', s_chain: 'Solver chain', s_demoted: '{n} rejected ({w})', s_verified: 'verified',
     seriesGiro: 'Current account', seriesTG: 'Overnight money', seriesF1: 'Deposits ≤ 6 m', seriesF2: 'Deposits 9–12 m', seriesF3: 'Deposits 18–36 m', seriesF4: 'Deposits ≥ 60 m', seriesEx: 'Existing holdings', seriesFloor: 'Buffer / minimum liquidity',
     shortfall: 'Shortfall', start: 'Start', total: 'Total', need: 'Need',
-    nav_chart: 'Timeline', nav_ladder: 'Ladder', nav_waterfall: 'Cash flow', nav_actions: 'Actions', nav_scen: 'Scenarios', nav_grid: 'Monthly grid', nav_method: 'Methodology', nav_test: 'Self-test',
+    nav_chart: 'Balances', nav_ladder: 'Ladder', nav_waterfall: 'Cash flow', nav_actions: 'Actions', nav_scen: 'Scenarios', nav_grid: 'Monthly grid', nav_method: 'Methodology', nav_test: 'Self-test',
     d_product: 'Product', d_bank: 'Bank', d_amount: 'Amount', d_rate: 'Rate p.a.', d_conv: 'Interest convention', d_placed: 'Placed on', d_order: 'Order by', d_due: 'Matures', d_payout: 'Total payout', d_interest: 'Interest', d_yield: 'Effective yield p.a.',
     fre_optMilp: 'Optimiser (MILP)', fre_optFifo: 'FIFORev (experimental)', fre_nameMilp: 'Optimiser (MILP)', fre_nameFifo: 'FIFORev', fre_view: 'Result shown',
     fre_shown: 'Result shown: {e}', fre_region: 'Result of the calculation',

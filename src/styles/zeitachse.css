@@ -67,6 +67,11 @@
 .za-flows .za-row .n { color: var(--ink-2); }
 /* above the bands: the month's flows side by side, label over figure; the series in two columns where they fit */
 @container za (max-width: 859.98px) {
+  /* the bands sit below: the readout keeps its height from month to month, so they never move under the finger */
+  .za-r-head { flex-wrap: nowrap; }
+  .za-r-head > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .za-r-when { flex: none; }
+  .za-read.gap .za-r-state { min-height: calc(2 * 1.4 * var(--fs-sm)); line-height: 1.4; }
   .za-r-sub { margin-top: var(--sp-3); }
   .za-flows { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--sp-4); }
   .za-flows .za-row { flex-direction: column; align-items: flex-start; gap: 0; min-height: 0; padding-top: var(--sp-1); }

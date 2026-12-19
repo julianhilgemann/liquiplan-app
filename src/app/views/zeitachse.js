@@ -51,8 +51,8 @@
   // what is missing in month i, as the headline counts it: the payment not made in full (FIFORev), else liquid money below the minimum
   function gapOf(m, i) {
     var row = m.fifo && m.v.audit && m.v.audit.rows && m.v.audit.rows[i];
-    if (row) return row.mandatoryGap > 0.005 ? row.mandatoryGap : row.floorGap;
-    return Math.max(0, m.P.floor[i] - m.sim.avail[i]);
+    if (row) return row.mandatoryGap > 0.005 ? { a: row.mandatoryGap, pay: true } : { a: row.floorGap };
+    return { a: Math.max(0, m.P.floor[i] - m.sim.avail[i]) };
   }
   function seriesName(m, key) {
     if (key === 'transit') return t('fre_seriesTransit');
@@ -193,7 +193,7 @@
   }
   function when(m, j) { return j === 0 ? t('za_atStart', { d: A.dateStr(m.P.start) }) : t('za_atEnd', { m: A.monthLabel(m.P.months[j - 1], true) }); }
   function stateLine(m, j) { // the minimum liquidity of that month, or what is missing in it
-    if (j > 0 && !m.sim.ok[j - 1]) { var gap = gapOf(m, j - 1); return { bad: true, text: gap > 0.5 ? t('za_gap', { a: A.eur(gap) }) : t('shortfall') }; }
+    if (j > 0 && !m.sim.ok[j - 1]) { var gap = gapOf(m, j - 1); return { bad: true, text: gap.a > 0.5 ? t(gap.pay ? 'za_gapPay' : 'za_gap', { a: A.eur(gap.a) }) : t('shortfall') }; }
     var f = m.P.floor[Math.max(0, j - 1)] || 0; return { bad: false, text: t('za_floor', { a: A.eur(f) }) };
   }
   function readout() {
@@ -210,6 +210,7 @@
     var flows = [[t('za_back'), fmt(i >= 0 ? m.up[i] : 0, '+')], [t('za_placed'), fmt(i >= 0 ? m.dn[i] : 0, '−')], [t('za_need'), fmt(i >= 0 ? m.need[i] : 0, '−')]].map(function (f) {
       return '<li class="za-row' + (f[1] === '–' ? ' zero' : '') + '"><span class="n">' + esc(f[0]) + '</span><span class="v">' + f[1] + '</span></li>';
     }).join('');
+    box.classList.toggle('gap', m.first >= 0 && m.first < m.M); // room for the two-line "not covered" line, kept in every month
     box.innerHTML = '<div class="za-r-head"><span class="za-r-when">' + esc(when(m, j)) + '</span><span>' + esc(runText) + '</span></div>' +
       '<div class="za-r-total">' + A.eur(m.total[j]) + '</div>' +
       '<div class="za-r-split">' + esc(t('za_split', { a: A.eur(liq), b: A.eur(lock) })) + '</div>' +

@@ -11,3 +11,6 @@ dist/
 
 # worktrees of delegated workers
 .claude/worktrees/
+
+# the redesign: mockups and their generator (reference only), screenshots
+design/reference/

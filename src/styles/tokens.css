@@ -1,7 +1,10 @@
+/* The design system's values. design/DESIGN.md says what each group is for; this file is the only place a colour, a radius,
+   a type size or a spacing step is written as a number. Three blocks carry the themes: light (:root), dark by system
+   setting (the media query), dark by the switch ([data-theme="dark"]); the two dark blocks hold the same values. */
 :root {
-  /* a calm working surface: grouped white cards on a light neutral, system type, black controls; blue is kept for links and keyboard focus */
+  /* light: white tiles without outlines on a light neutral, one blue for the brand and the main action */
   --bg: #f5f5f7; --surface: #ffffff; --surface-2: #f5f5f7; --ink: #1d1d1f; --ink-2: #48484c; --muted: #66666b;
-  --line: #e5e5ea; --line-2: #d1d1d6; --card-line: #e8e8ed; --field-line: #8e8e93;
+  --line: #e5e5ea; --line-2: #d1d1d6; --card-line: transparent; --field-line: #8e8e93;
   --fill: rgba(118, 118, 128, 0.12); --fill-2: rgba(118, 118, 128, 0.2); --fill-3: rgba(118, 118, 128, 0.28); --thumb: #ffffff;
   --accent: #1d1d1f; --accent-hover: #424245; --accent-ink: #ffffff; --link: #0066cc; --focus: #0071e3; --ring: rgba(0, 113, 227, 0.32);
   --good: #0a7a2a; --good-bg: #e5f4e8; --warn: #845600; --warn-bg: #fdf1d3; --crit: #c0302f; --crit-bg: #fbe8e7;
@@ -13,14 +16,28 @@
   --chip-withdrawal: rgba(138, 93, 31, 0.13); --chip-withdrawal-ink: #8a5d1f; --chip-transfer: rgba(104, 81, 155, 0.13); --chip-transfer-ink: #68519b; --chip-top-up: rgba(23, 108, 115, 0.13); --chip-top-up-ink: #176c73; --chip-closure: rgba(139, 47, 47, 0.13); --chip-closure-ink: #8b2f2f;
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
-  --r-lg: 14px; --r: 10px; --r-sm: 8px; --radius: var(--r-lg);
+  /* brand and the one main action (Optimieren); -ink is the text on it, --brand-text the brand colour as text on a surface */
+  --brand: #2f5bea; --brand-ink: #ffffff; --brand-muted: rgba(255, 255, 255, 0.8); --brand-text: #2450d8; --brand-soft: rgba(47, 91, 234, 0.1);
+  --cta: #2f5bea; --cta-hover: #2450d8; --cta-active: #1c43c0; --cta-ink: #ffffff;
+  /* the headline tile ("Liquidität gesichert bis") and the tile in the opposite tone ("Als Nächstes") */
+  --hero-bg: var(--brand); --hero-ink: var(--brand-ink); --hero-muted: var(--brand-muted);
+  --inverse: #1d1d1f; --inverse-ink: #f5f5f7; --inverse-muted: #a1a1a6; --inverse-line: rgba(255, 255, 255, 0.16);
+  /* shape: tiles, cards, popovers and fields; controls are pills */
+  --r-xl: 22px; --r-lg: 16px; --r: 12px; --r-sm: 8px; --r-pill: 999px; --radius: var(--r-lg);
+  /* spacing steps (4 px grid) */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px; --sp-8: 32px; --sp-10: 40px;
+  /* type steps: label, small, body, title, figure, large figure, headline figure */
+  --fs-xs: 11.5px; --fs-sm: 12.5px; --fs-md: 14px; --fs-lg: 17px; --fs-xl: 24px; --fs-2xl: 36px; --fs-hero: clamp(36px, 4.4vw, 52px);
+  /* control heights: small, default, touch */
+  --h-ctl-sm: 28px; --h-ctl: 32px; --h-ctl-lg: 44px;
+  --shadow-pop: 0 10px 32px rgba(0, 0, 0, 0.18), 0 1px 3px rgba(0, 0, 0, 0.08); --shadow-thumb: 0 1px 2px rgba(0, 0, 0, 0.14), 0 0 0 0.5px rgba(0, 0, 0, 0.06);
   --top-h: 68px;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #000000; --surface: #1c1c1e; --surface-2: #2c2c2e; --ink: #f5f5f7; --ink-2: #d1d1d6; --muted: #98989f;
-    --line: #38383a; --line-2: #48484a; --card-line: #2c2c2e; --field-line: #75757b;
+    --bg: #000000; --surface: #141416; --surface-2: #1f1f22; --ink: #f5f5f7; --ink-2: #d1d1d6; --muted: #98989f;
+    --line: #262629; --line-2: #3a3a3c; --card-line: transparent; --field-line: #75757b;
     --fill: rgba(118, 118, 128, 0.24); --fill-2: rgba(118, 118, 128, 0.34); --fill-3: rgba(118, 118, 128, 0.44); --thumb: #636366;
     --accent: #f5f5f7; --accent-hover: #ffffff; --accent-ink: #1d1d1f; --link: #2997ff; --focus: #0a84ff; --ring: rgba(10, 132, 255, 0.45);
     --good: #57c46b; --good-bg: #16301c; --warn: #f0c257; --warn-bg: #3a2e10; --crit: #ff8f8a; --crit-bg: #3d1b1a;
@@ -30,12 +47,18 @@
     --c-up: #3987e5; --c-down: #e5534b; --c-tot: #98989f;
     --chip-place: rgba(57, 135, 229, 0.24); --chip-place-ink: #9cc6ff; --chip-mat: rgba(25, 158, 112, 0.26); --chip-mat-ink: #7fdcb5;
     --chip-withdrawal: rgba(224, 186, 116, 0.15); --chip-withdrawal-ink: #e0ba74; --chip-transfer: rgba(201, 182, 244, 0.15); --chip-transfer-ink: #c9b6f4; --chip-top-up: rgba(130, 216, 221, 0.15); --chip-top-up-ink: #82d8dd; --chip-closure: rgba(239, 163, 163, 0.15); --chip-closure-ink: #efa3a3;
+    /* dark: content straight on black, surfaces only where something has to lift; green carries the brand and the main action */
+    --brand: #00d47e; --brand-ink: #00210f; --brand-muted: rgba(0, 33, 15, 0.72); --brand-text: #00d47e; --brand-soft: rgba(0, 212, 126, 0.14);
+    --cta: #00d47e; --cta-hover: #1fe08f; --cta-active: #00b96d; --cta-ink: #00210f;
+    --hero-bg: transparent; --hero-ink: var(--ink); --hero-muted: var(--muted);
+    --inverse: var(--surface); --inverse-ink: var(--ink); --inverse-muted: var(--muted); --inverse-line: var(--line);
+    --shadow-pop: 0 10px 32px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--line-2); --shadow-thumb: 0 1px 2px rgba(0, 0, 0, 0.4);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #000000; --surface: #1c1c1e; --surface-2: #2c2c2e; --ink: #f5f5f7; --ink-2: #d1d1d6; --muted: #98989f;
-  --line: #38383a; --line-2: #48484a; --card-line: #2c2c2e; --field-line: #75757b;
+  --bg: #000000; --surface: #141416; --surface-2: #1f1f22; --ink: #f5f5f7; --ink-2: #d1d1d6; --muted: #98989f;
+  --line: #262629; --line-2: #3a3a3c; --card-line: transparent; --field-line: #75757b;
   --fill: rgba(118, 118, 128, 0.24); --fill-2: rgba(118, 118, 128, 0.34); --fill-3: rgba(118, 118, 128, 0.44); --thumb: #636366;
   --accent: #f5f5f7; --accent-hover: #ffffff; --accent-ink: #1d1d1f; --link: #2997ff; --focus: #0a84ff; --ring: rgba(10, 132, 255, 0.45);
   --good: #57c46b; --good-bg: #16301c; --warn: #f0c257; --warn-bg: #3a2e10; --crit: #ff8f8a; --crit-bg: #3d1b1a;
@@ -45,6 +68,12 @@
     --c-up: #3987e5; --c-down: #e5534b; --c-tot: #98989f;
     --chip-place: rgba(57, 135, 229, 0.24); --chip-place-ink: #9cc6ff; --chip-mat: rgba(25, 158, 112, 0.26); --chip-mat-ink: #7fdcb5;
     --chip-withdrawal: rgba(224, 186, 116, 0.15); --chip-withdrawal-ink: #e0ba74; --chip-transfer: rgba(201, 182, 244, 0.15); --chip-transfer-ink: #c9b6f4; --chip-top-up: rgba(130, 216, 221, 0.15); --chip-top-up-ink: #82d8dd; --chip-closure: rgba(239, 163, 163, 0.15); --chip-closure-ink: #efa3a3;
+  /* dark: content straight on black, surfaces only where something has to lift; green carries the brand and the main action */
+  --brand: #00d47e; --brand-ink: #00210f; --brand-muted: rgba(0, 33, 15, 0.72); --brand-text: #00d47e; --brand-soft: rgba(0, 212, 126, 0.14);
+  --cta: #00d47e; --cta-hover: #1fe08f; --cta-active: #00b96d; --cta-ink: #00210f;
+  --hero-bg: transparent; --hero-ink: var(--ink); --hero-muted: var(--muted);
+  --inverse: var(--surface); --inverse-ink: var(--ink); --inverse-muted: var(--muted); --inverse-line: var(--line);
+  --shadow-pop: 0 10px 32px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--line-2); --shadow-thumb: 0 1px 2px rgba(0, 0, 0, 0.4);
   color-scheme: dark;
 }
 /* Increase Contrast: stronger separators, secondary text at full strength */

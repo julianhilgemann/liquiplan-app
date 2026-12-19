@@ -2,7 +2,7 @@
 // Screenshots of the app for design work: builds it, drives dist/index.html in headless Chromium and writes one PNG per
 // view, width, theme and language, plus a contact sheet that shows the pictures of the run side by side.
 //
-//   node scripts/shots.mjs [--views=<list>|all] [--widths=360,768,1440] [--themes=light,dark] [--langs=de,en] [--preset=g] [--out=dist/shots] [--no-build]
+//   node scripts/shots.mjs [--views=<list>|all] [--widths=360,768,1440] [--themes=light,dark] [--langs=de,en] [--preset=demo] [--out=dist/shots] [--no-build]
 //
 //   --views    comma-separated view names (default: overview), or all. The views:
 //                overview     the page after Optimieren, from the toolbar to the section navigation (top of the results)
@@ -19,8 +19,8 @@
 //              The browser's locale is de-DE in both languages (date fields show 04.01.2027), the pointer a mouse
 //   --themes   light, dark (default both): the system setting the page sees (prefers-color-scheme), as the app follows it
 //   --langs    de, en (default de)
-//   --preset   the example loaded before Optimieren: a key of LP.presets (g, demo, ruhestand, zinsfalle; default g, the
-//              earlier example G that scripts/check.mjs also plans first)
+//   --preset   the example loaded before Optimieren: a key of LP.presets (demo, g, ruhestand, zinsfalle; default demo, the
+//              example the app itself offers first)
 //   --out      folder for the pictures and the contact sheet (default dist/shots)
 //   --no-build do not run node build.mjs first
 //
@@ -51,7 +51,7 @@ const list = (s) => s.split(',').map((x) => x.trim()).filter(Boolean);
 const WIDTHS = list(opt('widths', '360,768,1440')).map(Number);
 const THEMES = list(opt('themes', 'light,dark'));
 const LANGS = list(opt('langs', 'de'));
-const PRESET = opt('preset', 'g');
+const PRESET = opt('preset', 'demo');
 const OUT = (() => { const o = opt('out', 'dist/shots'); return isAbsolute(o) ? o : join(ROOT, o); })();
 const VIEWS_ARG = opt('views', 'overview');
 const HEIGHT = 900;
@@ -145,7 +145,7 @@ async function inContext(dpr, widths) {
       views.sectionIds = Object.fromEntries(ids.map((id) => [SECTIONS[id] || id.slice(4), id]));
       console.log(`views: ${views.join(', ')}\n`);
     }
-    if (PRESET !== 'g' && !await page.evaluate((p) => !!LP.presets[p], PRESET)) fail(`--preset=${PRESET}: no such example (${await page.evaluate(() => Object.keys(LP.presets).join(', '))})`);
+    if (!await page.evaluate((p) => !!LP.presets[p], PRESET)) fail(`--preset=${PRESET}: no such example (${await page.evaluate(() => Object.keys(LP.presets).join(', '))})`);
 
     // the start without data comes first: once an example is loaded the page keeps it in localStorage
     if (views.includes('blank')) await each(widths, (w, theme, lang) => take('blank', w, theme, lang, 'full'));

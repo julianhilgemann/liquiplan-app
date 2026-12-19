@@ -23,7 +23,7 @@
          so a script (scripts/shots.mjs, a check) can wait for [data-drawn] instead of reading ECharts' internals */
       var node = $(id), inst = window.echarts.init(node, null, { renderer: 'canvas' }), set = inst.setOption;
       inst.setOption = function () { node.removeAttribute('data-drawn'); return set.apply(inst, arguments); };
-      inst.on('finished', function () { node.setAttribute('data-drawn', ''); });
+      if (inst.on) inst.on('finished', function () { node.setAttribute('data-drawn', ''); });
       charts[id] = inst;
     }
     return charts[id];

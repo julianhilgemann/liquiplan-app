@@ -272,7 +272,7 @@ q[y]   ≥ 0            taxable interest of calendar year y above the allowance
 z      ≥ 0            slack of month T (only for stage 4)
 ```
 
-**Balance row for every month** (`b<t>`, see [the balance rows](src/solver/model.js#L132)):
+**Balance row for every month** (`b<t>`, see [the balance rows](src/solver/model.js#L119)):
 
 ```text
 s[t] = s[t−1]·(1 + rTG[t]/12) + net[t] + payouts[t] − placements[t] − tax[t]
@@ -661,7 +661,7 @@ The theory texts use `$…$` for inline and `$$…$$` for display formulas (TeX,
 | [`unitFlows`](src/solver/model.js#L27) | Cash and taxable-interest events of €1 in a product (simple, annual, compound, quarterly) |
 | [`unitAccrued`](src/solver/model.js#L47) | Value of €1 after *e* months, for deposits still open at T |
 | [`Model`](src/solver/model.js#L62) | Minimal sparse model container: `col()`, `row()`, `add()` |
-| [`buildModel`](src/solver/model.js#L71) | Builds the model for horizon T: [fixed tranches](src/solver/model.js#L77), [balance rows](src/solver/model.js#L132), tax rows, [candidate placements](src/solver/model.js#L173), wealth objective, [bank-cap rows](src/solver/model.js#L278) |
+| [`buildModel`](src/solver/model.js#L71) | Builds the model for horizon T: [fixed tranches](src/solver/model.js#L79), [balance rows](src/solver/model.js#L119), tax rows, [candidate placements](src/solver/model.js#L160), wealth objective, [bank-cap rows](src/solver/model.js#L259) |
 | [`wealthOf`](src/solver/model.js#L283) / [`objOf`](src/solver/model.js#L288) | Evaluate wealth at T and the objective for a solution vector |
 | [`checkSolution`](src/solver/model.js#L291) | Generic feasibility check of a vector (bounds, rows, integrality, semi-integer) |
 | [`capViolations`](src/solver/model.js#L315) | Bank/month pairs where the cap is exceeded (for lazy rows) |

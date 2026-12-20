@@ -411,13 +411,22 @@ await atest('lead 0: an opening balance below the buffer and a payout later in m
   assert.equal(first(res.placements, 0), 0, 'no deposit in month 0');
   assert.ok(res.placements.length > 0 && !failed(res) && ver.ok, JSON.stringify({ notes: res.notes, errors: ver.errors }));
 });
-await atest('lead 0: a pin paid from a payout of its own month is the user\'s order and is accepted as before', async () => {
-  // 20.000 € pinned for February, paid from 30.000 € that arrive on 10 February: the month end holds, so the plan stands
+await atest('lead 0: a pin paid from a payout of its own month is accepted as before, and in month 0 it leaves the optimiser nothing to add', async () => {
+  // 20.000 € pinned for February (month 0), paid from 30.000 € that arrive on 10 February: the month end holds, so the plan
+  // stands; the pin uses up the 5.000 € on the account, so the optimiser adds no deposit of its own in month 0
   const { P, res, ver } = await zSolve(zState({ tg: 5000, needStart: '2027-04-01', existing: [{ id: 'h', bankId: 'a', amount: 30000, rate: 2, maturity: '2027-02-10' }],
     pins: [{ id: 'pin1', productId: 'p12', month: '2027-02-01', amount: 20000 }] }));
   const pinsOnly = Z.sim.run(P, Z.sim.withPins(P, []));
   assert.ok(pinsOnly.Tstar >= 0 && pinsOnly.orderGap.every(g => g === 0), 'the pin alone is judged at the month end only');
   assert.ok(ver.ok && res.T >= pinsOnly.Tstar && ver.sim.Tstar >= pinsOnly.Tstar, JSON.stringify({ T: res.T, errors: ver.errors }));
+  assert.equal(P.pins[0].t, 0); assert.equal(first(res.placements, 0), 0, 'no deposit of the optimiser\'s in month 0');
+  assert.ok(res.placements.length > 0, 'deposits in later months');
+  const v = Z.sim.verify(P, { T: res.T, integer: true, placements: res.placements.concat([{ t: 0, k: 0, amount: 100 }]) }).errors.find(e => e.code === 'order');
+  assert.ok(v && v.month === 0 && Math.abs(v.gap - 100) < 0.01, 'verify reports 100 € added in month 0');
+  // the same pin a month later (month 1) stays outside the rows: the optimiser may still use month 0's cash above the buffer
+  const later = await zSolve(zState({ tg: 5000, needStart: '2027-04-01', existing: [{ id: 'h', bankId: 'a', amount: 30000, rate: 2, maturity: '2027-03-10' }],
+    pins: [{ id: 'pin1', productId: 'p12', month: '2027-03-01', amount: 20000 }] }));
+  assert.ok(later.ver.ok && later.P.pins[0].t === 1 && first(later.res.placements, 0) > 0 && first(later.res.placements, 0) <= 3000, JSON.stringify({ m0: first(later.res.placements, 0), errors: later.ver.errors }));
 });
 await atest('lead 0, 24 random plans (payouts around month ends, late salaries, pins): verified, never below the plan without deposits, no failed stage', async () => {
   let seed = 17; const rnd = () => (seed = (Math.imul(seed, 1103515245) + 12345) >>> 0) / 4294967296, pick = (a) => a[Math.floor(rnd() * a.length)];

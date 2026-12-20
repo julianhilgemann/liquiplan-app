@@ -12,11 +12,13 @@
    Order rows (safety lead 0 only, see orderRows below): the deposits the optimiser chooses for month tau are paid from
    the liquidity at the end of month tau-1 above that month's buffer; what arrives during month tau counts at its end.
      tau >= 1:  u[tau-1] - D * sum_k n[tau,k] >= floor[tau-1]
-     tau = 0:   D * sum_k n[0,k] <= max(0, s0 + early - floor[0])
+     tau = 0:   D * sum_k n[0,k] <= max(0, s0 + early - floor[0] - pins[0])
    early: the final payouts of existing holdings that reach the current account by the first order date (core.js
-   placementDates, P.existing[].early). Pinned placements are the user's own orders and are not in these rows. One row
-   'o<tau>' for every month with a candidate; with none used it is the bound u[tau-1] >= floor[tau-1] (or 0 <= rhs),
-   so it never makes a model infeasible that is feasible without it. */
+   placementDates, P.existing[].early); pins[0]: the pinned placements of month 0. A pin is never refused by these rows:
+   in month 0 the limit is a constant, so the pins can be subtracted from it exactly, while in a later month a pin in
+   the row could make it fail with nothing placed, so there pins stay out. One row 'o<tau>' for every month with a
+   candidate; with none used it is the bound u[tau-1] >= floor[tau-1] (or 0 <= rhs), so it never makes a model
+   infeasible that is feasible without it. */
 (function (root) {
   'use strict';
   var LP = root.LP = root.LP || {};
@@ -234,7 +236,7 @@
     }
     // ----- order rows (see the header): one per month with a candidate -----
     if (orderRows) for (t = 0; t <= T; t++) if (ordCols[t]) {
-      var oRow = t > 0 ? M.row('o' + t, P.floor[t - 1], INF) : M.row('o0', -Math.max(0, P.s0 + early - P.floor[0]), INF);
+      var oRow = t > 0 ? M.row('o' + t, P.floor[t - 1], INF) : M.row('o0', -Math.max(0, P.s0 + early - P.floor[0] - Fplace[0]), INF);
       if (t > 0) M.add(oRow, uCol[t - 1], 1);
       ordCols[t].forEach(function (c) { M.add(oRow, c, -D); });
     }

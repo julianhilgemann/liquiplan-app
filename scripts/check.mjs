@@ -336,16 +336,17 @@ async function inBrowser(name) {
         await plan(id, key, null);
         // an own count of the rule: the deposits the optimiser chose for month t (v.res.placements, no pins) are at most the
         // closing cash of month t-1 above its buffer; for month 0 the opening balance plus the holdings' payouts dated on
-        // or before the first order date, above the buffer of month 0
+        // or before the first order date, less the pins of month 0, above the buffer of month 0 (and at least 0)
         const c = await page.evaluate(() => {
           const A = LP.app, v = A.view, P = v.P, C = LP.core, chosen = new Float64Array(P.H), first = C.placementDates(P, 0).order;
           v.res.placements.forEach((p) => { chosen[p.t] += p.amount; });
           let early = 0; P.existing.forEach((x) => { if (C.cmpDate(x.releaseDate, first) <= 0) early += x.final; });
-          const miss = [];
-          for (let t = 0; t <= v.sim.Tstar; t++) if (chosen[t] > 0 && (t ? v.sim.s[t - 1] : P.s0 + early) - chosen[t] < P.floor[t > 0 ? t - 1 : 0] - 0.005) miss.push(t);
+          const pins0 = P.pins.filter((p) => p.t === 0).reduce((a, p) => a + p.amount, 0), miss = [];
+          const allowed = (t) => t ? v.sim.s[t - 1] - P.floor[t - 1] : Math.max(0, P.s0 + early - pins0 - P.floor[0]);
+          for (let t = 0; t <= v.sim.Tstar; t++) if (chosen[t] > allowed(t) + 0.005) miss.push(t);
           return { lead: P.lead, months: v.sim.Tstar + 1, deposits: v.res.placements.length, miss };
         });
-        check(c.lead === 0 && c.deposits > 0 && !c.miss.length, tag(`${key}: every month's deposits are paid from the month before, above its buffer (month 0: opening balance and the payouts there by the first order date; ${c.months} months)`),
+        check(c.lead === 0 && c.deposits > 0 && !c.miss.length, tag(`${key}: every month's deposits are paid from the month before, above its buffer (month 0: opening balance and the payouts there by the first order date, after its pins; ${c.months} months)`),
           `lead ${c.lead}; ${c.deposits} deposits; short in months ${c.miss.join(', ') || '–'}`);
       }
     }

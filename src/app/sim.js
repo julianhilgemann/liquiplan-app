@@ -18,10 +18,11 @@
       orderCash: new Float64Array(H), orderGap: new Float64Array(H)
     };
     /* With a safety lead of 0 months the deposits chosen for month t (not the pinned ones, which are the user's own
-       orders) are paid from the liquidity at the end of month t-1; in month 0 from the opening balance plus the holdings'
-       payouts that reach the current account by the first order date (model.js, the order rows). orderCash[t]: that
-       amount after those deposits; orderGap[t]: what it lacks to the buffer of month t-1 (month 0: its own). Both are
-       set for months with such deposits; verify reports a gap as the error 'order'. */
+       orders) are paid from the liquidity at the end of month t-1 above its buffer; in month 0 from the opening balance
+       plus the holdings' payouts that reach the current account by the first order date, after the pins of month 0,
+       above the buffer, and at least 0 (model.js, the order rows). orderCash[t]: that amount after the chosen deposits;
+       orderGap[t]: by how much the chosen deposits exceed what the rule allows. Both are set for months with chosen
+       deposits; verify reports a gap as the error 'order'. */
     var orders = P.lead === 0, early0 = 0;
     if (orders) P.existing.forEach(function (x) { if (x.early && x.t === 0) early0 += x.final; });
     var byMonth = {};
@@ -72,7 +73,9 @@
       // 3) one-off and recurring flows of the month
       liq += P.inflow[t] - P.outflow[t];
       // 4) new placements (from the plan, or decided by a baseline policy)
-      var todays = byMonth[t] || [], chosen = 0, floorO = P.floor[t > 0 ? t - 1 : 0], onOrder = t > 0 ? res.s[t - 1] : P.s0 + early0;
+      var todays = byMonth[t] || [], chosen = 0, pinned = 0, floorO = P.floor[t > 0 ? t - 1 : 0];
+      for (i = 0; i < todays.length; i++) if (todays[i].pinned) pinned += todays[i].amount;
+      var onOrder = t > 0 ? res.s[t - 1] : P.s0 + early0 - pinned, allowed = t > 0 ? onOrder - floorO : Math.max(0, onOrder - floorO);
       // a policy (the naive plan) gets what it may spend: at lead 0 what the order rule leaves above both buffers
       if (opts.policy) { var spare = liq - mat; for (i = 1; i < P.lead; i++) if (t - i >= 0) spare -= res.matPay[t - i]; if (P.lead === 0) spare = Math.min(liq, onOrder - Math.max(0, floorO - P.floor[t])); todays = todays.concat(opts.policy(t, spare, P) || []); }
       for (i = 0; i < todays.length; i++) {
@@ -81,7 +84,7 @@
         liq -= p.amount; res.place[t] += p.amount; active.push(nt); res.tranches.push(nt);
         if (!p.pinned) chosen += p.amount;
       }
-      if (orders && chosen > 0) { res.orderCash[t] = onOrder - chosen; res.orderGap[t] = Math.max(0, floorO - res.orderCash[t]); }
+      if (orders && chosen > 0) { res.orderCash[t] = onOrder - chosen; res.orderGap[t] = Math.max(0, chosen - allowed); }
       // 5) tax: settled once a year in December on the interest above the allowance
       if (P.tax.on && P.isDec[t]) { var tx = P.tax.rate * Math.max(0, taxableYTD - P.tax.allowance); liq -= tx; res.tax[t] = tx; }
       if (P.isDec[t]) taxableYTD = 0;

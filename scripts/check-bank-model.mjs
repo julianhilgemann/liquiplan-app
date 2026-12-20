@@ -345,4 +345,37 @@ test('export/import roundtrip preserves prepared model and both comparison basel
   assert.deepEqual(plain(C.prepare(restored)),plain(C.prepare(s)));
   for(const fn of ['allTagesgeld','naive']) assert.deepEqual(plain(S[fn](C.prepare(restored))),plain(S[fn](C.prepare(s))));
 });
+// Issue 17: with a safety lead of 0 months an order spends only what is on the current account on its order date.
+// Made-up data: the plan starts late in January, so its first month is February and the first order is given on
+// 28 January. Holding h1 arrives on 26 January, before that order; h2 on 17 February, after it.
+test('lead 0: the first order spends at most what is on the account on its order date, minus the buffer', () => {
+  const X = load(root, ['src/solver/simplex.js', 'src/solver/backends.js']);
+  const s = { startDate: '2027-01-25', horizon: 12, giro: 0, tg: 3000, tgRate: 1, need: 500, needIdx: 0, needStart: '2027-04-01', buffer: 2500, lead: 0, denom: 100,
+    banks: [{ id: 'a', name: 'Bank A' }], products: [{ id: 'p3', bankId: 'a', term: 3, rate: 3, min: 100 }, { id: 'p12', bankId: 'a', term: 12, rate: 3.5, min: 100 }],
+    existing: [{ id: 'h1', bankId: 'a', amount: 10000, rate: 2, maturity: '2027-01-26' }, { id: 'h2', bankId: 'a', amount: 8000, rate: 2, maturity: '2027-02-17' }], pins: [], streams: [], oneoffs: [] };
+  X.core.syncBanks(s);
+  const P = X.core.prepare(s), T = P.H - 1, order = X.core.placementDates(P, 0).order;
+  assert.equal(X.core.iso(order.y, order.m, order.d), '2027-01-28');
+  assert.deepEqual(plain(P.existing.map(x => [x.t, x.orderT])), [[0, 0], [0, 1]], 'both holdings pay out in month 0; only h1 can pay for its order');
+  const cash = P.s0 + P.existing[0].final - P.buffer; // on the account on 28 January, above the buffer: 10.500 €
+  const first = (pl) => pl.filter(p => p.t === 0).reduce((a, p) => a + p.amount, 0);
+  const m = X.model.buildModel(P, T, { obj: 'wealth', integer: true, allowBeyond: true, nativeSemi: true });
+  assert.ok(m.rows.some(r => r.name[0] === 'o'), 'order rows at lead 0');
+  const r = new X.solve.EmbeddedBackend().milp(m, { timeLimit: 0.5, relGap: 1e-3, absGap: 0.5 }), plan = X.model.placementsOf(m, r.x, true);
+  assert.ok(first(plan) > 0 && first(plan) <= cash + 1e-6, 'first order ' + first(plan) + ' within ' + cash);
+  assert.ok(X.sim.verify(P, { T, integer: true, placements: plan }).ok, 'the plan passes the verification');
+  // without the order rows the same model spends h2, which arrives only on 17 February, in the order of 28 January
+  const free = X.model.buildModel(P, T, { obj: 'wealth', integer: false, allowBeyond: true });
+  free.rows = free.rows.filter(q => q.name[0] !== 'o');
+  const lp = new X.solve.EmbeddedBackend().lp(free);
+  assert.equal(lp.status, 'optimal');
+  assert.ok(first(X.model.placementsOf(free, lp.x, false)) > cash + 1, 'without the rows the first order exceeds ' + cash);
+  // and the verification names a plan that does
+  const over = plan.concat([{ t: 0, k: 1, amount: Math.round((cash - first(plan)) / 100) * 100 + 100 }]);
+  const v = X.sim.verify(P, { T, integer: true, placements: over }).errors.find(e => e.code === 'order');
+  assert.ok(v && v.month === 0 && Math.abs(v.gap - (first(over) - cash)) < 0.01, 'verify reports the order date');
+  // with a safety lead of 1 month the model has no order rows, row for row as before
+  const s1 = plain(s); s1.lead = 1;
+  assert.ok(!X.model.buildModel(X.core.prepare(s1), T, { obj: 'wealth', integer: true, allowBeyond: true, nativeSemi: true }).rows.some(q => q.name[0] === 'o'));
+});
 console.log(n+' checks passed.');

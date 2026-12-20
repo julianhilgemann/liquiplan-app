@@ -423,6 +423,16 @@
     var pay = Math.round(principal * g * 100) / 100;
     return { final: pay, interest: pay - principal, mode: 'contract' };
   }
+  /* The dates of the placements of plan month t (t may lie beyond the horizon): they are ordered by the penultimate
+     business day of the month before and placed on the first business day of the month (the value date). An order
+     date before the start date becomes "now": the next business day from the start date, and the value date is not
+     before it. One definition for the solver side (prepare) and the page (action list, ladder). */
+  function placementDates(P, t) {
+    var pm = ymOf(P.idx0 + t), prev = ymOf(P.idx0 + t - 1);
+    var out = { order: penultimateBusinessDay(prev.y, prev.m), value: firstBusinessDay(pm.y, pm.m), now: false };
+    if (cmpDate(out.order, P.start) < 0) { out.now = true; out.order = nextBusinessDay(P.start); if (cmpDate(out.order, out.value) > 0) out.value = out.order; }
+    return out;
+  }
   function prepare(state, over) {
     over = over || {};
     var sd = parseISO(state.startDate) || { y: 2026, m: 11, d: 30 };
@@ -478,6 +488,12 @@
       P.tax.allowance = Math.max(0, num(state.tax.allowance, 1000));
     }
     var t, i;
+    /* The first plan month whose order date a payout has arrived by: its money reaches the current account on `release`,
+       in plan month `arr`. As a rule arr + 1 (the order of month arr is given in the month before), arr + 2 for money
+       that arrives after the penultimate business day of its month, arr itself only for money that arrives before the
+       first order of the plan (month 0). With a safety lead of 0 months the optimiser lets a payout pay for orders from
+       this month on (model.js, the order rows). */
+    function orderMonth(arr, release) { var j = arr; while (j < arr + 3 && cmpDate(release, placementDates(P, j).order) > 0) j++; return j; }
     // first cash requirement: withdrawals start with the first 1st of a month on or after that date
     var ns = parseISO(state.needStart);
     if (ns) P.needStartIdx = Math.max(0, ymIdx(ns.y, ns.m) + (ns.d === 1 ? 0 : 1) - idx0);
@@ -542,12 +558,15 @@
       var mx = num(p.max, 0) > 0 ? num(p.max) : 1e7;
       // a deposit placed on the first business day of a month matures `term` months later; releaseOffsets[t]: the months
       // its money then takes to reach the current account (processing days and route), 0 when it arrives in the maturity month
-      var offsets = P.months.map(function (m) {
+      // orderMonths[t]: the first plan month whose order the money of a deposit placed in month t can pay for (orderMonth)
+      var offsets = [], orderMonths = [];
+      P.months.forEach(function (m, t4) {
         var maturity = monthAdd(firstBusinessDay(m.y, m.m), Math.round(num(p.term)));
         var release = settlementDate(maturity, p.bankId, num(p.procDays), bankById, homeId);
-        return Math.max(0, ymIdx(release.y, release.m) - ymIdx(maturity.y, maturity.m));
+        offsets.push(Math.max(0, ymIdx(release.y, release.m) - ymIdx(maturity.y, maturity.m)));
+        orderMonths.push(orderMonth(t4 + Math.round(num(p.term)) + offsets[t4], release));
       });
-      P.products.push({ releaseOffsets: offsets,
+      P.products.push({ releaseOffsets: offsets, orderMonths: orderMonths,
         k: P.products.length, id: p.id, term: Math.round(num(p.term)), bank: bankName(p), label: String(p.label || ''), conv: ['annual','compound','quarterly'].includes(p.conv) ? p.conv : 'simple',
         min: Math.max(0, num(p.min)), max: mx, minU: Math.max(1, Math.ceil(Math.max(0, num(p.min)) / denom - 1e-9)), maxU: Math.floor(mx / denom + 1e-9),
         rate: rates, baseRate: num(p.rate)
@@ -559,7 +578,8 @@
       var ti = Math.max(0, ymIdx(d.y, d.m) - idx0);
       var pay = holdingPayout(x, ti);
       if (x.startDate && cmpDate(parseISO(x.startDate), parseISO(state.balanceAsOfDate) || sd) > 0) throw Error('Existing contract opening follows snapshot: ' + x.id);
-      // t: the month the money reaches the current account; contractT: the month the holding matures
+      // t: the month the money reaches the current account; contractT: the month the holding matures; orderT: the first
+      // month whose order it can pay for (orderMonth)
       var release = settlementDate(d, x.bankId, num(x.procDays), bankById, homeId), releaseMonth = Math.max(0, ymIdx(release.y, release.m) - idx0);
       // annual interest with a known opening date: each anniversary before maturity pays a coupon. One that falls on or
       // after the start date but before the first whole month is booked in month 0, like every earlier flow.
@@ -572,7 +592,7 @@
         }
       }
       P.existing.push({ id: x.id, label: String(x.label || ''), type: x.type || 'festgeld', bank: bankName(x), amount: amt, rate: num(x.rate) / 100, t: releaseMonth, date: d,
-        contractT: ti, releaseDate: release, final: pay.final, finalInterest: pay.interest, payoutMode: pay.mode, interim: interim, conv: x.conv || 'simple' });
+        contractT: ti, releaseDate: release, orderT: orderMonth(releaseMonth, release), final: pay.final, finalInterest: pay.interest, payoutMode: pay.mode, interim: interim, conv: x.conv || 'simple' });
     });
     // pinned placements
     (state.pins || []).forEach(function (pn) {
@@ -591,7 +611,7 @@
   LP.core = {
     parseISO: parseISO, iso: iso, pad: pad, ymOf: ymOf, ymIdx: ymIdx, dow: dow, daysInMonth: daysInMonth, addDays: addDays, cmpDate: cmpDate,
     easter: easter, holidays: holidays, isBusinessDay: isBusinessDay, nextBusinessDay: nextBusinessDay, prevBusinessDay: prevBusinessDay,
-    firstBusinessDay: firstBusinessDay, penultimateBusinessDay: penultimateBusinessDay,
+    firstBusinessDay: firstBusinessDay, penultimateBusinessDay: penultimateBusinessDay, placementDates: placementDates,
     settlementDate: settlementDate, holdingPayout: holdingPayout, checkPlan: checkPlan, SCENARIOS: SCENARIOS, scenariosFor: scenariosFor, prepare: prepare, powi: powi,
     syncBanks: syncBanks, bankCatalogue: bankCatalogue, isLegacyRates: isLegacyRates, legacyRatesCatalogue: legacyRatesCatalogue, holdingsJSON: holdingsJSON, importHoldings: importHoldings, importBankCatalogue: importBankCatalogue, bankLimit: bankLimit, capKeysFor: capKeysFor, hasBankCaps: hasBankCaps
   };

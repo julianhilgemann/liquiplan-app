@@ -24,7 +24,9 @@
 //      Three examples are optimised a second time with a limit on the number of new deposits (LIMITS): the plan must keep
 //      it, must not reach a later month than the plan without the limit, and must equal its own baseline entry. The demo
 //      is optimised once more with its first holding maturing on 29 April 2027 with 3 processing days (PROC): verified,
-//      equal to its baseline entry, and the payout lands in May;
+//      equal to its baseline entry, and the payout lands in May; and once with a safety lead of 0 months (LEAD0):
+//      verified, equal to its baseline entry, and no month's placements spend money that has not reached the current
+//      account by their order date (nor by their value date), counted from the dates of the payouts, not by the app;
 //   8. the search without a time limit: one run that ends by itself with the plan of the usual budgets, and one that is
 //      ended by hand and must keep a verified plan;
 //   9. FIFORev (#freEngine "fifo"): every example it accepts is planned with it and must equal its entry under "fifo" in
@@ -79,6 +81,7 @@ const WIDTHS = [360, 768, 1440];
 const LIMITS = { g: 4, demo: 6, ruhestand: 6 }; // examples that are also optimised with a limit on the number of new deposits
 // an example optimised once more with its first holding moved and given processing days: the payout's month index
 const PROC = { demo: { maturity: '2027-04-29', procDays: 3, start: '2027-01', due: 4 } };
+const LEAD0 = { demo: true }; // an example optimised once more with a safety lead of 0 months (issue 17)
 const OFFLINE_SUITES = [['FIFORev engine integration', freBrowserSmoke], ['Rate comparison', rateComparisonSmoke], ['FIFORev full demo', fre07Demo]];
 
 // ---------- reporting ----------
@@ -325,6 +328,40 @@ async function inBrowser(name) {
         check(d.start.startsWith(pd.start) && d.maturity === pd.maturity && d.procDays === pd.procDays && d.due === pd.due && d.contractT === pd.due - 1,
           tag(`${key}: the holding maturing on ${pd.maturity} pays out in month ${pd.due} of a plan from ${pd.start} (released ${d.release}), not in the month it matures`),
           `start ${d.start}, maturity ${d.maturity}, ${d.procDays} processing days, payout in month ${d.due}, contract month ${d.contractT}`);
+      }
+      if (LEAD0[id]) { // lead 0: an order spends only what is on the current account on its order date
+        const key = `${id}+lead0`;
+        await page.evaluate((x) => { LP.app.applyState(LP.presets[x]()); LP.app.touch((st) => { st.lead = 0; }, true); }, id); await settle(200);
+        await plan(id, key, null);
+        // an own count: the closing cash of the month before, minus the payouts that arrive after the date, plus those of
+        // the month that arrived before it, minus the month's placements, against the buffer; payouts dated as prepare()
+        // dates them (a new deposit: placed on the first business day, matures `term` months later, then its route)
+        const c = await page.evaluate(() => {
+          const A = LP.app, v = A.view, P = v.P, C = LP.core, st = A.state, banks = {}, prod = {};
+          (st.banks || []).forEach((b) => { banks[b.id] = b; }); (st.products || []).forEach((p) => { prod[p.id] = p; });
+          const homes = (st.banks || []).filter((b) => ['home bank', 'hausbank', 'bank0'].includes(String(b.name || '').trim().toLowerCase()));
+          const home = st.giroBankId || (homes.length === 1 ? homes[0].id : null);
+          const add = (d, n) => { const y = C.ymOf(C.ymIdx(d.y, d.m) + n); return { y: y.y, m: y.m, d: Math.min(d.d, C.daysInMonth(y.y, y.m)) }; };
+          const pays = v.sim.tranches.filter((tr) => tr.due < P.H).map((tr) => {
+            if (tr.kind === 'existing') return { m: tr.due, a: tr.final, at: P.existing.find((x) => x.id === tr.id).releaseDate };
+            const pr = P.products[tr.k], sp = prod[pr.id], pm = C.ymOf(P.idx0 + tr.start);
+            return { m: tr.due, a: tr.payout - (tr.conv === 'annual' ? tr.amount * tr.rate * Math.floor((tr.term - 1) / 12) : 0),
+              at: C.settlementDate(add(C.firstBusinessDay(pm.y, pm.m), tr.term), sp.bankId, +sp.procDays || 0, banks, home) };
+          });
+          const miss = { order: [], value: [] };
+          for (let t = 0; t <= v.sim.Tstar; t++) {
+            if (!(v.sim.place[t] > 0)) continue;
+            const d = C.placementDates(P, t);
+            for (const k of ['order', 'value']) {
+              let cash = (t ? v.sim.s[t - 1] : P.s0) - v.sim.place[t];
+              pays.forEach((p) => { const late = C.cmpDate(p.at, d[k]) > 0; if (p.m < t && late) cash -= p.a; if (p.m === t && !late) cash += p.a; });
+              if (cash < P.floor[t > 0 ? t - 1 : 0] - 0.005) miss[k].push(t);
+            }
+          }
+          return { lead: P.lead, months: v.sim.Tstar + 1, miss };
+        });
+        check(c.lead === 0 && !c.miss.order.length && !c.miss.value.length, tag(`${key}: no placement spends money before it has reached the current account (order and value dates, ${c.months} months)`),
+          `lead ${c.lead}; order date short in months ${c.miss.order.join(', ') || '–'}; value date short in months ${c.miss.value.join(', ') || '–'}`);
       }
     }
 

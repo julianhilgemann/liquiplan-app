@@ -47,8 +47,9 @@
     var v = A.view, box = $('acts'), st = $('actStanding'); box.innerHTML = ''; st.innerHTML = '';
     if (!v) { st.classList.add('hide'); box.appendChild(el('div', { class: 'empty', text: A.lastError ? t('v_hint') : A.busy ? V.busyText() : t('k_notRun') })); return; }
     st.classList.remove('hide');
-    var P = v.P, prev = C.ymOf(P.idx0 - 1), d0 = C.penultimateBusinessDay(prev.y, prev.m), mi = 0;
-    if (C.cmpDate(d0, P.start) < 0) { var cur = C.ymOf(P.idx0); d0 = C.penultimateBusinessDay(cur.y, cur.m); mi = Math.min(1, P.H - 1); }
+    // the monthly transfer: on the first order date that is not "now" (core.js placementDates), the need of that month
+    var P = v.P, pd = C.placementDates(P, 0), d0 = pd.order, mi = 0;
+    if (pd.now) { d0 = C.placementDates(P, 1).order; mi = Math.min(1, P.H - 1); }
     st.innerHTML = A.term('t1', 'T+1') + ' · ' + esc(t('a_standing', { d: A.dateStr(d0, true), a: A.eur(P.outflow[mi]) }));
     if(v.engine==='fifo')st.textContent=t('fre_actionNote');
     // one table, grouped by date: a header row per date with its sums, then one row per action in fixed columns

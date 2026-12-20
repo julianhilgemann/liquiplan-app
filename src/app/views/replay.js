@@ -79,7 +79,7 @@
          a few cents missing there. That is rounding, not a shortfall: below 1 € a month counts as covered. */
       sim.Tstar = -1; sim.firstShort = -1;
       for (t = 0; t < P.H; t++) {
-        if (!sim.ok[t] && P.floor[t] - sim.avail[t] < 1) sim.ok[t] = true;
+        if (!sim.ok[t] && P.floor[t] - sim.avail[t] < 1 && !(sim.orderGap[t] >= 1)) sim.ok[t] = true; // also on the order date (lead 0)
         if (!sim.ok[t] && ok) { ok = false; sim.firstShort = t; }
         if (ok) sim.Tstar = t;
       }
@@ -420,7 +420,7 @@
     return String(st);
   }
   function mixText(mix, pre) { // "189 monthly balances, 16 tax years" from { b: 189, x: 16 }; zero counts are left out
-    var out = [], other = 0, order = pre === 'r' ? 'bxmkwc' : 'unyqz';
+    var out = [], other = 0, order = pre === 'r' ? 'boxmkwc' : 'unyqz';
     Object.keys(mix || {}).forEach(function (k) { if (order.indexOf(k) < 0) other += +mix[k] || 0; });
     order.split('').forEach(function (k) { if (+(mix || {})[k] > 0) out.push(plural('rp_' + pre + '_' + k, +mix[k])); });
     if (other > 0) out.push(plural('rp_' + pre + '_other', other));

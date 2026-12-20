@@ -423,6 +423,16 @@
     var pay = Math.round(principal * g * 100) / 100;
     return { final: pay, interest: pay - principal, mode: 'contract' };
   }
+  /* The dates of the placements of plan month t (t may lie beyond the horizon): they are ordered by the penultimate
+     business day of the month before and placed on the first business day of the month (the value date). An order
+     date before the start date becomes "now": the next business day from the start date, and the value date is not
+     before it. One definition for the solver side (prepare) and the page (action list, ladder). */
+  function placementDates(P, t) {
+    var pm = ymOf(P.idx0 + t), prev = ymOf(P.idx0 + t - 1);
+    var out = { order: penultimateBusinessDay(prev.y, prev.m), value: firstBusinessDay(pm.y, pm.m), now: false };
+    if (cmpDate(out.order, P.start) < 0) { out.now = true; out.order = nextBusinessDay(P.start); if (cmpDate(out.order, out.value) > 0) out.value = out.order; }
+    return out;
+  }
   function prepare(state, over) {
     over = over || {};
     var sd = parseISO(state.startDate) || { y: 2026, m: 11, d: 30 };
@@ -591,7 +601,7 @@
   LP.core = {
     parseISO: parseISO, iso: iso, pad: pad, ymOf: ymOf, ymIdx: ymIdx, dow: dow, daysInMonth: daysInMonth, addDays: addDays, cmpDate: cmpDate,
     easter: easter, holidays: holidays, isBusinessDay: isBusinessDay, nextBusinessDay: nextBusinessDay, prevBusinessDay: prevBusinessDay,
-    firstBusinessDay: firstBusinessDay, penultimateBusinessDay: penultimateBusinessDay,
+    firstBusinessDay: firstBusinessDay, penultimateBusinessDay: penultimateBusinessDay, placementDates: placementDates,
     settlementDate: settlementDate, holdingPayout: holdingPayout, checkPlan: checkPlan, SCENARIOS: SCENARIOS, scenariosFor: scenariosFor, prepare: prepare, powi: powi,
     syncBanks: syncBanks, bankCatalogue: bankCatalogue, isLegacyRates: isLegacyRates, legacyRatesCatalogue: legacyRatesCatalogue, holdingsJSON: holdingsJSON, importHoldings: importHoldings, importBankCatalogue: importBankCatalogue, bankLimit: bankLimit, capKeysFor: capKeysFor, hasBankCaps: hasBankCaps
   };

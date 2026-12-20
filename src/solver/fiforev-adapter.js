@@ -94,7 +94,10 @@
       if(!startDate)warn('maturity_value','No opening date: uses the same legacy remaining-month payout estimate as MILP (or explicit payout). Opening carrying value uses principal.',id,{name:label});
       if(d.type&&d.type!=='festgeld')warn('holding_type','Dated '+d.type+' holding treated as a locked maturity claim; verify access terms.',id,{name:label,type:d.type});
       const conv=d.payout||d.conv||'simple';if(!payout[conv])throw Error('FIFORev adapter: unknown holding payout '+conv);
-      n.deposits.push({id:'lp-holding:'+id,bankId:bid,name:label,principal:num(d.principal??amount,'principal'),startDate,maturityDate,ratePercent,payout:payout[conv],maturityValue:final,exposureBound:d.exposureBound==null?(startDate?null:Math.max(amount,final)):num(d.exposureBound,'exposure bound'),processingDays:num(d.processingDays??d.procDays,'holding processing',0),dayConvention:n.banks.find(b=>b.id===bid).dayConvention,destinationAccountId:d.destinationAccountId||'bank0-cash',transferDays:d.transferDays??null,interimFlows:d.interimFlows??(startDate?null:[])});
+      // No destination of our own: the engine pays the holding out to its bank's reference bank (the current account when the
+      // bank has none) and moves the money on from there when it is needed, as it does with its own new deposits. Sending it
+      // through to the current account made money that was needed again behind the reference bank travel there and back (#16).
+      n.deposits.push({id:'lp-holding:'+id,bankId:bid,name:label,principal:num(d.principal??amount,'principal'),startDate,maturityDate,ratePercent,payout:payout[conv],maturityValue:final,exposureBound:d.exposureBound==null?(startDate?null:Math.max(amount,final)):num(d.exposureBound,'exposure bound'),processingDays:num(d.processingDays??d.procDays,'holding processing',0),dayConvention:n.banks.find(b=>b.id===bid).dayConvention,destinationAccountId:d.destinationAccountId||null,transferDays:d.transferDays??null,interimFlows:d.interimFlows??(startDate?null:[])});
     }
     if(s.tg>0||settled>0||s.tgRate>0||s.weekly?.on){
       const weekly=s.weekly?.on===true;let anchor=weekly?(s.weekly.nextDate?readDate(s.weekly.nextDate,'weekly access date'):snapshot):'';

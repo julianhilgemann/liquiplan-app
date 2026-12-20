@@ -426,7 +426,7 @@
   /* The dates of the placements of plan month t (t may lie beyond the horizon): they are ordered by the penultimate
      business day of the month before and placed on the first business day of the month (the value date). An order
      date before the start date becomes "now": the next business day from the start date, and the value date is not
-     before it. One definition for the solver side (prepare) and the page (action list, ladder). */
+     before it. One definition for the solver side (prepare, the first order date) and the page (action list, ladder). */
   function placementDates(P, t) {
     var pm = ymOf(P.idx0 + t), prev = ymOf(P.idx0 + t - 1);
     var out = { order: penultimateBusinessDay(prev.y, prev.m), value: firstBusinessDay(pm.y, pm.m), now: false };
@@ -488,12 +488,6 @@
       P.tax.allowance = Math.max(0, num(state.tax.allowance, 1000));
     }
     var t, i;
-    /* The first plan month whose order date a payout has arrived by: its money reaches the current account on `release`,
-       in plan month `arr`. As a rule arr + 1 (the order of month arr is given in the month before), arr + 2 for money
-       that arrives after the penultimate business day of its month, arr itself only for money that arrives before the
-       first order of the plan (month 0). With a safety lead of 0 months the optimiser lets a payout pay for orders from
-       this month on (model.js, the order rows). */
-    function orderMonth(arr, release) { var j = arr; while (j < arr + 3 && cmpDate(release, placementDates(P, j).order) > 0) j++; return j; }
     // first cash requirement: withdrawals start with the first 1st of a month on or after that date
     var ns = parseISO(state.needStart);
     if (ns) P.needStartIdx = Math.max(0, ymIdx(ns.y, ns.m) + (ns.d === 1 ? 0 : 1) - idx0);
@@ -558,28 +552,26 @@
       var mx = num(p.max, 0) > 0 ? num(p.max) : 1e7;
       // a deposit placed on the first business day of a month matures `term` months later; releaseOffsets[t]: the months
       // its money then takes to reach the current account (processing days and route), 0 when it arrives in the maturity month
-      // orderMonths[t]: the first plan month whose order the money of a deposit placed in month t can pay for (orderMonth)
-      var offsets = [], orderMonths = [];
-      P.months.forEach(function (m, t4) {
+      var offsets = P.months.map(function (m) {
         var maturity = monthAdd(firstBusinessDay(m.y, m.m), Math.round(num(p.term)));
         var release = settlementDate(maturity, p.bankId, num(p.procDays), bankById, homeId);
-        offsets.push(Math.max(0, ymIdx(release.y, release.m) - ymIdx(maturity.y, maturity.m)));
-        orderMonths.push(orderMonth(t4 + Math.round(num(p.term)) + offsets[t4], release));
+        return Math.max(0, ymIdx(release.y, release.m) - ymIdx(maturity.y, maturity.m));
       });
-      P.products.push({ releaseOffsets: offsets, orderMonths: orderMonths,
+      P.products.push({ releaseOffsets: offsets,
         k: P.products.length, id: p.id, term: Math.round(num(p.term)), bank: bankName(p), label: String(p.label || ''), conv: ['annual','compound','quarterly'].includes(p.conv) ? p.conv : 'simple',
         min: Math.max(0, num(p.min)), max: mx, minU: Math.max(1, Math.ceil(Math.max(0, num(p.min)) / denom - 1e-9)), maxU: Math.floor(mx / denom + 1e-9),
         rate: rates, baseRate: num(p.rate)
       });
     });
     // existing tranches
+    var firstOrder = placementDates(P, 0).order;
     (state.existing || []).forEach(function (x) {
       var d = parseISO(x.maturity), amt = num(x.amount); if (!d || amt <= 0) return;
       var ti = Math.max(0, ymIdx(d.y, d.m) - idx0);
       var pay = holdingPayout(x, ti);
       if (x.startDate && cmpDate(parseISO(x.startDate), parseISO(state.balanceAsOfDate) || sd) > 0) throw Error('Existing contract opening follows snapshot: ' + x.id);
-      // t: the month the money reaches the current account; contractT: the month the holding matures; orderT: the first
-      // month whose order it can pay for (orderMonth)
+      // t: the month the money reaches the current account; contractT: the month the holding matures; early: it is there
+      // by the first order date of the plan (with a safety lead of 0 months it can pay for month 0's deposits, model.js)
       var release = settlementDate(d, x.bankId, num(x.procDays), bankById, homeId), releaseMonth = Math.max(0, ymIdx(release.y, release.m) - idx0);
       // annual interest with a known opening date: each anniversary before maturity pays a coupon. One that falls on or
       // after the start date but before the first whole month is booked in month 0, like every earlier flow.
@@ -592,7 +584,7 @@
         }
       }
       P.existing.push({ id: x.id, label: String(x.label || ''), type: x.type || 'festgeld', bank: bankName(x), amount: amt, rate: num(x.rate) / 100, t: releaseMonth, date: d,
-        contractT: ti, releaseDate: release, orderT: orderMonth(releaseMonth, release), final: pay.final, finalInterest: pay.interest, payoutMode: pay.mode, interim: interim, conv: x.conv || 'simple' });
+        contractT: ti, releaseDate: release, early: cmpDate(release, firstOrder) <= 0, final: pay.final, finalInterest: pay.interest, payoutMode: pay.mode, interim: interim, conv: x.conv || 'simple' });
     });
     // pinned placements
     (state.pins || []).forEach(function (pn) {

@@ -79,7 +79,7 @@
          a few cents missing there. That is rounding, not a shortfall: below 1 € a month counts as covered. */
       sim.Tstar = -1; sim.firstShort = -1;
       for (t = 0; t < P.H; t++) {
-        if (!sim.ok[t] && P.floor[t] - sim.avail[t] < 1 && !(sim.orderGap[t] >= 1)) sim.ok[t] = true; // also on the order date (lead 0)
+        if (!sim.ok[t] && P.floor[t] - sim.avail[t] < 1) sim.ok[t] = true;
         if (!sim.ok[t] && ok) { ok = false; sim.firstShort = t; }
         if (ok) sim.Tstar = t;
       }

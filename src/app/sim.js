@@ -17,13 +17,13 @@
       tax: new Float64Array(H), avail: new Float64Array(H), trCash: new Float64Array(H), ok: [], tranches: [], Tstar: -1, firstShort: -1,
       orderCash: new Float64Array(H), orderGap: new Float64Array(H)
     };
-    /* With a safety lead of 0 months a month's placements (pins included) are paid from what is on the current account
-       on their order date (core.js placementDates): the last month's closing liquidity without the payouts that arrive
-       after that date, with the payouts of this month that arrived before it (month 0). orderCash[t]: that amount after
-       the placements; orderGap[t]: what it lacks to the buffer of the month the order is given in. Payouts know the
-       first month whose order they can pay for (orderT); `late` collects them for the months before. */
-    var orders = P.lead === 0, late = new Float64Array(H + 3), early = 0;
-    function arrived(t, cash, o) { if (!orders || o == null) return; if (o <= t) early += cash; else for (var a = t + 1; a < o && a < H; a++) late[a] += cash; }
+    /* With a safety lead of 0 months the deposits chosen for month t (not the pinned ones, which are the user's own
+       orders) are paid from the liquidity at the end of month t-1; in month 0 from the opening balance plus the holdings'
+       payouts that reach the current account by the first order date (model.js, the order rows). orderCash[t]: that
+       amount after those deposits; orderGap[t]: what it lacks to the buffer of month t-1 (month 0: its own). Both are
+       set for months with such deposits; verify reports a gap as the error 'order'. */
+    var orders = P.lead === 0, early0 = 0;
+    if (orders) P.existing.forEach(function (x) { if (x.early && x.t === 0) early0 += x.final; });
     var byMonth = {};
     (placements || []).forEach(function (p) { (byMonth[p.t] = byMonth[p.t] || []).push(p); });
     var liq = P.s0, taxableYTD = 0, active = [], uncredited=0;
@@ -31,7 +31,7 @@
     // holdings that already exist at the start
     P.existing.forEach(function (x) {
       var tr = { kind: 'existing', label: x.label, bank: x.bank, start: 0, term: x.t, due: x.t, amount: x.amount, principal: x.amount, rate: x.rate, conv: x.conv, k: -1, interest: 0, payout: 0, open: true, id: x.id,
-        final: x.final, finalInterest: x.finalInterest, payoutMode: x.payoutMode, contractT: x.contractT, interim: x.interim, orderT: x.orderT };
+        final: x.final, finalInterest: x.finalInterest, payoutMode: x.payoutMode, contractT: x.contractT, interim: x.interim };
       active.push(tr); res.tranches.push(tr);
     });
     var allOK = true;
@@ -45,7 +45,7 @@
       }
       liq += iTG; taxableYTD += iTG; res.intTG[t] = iTG;
       // 2) tranche events at the start of the month
-      var mat = 0, iFG = 0, cashIn = 0, realized=iTG; early = 0;
+      var mat = 0, iFG = 0, cashIn = 0, realized=iTG;
       for (i = 0; i < active.length; i++) {
         var tr = active[i]; if (!tr.open) continue;
         var age = t - tr.start;
@@ -55,7 +55,7 @@
             tr.interest += cp.amount; tr.payout += cp.amount; liq += cp.amount; cashIn += cp.amount; iFG += cp.amount; taxableYTD += cp.amount; realized += cp.amount;
           }
           // the payout reaches the current account in month `due` (after processing days and the route)
-          if (t === tr.due) { var ie = tr.finalInterest; tr.interest += ie; tr.payout += tr.final; liq += tr.final; mat += tr.final; cashIn += tr.final; iFG += ie; taxableYTD += ie; realized += ie; tr.open = false; arrived(t, tr.final, tr.orderT); }
+          if (t === tr.due) { var ie = tr.finalInterest; tr.interest += ie; tr.payout += tr.final; liq += tr.final; mat += tr.final; cashIn += tr.final; iFG += ie; taxableYTD += ie; realized += ie; tr.open = false; }
           continue;
         }
         var period = tr.conv === 'quarterly' ? 3 : 12;
@@ -63,7 +63,7 @@
           var lastPeriods = Math.floor((tr.term - 1) / period), stub = tr.term - period * lastPeriods, fin;
           if (tr.conv === 'simple') fin = tr.amount * tr.rate * tr.term / 12; else fin = tr.principal * tr.rate * stub / 12;
           tr.interest += fin; iFG += fin; taxableYTD += fin;
-          var cash = tr.principal + fin; realized += cash - tr.amount; tr.payout += cash; liq += cash; mat += cash; cashIn += cash; tr.open = false; arrived(t, cash, tr.orderT);
+          var cash = tr.principal + fin; realized += cash - tr.amount; tr.payout += cash; liq += cash; mat += cash; cashIn += cash; tr.open = false;
         } else if (age > 0 && age < tr.term && age % period === 0 && tr.conv !== 'simple') { // anniversary (each quarter for quarterly)
           var ia = tr.conv === 'quarterly' ? tr.principal * tr.rate / 4 : tr.principal * tr.rate; tr.interest += ia; iFG += ia; taxableYTD += ia;
           if (tr.conv === 'annual') { realized += ia; liq += ia; tr.payout += ia; cashIn += ia; } else tr.principal += ia;
@@ -72,16 +72,16 @@
       // 3) one-off and recurring flows of the month
       liq += P.inflow[t] - P.outflow[t];
       // 4) new placements (from the plan, or decided by a baseline policy)
-      var todays = byMonth[t] || [], floorO = P.floor[t > 0 ? t - 1 : 0], onOrder = (t > 0 ? res.s[t - 1] : P.s0) - late[t] + early;
-      // a policy (the naive plan) gets what it may spend: at lead 0 what is on the account on the order date above both buffers
-      if (opts.policy) { var spare = liq - mat; for (i = 1; i < P.lead; i++) if (t - i >= 0) spare -= res.matPay[t - i]; if (P.lead === 0) spare = onOrder - Math.max(0, floorO - P.floor[t]); todays = todays.concat(opts.policy(t, spare, P) || []); }
+      var todays = byMonth[t] || [], chosen = 0, floorO = P.floor[t > 0 ? t - 1 : 0], onOrder = t > 0 ? res.s[t - 1] : P.s0 + early0;
+      // a policy (the naive plan) gets what it may spend: at lead 0 what the order rule leaves above both buffers
+      if (opts.policy) { var spare = liq - mat; for (i = 1; i < P.lead; i++) if (t - i >= 0) spare -= res.matPay[t - i]; if (P.lead === 0) spare = Math.min(liq, onOrder - Math.max(0, floorO - P.floor[t])); todays = todays.concat(opts.policy(t, spare, P) || []); }
       for (i = 0; i < todays.length; i++) {
         var p = todays[i], pr = P.products[p.k];
-        var nt = { kind: 'new', pinned: !!p.pinned, pinId: p.pinId, bank: pr.bank, start: t, term: pr.term, due: t + pr.term + ((pr.releaseOffsets || [])[t] || 0), amount: p.amount, principal: p.amount, rate: pr.rate[t], conv: pr.conv, k: p.k, interest: 0, payout: 0, open: true,
-          orderT: (pr.orderMonths || [])[t] };
+        var nt = { kind: 'new', pinned: !!p.pinned, pinId: p.pinId, bank: pr.bank, start: t, term: pr.term, due: t + pr.term + ((pr.releaseOffsets || [])[t] || 0), amount: p.amount, principal: p.amount, rate: pr.rate[t], conv: pr.conv, k: p.k, interest: 0, payout: 0, open: true };
         liq -= p.amount; res.place[t] += p.amount; active.push(nt); res.tranches.push(nt);
+        if (!p.pinned) chosen += p.amount;
       }
-      if (orders && res.place[t] > 0) { res.orderCash[t] = onOrder - res.place[t]; res.orderGap[t] = Math.max(0, floorO - res.orderCash[t]); }
+      if (orders && chosen > 0) { res.orderCash[t] = onOrder - chosen; res.orderGap[t] = Math.max(0, floorO - res.orderCash[t]); }
       // 5) tax: settled once a year in December on the interest above the allowance
       if (P.tax.on && P.isDec[t]) { var tx = P.tax.rate * Math.max(0, taxableYTD - P.tax.allowance); liq -= tx; res.tax[t] = tx; }
       if (P.isDec[t]) taxableYTD = 0;
@@ -96,7 +96,7 @@
       // 7) judge the month: maturities of the last `lead` months do not count yet
       var notYet = 0; for (i = 0; i < P.lead; i++) if (t - i >= 0) notYet += res.matPay[t - i];
       res.avail[t] = liq - notYet;
-      var ok = res.avail[t] >= P.floor[t] - CENT && !(res.orderGap[t] > CENT); // at lead 0 also on the order date
+      var ok = res.avail[t] >= P.floor[t] - CENT;
       res.ok.push(ok);
       if (!ok && allOK) { allOK = false; res.firstShort = t; }
       if (allOK) res.Tstar = t;
@@ -106,7 +106,7 @@
     for (t = 0; t <= res.Tstar; t++) { gi += res.intTG[t] + res.intFG[t]; gd += res.intFG[t]; gt += res.tax[t]; var tot = res.s[t] + res.locked[t]; if (tot > 0) { var sh = res.locked[t] / tot; lockShare += sh; n++; if (sh > peak) peak = sh; } }
     // interestToT: all interest (overnight money and deposits); interestDepToT: the deposits' share of it
     res.interestToT = gi; res.interestDepToT = gd; res.taxToT = gt; res.lockShareAvg = n ? lockShare / n : 0; res.lockSharePeak = peak;
-    res.shortfall = res.firstShort >= 0 ? Math.max(0, P.floor[res.firstShort] - res.avail[res.firstShort], res.orderGap[res.firstShort]) : 0;
+    res.shortfall = res.firstShort >= 0 ? Math.max(0, P.floor[res.firstShort] - res.avail[res.firstShort]) : 0;
     return res;
   }
 
@@ -151,7 +151,7 @@
     });
     if (P.trancheCap && P.trancheCap.on && (result.placements || []).length > P.trancheCap.left) errors.push({ code: 'count', n: (result.placements || []).length, max: P.trancheCap.left });
     var sim = run(P, withPins(P, result.placements));
-    // lead 0: the placements of a month within the plan's horizon must be paid for with what is on the account on their order date
+    // lead 0: the deposits chosen for a month within the plan's horizon must be paid from the month before (run, orderGap)
     for (var to = 0; to <= result.T && to < P.H; to++) if (sim.orderGap[to] > CENT) { errors.push({ code: 'order', month: to, gap: sim.orderGap[to], date: LP.core.placementDates(P, to).order }); break; }
     if (sim.Tstar < result.T) errors.push({ code: 'horizon', claimed: result.T, simulated: sim.Tstar, month: sim.firstShort });
     if (LP.core.hasBankCaps(P)) {

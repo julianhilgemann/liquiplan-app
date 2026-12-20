@@ -9,12 +9,14 @@
    Balance: s[t] = s[t-1](1+rTG/12) + net[t] + payouts[t] - placements[t] - tax[t]
    (with a credit schedule: s[t] = s[t-1] + i[t] + ...). A payout counts in the month its money reaches the current
    account: for existing holdings P.existing[].t, for products term + releaseOffsets[tau] months after placement.
-   Order rows (safety lead 0 only, see orderRows below): the placements of month tau, pins included, are paid from what
-   is on the current account on their order date (core.js placementDates):
-     s[tau-1] - payouts in s[tau-1] that arrive after that date + payouts of month tau that arrived before it
-       - placements[tau] >= floor[tau-1]                    (month 0: the opening balance and floor[0])
-   A payout can pay for the orders of P.existing[].orderT, products' orderMonths[tau], and later. One row 'o<tau>' for
-   every month with a candidate or a pin. */
+   Order rows (safety lead 0 only, see orderRows below): the deposits the optimiser chooses for month tau are paid from
+   the liquidity at the end of month tau-1 above that month's buffer; what arrives during month tau counts at its end.
+     tau >= 1:  u[tau-1] - D * sum_k n[tau,k] >= floor[tau-1]
+     tau = 0:   D * sum_k n[0,k] <= max(0, s0 + early - floor[0])
+   early: the final payouts of existing holdings that reach the current account by the first order date (core.js
+   placementDates, P.existing[].early). Pinned placements are the user's own orders and are not in these rows. One row
+   'o<tau>' for every month with a candidate; with none used it is the bound u[tau-1] >= floor[tau-1] (or 0 <= rhs),
+   so it never makes a model infeasible that is feasible without it. */
 (function (root) {
   'use strict';
   var LP = root.LP = root.LP || {};
@@ -102,26 +104,11 @@
     });
     var FR = new Float64Array(T + 2);
     for (t = 0; t <= T; t++) for (i = 0; i < lead; i++) if (t - i >= 0) FR[t] += Fmat[t - i];
-    /* ----- order rows: whether they exist. The one condition: `true` would give every lead its order rows, and orderCoef
-       below already counts the lead (a payout of month m pays for orders from month max(m + lead, its order month)). */
-    var orderRows = lead === 0;
-    // the coefficients of a payout of `a` that arrives in month m and can pay for orders from month o, as add(row, value)
-    // on the left-hand side of the rows, which hold u[tau-1] = s[tau-1] - R[tau-1]
-    function orderCoef(m, o, a, add) {
-      var e = Math.max(m + lead, o);
-      if (e === m + lead) { if (e <= T) add(e, a); } // not in u[e-1] (held by the lead, or month 0), but on the account
-      else for (var r = m + lead + 1; r < e && r <= T; r++) add(r, -a); // in u[r-1], but not yet on the account
-    }
-    var Ford = new Float64Array(T + 2); // the fixed payouts' part of the order rows' left-hand sides
-    if (orderRows) {
-      var addF = function (r, v) { Ford[r] += v; };
-      P.existing.forEach(function (x) { if (x.t <= T) orderCoef(x.t, x.orderT, x.final, addF); });
-      P.pins.forEach(function (pn) {
-        if (pn.t > T) return;
-        var pr = P.products[pn.k], off = offsetOf(pr, pn.t);
-        unitFlows(pr.conv, pr.rate[pn.t], pr.term).forEach(function (e) { if (e.fin) orderCoef(pn.t + e.dt + off, pr.orderMonths[pn.t], pn.amount * e.cash, addF); });
-      });
-    }
+    /* ----- order rows (see the header): whether they exist. This is the one condition: `true` would give every lead its
+       order rows, as u[tau-1] already leaves out the payouts held by the lead and `early` is 0 under a lead. */
+    var orderRows = lead === 0, ordCols = {};
+    var early = 0; // month 0: the holdings' payouts on the account by the first order date (none count under a lead)
+    if (lead === 0) P.existing.forEach(function (x) { if (x.early && x.t === 0) early += x.final; });
 
     // ----- columns: liquidity -----
     var uCol = [];
@@ -172,7 +159,6 @@
 
     // ----- candidate placements -----
     var cands = [], capBound = P.s0, wealthIdx = [], wealthVal = [];
-    var ordTerms = [], ordMonths = {}; // the candidates' part of the order rows ([row, column, value]); months with a candidate
     for (t = 0; t <= T; t++) capBound += P.inflow[t];
     P.existing.forEach(function (x) {
       capBound += x.payoutMode === 'legacy' ? x.amount * (1 + x.rate * x.contractT / 12) : x.final;
@@ -212,7 +198,7 @@
         }
         var co = {}; // balance-row coefficients
         var tx = {}; // tax-row coefficients by year
-        if (orderRows) { ordMonths[tau] = 1; ordTerms.push([tau, c, -D]); }
+        if (orderRows) (ordCols[tau] = ordCols[tau] || []).push(c);
         co[tau] = D;
         var ev = unitFlows(pr.conv, r, L), wcoef = 0;
         for (i = 0; i < ev.length; i++) {
@@ -222,7 +208,6 @@
             if (taxOn && ev[i].tax && decOf[P.year[m]] != null) tx[P.year[m]] = (tx[P.year[m]] || 0) - D * ev[i].tax;
           }
           if (ev[i].fin) {
-            if (orderRows) orderCoef(m, pr.orderMonths[tau], D * ev[i].cash, function (r, v) { ordTerms.push([r, c, v]); });
             for (var q = 0; q < lead; q++) {
               var tR = m + q; if (tR > T) break;
               var Rc = D * ev[i].cash;
@@ -247,15 +232,11 @@
         cands.push({ col: c, t: tau, k: k });
       }
     }
-    // ----- order rows (see the header): one per month with a candidate or a pin -----
-    if (orderRows) {
-      P.pins.forEach(function (pn) { if (pn.t <= T) ordMonths[pn.t] = 1; });
-      var oRow = {};
-      for (t = 0; t <= T; t++) if (ordMonths[t]) {
-        oRow[t] = M.row('o' + t, P.floor[t > 0 ? t - 1 : 0] + Fplace[t] - (t === 0 ? P.s0 : 0) - Ford[t], INF);
-        if (t > 0) M.add(oRow[t], uCol[t - 1], 1);
-      }
-      ordTerms.forEach(function (e) { if (oRow[e[0]] != null) M.add(oRow[e[0]], e[1], e[2]); });
+    // ----- order rows (see the header): one per month with a candidate -----
+    if (orderRows) for (t = 0; t <= T; t++) if (ordCols[t]) {
+      var oRow = t > 0 ? M.row('o' + t, P.floor[t - 1], INF) : M.row('o0', -Math.max(0, P.s0 + early - P.floor[0]), INF);
+      if (t > 0) M.add(oRow, uCol[t - 1], 1);
+      ordCols[t].forEach(function (c) { M.add(oRow, c, -D); });
     }
     // ----- optional limit on the number of new placements -----
     if (limited) {

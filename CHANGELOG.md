@@ -6,6 +6,13 @@ What changed in Liquiplan for the people who use it, newest release first. The a
 
 Version numbers are MAJOR.MINOR, with a third number for a release that only fixes things. MINOR goes up with every release that adds or changes something users see, MAJOR only when saved inputs or exported JSON stop working with the new version.
 
+## 1.7.1 · Order date and reference bank
+
+*20 December 2026*
+
+- **Fixed:** Safety lead of 0 months: the optimiser could pay for a deposit with money that only arrives after its order date, for instance with a maturity on 20 January for an order given on 29 December. Now an order uses only money that is already in the current account on its order date. A payout that arrives later still counts at the end of its month and can cover that month’s need. Plans with a lead of 0 months can change as a result: early deposits become smaller or move a month back, and T\* can come a month earlier. Plans with a lead of 1 or 3 months stay as they are.
+- **Fixed:** FIFORev with a reference bank: when a deposit you hold matured, its money travelled through the reference bank to the current account and shortly afterwards back the same way into new deposits. Now it stays at its bank’s reference bank and is moved on only when it is needed: to the current account, or straight into a new deposit. This changes FIFORev plans in which a deposit you hold sits at a bank with a reference bank; all other plans stay as they are.
+
 ## 1.7 · Two calculation methods
 
 *17 December 2026*

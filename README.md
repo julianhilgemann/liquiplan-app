@@ -7,7 +7,7 @@ A single-file web app that answers one question: **how long will my money safely
 **[▶ Open the app](https://julianhilgemann.github.io/liquiplan-app/)** · nothing to install, no account, everything runs in your browser.
 
 <!-- changelog:version (written by `node scripts/changelog.mjs` from src/app/i18n/changelog.js: edit that file, not these lines) -->
-**Version 1.7** · 17 December 2026 · [What's new](#whats-new)
+**Version 1.7.1** · 20 December 2026 · [What's new](#whats-new)
 <!-- /changelog:version -->
 
 ![Overview: KPIs, input panel and the liquidity chart](docs/screenshots/overview.png)
@@ -34,6 +34,16 @@ A single-file web app that answers one question: **how long will my money safely
 ## What's new
 
 <!-- changelog:latest (written by `node scripts/changelog.mjs` from src/app/i18n/changelog.js: edit that file, not these lines) -->
+### 1.7.1 · Order date and reference bank
+
+*20 December 2026*
+
+- **Fixed:** Safety lead of 0 months: the optimiser could pay for a deposit with money that only arrives after its order date, for instance with a maturity on 20 January for an order given on 29 December. Now an order uses only money that is already in the current account on its order date. A payout that arrives later still counts at the end of its month and can cover that month’s need. Plans with a lead of 0 months can change as a result: early deposits become smaller or move a month back, and T\* can come a month earlier. Plans with a lead of 1 or 3 months stay as they are.
+- **Fixed:** FIFORev with a reference bank: when a deposit you hold matured, its money travelled through the reference bank to the current account and shortly afterwards back the same way into new deposits. Now it stays at its bank’s reference bank and is moved on only when it is needed: to the current account, or straight into a new deposit. This changes FIFORev plans in which a deposit you hold sits at a bank with a reference bank; all other plans stay as they are.
+
+<details>
+<summary>Before that: 1.7 and 1.6</summary>
+
 ### 1.7 · Two calculation methods
 
 *17 December 2026*
@@ -53,9 +63,6 @@ A single-file web app that answers one question: **how long will my money safely
 - **Fixed:** Cash-flow waterfall on a phone: a bar’s value could cover its label. Where there is no room on the left, the value now stands on the right.
 - **Fixed:** In the English version the dialog during a run wrote its seconds with a decimal point (“3.9 s”). Numbers are now written the German way everywhere.
 
-<details>
-<summary>Before that: 1.6 and 1.5</summary>
-
 ### 1.6 · Banks and products
 
 *9 December 2026*
@@ -71,17 +78,9 @@ A single-file web app that answers one question: **how long will my money safely
 - **Fixed:** A saved plan that the app cannot read is no longer overwritten: it is set aside, and the start screen says so and offers to save it as a file.
 - **Fixed:** With the limit per bank switched on, the optimisation stopped when a bank had a name such as “constructor”.
 
-### 1.5 · Few deposits and a search without a time limit
-
-*24 November 2026*
-
-- **New:** Limit on new deposits: under Inputs → “Optimisation and baseline” the number of new deposits can be limited to any whole number. The optimiser then looks for the plan with at most that many deposits that lasts longest, and the “Liquidity secured until” tile names what the simplicity costs. Pinned tranches count. In example G four deposits instead of 23 reach the same last month.
-- **New:** Search on without a time limit: if wanted, the optimiser keeps searching after the usual plan, in rounds with ever larger budgets, until no better plan is possible. The dialog shows the round, the search nodes and the best plan so far; “Stop and keep this plan” ends the search and keeps it.
-- **Improved:** Step by step, the self-test, the methodology and the handbook know both settings. The inputs group “Solver and baseline” is now called “Optimisation and baseline”.
-
 </details>
 
-All 10 releases since 1.0 (14 November 2026): [CHANGELOG.md](CHANGELOG.md).
+All 11 releases since 1.0 (14 November 2026): [CHANGELOG.md](CHANGELOG.md).
 <!-- /changelog:latest -->
 
 ## What it does
@@ -176,7 +175,7 @@ Two methods turn the same inputs into a plan. The selector *Method* in the toolb
 | **Cannot calculate** | – | Tax, pinned tranches, a limit on the number of new deposits, the search without a time limit, a minimum liquidity of its own for single months, product terms outside 1 to 120 months |
 | **Step by step, spreadsheets** | Yes | Not yet |
 
-**One rule for the headline.** A month is secured when every payment due has been made and the liquid money at the end of the month is at least the buffer. The simulator has always counted the optimiser's plans this way; FIFORev's result is counted the same way from its own ledger ([`LP.sim.monthlyAudit`](src/app/sim.js#L160)). By itself FIFORev counts without the buffer, so its own number is often longer; *Details & comparison* shows it in a row of its own. One difference remains and is listed among the notes: with a safety lead the optimiser does not count on a maturity of the last months, where FIFORev has a checkpoint of its own, the third Thursday of the month before a payment. In the Demo Scenario the optimiser secures 52 months (until April 2031) and FIFORev 51 (until March 2031, 53 by its own count); up to March 2031 the optimiser's plan has been credited €5,036.68 of interest with 25 new deposits, FIFORev's €4,244.20 with 37.
+**One rule for the headline.** A month is secured when every payment due has been made and the liquid money at the end of the month is at least the buffer. The simulator has always counted the optimiser's plans this way; FIFORev's result is counted the same way from its own ledger ([`LP.sim.monthlyAudit`](src/app/sim.js#L173)). By itself FIFORev counts without the buffer, so its own number is often longer; *Details & comparison* shows it in a row of its own. One difference remains and is listed among the notes: with a safety lead the optimiser does not count on a maturity of the last months, where FIFORev has a checkpoint of its own, the third Thursday of the month before a payment. In the Demo Scenario the optimiser secures 52 months (until April 2031) and FIFORev 51 (until March 2031, 53 by its own count); up to March 2031 the optimiser's plan has been credited €5,036.68 of interest with 25 new deposits, FIFORev's €4,244.20 with 37.
 
 **Comparing.** *Compare both* calculates the plan with both methods, *One after the other* or *At the same time* (two workers), each with its own progress bar and its own *Stop this method*; a method that was waiting when the run was cancelled reads *Skipped*. Afterwards *Result shown* switches between the two plans without recalculating, and every result view, the actions and the scenario table follow. *Details & comparison* below the toolbar puts the two side by side and lists what FIFORev calculates differently for this plan.
 
@@ -199,7 +198,7 @@ The contributor's own documents describe the engine in his terms: [engine archit
 - **A plan from version 1.5 or earlier**: such a plan had one text per offer where the bank's name went, so it arrives with one bank per distinct text. Nothing is guessed: two names are the same bank only if they are spelled the same. To tidy up, rename one bank, move the other products into it with their *Bank* list and remove the banks left empty. The plan itself is the same before and after. The global limit keeps the meaning it had: a field that 1.5 stored as 0 after it was emptied still means no limit.
 - **Rate scenarios**: own central-bank steps, current rates held constant, −1 pp from 2028, rising rates (+0.5 pp a year up to +1.5 pp), inverted curve. The optimiser compares them automatically after every run; a run that includes FIFORev does so only if *Compare rate scenarios* is ticked.
 - **Method**: the selector *Method* in the toolbar chooses what **Optimise** calculates with: the optimiser, FIFORev, or both for a comparison (see [Two calculation methods](#two-calculation-methods)). The choice is not part of the plan and is not saved with it; the app starts with the optimiser. To make room for it, the toolbar above the analysis has no subtitle and, from 721 px width, shows *Export / import* as an icon with its label on hover; while both methods are compared, the title gives way as well, so that the toolbar stays one pinned row from 1,360 px and two rows below that. Below 1,600 px the subtitle is dropped in the wizard, the step-by-step view and the handbook too. On a phone the selector has a row of its own.
-- **Processing days and transfer routes**: a deposit's or a product's *processing days after maturity* count: the money is available only after these days and after its bank's transfer days. A bank's fold *Transfer route and protection group (optional)* holds a *Reference bank* (the money travels through it to the current account), *Incoming days*, *Outgoing days* and whether days are counted as working days (Monday to Friday; public holidays are not skipped) or calendar days. The route ends at the *Current-account bank*, which is chosen next to the current-account balance. The optimiser works in whole months, so a delay matters to it only when it carries the money into the next month; FIFORev calculates with the exact day. Interest runs only to the maturity, and the deposit counts towards its bank's limit until then.
+- **Processing days and transfer routes**: a deposit's or a product's *processing days after maturity* count: the money is available only after these days and after its bank's transfer days. A bank's fold *Transfer route and protection group (optional)* holds a *Reference bank* (the money travels through it to the current account; with FIFORev a maturing deposit's money rests there until it is needed), *Incoming days*, *Outgoing days* and whether days are counted as working days (Monday to Friday; public holidays are not skipped) or calendar days. The route ends at the *Current-account bank*, which is chosen next to the current-account balance. The optimiser works in whole months, so a delay matters to it only when it carries the money into the next month; FIFORev calculates with the exact day. Interest runs only to the maturity, and the deposit counts towards its bank's limit until then.
 - **Protection groups**: banks with the same *Protection group* name in that fold share one *Group limit*, for brands of one institution under the same deposit guarantee. A deposit then counts towards its bank's limit and towards the group's.
 - **Overnight money: access and interest credit**: this group of the inputs panel holds the weekly access with its next date, the *Next interest credit*, the *Credit frequency* (monthly, quarterly, annual or *Not set*) and a notice period in days. With a frequency or a credit date, both methods credit overnight interest only on those dates; until then it is collected and does not count as liquid money. Without either, the optimiser credits it monthly and FIFORev yearly. The weekly access and the notice period are used by FIFORev only.
 - **Existing deposits in detail**: a holding's fold *Contract and payout (optional)* takes the *Contract opening*, an interest convention and the *Final payout*. Without them a holding pays its amount plus simple interest from the plan's start, as before. With an opening date the interest is calculated from that day by the convention; a final payout, if entered, replaces the calculation.
@@ -210,7 +209,7 @@ The contributor's own documents describe the engine in his terms: [engine archit
 - **Step by step**: a page of its own, like the wizard, that replays the decisions the optimiser took for the plan on screen, one at a time, with the list of steps beside it and *Back* / *Next* below. It exists for the optimiser's plans. While the method is *FIFORev*, or a FIFORev plan is the result shown, the entry points are marked unavailable and say why on hover and on a tap; after a comparison they point to *Result shown*, which switches to the optimiser's plan. Three ways in: the *Step by step* button in the toolbar (an icon only in windows from 721 to 1519 px wide), *See how this was found* in the *Liquidity secured until* tile, and the button in the Methodology section. Without a current result (none yet, or the inputs have changed since), each of them runs **Optimise** first and opens the page when the run is over; after a comparison it opens on the optimiser's plan. On phones the list and the step take turns: *All steps* leads to the list, a tap on a step opens it. ← and → move one step, Home and End jump to the first and the last, and Escape, *Analysis* in the toolbar or *Back to the analysis* on the last step lead back.
 - **Handbook**: *Handbook* in the toolbar opens the in-app handbook, a page of its own like the wizard. Above the analysis the button is an icon only in windows from 721 to 1599 px wide; it is also there, with its label, on the blank slate and in the wizard. The blank slate (*New here? …*), the Methodology section (*Explained in the handbook*) and the foot of the page link into it as well. Sixteen chapters in five groups: *Getting started* (*What Liquiplan is*, *Quick start*), *Using Liquiplan* (*Entering your data*, *Reading the results*, *How-tos*, *Your data and privacy*), *Background* (*How the optimiser thinks*), *Theory* (*Linear programming in one picture*, *The ladder as a linear model*, *One goal after another*, *Whole steps and minimum amounts*, *Why the result can be trusted*) and *Reference* (*Frequently asked questions* with 22 questions, *Glossary*, *What's new*, *Disclaimer*). From 721 px width (in windows at least 520 px high) the title and the search stay in place while a chapter scrolls. The search above the chapter finds every word, with or without umlauts (`uber` and `ueber` both find *über*); ↑ / ↓ and Enter pick a result, and outside the theory chapters the words are marked in the section it opens. `/` jumps into the search, Escape clears it, and Escape anywhere else closes the handbook, as does the toolbar button, which reads *Analysis* while the handbook is open (*Wizard* if it was opened from the wizard).
 - **Handbook addresses** (in German, like the code: *Handbuch*): `#handbuch` opens the handbook (the chapter list on phones, otherwise the chapter read last, at first *What Liquiplan is*), `#handbuch/<chapter>` a chapter, `#handbuch/<chapter>/<section>` a section, and `#handbuch/<section-id>` finds a section by its id alone. Any part can be linked to: the app opened at `…/liquiplan-app/#handbuch/quick` starts on the quick start. Every chapter opened is a step in the browser history: Back goes back through the chapters and finally out of the handbook, and after leaving it, Back opens it again.
-- **Version and What's new**: the foot of the page shows the version (*Version 1.7*), which links to *What's new*, the handbook chapter that lists the changes of each version, newest first.
+- **Version and What's new**: the foot of the page shows the version (*Version 1.7.1*), which links to *What's new*, the handbook chapter that lists the changes of each version, newest first.
 - **Ladder spreadsheet**: *Download* in the head of *Building blocks of the deposit ladder* saves a small workbook (.xlsx, for Excel and Google Sheets) with every deposit of the plan, on three sheets. *Tranches* lists them with type, bank, term, placement and maturity month, principal, rate, interest convention, total interest, payout at maturity, effective yield and the interest that falls within the plan, with totals and principal-weighted averages. *Monthly* and *Yearly* show each tranche as a roll-forward per month and per calendar year: opening balance + placement + capitalised interest + repayment = closing balance, plus the interest it pays out. Above the tranches stand their totals, the cash view of the liquid accounts (placements flow out, repayments and interest flow in) and check rows that must be 0. Amounts are in accounting format, every derived cell is a live formula with its value stored, and the ladder's bars are drawn as conditional formats in the app's colours. The sheets are dressed as a financial model: navy bands for titles and column heads, blue bars for sections, a light blue row for each tranche and the grand total, pale yellow for inputs (blue text), lines above subtotals and totals, and dividers beside the *Total* column. A line in the info panel of *Tranches* says that the workbook holds fixed-term deposits only: its interest is the deposits' interest, which the *Interest until T\** tile shows as *of which deposits*, while the tile's total also counts the interest on overnight money. For a deposit with annual interest, *Payout at maturity* is what arrives in the maturity month; *Total payout* in the app's tranche details adds the interest paid out on the anniversaries. In German the sheets are *Tranchen*, *Monatsplan* and *Jahresplan*. The button is greyed out while there is no result, during a run and while the results are out of date; pressed then, it says why.
 - **Numbers**: every number field accepts a decimal comma or a decimal point, whatever language the browser is set to (`3,12` and `3.12` are the same rate). In amounts, `10.000` and `10,000` both mean ten thousand. The field echoes back what it understood, and text that is not a number is flagged and ignored instead of being read as 0.
 - **Export / import**: the menu is in the toolbar, also on the blank slate and in the wizard. It holds *Download HTML* (the app with your inputs embedded), *Download Excel* (a workbook with live formulas, the whole model in nine sheets; the ladder spreadsheet above is the lean one), *Export result (JSON)* (the calculated result with every amount of the plan, of both methods after a comparison) and three kinds of JSON file for the inputs: the **complete plan**, the **bank file** (banks and products without any balance: *Export all banks* or *Export bank*; *Import banks — update / add* or *— replace all*) and the **holdings file** (balances, the overnight account and existing deposits: *Export holdings*, *Import holdings — replace all*). Every import checks the whole file first and then changes everything or nothing. One that would leave a holding or a pinned tranche without its bank or product is refused with the reason, and one that replaces something asks first and lists what it replaces. A rates file from version 1.5 or earlier still imports, through *Import banks*. The formats are described under [State format](#state-format). Both spreadsheets are for the optimiser's plans, and not yet for one that uses quarterly compounding, credit dates for overnight money, a holding with its own opening date or final payout, or a delay that carries a payout into the next month; the buttons then name what in the plan stands in the way, with the products and holdings concerned.
@@ -229,7 +228,7 @@ The code and UI use German finance terms. The English UI translates them; here t
 | Festgeld-Leiter | deposit ladder | deposits with staggered maturities |
 | Überlebenshorizont T\* | survival horizon T\* | last month up to which every month is covered |
 | Sockel / Puffer | buffer | minimum liquidity that is never touched |
-| Sicherheitsvorlauf | safety lead | maturities count as available only 0, 1 or 3 months later |
+| Sicherheitsvorlauf | safety lead | maturities count as available only 0, 1 or 3 months later; with 0 an order still spends only what is on the account on its order date |
 | Stückelung | denomination | tranches are placed in whole steps of this amount (e.g. €100) |
 | Mindestanlage | minimum amount | a tranche is either 0 or at least this amount |
 | Zinskonvention | interest convention | *einfach* (all interest at maturity), *jährlich* (paid out yearly), *thesaurierend* (compounded yearly) |
@@ -244,7 +243,7 @@ The code and UI use German finance terms. The English UI translates them; here t
 
 This section follows the data from your inputs to the plan on screen, for the app's own method, the optimiser. FIFORev shares the timeline of section 1 and the rule for the headline in section 5; [section 11](#11-the-second-method-fiforev) describes the rest of its path. Each heading names the function that does the work; the links jump to the line in the source file.
 
-### 1. Inputs become a monthly timeline: [`prepare()`](src/core/core.js#L426)
+### 1. Inputs become a monthly timeline: [`prepare()`](src/core/core.js#L436)
 
 Everything runs on a **monthly grid** `t = 0 … H−1`. Month 0 is the first month that starts on or after the start date. `prepare(state)` turns the input state into a plain problem object `P`:
 
@@ -261,7 +260,7 @@ Everything runs on a **monthly grid** `t = 0 … H−1`. Month 0 is the first mo
 
 `prepare` is the only code shared between the solver and the simulator. It settles what both take as given: the timeline, the rates, what a holding pays and in which month money arrives. How a new deposit earns interest, the tax and the balances are computed by each side on its own, so the two can check each other.
 
-### 2. The model: [`buildModel(P, T, opt)`](src/solver/model.js#L63)
+### 2. The model: [`buildModel(P, T, opt)`](src/solver/model.js#L69)
 
 For a candidate horizon `T` the app builds a mixed-integer linear programme (MILP) with these columns:
 
@@ -273,7 +272,7 @@ q[y]   ≥ 0            taxable interest of calendar year y above the allowance
 z      ≥ 0            slack of month T (only for stage 4)
 ```
 
-**Balance row for every month** (`b<t>`, see [the balance rows](src/solver/model.js#L106)):
+**Balance row for every month** (`b<t>`, see [the balance rows](src/solver/model.js#L132)):
 
 ```text
 s[t] = s[t−1]·(1 + rTG[t]/12) + net[t] + payouts[t] − placements[t] − tax[t]
@@ -281,7 +280,17 @@ s[t] = s[t−1]·(1 + rTG[t]/12) + net[t] + payouts[t] − placements[t] − tax
 
 Liquidity `s` is not a column. The model works with `u[t] = s[t] − R[t]`, where `R[t]` is the cash from maturities of the last λ months (λ = safety lead). The "never below the buffer, and don't count on money that is only just maturing" constraint then becomes a plain **lower bound** `u[t] ≥ floor[t]` instead of an extra row. The coefficients that `R` adds to later months are folded into each placement's column.
 
-**Payouts per €1** come from [`unitFlows(conv, r, L)`](src/solver/model.js#L19) for a rate `r` and term `L` months (with `n` full years and `f` remaining months):
+**Order rows, with a safety lead of 0 months** (`o<τ>`, see [`orderRows`](src/solver/model.js#L107)). With λ = 0 the bound above is the only liquidity condition, and it looks at the month end: a payout on the 20th would pay for deposits that were ordered before the month began. So for every month τ that has a candidate or a pin there is one more row. It says that the month's placements, pins included, are paid from what is on the current account on their order date ([`placementDates()`](src/core/core.js#L430)):
+
+```text
+s[τ−1] − payouts in s[τ−1] that arrive after the order date of τ
+       + payouts of month τ that arrived before it (month 0 only)
+       − placements[τ]  ≥  floor[τ−1]          (month 0: the opening balance and floor[0])
+```
+
+`prepare` gives every payout the first month whose order it can pay for: `orderT` on a holding, `orderMonths[τ]` on a product. As a rule that is the month after the money arrives, two months after for money that arrives on a month's last business days, and the month of arrival only for money that is there before the plan's first order. [`orderCoef()`](src/solver/model.js#L110) turns that into coefficients. A payout that arrives later still counts in `s` at the end of its month, so it can pay that month's need; this is what keeps a lead of 0 different from a lead of 1. With λ ≥ 1 the rows do not exist and the model is the one of version 1.7, row for row.
+
+**Payouts per €1** come from [`unitFlows(conv, r, L)`](src/solver/model.js#L25) for a rate `r` and term `L` months (with `n` full years and `f` remaining months):
 
 ```text
 simple     1 + r·L/12 at maturity
@@ -294,13 +303,13 @@ quarterly  (1 + r/4)^q · (1 + r·g/12) at maturity for q full quarters and g re
 
 **Overnight interest on credit dates.** With `P.creditMonths` the balance row no longer multiplies last month's liquidity by `1 + rTG[t]/12`. Each month gets two columns, `a[t]` (interest collected but not yet credited) and `i[t]` (interest credited), and a row `a[t] + i[t] = a[t−1] + rTG[t]/12 · s[t−1]`. In a credit month `a[t]` is fixed at 0, so everything collected is credited; in every other month `i[t]` is fixed at 0. Only `i[t]` enters the balance.
 
-[`unitAccrued()`](src/solver/model.js#L39) values a deposit that is still open at `T` (principal plus accrued interest), which matters for the wealth objective.
+[`unitAccrued()`](src/solver/model.js#L45) values a deposit that is still open at `T` (principal plus accrued interest), which matters for the wealth objective.
 
 **Tax is linear.** For every December inside the horizon there is a row `q[y] ≥ interest[y] − allowance` and the balance row of that December pays `rate · q[y]`. `q` only has a lower bound. Paying more tax never helps any constraint or objective, so the optimum always settles at `q = max(0, interest − allowance)`. That is an exact linearisation of the kink.
 
 **Minimum amounts are semi-integer**: a placement is either 0 or between `minU` and `maxU` units. External solvers get the classic binary formulation (`n ≥ minU·y`, `n ≤ maxU·y`). The embedded branch-and-bound handles it natively (`nativeSemi`) by branching on `n = 0` vs. `n ≥ minU`.
 
-**The deposit-guarantee cap** (optional) limits the open principal per bank, and per protection group if banks share one: a deposit counts towards every limit that [`capKeysFor()`](src/core/core.js#L289) names for its bank. These rows are added **lazily**: solve, check with [`capViolations()`](src/solver/model.js#L295), add only the violated `bank|month` rows and solve again (up to 25 rounds). Exposure can only rise in a month where a tranche starts, so only those months are ever checked.
+**The deposit-guarantee cap** (optional) limits the open principal per bank, and per protection group if banks share one: a deposit counts towards every limit that [`capKeysFor()`](src/core/core.js#L289) names for its bank. These rows are added **lazily**: solve, check with [`capViolations()`](src/solver/model.js#L334), add only the violated `bank|month` rows and solve again (up to 25 rounds). Exposure can only rise in a month where a tranche starts, so only those months are ever checked.
 
 **Options** of `buildModel` decide which candidate placements become columns:
 
@@ -340,7 +349,7 @@ The progress dialog shows these stages live while the app optimises, followed by
 
 #### A limit on the number of new deposits
 
-With `state.trancheCap` on, [`prepare()`](src/core/core.js#L426) puts `P.trancheCap = { on, max, left }` into the problem: `max` is the user's number and `left` what remains for the optimiser once the pinned tranches are counted. A relaxation cannot count deposits (with `y = n / maxU` a hundred small deposits cost less than one switch), so the limit only exists in integer models, and the stages above run first **without** it:
+With `state.trancheCap` on, [`prepare()`](src/core/core.js#L436) puts `P.trancheCap = { on, max, left }` into the problem: `max` is the user's number and `left` what remains for the optimiser once the pinned tranches are counted. A relaxation cannot count deposits (with `y = n / maxU` a hundred small deposits cost less than one switch), so the limit only exists in integer models, and the stages above run first **without** it:
 
 1. The plan without the limit is worked out exactly as described above. If it holds at most `left` deposits, it is the result: a limit that does not bind changes nothing, down to the last placement.
 2. Otherwise ([code](src/solver/optimize.js#L208)) the result keeps that plan's month, number of deposits and wealth as `res.free`, the yardstick for what the limit costs, and the search starts again with `maxNew = left` in every integer model.
@@ -349,7 +358,7 @@ With `state.trancheCap` on, [`prepare()`](src/core/core.js#L426) puts `P.tranche
 
 For the wealth search the candidate set of stage 2 grows by what the questions taught: the placements of every plan found, and the months in which their money comes back ([`addReturns()`](src/solver/optimize.js#L21)), because a plan with few deposits would place it again there. After the wealth search those months are added for its plan as well and the search runs on from it, twice at most.
 
-How the embedded branch-and-bound enforces the limit is described [below](#4-solvers-and-how-far-each-answer-is-trusted-engine). The independent simulator counts the placements itself ([`verify()`](src/app/sim.js#L128)).
+How the embedded branch-and-bound enforces the limit is described [below](#4-solvers-and-how-far-each-answer-is-trusted-engine). The independent simulator counts the placements itself ([`verify()`](src/app/sim.js#L139)).
 
 The search within the limit is a heuristic with a budget, like the integer search of stage 2: it finds good plans, it proves the best month only when its tree is exhausted, and the result says when it did not. It was checked against HiGHS on the explicit formulation with **every** month and product as a candidate (not only the candidate set). For example G and the rate trap under five rate scenarios with limits from 1 to 8, HiGHS confirms the app's T\* as the best possible in every case and, where it reaches optimality, the same wealth to the cent. For the retirement example (20 years, 91 deposits without a limit) HiGHS decides only the limits 1 and 2 within two minutes and agrees there, plan for plan. For a limit of 3 its best plan after two minutes leaves €49 more wealth than the app's (the search without a time limit finds that plan in its first round); for larger limits HiGHS finds no plan at all in that time, and neither side proves the last month. In these tests a larger limit never gave an earlier month, nor less wealth at the same month.
 
@@ -369,7 +378,7 @@ Why lexicographic and not a weighted objective? A weighted sum needs a penalty w
 
 The optimisation runs in a **Web Worker**, built at runtime from the page's own `src-core` and `src-solver` script text via a Blob URL ([`S.start`](src/app/ui/solver-client.js#L11)). No separate worker file is needed, so the single HTML file works anywhere. On start the worker tries a chain of backends ([worker glue](src/solver/workerglue.js#L1)):
 
-1. **[HiGHS](https://highs.dev)** compiled to WebAssembly ([`HighsBackend`](src/solver/backends.js#L19)). It receives the model as CPLEX LP text from [`toLPString()`](src/solver/model.js#L319). LPs are retried with presolve off and then with the interior-point method if the first attempt fails.
+1. **[HiGHS](https://highs.dev)** compiled to WebAssembly ([`HighsBackend`](src/solver/backends.js#L19)). It receives the model as CPLEX LP text from [`toLPString()`](src/solver/model.js#L358). LPs are retried with presolve off and then with the interior-point method if the first attempt fails.
 2. **javascript-lp-solver** ([`JsLpBackend`](src/solver/backends.js#L53)), used for LPs only.
 3. **The embedded solver** ([`EmbeddedBackend`](src/solver/backends.js#L97)): a dense bounded-variable simplex plus branch-and-bound, written for this app. It is always present.
 
@@ -402,7 +411,7 @@ The handbook's chapter *Linear programming in one picture* runs this same `Dense
 
 **What the engine records.** Every answer the engine uses is also written to a log ([`Engine.log`](src/solver/engine.js#L19), one entry per call from [`rec()`](src/solver/engine.js#L23)): the kind of call (LP, integer search or yes/no question), the backend that answered, the size of the model, its rows and columns counted by kind (by the first letter of their name in `model.js`: `b` balance rows, `x` tax rows, `n` placements, …) and the status. When the answer came from the embedded solver, the entry also has its simplex pivots (counted in [`PIVOTS`](src/solver/simplex.js#L14), read with `LP.simplex.pivots()`) and, for an integer search, the search nodes. Pivots are known only then: HiGHS (like javascript-lp-solver) hands back only the final answer, not how it got there. The log is what the step-by-step view shows under the hood (section 6).
 
-### 5. Independent verification: [`LP.sim.run()`](src/app/sim.js#L10) and [`verify()`](src/app/sim.js#L128)
+### 5. Independent verification: [`LP.sim.run()`](src/app/sim.js#L10) and [`verify()`](src/app/sim.js#L139)
 
 The simulator deliberately **shares no code with the model**. It walks through the calendar, keeps the state of every tranche (principal, age, interest paid), and judges each month in this order:
 
@@ -412,15 +421,15 @@ The simulator deliberately **shares no code with the model**. It walks through t
 4. new placements from the plan (or from a baseline policy),
 5. tax in December on the year's interest above the allowance,
 6. month-end records: the current account holds next month's outflow, the rest is overnight money,
-7. the month is **covered** if liquidity minus maturities still inside the safety lead is at least the floor (half-cent tolerance). T\* is the last month of the unbroken run of covered months.
+7. the month is **covered** if liquidity minus maturities still inside the safety lead is at least the floor (half-cent tolerance) and, with a lead of 0 months, its placements were paid from what was on the account on their order date (`orderCash`, `orderGap`). T\* is the last month of the unbroken run of covered months.
 
-`verify()` checks every placement (denomination, minimum, maximum, rate > 0, inside the horizon), checks the bank cap and the limit on the number of new deposits, and checks that the simulated T\* is at least the solver's T\*. **A plan that fails is not shown**; an error explains why.
+`verify()` checks every placement (denomination, minimum, maximum, rate > 0, inside the horizon), checks the bank cap and the limit on the number of new deposits, checks with a lead of 0 months that no month within the plan orders more than is on the account on its order date (error code `order`), and checks that the simulated T\* is at least the solver's T\*. **A plan that fails is not shown**; an error explains why.
 
 With a credit schedule for overnight money the simulator collects the interest in step 1 and credits it in the credit months; with processing and transfer days a maturity reaches the liquidity in the month its money arrives.
 
-**One rule for both methods.** [`monthlyAudit(P, kind, raw)`](src/app/sim.js#L160) reads a result month by month, the simulator's for the optimiser or FIFORev's own ledger, and gives each month the same verdict: the calendar matches, every payment due was made, and the liquid money at the end of the month is at least `P.floor[t]` (half-cent tolerance). Its `months` is the length of the unbroken run from the start. FIFORev's headline T\* is that number; the engine's own count stays in the result as `sim.nativeRunway`. Both views carry the audit (`view.audit`), and the comparison reads the interest credited up to the last month both plans cover from its rows.
+**One rule for both methods.** [`monthlyAudit(P, kind, raw)`](src/app/sim.js#L173) reads a result month by month, the simulator's for the optimiser or FIFORev's own ledger, and gives each month the same verdict: the calendar matches, every payment due was made, and the liquid money at the end of the month is at least `P.floor[t]` (half-cent tolerance). Its `months` is the length of the unbroken run from the start. FIFORev's headline T\* is that number; the engine's own count stays in the result as `sim.nativeRunway`. Both views carry the audit (`view.audit`), and the comparison reads the interest credited up to the last month both plans cover from its rows.
 
-The two **baselines** are only simulated: [`allTagesgeld()`](src/app/sim.js#L109) keeps everything liquid, and [`naive()`](src/app/sim.js#L111) buys the highest-rate product each month (if it beats overnight money) with all cash above `floor + 3 × next month's need` (the reserve multiple is adjustable).
+The two **baselines** are only simulated: [`allTagesgeld()`](src/app/sim.js#L120) keeps everything liquid, and [`naive()`](src/app/sim.js#L122) buys the highest-rate product each month (if it beats overnight money) with all cash above `floor + 3 × next month's need` (the reserve multiple is adjustable).
 
 ### 6. Step by step: [`res.trace`](src/solver/optimize.js#L44) and [`A.replay`](src/app/views/replay.js#L20)
 
@@ -437,7 +446,7 @@ The step-by-step view ([`A.replay`](src/app/views/replay.js#L20)) builds its lis
 
 ### 7. From months to calendar dates: [`trancheDates()`](src/app/views/ladder.js#L10)
 
-The model thinks in months; the action list needs real dates. A placement for month *t* has to be **ordered by the penultimate business day of the previous month** ([`penultimateBusinessDay()`](src/core/core.js#L53)), is **valued on the first business day** of month *t*, and matures on the next business day after `term` months. Business days exclude weekends, German nationwide holidays ([`holidays()`](src/core/core.js#L36), with Easter from the anonymous Gregorian algorithm) and 24/31 December. The standing transfer of next month's need from overnight money to the current account follows the same T+1 rule. [`buildActions()`](src/app/views/actions.js#L20) turns all of this into the grouped to-do table.
+The model thinks in months; the action list needs real dates. A placement for month *t* has to be **ordered by the penultimate business day of the previous month** ([`penultimateBusinessDay()`](src/core/core.js#L53)), is **valued on the first business day** of month *t*, and matures on the next business day after `term` months. Order and value date come from one function, [`placementDates(P, t)`](src/core/core.js#L430), which the action list, the ladder and `prepare` share; an order date before the start date becomes the next business day from the start. Business days exclude weekends, German nationwide holidays ([`holidays()`](src/core/core.js#L36), with Easter from the anonymous Gregorian algorithm) and 24/31 December. The standing transfer of next month's need from overnight money to the current account follows the same T+1 rule. [`buildActions()`](src/app/views/actions.js#L20) turns all of this into the grouped to-do table.
 
 ### 8. Excel export: [`LP.xlsx.build()`](src/app/xlsx.js#L71)
 
@@ -469,7 +478,7 @@ The **Self-test** button runs thirteen checks. For every example: the plan is ve
 
 FIFORev does not go through the solver. Its code is two files in a script block of their own, [`<script id="src-fiforev">`](src/solver/fiforev.js#L1), and a run takes this path:
 
-1. **The inputs are translated.** [`LP.fifoRevAdapter.adapt(state)`](src/solver/fiforev-adapter.js#L25) turns the plan into FIFORev's own input (its schema v2): the banks with their routes and limits, the current account at its bank, the overnight account with its access and credit dates, every active product with its rate for each month from the rate scenario, the holdings, and the need and the other payments month by month from [`prepare()`](src/core/core.js#L426)'s calendar. Beside the input it returns a report. Every entry has a `severity` (`assumption`, `difference` or `blocking`), a `code`, an English `message` for the result file and `params`, from which the app says the same in the page's language. A plan with a blocking entry is not run ([`requireRunnable`](src/solver/fiforev-adapter.js#L128)); the page shows the reasons before anything starts.
+1. **The inputs are translated.** [`LP.fifoRevAdapter.adapt(state)`](src/solver/fiforev-adapter.js#L25) turns the plan into FIFORev's own input (its schema v2): the banks with their routes and limits, the current account at its bank, the overnight account with its access and credit dates, every active product with its rate for each month from the rate scenario, the holdings, and the need and the other payments month by month from [`prepare()`](src/core/core.js#L436)'s calendar. Beside the input it returns a report. Every entry has a `severity` (`assumption`, `difference` or `blocking`), a `code`, an English `message` for the result file and `params`, from which the app says the same in the page's language. A plan with a blocking entry is not run ([`requireRunnable`](src/solver/fiforev-adapter.js#L131)); the page shows the reasons before anything starts.
 2. **The engine plans.** [`LP.fifoRev.plan()`](src/solver/fiforev.js#L760) works in whole cents and calendar days. It works backwards from each withdrawal and funds it with the deposit that matures just in time, places deposits once a week (instructions on Thursday), invests what is left over, moves money off a bank above its limit, and replays the whole ledger to check itself. Its search has a work budget that counts plan variants, not seconds, so the same inputs give the same plan on every machine and in every browser.
 3. **A worker of its own.** [`A.fifoJob`](src/app/views/fiforev-comparison.js#L83) starts a Web Worker from the text of `src-core` and `src-fiforev` plus a few lines of message handling, one worker per run, and ends it when the run is done or stopped. *At the same time* runs it beside the solver's worker.
 4. **The ledger becomes a view.** [`LP.fifoRevResult.project()`](src/app/views/fiforev-result.js#L101) turns the engine's ledger into the object every result view reads, in the shape of a simulation: month-end balances, tranches, interest, placements, and money in transit as a series of its own. It never re-simulates FIFORev's plan with the monthly simulator. On the way it checks that the pieces add up: the engine's own reconciliation is zero, the principal locked each month equals the sum of the tranches drawn, and each month's movements explain its closing balance to half a cent. A result that fails one of these is not shown.
@@ -482,6 +491,7 @@ The engine's rules, its terms and its limitations are described by its author in
 - Current account and overnight money are pooled as one liquidity variable earning the overnight rate.
 - Tax is settled once a year in December; the allowance applies per calendar year.
 - The safety lead applies to all maturities, including existing holdings and reinvestments.
+- The order date is checked only with a safety lead of 0 months. With 1 or 3 months, money that arrives on the last business days of a month, and the income of a month, can still pay for an order that was given before they arrived. A payout that arrives between the start date and the first plan month is held for the lead even when it is there before the first order. The ladder workbook does not show the order-date condition.
 - Indexation happens in yearly steps from the start date or the start of a payment.
 - For the optimiser a limit per bank or per protection group counts the principal of open fixed-term deposits only: not the current account or the overnight money held at that bank, and not accrued interest. It holds back new deposits and never sells an existing one. The naive comparison plan does not know the limits. FIFORev counts balances and interest as well.
 - The MILP works on an LP-proposed candidate set; the LP provides the upper bound.
@@ -575,9 +585,9 @@ If you want to read the code end to end, this is the order in which it executes 
 
 1. [`A.run()`](src/app/views/pipeline.js#L128): cancels older runs, shows progress, calls `solveState` for the chosen scenario, then for every other scenario in the background. (The `A.run` that the button calls is a wrapper, [`A.run`](src/app/views/fiforev-comparison.js#L237) in `fiforev-comparison.js`, which hands over to this one when the method is the optimiser; [section 11](#11-the-second-method-fiforev) follows the other case.)
 2. [`A.solveState()`](src/app/views/pipeline.js#L28): `prepare` on the main thread, simulates the baselines and the no-placement horizon (`loHint`), sends the job to the worker and verifies the result.
-3. [`S.solve()`](src/app/ui/solver-client.js#L70) → worker message `solve` → [`prepare()`](src/core/core.js#L426) → [`optimize()`](src/solver/optimize.js#L35).
-4. `optimize()` calls [`buildModel()`](src/solver/model.js#L63) for each stage and hands it to [`Engine.lp`](src/solver/engine.js#L35) / [`Engine.milp`](src/solver/engine.js#L62). After each decision it adds a step to the trace.
-5. The result returns to `solveState`, goes through [`verify()`](src/app/sim.js#L128), and lands in `A.view`.
+3. [`S.solve()`](src/app/ui/solver-client.js#L70) → worker message `solve` → [`prepare()`](src/core/core.js#L436) → [`optimize()`](src/solver/optimize.js#L35).
+4. `optimize()` calls [`buildModel()`](src/solver/model.js#L69) for each stage and hands it to [`Engine.lp`](src/solver/engine.js#L35) / [`Engine.milp`](src/solver/engine.js#L62). After each decision it adds a step to the trace.
+5. The result returns to `solveState`, goes through [`verify()`](src/app/sim.js#L139), and lands in `A.view`.
 6. [`renderAll()`](src/app/views/render.js#L38) draws KPIs, charts, ladder, waterfall, actions, scenarios and grid from `A.view`.
    With *Search on without a time limit* the worker first reports the plan of the usual budgets and every better plan after it; [`A.keepRun()`](src/app/views/pipeline.js#L114) (the dialog's *Stop and keep this plan*) ends the search and continues from step 5 with the best one.
 7. When the scenarios are done, `A.run` calls [`A.replay.runDone()`](src/app/views/replay.js#L546) with its run id ([`A.runId`](src/app/views/pipeline.js#L136)). If the step-by-step view was asked for before this run, it opens now.
@@ -623,8 +633,9 @@ The theory texts use `$…$` for inline and `$$…$$` for display formulas (TeX,
 | [`easter`](src/core/core.js#L27) / [`holidays`](src/core/core.js#L36) | Easter date (anonymous Gregorian algorithm) and German nationwide bank holidays incl. 24/31 Dec |
 | [`isBusinessDay`, `nextBusinessDay`, `prevBusinessDay`](src/core/core.js#L45) | Business-day logic for order, value and maturity dates |
 | [`penultimateBusinessDay`](src/core/core.js#L53) | Order deadline for placements and the monthly transfer |
+| [`placementDates`](src/core/core.js#L430) | `(P, t)` → `{ order, value, now }`: the order date and the value date of the placements of plan month `t`, for the solver side and the page alike |
 | [`scenariosFor`](src/core/core.js#L60) / [`scenarioRate`](src/core/core.js#L61) | Available rate scenarios and the rate of a product in month *t* under a scenario |
-| [`prepare`](src/core/core.js#L426) | Input state → problem object `P` (timeline, rates, products with bank name, product name and `releaseOffsets`, holdings with payout and arrival month, pins, the credit months of overnight interest as `P.creditMonths`, the limits per bank as `P.bankCap` and `P.bankCaps` and per protection group as `P.groupCaps` and `P.groupByBank`, the limit on new deposits as `P.trancheCap`). `over` overrides horizon, scenario or a parallel rate shift |
+| [`prepare`](src/core/core.js#L436) | Input state → problem object `P` (timeline, rates, products with bank name, product name, `releaseOffsets` and `orderMonths`, holdings with payout, arrival month and `orderT` (the first month whose order the money can pay for), pins, the credit months of overnight interest as `P.creditMonths`, the limits per bank as `P.bankCap` and `P.bankCaps` and per protection group as `P.groupCaps` and `P.groupByBank`, the limit on new deposits as `P.trancheCap`). `over` overrides horizon, scenario or a parallel rate shift |
 | [`settlementDate`](src/core/core.js#L383) | The day the money of a deposit that matures on a given day reaches the current account: processing days, then outgoing and incoming days along the route of reference banks, counted in working days (Monday to Friday) or calendar days as each bank counts them. Throws on a route that loops or names an unknown bank |
 | [`holdingPayout`](src/core/core.js#L412) | What an existing holding pays at maturity, as `{ final, interest, mode }`: the payout entered (`exact`), interest from the opening date by the holding's convention (`contract`), or simple interest from the plan's start in 1.6's arithmetic (`legacy`) |
 | [`syncBanks`](src/core/core.js#L78) | Makes the bank records the authority: gives every product, holding and the overnight account a `bankId` (by exact name for records from before 1.6) and writes the bank's name back into their `bank` field. Throws on a duplicate id or name, an invalid limit, an unknown `bankId`, an unknown current-account bank, a route of reference banks that loops, transfer days that are not whole days from 0 to 365, or a protection group whose banks disagree about its limit |
@@ -648,15 +659,15 @@ The theory texts use `$…$` for inline and `$$…$$` for display formulas (TeX,
 
 | Function | Purpose |
 |---|---|
-| [`unitFlows`](src/solver/model.js#L19) | Cash and taxable-interest events of €1 in a product (simple, annual, compound, quarterly) |
-| [`unitAccrued`](src/solver/model.js#L39) | Value of €1 after *e* months, for deposits still open at T |
-| [`Model`](src/solver/model.js#L48) | Minimal sparse model container: `col()`, `row()`, `add()` |
-| [`buildModel`](src/solver/model.js#L63) | Builds the model for horizon T: [fixed tranches](src/solver/model.js#L71), [balance rows](src/solver/model.js#L106), tax rows, [candidate placements](src/solver/model.js#L147), wealth objective, [bank-cap rows](src/solver/model.js#L239) |
-| [`wealthOf`](src/solver/model.js#L263) / [`objOf`](src/solver/model.js#L268) | Evaluate wealth at T and the objective for a solution vector |
-| [`checkSolution`](src/solver/model.js#L271) | Generic feasibility check of a vector (bounds, rows, integrality, semi-integer) |
-| [`capViolations`](src/solver/model.js#L295) | Bank/month pairs where the cap is exceeded (for lazy rows) |
-| [`placementsOf`](src/solver/model.js#L308) | Solution vector → list of `{t, k, amount}` |
-| [`toLPString`](src/solver/model.js#L319) | Model → CPLEX LP format for HiGHS |
+| [`unitFlows`](src/solver/model.js#L25) | Cash and taxable-interest events of €1 in a product (simple, annual, compound, quarterly) |
+| [`unitAccrued`](src/solver/model.js#L45) | Value of €1 after *e* months, for deposits still open at T |
+| [`Model`](src/solver/model.js#L54) | Minimal sparse model container: `col()`, `row()`, `add()` |
+| [`buildModel`](src/solver/model.js#L69) | Builds the model for horizon T: [fixed tranches](src/solver/model.js#L77), [balance rows](src/solver/model.js#L132), tax rows, [candidate placements](src/solver/model.js#L173), wealth objective, [bank-cap rows](src/solver/model.js#L278) |
+| [`wealthOf`](src/solver/model.js#L302) / [`objOf`](src/solver/model.js#L307) | Evaluate wealth at T and the objective for a solution vector |
+| [`checkSolution`](src/solver/model.js#L310) | Generic feasibility check of a vector (bounds, rows, integrality, semi-integer) |
+| [`capViolations`](src/solver/model.js#L334) | Bank/month pairs where the cap is exceeded (for lazy rows) |
+| [`placementsOf`](src/solver/model.js#L347) | Solution vector → list of `{t, k, amount}` |
+| [`toLPString`](src/solver/model.js#L358) | Model → CPLEX LP format for HiGHS |
 
 ### `solver/simplex.js` – the embedded solver (`LP.simplex`)
 
@@ -703,17 +714,17 @@ The backends behind one interface, the engine that decides which backend answers
 |---|---|
 | [`LP.fifoRev.plan`](src/solver/fiforev.js#L760) | FIFORev v35.3: plans a validated input in the engine's own schema and returns its ledger, contracts, weekly instructions, month-end rows and diagnostics. `normalize` validates and completes such an input. No DOM access, amounts in whole cents |
 | [`adapt`](src/solver/fiforev-adapter.js#L25) | A complete plan → the engine's input and a report of what was assumed, what differs from the optimiser and what blocks a run. Each entry carries a `code` and `params` for the app's translation. It changes nothing in the plan |
-| [`requireRunnable`](src/solver/fiforev-adapter.js#L128) / [`planFromState`](src/solver/fiforev-adapter.js#L129) | Refuse an adapted plan that has a blocking entry; adapt, plan and return `{ report, result }`, which is what FIFORev's worker calls |
+| [`requireRunnable`](src/solver/fiforev-adapter.js#L131) / [`planFromState`](src/solver/fiforev-adapter.js#L132) | Refuse an adapted plan that has a blocking entry; adapt, plan and return `{ report, result }`, which is what FIFORev's worker calls |
 
 ### `app/sim.js` – independent simulator (`LP.sim`)
 
 | Function | Purpose |
 |---|---|
 | [`run`](src/app/sim.js#L10) | Month-by-month simulation of a plan or a policy; returns balances, tranches, T\*, interest, tax, locked share |
-| [`withPins`](src/app/sim.js#L102) | Adds pinned tranches to a plan |
-| [`allTagesgeld`](src/app/sim.js#L109) / [`naive`](src/app/sim.js#L111) | The two baselines |
-| [`verify`](src/app/sim.js#L128) | Validates a solver result against the simulation |
-| [`monthlyAudit`](src/app/sim.js#L160) | The rule both methods are counted by: month by month, whether every payment was made and the liquid money at the end of the month is at least the minimum; reads the simulation (`milp`) or FIFORev's ledger (`fifo`) |
+| [`withPins`](src/app/sim.js#L113) | Adds pinned tranches to a plan |
+| [`allTagesgeld`](src/app/sim.js#L120) / [`naive`](src/app/sim.js#L122) | The two baselines |
+| [`verify`](src/app/sim.js#L139) | Validates a solver result against the simulation |
+| [`monthlyAudit`](src/app/sim.js#L173) | The rule both methods are counted by: month by month, whether every payment was made and the liquid money at the end of the month is at least the minimum; reads the simulation (`milp`) or FIFORev's ledger (`fifo`) |
 
 ### `app/i18n/` – texts (`LP.i18n`)
 
@@ -762,8 +773,8 @@ One file per result view, plus `shared.js` (what the views have in common), `ren
 | [`renderMain`](src/app/views/timeline.js#L64) | Liquidity and locked-capital area chart (ECharts) |
 | [`balances`](src/app/views/timeline.js#L17), [`balanceItems`](src/app/views/timeline.js#L8), [`balanceOption`](src/app/views/timeline.js#L51) | The parts of that chart for one simulated plan: series and tooltip, legend entries, chart options. Shared by the main chart and the step-by-step view |
 | [`renderStrat`](src/app/views/strategies.js#L9) | Strategy comparison |
-| [`renderLadder`](src/app/views/ladder.js#L74), [`trancheDates`](src/app/views/ladder.js#L10), [`trancheTotals`](src/app/views/ladder.js#L22) | Ladder (Gantt) and tranche details |
-| [`xlsxBlock`](src/app/views/ladder.js#L53) / [`syncXlsx`](src/app/views/ladder.js#L56) | As `A.ladXlsxBlock`: why the ladder spreadsheet cannot be downloaded right now (no result, a run in progress, results out of date, a FIFORev plan, a plan the spreadsheets cannot show yet), or nothing; [`A.ladXlsxWhy`](src/app/views/ladder.js#L64) gives the reason as a sentence, which for the last case names the causes with their products and holdings ([`xlsxPending`](src/app/views/ladder.js#L40)). As `A.syncLadXlsx`: the *Download* button's state to match, `aria-disabled` with the reason as its title; the pipeline calls it whenever a run starts or ends or the inputs change |
+| [`renderLadder`](src/app/views/ladder.js#L72), [`trancheDates`](src/app/views/ladder.js#L10), [`trancheTotals`](src/app/views/ladder.js#L20) | Ladder (Gantt) and tranche details |
+| [`xlsxBlock`](src/app/views/ladder.js#L51) / [`syncXlsx`](src/app/views/ladder.js#L54) | As `A.ladXlsxBlock`: why the ladder spreadsheet cannot be downloaded right now (no result, a run in progress, results out of date, a FIFORev plan, a plan the spreadsheets cannot show yet), or nothing; [`A.ladXlsxWhy`](src/app/views/ladder.js#L62) gives the reason as a sentence, which for the last case names the causes with their products and holdings ([`xlsxPending`](src/app/views/ladder.js#L38)). As `A.syncLadXlsx`: the *Download* button's state to match, `aria-disabled` with the reason as its title; the pipeline calls it whenever a run starts or ends or the inputs change |
 | [`renderWf`](src/app/views/waterfall.js#L18) | Cash-flow waterfall |
 | [`buildActions`](src/app/views/actions.js#L20) / [`renderActions`](src/app/views/actions.js#L46) | Dated action list |
 | [`renderScen`](src/app/views/scenarios.js#L16) | Scenario chart and table |
@@ -865,7 +876,7 @@ Liquiplan reads and writes three kinds of JSON file, all from *Export / import*:
 
 ### The complete plan
 
-*Export complete plan (JSON)* writes every input as one object. It is the same object the app keeps in `localStorage` and embeds in a downloaded HTML file, and it is the optimiser's input: [`prepare()`](src/core/core.js#L426) turns it into the problem.
+*Export complete plan (JSON)* writes every input as one object. It is the same object the app keeps in `localStorage` and embeds in a downloaded HTML file, and it is the optimiser's input: [`prepare()`](src/core/core.js#L436) turns it into the problem.
 
 | Field | Meaning |
 |---|---|
@@ -873,7 +884,7 @@ Liquiplan reads and writes three kinds of JSON file, all from *Export / import*:
 | `startDate`, `horizon` | Start date and planning horizon in months (1 to 360) |
 | `giro`, `tg`, `tgRate` | Current account, overnight balance (€) and overnight rate. The two balances are one pool of liquidity that earns the overnight rate |
 | `tgBankId`, `tgBank` | The overnight account's bank: the id of a bank record, and that bank's name (kept in step with the record) |
-| `giroBankId` | The current account's bank, where every payout route ends: the id of a bank record. Absent means not assigned; a single bank named *Hausbank*, *Home Bank* or *Bank0* is then taken, and the inputs say so |
+| `giroBankId` | The current account's bank, where every payout route ends (with FIFORev a holding's payout waits at its bank's reference bank until it is needed): the id of a bank record. Absent means not assigned; a single bank named *Hausbank*, *Home Bank* or *Bank0* is then taken, and the inputs say so |
 | `weekly` | `{on, nextDate}`: the wizard's switch for the overnight account and its next access date. FIFORev plans with the weekly access; the optimiser does not |
 | `nextCreditDate`, `payoutFrequency`, `withdrawalDays` | Overnight money: the date of the next interest credit, the credit frequency (`MONTHLY`, `QUARTERLY` or `ANNUAL`; absent means not set) and a notice period in whole days from 0 to 365 (FIFORev only). With a date or a frequency both methods credit the interest on those dates |
 | `balanceAsOfDate` | Optional, without a field in the app: the day the balances apply to, if that is before the start date. FIFORev calculates from that day |
@@ -881,7 +892,7 @@ Liquiplan reads and writes three kinds of JSON file, all from *Export / import*:
 | `buffer`, `lead`, `denom` | Buffer (€), safety lead in months (the app offers 0, 1 and 3), denomination (€, at least 1) |
 | `rateScenario`, `rateEvents[]` | Scenario id (`current`, `events`, `fall2028`, `rise`, `inverse`) and own central-bank steps `{id, date, change}` in percentage points |
 | `baseRate` | The central-bank rate from the wizard, for reference only |
-| `banks[]` | Bank records `{id, name, cap?, referenceBankId?, incomingDays?, outgoingDays?, dayConvention?, groupId?, groupCap?}`. Ids and names are unique. `cap` is the bank's own limit in €; a bank without one falls back on `bankCap`. `referenceBankId` is the bank its money travels through to the current account (a chain without a loop), `incomingDays` and `outgoingDays` are whole days from 0 to 365, and `dayConvention` is `WEEKDAY` (Monday to Friday, the default) or `CALENDAR`. Banks with the same `groupId` form a protection group with the limit `groupCap`, entered on any of them and the same wherever it is entered |
+| `banks[]` | Bank records `{id, name, cap?, referenceBankId?, incomingDays?, outgoingDays?, dayConvention?, groupId?, groupCap?}`. Ids and names are unique. `cap` is the bank's own limit in €; a bank without one falls back on `bankCap`. `referenceBankId` is the bank its money travels through to the current account (a chain without a loop; FIFORev pays a holding of this bank out to it and moves the money on when it is needed), `incomingDays` and `outgoingDays` are whole days from 0 to 365, and `dayConvention` is `WEEKDAY` (Monday to Friday, the default) or `CALENDAR`. Banks with the same `groupId` form a protection group with the limit `groupCap`, entered on any of them and the same wherever it is entered |
 | `products[]` | Deposit products `{id, bankId, bank, label?, term, rate, min, max, conv, on, procDays?}`. `term` is in whole months, `max: 0` means no maximum, `conv` is `simple`, `annual`, `compound` or `quarterly`, and `on: false` leaves the product out. `label` is the product's name. `bank` is the bank's name, kept in step with the record. `procDays` are the processing days after maturity, whole days from 0 to 365 |
 | `existing[]` | Holdings `{id, label, type, bankId, bank, amount, rate, maturity, procDays?, startDate?, maturityValue?, conv?}`. `type` is `festgeld` or `spar`. Without the optional fields a holding pays `amount` plus simple interest from the plan's start. `startDate` is the contract opening (before `maturity`, not after the start date): interest then runs from that day by `conv`. `maturityValue` is the final payout in € and replaces the calculation. The money arrives `procDays` and the bank's transfer days after `maturity` |
 | `streams[]` | Recurring payments `{id, name, kind, amount (± €), freq: m / q / y, start, end, idx}` |
@@ -913,7 +924,7 @@ A 0 is a limit: no new deposit at that bank. What a limit counts is listed under
 - `withdrawalDays` is not a whole number from 0 to 365, `nextCreditDate` or `weekly.nextDate` is not a real date, or `payoutFrequency` is not one of the three;
 - `balanceAsOfDate` is not a date on or before the start date and at most ten years before it.
 
-Parked records and products that are switched off count too. The refusal names the record and the field. The rule is exactly what the two methods can calculate with: a plan that passes it never fails in [`prepare()`](src/core/core.js#L426) or in FIFORev's adapter because of one of these values.
+Parked records and products that are switched off count too. The refusal names the record and the field. The rule is exactly what the two methods can calculate with: a plan that passes it never fails in [`prepare()`](src/core/core.js#L436) or in FIFORev's adapter because of one of these values.
 
 **Older files.** Every field added after 1.0 has a default, so older files load:
 

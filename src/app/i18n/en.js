@@ -172,7 +172,7 @@
     v_hint: 'No plan is shown. Please check the inputs or run the self-test.', noProducts: 'No active deposit product: everything stays in overnight money.',
     examplesOnly: 'All rates are illustrative examples, not offers.',
     st_run: 'running …', st_pass: 'passed', st_fail: 'failed', st_sim: 'Preset “{p}”: solver plan passes the independent simulation up to T* ({m})', st_tg: 'Preset “{p}”: T* ({a}) ≥ T* of “all in overnight money” ({b})',
-    st_trap: 'Trap: a 10-year product with a very high rate does not shorten T* ({a} → {b})', st_monoP: 'Monotonicity: an extra product does not shorten T* ({a} → {b})', st_monoI: 'Monotonicity: an extra inflow does not shorten T* ({a} → {b})',
+    st_trap: 'Trap: a 10-year product with a very high rate does not shorten T* ({a} → {b})', st_monoP: 'Monotonicity: an extra product does not shorten T* ({a} → {b})', st_monoI: 'Monotonicity: an extra inflow does not shorten T* ({a} → {b})', st_lead0: 'Safety lead of 0 months ({p}): every placement is covered on its order date ({n} months with placements, {a})',
     st_xlsx: 'XLSX: formula values match the web result (max. deviation closing balance {d}, “first shortfall” {e})', st_done: 'Self-test finished: {p} of {n} passed.',
     xl_building: 'Building the Excel file …'
     , wizard: 'Wizard', w_title: 'Setup', w_skip: 'Go straight to the projection', w_reset: 'Start over', w_back: 'Back', w_next: 'Next', w_go: '11 · Proceed to projection',

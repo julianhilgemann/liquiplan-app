@@ -174,7 +174,7 @@
     v_hint: 'Es wird kein Plan angezeigt. Bitte Eingaben prüfen oder den Selbsttest starten.', noProducts: 'Kein aktives Festgeld-Produkt: alles bleibt im Tagesgeld.',
     examplesOnly: 'Alle Zinssätze sind Beispielwerte, keine Angebote.',
     st_run: 'läuft …', st_pass: 'bestanden', st_fail: 'fehlgeschlagen', st_sim: 'Preset „{p}“: Solver-Plan besteht die unabhängige Simulation bis T* ({m})', st_tg: 'Preset „{p}“: T* ({a}) ≥ T* von „Alles im Tagesgeld“ ({b})',
-    st_trap: 'Zinsfalle: 10-Jahres-Produkt mit sehr hohem Zins verkürzt T* nicht ({a} → {b})', st_monoP: 'Monotonie: zusätzliches Produkt verkürzt T* nicht ({a} → {b})', st_monoI: 'Monotonie: zusätzlicher Zufluss verkürzt T* nicht ({a} → {b})',
+    st_trap: 'Zinsfalle: 10-Jahres-Produkt mit sehr hohem Zins verkürzt T* nicht ({a} → {b})', st_monoP: 'Monotonie: zusätzliches Produkt verkürzt T* nicht ({a} → {b})', st_monoI: 'Monotonie: zusätzlicher Zufluss verkürzt T* nicht ({a} → {b})', st_lead0: 'Sicherheitsvorlauf 0 Monate ({p}): jede Anlage ist am Auftragstag gedeckt ({n} Monate mit Anlagen, {a})',
     st_xlsx: 'XLSX: Formelwerte stimmen mit dem Web-Ergebnis überein (max. Abweichung Endbestand {d}, „Erster Engpass“ {e})', st_done: 'Selbsttest abgeschlossen: {p} von {n} bestanden.',
     xl_building: 'Excel-Datei wird erstellt …'
     , wizard: 'Assistent', w_title: 'Einrichtung', w_skip: 'Direkt zur Projektion', w_reset: 'Neu beginnen', w_back: 'Zurück', w_next: 'Weiter', w_go: '11 · Weiter zur Projektion',

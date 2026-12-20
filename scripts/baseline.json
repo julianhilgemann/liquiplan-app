@@ -70,6 +70,13 @@
       "placements": 21,
       "digest": "7236a380"
     },
+    "demo+lead0": {
+      "rateScenario": "events",
+      "Tstar": 51,
+      "T": 51,
+      "placements": 28,
+      "digest": "5c87d409"
+    },
     "ruhestand": {
       "rateScenario": "current",
       "Tstar": 187,

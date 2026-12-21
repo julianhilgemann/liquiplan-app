@@ -514,7 +514,24 @@ async function inBrowser(name) {
     // ----- the comparison: both methods in one run -----
     section(tag('Comparison of both methods'));
     await load('demo'); await engine('both');
-    const both = await runAll();
+    /* issue 22: while both methods calculate, the progress dialog keeps its width, at 320 px (the sheet across the
+       window) and at 768 px (the 440 px box): no sideways scroll inside it, the heading's timer and the bar inside it */
+    await page.setViewportSize({ width: 320, height: 900 }); await settle(150);
+    await page.click('#btnOptimize');
+    const fit = [];
+    for (const w of [320, 768]) {
+      if (w !== 320) await page.setViewportSize({ width: w, height: 900 });
+      const m = await page.waitForFunction(() => {
+        const A = LP.app, h = document.getElementById('runTitle'); if (!LP.views.RS.visible || h.textContent !== A.t('fre_runTitleBoth')) return false;
+        const r = document.getElementById('runIn'), box = r.getBoundingClientRect(), right = (id) => document.getElementById(id).getBoundingClientRect().right;
+        return { sw: r.scrollWidth, cw: r.clientWidth, time: right('runTime'), bar: right('runBar'), box: box.right };
+      }, null, { timeout: 20000, polling: 'raf' }).then((h) => h.jsonValue(), () => null);
+      if (!m) fit.push(`${w}px: the dialog was not open with both methods calculating`);
+      else if (!(m.sw <= m.cw && m.time <= m.box && m.bar <= m.box)) fit.push(`${w}px: content ${m.sw}px in ${m.cw}px, timer to ${Math.round(m.time)}, bar to ${Math.round(m.bar)}, box to ${Math.round(m.box)}`);
+    }
+    const both = await page.waitForFunction(() => !LP.app.busy, null, { timeout: 300000 }).then(() => true, () => false);
+    await page.setViewportSize({ width: 1280, height: 900 }); await settle(200);
+    check(!fit.length, tag('while both methods calculate, the progress dialog keeps its width at 320 and 768 px: no sideways scroll, the timer and the bar inside it'), fit.join('; '));
     if (check(both && await page.evaluate(() => !LP.app.stale && !!LP.app.view), tag('demo with both methods: the run finished with a result'))) {
       const table = () => page.evaluate(() => {
         const A = LP.app, rows = {}, picker = document.getElementById('freView');

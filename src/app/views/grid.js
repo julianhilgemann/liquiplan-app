@@ -17,7 +17,7 @@
       var ov = (st.overrides[key] || {})[fieldName], has = ov != null && ov !== '' && isFinite(+ov) && (fieldName === 'minLiq' || +ov !== 0);
       var inp = A.numField({ id: 'ov-' + key + '-' + fieldName, min: 0, eur: true, value: has ? ov : null, ph: ph, empty: null, label: t(fieldName === 'extraNeed' ? 'g_xNeed' : fieldName === 'extraIn' ? 'g_xIn' : 'g_min') + ' ' + key }, function (v) { setOv(key, fieldName, v); });
       var rs = el('button', { type: 'button', class: 'rs', title: t('reset'), 'aria-label': t('reset'), html: '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>', onclick: function () { setOv(key, fieldName, null); } });
-      return el('td', { class: 'in' + (has ? ' ov' : '') }, inp, rs);
+      return el('td', { class: 'in' + (has ? ' is-set' : '') }, inp, rs);
     }
     for (var i = 0; i < P.H; i++) {
       var key = P.months[i].key, ok = sim ? sim.ok[i] : true;

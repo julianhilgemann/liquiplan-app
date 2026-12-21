@@ -25,10 +25,10 @@ table.tbl { border-collapse: separate; border-spacing: 0; width: 100%; font-size
 .tbl td.in { padding: 0 var(--sp-1); position: relative; }
 .tbl td.in input { width: 78px; min-height: var(--h-ctl-sm); padding: 0 var(--sp-2); text-align: right; color: var(--input); border-color: var(--line-2); font-size: var(--fs-sm); }
 .tbl td.in input:hover { border-color: var(--field-line); }
-.tbl td.in.ov input { background: var(--override); border-color: var(--warn); padding-left: var(--sp-6); }
+.tbl td.in.is-set input { background: var(--override); border-color: var(--warn); padding-left: var(--sp-6); }
 .tbl td.in .rs { position: absolute; left: var(--sp-2); top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: var(--sp-6); height: var(--sp-6); padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink-2); visibility: hidden; }
 .tbl td.in .rs:hover { background: var(--fill-2); }
-.tbl td.in.ov .rs { visibility: visible; }
+.tbl td.in.is-set .rs { visibility: visible; }
 /* the scenario table: names in full on a phone too, so that the first figure stands beside them */
 #scenTable td:first-child { font-weight: 500; }
 @media (max-width: 720px) { #scenTable td:first-child { white-space: normal; min-width: 116px; } }

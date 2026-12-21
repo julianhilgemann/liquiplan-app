@@ -15,7 +15,6 @@
   var SECTIONS = ['zeit', 'chart', 'strat', 'ladder', 'waterfall', 'actions', 'scen', 'grid', 'method', 'test']; // in the page's order
 
   // the row of pills stands in the bar that is pinned (.nav-bar, organisms.css): the row's ends fade, the bar's ground must not
-  $('nav').className = 'nav-bar';
   var row = $('nav').appendChild(el('div', { class: 'nav' })); V.edgeCue(row);
 
   A.fillSelects = function () {

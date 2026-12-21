@@ -142,7 +142,7 @@
     var r = b.getBoundingClientRect(), o = box.getBoundingClientRect();
     box.scrollLeft += r.left + r.width / 2 - o.left - o.width / 2;
   }
-  V.edgeCue($('nav')); V.edgeCue($('ladYears')); V.edgeCue($('side')); // what scrolls outside a frame fades at its edges
+  V.edgeCue($('ladYears')); V.edgeCue($('side')); // what scrolls outside a frame fades at its edges
   Array.prototype.forEach.call(document.querySelectorAll('.page-menu'), V.edgeCue);
   if (window.ResizeObserver) new ResizeObserver(showYear).observe($('ladYears')); // drawn while hidden, or the window turned
   // one calendar year per page, twelve month columns, every tranche with a readable caption (no hover needed)

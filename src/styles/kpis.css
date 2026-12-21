@@ -66,8 +66,9 @@
 .ov-rb.p-tg { background: var(--c-tg); }
 .ov-rb.p-nv { background: var(--c-naive); }
 
-/* ---------- the example's explanation above the tiles ---------- */
-.ov-about { margin: 0; padding: 0 var(--sp-5); max-width: 120ch; text-wrap: pretty; } /* on the tiles' text edge */
+/* ---------- the example's explanation above the tiles (on a phone below them, main.js places it) ----------
+   Its text starts on the tiles' text edge and keeps the reading measure. */
+.ov-about { box-sizing: content-box; margin: 0; padding: 0 var(--sp-5); max-width: var(--measure); text-wrap: pretty; }
 
 /* ---------- the grid by the width it has ---------- */
 @container (min-width: 640px) {

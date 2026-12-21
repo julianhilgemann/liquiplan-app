@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Keeps the design system's values in src/styles/tokens.css: finds values written as literals elsewhere.
 //
-//   node scripts/design-lint.mjs [file …]      # no file: all of src/styles and src/app
+//   node scripts/design-lint.mjs [file …]      # no file: all of src/styles, src/app and src/markup
 //   node scripts/design-lint.mjs --update      # rewrite design/lint-baseline.json from the code as it is
 //
 // Prints one line per finding, path:line: message, and exits 1 when there is one, 0 otherwise.
@@ -24,10 +24,13 @@
 //           other than tokens.css: it takes a step of the scale (--fs-…, --r-…, --sp-…, --inset, --stack).
 //   type    font-size or font set in a view's stylesheet: text belongs to a part (molecules.css, organisms.css, controls.css).
 //           Some views draw text that exists nowhere else, so this one only ever goes down; it is not expected to reach 0.
+//   dot     a middle dot (the character, \\u00b7 or &middot;) in a text a user reads: a string in src/app, the markup, a
+//           stylesheet's content. Write a comma, a sentence or two elements instead (design/DESIGN.md, Wording). It is the
+//           multiplication sign in formulas, so the files that hold formulas are exempt, and so is the changelog's history.
 //
 // Paths may be absolute or relative and may lie in another git worktree of this repository: each file's repository
 // root is the nearest folder above it that holds build.mjs, and that root's baseline is used. A file outside
-// src/styles and src/app (or exempt) is skipped without a word, so an editor hook can pass any edited file.
+// these folders (or exempt) is skipped without a word, so an editor hook can pass any edited file.
 // No dependencies; one file takes a few tens of milliseconds.
 
 import { spawnSync } from 'node:child_process';
@@ -37,8 +40,9 @@ import { fileURLToPath } from 'node:url';
 
 const SELF_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const BASELINE = 'design/lint-baseline.json';
-const SCOPE = ['src/styles/', 'src/app/'];
-const EXEMPT = { colour: ['src/styles/tokens.css', 'src/app/xlsx.js', 'src/app/ladder-xlsx.js'] };
+const SCOPE = ['src/styles/', 'src/app/', 'src/markup/'];
+const EXEMPT = { colour: ['src/styles/tokens.css', 'src/app/xlsx.js', 'src/app/ladder-xlsx.js'],
+  dot: ['src/app/i18n/changelog.js', 'src/app/handbook/theory.js', 'src/app/i18n/methodology.js', 'src/app/handbook/theory-de.js', 'src/app/handbook/theory-en.js'] };
 
 // ---------- colours ----------
 const NAMED = new Set(('aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood cadetblue ' +
@@ -170,6 +174,15 @@ function cssDecls(text) {
   return out;
 }
 
+// ---------- the middle dot in text ----------
+const DOT = /·|\\u00b7|&middot;|&#183;|&#xb7;/gi;
+function dots(text, rel) {
+  const lineAt = lineIndex(text), near = (s, i) => '"' + s.slice(Math.max(0, i - 18), i + 18).replace(/\s+/g, ' ').trim() + '"';
+  if (rel.endsWith('.js')) return jsStrings(text).flatMap((s) => [...s.text.matchAll(DOT)].map((m) => ({ line: lineAt(s.start + m.index), value: near(s.text, m.index), where: 'in a string' })));
+  const clean = text.replace(rel.endsWith('.css') ? /\/\*[\s\S]*?\*\//g : /<!--[\s\S]*?-->/g, (c) => c.replace(/[^\n]/g, ' '));
+  return [...clean.matchAll(DOT)].map((m) => ({ line: lineAt(m.index), value: near(clean, m.index), where: 'in the text' }));
+}
+
 // ---------- the rules: add a rule here ----------
 // applies(rel): whether the rule looks at the file (rel: path from the repository root, with /);
 // find(text, rel): [{ line, value, where }], one per literal; total: the words of the summary line
@@ -180,9 +193,11 @@ const RULES = [
   { id: 'size', label: 'size literal', total: 'type sizes, radii and distances off the scale',
     applies: (rel) => rel.startsWith('src/styles/') && rel.endsWith('.css') && rel !== 'src/styles/tokens.css',
     find: (text) => cssDecls(text).flatMap((d) => SIZED.test(d.prop) ? [...d.value.matchAll(/(?<![\w.-])-?(\d*\.?\d+)px/g)].filter((m) => +m[1] > 2).map((m) => ({ line: d.line, value: m[0], where: `in ${d.prop}` })) : []) },
-  { id: 'type', label: 'type set in a view', total: 'type set in a view instead of a part',
+  { id: 'type', label: 'type set in a view', total: 'type set in a view instead of a part', fix: 'use a part, see Parts in design/DESIGN.md',
     applies: (rel) => rel.startsWith('src/styles/') && rel.endsWith('.css') && !PARTS.includes(rel),
     find: (text) => cssDecls(text).filter((d) => d.prop === 'font-size' || d.prop === 'font').map((d) => ({ line: d.line, value: d.value.trim(), where: `in ${d.prop}` })) },
+  { id: 'dot', label: 'middle dot', total: 'middle dots in text outside formulas', fix: 'write a comma, a sentence or two elements, see Wording in design/DESIGN.md',
+    applies: (rel) => !EXEMPT.dot.includes(rel) && /\.(?:js|css|html)$/.test(rel), find: dots },
 ];
 
 // ==================================================================================================================
@@ -211,7 +226,7 @@ const byRoot = new Map();
 const add = (root, abs) => { if (!byRoot.has(root)) byRoot.set(root, new Set()); byRoot.get(root).add(abs); };
 if (update || !fileArgs.length) {
   const root = fileArgs.length ? rootOf(fileArgs[0]) || SELF_ROOT : SELF_ROOT;
-  for (const f of [...walk(join(root, 'src/styles'), ['.css']), ...walk(join(root, 'src/app'), ['.js'])]) add(root, f);
+  for (const f of [...walk(join(root, 'src/styles'), ['.css']), ...walk(join(root, 'src/app'), ['.js']), ...walk(join(root, 'src/markup'), ['.html'])]) add(root, f);
 } else {
   for (const f of fileArgs) {
     const abs = resolve(f);
@@ -251,7 +266,7 @@ for (const [root, files] of byRoot) {
         if (n > b) {
           const all = lists[rel][r.id], fresh = newSince(root, rel, r, all);
           for (const f of (fresh.length ? fresh : all)) {
-            console.log(`${show(root, rel)}:${f.line}: ${r.id}: ${r.label} ${f.value} ${f.where} (the file has ${n}, its baseline ${b}; ${r.id === 'type' ? 'use a part, see Parts in design/DESIGN.md' : 'use a token from src/styles/tokens.css'})`);
+            console.log(`${show(root, rel)}:${f.line}: ${r.id}: ${r.label} ${f.value} ${f.where} (the file has ${n}, its baseline ${b}; ${r.fix || 'use a token from src/styles/tokens.css'})`);
             findings++;
           }
         } else if (n < b) console.log(`note: ${show(root, rel)}: ${n} ${r.label}s, baseline ${b}: lower it with node scripts/design-lint.mjs --update`);

@@ -63,7 +63,8 @@ const PAIRS = [
   // the headline tile and the opposite tile
   ['--hero-ink', ['--bg', '--hero-bg'], TEXT, 'the headline tile: figure, label and link'],
   ['--hero-muted', ['--bg', '--hero-bg'], TEXT, 'the headline tile: secondary line and notes'],
-  ['--ink-2', ['--bg', '--crit-bg'], TEXT, 'the headline tile without a plan: secondary line'],
+  ['--muted', ['--bg', '--crit-bg'], TEXT, 'the headline tile without a plan: secondary line'],
+  ['--hero-ink', ['--bg', '--hero-bg'], MARK, 'the focus outline on the headline tile'],
   ['--inverse-ink', '--inverse', TEXT, 'text on the opposite tile'],
   ['--inverse-muted', '--inverse', TEXT, 'secondary text on the opposite tile'],
   ['--inverse', '--inverse-ink', TEXT, 'the button on the opposite tile (.btn.on-inverse)'],

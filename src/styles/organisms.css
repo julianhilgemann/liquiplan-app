@@ -30,9 +30,9 @@ details.card { display: block; }
 .tile::before { content: ""; position: absolute; top: 0; left: var(--sp-5); right: var(--sp-5); border-top: 1px solid var(--card-sep); }
 /* tone: a tile in another tone sets the text and line colours once; every molecule on it follows. At most one of each on a
    screen, and only with a result */
-.tile.hero { background: var(--hero-bg); --ink: var(--hero-ink); --ink-2: var(--hero-muted); --muted: var(--hero-muted); --line: var(--hero-line); --link: var(--hero-ink); }
-.tile.inverse { background: var(--inverse); --ink: var(--inverse-ink); --ink-2: var(--inverse-muted); --muted: var(--inverse-muted); --line: var(--inverse-line); --link: var(--inverse-ink); }
-.tile.bad { background: var(--crit-bg); --ink: var(--crit); }
+.tile.hero { background: var(--hero-bg); --focus: var(--ink); --ink: var(--hero-ink); --ink-2: var(--hero-muted); --muted: var(--hero-muted); --line: var(--hero-line); --link: var(--hero-ink); }
+.tile.inverse { background: var(--inverse); --focus: var(--ink); --ink: var(--inverse-ink); --ink-2: var(--inverse-muted); --muted: var(--inverse-muted); --line: var(--inverse-line); --link: var(--inverse-ink); }
+.tile.bad { background: var(--crit-bg); --focus: var(--ink); --ink: var(--crit); }
 .tile.hero::before, .tile.inverse::before, .tile.bad::before { content: none; }
 
 /* frame: what scrolls on its own inside a card: a table, the ladder, the action list. No outline (a box in a box): its rows'

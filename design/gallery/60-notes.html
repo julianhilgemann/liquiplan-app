@@ -1,32 +1,25 @@
-<!-- Shows src/styles/notes.css, toolbar.css (.badge), dialogs.css (.toast), methodology.css (.tip), stale.css and empty-state.css (.aside-note): notes, pills, the status badge, toasts -->
-<h2>Notes, pills, status</h2>
+<!-- Shows src/styles/notes.css, dialogs.css (.toast, .tip, .empty), stale.css (.stale-note), empty-state.css (.aside-note), methodology.css (.tests) -->
+<h2>Messages and status</h2>
 
-<h3>.note, .note.warn, .note.err</h3>
-<div class="note">Fiktives Szenario: fünf Banken, neun Produkte, drei bestehende Anlagen, individuelle Banklimits und ein globales Ersatzlimit, laufende Einnahmen, eine Einmalausgabe und zwei erwartete Leitzinsschritte. Alle Zinsen und Beträge dienen nur zur Illustration.</div>
-<div class="note warn"><strong>Hinweise von FIFORev</strong><p>Wöchentlicher Zugriff und Kündigungsfrist gehen nur in FIFORev ein, das taggenau rechnet.</p></div>
-<div class="note err" role="alert">(error text, e.g. a holding the inputs refuse, named in the page language)</div>
-<div><!-- a wrapper: .aside-note moves itself first in its grid (order: -2) -->
-<div class="note warn aside-note"><p>Ein gespeicherter Plan konnte nicht gelesen werden. Er wurde unverändert beiseitegelegt, damit nichts verloren geht.</p><div class="aside-acts"><button class="btn sm" type="button">Als Datei sichern</button><button class="btn sm is-hover" type="button">Verwerfen</button></div></div>
-</div>
+<h3>.note, .note.warn, .note.err; with two actions (.aside-note)</h3>
+<div class="note">Für diese Berechnung ist kein Rechenweg verfügbar.</div>
+<div class="note warn"><strong>Keine Anlageberatung.</strong> Die Ergebnisse sind Modellrechnungen mit vereinfachten Annahmen.</div>
+<div class="note err" role="alert">Der Plan hat die Nachrechnung nicht bestanden und wird nicht angezeigt.</div>
+<div><div class="note warn aside-note"><p>Ein gespeicherter Plan konnte nicht gelesen werden. Er wurde unverändert beiseitegelegt, damit nichts verloren geht.</p><div class="aside-acts"><button class="btn sm" type="button">Als Datei sichern</button><button class="btn sm is-hover" type="button">Verwerfen</button></div></div></div>
 
-<h3>.pill</h3>
+<h3>.pill, a result in one word; .tests, the self-test's rows</h3>
 <div class="gx-row">
-  <div class="gx-item" data-label="ok"><span class="pill ok">OK</span></div>
-  <div class="gx-item" data-label="warn"><span class="pill warn">knapp</span></div>
-  <div class="gx-item" data-label="neutral (step by step)"><span class="pill neutral">unverändert</span></div>
-  <div class="gx-item" data-label="bad"><span class="pill bad">Engpass</span></div>
-  <div class="gx-item" data-label="self-test row (.tests)"><div class="tests" style="width: 320px"><div><span><span class="pill ok">ok</span></span><span>Solver und Simulator stimmen überein</span></div><div><span><span class="pill bad">Fehler</span></span><span>Excel-Export</span></div></div></div>
+  <div class="gx-item" data-label="ok"><span class="pill ok">Ja</span></div>
+  <div class="gx-item" data-label="warn"><span class="pill warn">T*</span></div>
+  <div class="gx-item" data-label="bad"><span class="pill bad">Nein</span></div>
+  <div class="gx-item" data-label="neutral"><span class="pill neutral">aktiv</span></div>
 </div>
+<div class="gx-panel"><div class="tests"><div><span><span class="pill ok">OK</span></span><span>Solver und Simulator stimmen überein</span></div><div><span><span class="pill bad">Fehler</span></span><span>Excel-Export</span></div></div></div>
 
-<h3>Status badge (.badge with .dot)</h3>
-<div class="gx-row">
-  <div class="gx-item" data-label="idle"><span class="badge"><span class="dot"></span><span>Noch nicht berechnet</span></span></div>
-  <div class="gx-item" data-label="ok"><span class="badge ok"><span class="dot"></span><span>Geprüft · 2,8 s</span></span></div>
-  <div class="gx-item" data-label="busy"><span class="badge busy"><span class="dot"></span><span>Optimiere …</span></span></div>
-  <div class="gx-item" data-label="err"><span class="badge err"><span class="dot"></span><span>Fehler</span></span></div>
-</div>
-
-<h3>Floating: stale note, toasts, tooltip (each in a stage, as they are position: fixed)</h3>
-<div class="gx-stage" style="height: 96px"><div class="stale-note" role="status"><span>Eingaben geändert – die Ergebnisse zeigen noch den letzten Stand.</span><button class="btn sm cta" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.25 8a5.25 5.25 0 1 1-1.54-3.71" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M12.6 1.9v2.9H9.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Optimieren</span></button></div></div>
+<h3>Over the page, in its opposite tone: the stale note, toasts, the tooltip of a .term</h3>
+<div class="gx-stage" style="height: 130px"><div class="stale-note" role="status"><span>Eingaben geändert – die Ergebnisse zeigen noch den letzten Stand.</span><button class="btn sm cta" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.25 8a5.25 5.25 0 1 1-1.54-3.71" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M12.6 1.9v2.9H9.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Optimieren</span></button></div></div>
 <div class="gx-stage" style="height: 150px"><div class="toasts" style="bottom: 16px"><div class="toast">In die Zwischenablage kopiert.</div><div class="toast err">Nicht übernommen: Die Datei ist kein Gesamtplan.</div></div></div>
-<div class="gx-stage" style="height: 90px"><div class="tip" style="display: block; left: 16px; top: 16px">Überlebenshorizont T*: der letzte Monat, in dem die Liquidität den Sockel noch deckt.</div></div>
+<div class="gx-stage" style="height: 130px; padding: 16px"><span class="term is-hover" tabindex="0">Überlebenshorizont T*</span><div class="tip" style="display: block; left: 16px; top: 46px">Der letzte Monat, in dem die Liquidität den Sockel noch deckt.</div></div>
+
+<h3>.empty: what a chart says when there is nothing to draw</h3>
+<div class="gx-panel"><div class="empty">Diagramm-Bibliothek nicht geladen. Tabellen und Aktionen funktionieren weiterhin.</div></div>

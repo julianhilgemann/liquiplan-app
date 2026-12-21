@@ -1,0 +1,26 @@
+<!-- Shows src/styles/zeitachse.css: the timeline's readout, from .fig and .kvs; its three bands are one SVG that views/zeitachse.js draws -->
+<h2>Timeline readout</h2>
+<div class="gx-row">
+<div class="gx-item" data-label="the start, or the month under the cursor" style="width: 360px"><div class="card" style="width: 100%"><div class="za-body"><div class="za-grid"><div class="za-read gap"><div class="za-r-key"><div class="fig"><span class="lab">Start · 01.01.2027</span><span class="val">70.000 €</span><span class="sub">verfügbar 30.000 € · gebunden 40.000 €</span><span class="sub za-r-state">Mindestliquidität 2.500 €</span></div></div><div class="za-r-more"><ul class="kvs">
+  <li class="kv"><i class="key za-k-giro"></i><span class="k">Girokonto</span><span class="v">5.000 €</span></li>
+  <li class="kv"><i class="key za-k-tg"></i><span class="k">Tagesgeld</span><span class="v">25.000 €</span></li>
+  <li class="kv zero"><i class="key za-k-f1"></i><span class="k">Festgeld ≤ 6 M</span><span class="v">–</span></li>
+  <li class="kv zero"><i class="key za-k-f2"></i><span class="k">Festgeld 9–12 M</span><span class="v">–</span></li>
+  <li class="kv zero"><i class="key za-k-f3"></i><span class="k">Festgeld 18–36 M</span><span class="v">–</span></li>
+  <li class="kv"><i class="key za-k-ex"></i><span class="k">Bestand</span><span class="v">40.000 €</span></li></ul>
+  <div class="za-r-flows"><p class="group-l">Im Monat · 28 Tranchen im Plan</p><ul class="kvs">
+  <li class="kv zero"><span class="k">Rückflüsse</span><span class="v">–</span></li>
+  <li class="kv zero"><span class="k">Neuanlagen</span><span class="v">–</span></li>
+  <li class="kv zero"><span class="k">Bedarf</span><span class="v">–</span></li></ul></div></div></div></div></div></div></div>
+<div class="gx-item" data-label="a held month (#zaUnpin), not covered (.bad)" style="width: 360px"><div class="card" style="width: 100%"><div class="za-body"><div class="za-grid"><div class="za-read gap"><div class="za-r-key"><div class="fig"><span class="lab">Ende Mai 2031</span><span class="val">1.079 €</span><span class="sub">verfügbar 1.079 € · gebunden 0 €</span><span class="sub za-r-state bad">Nicht gedeckt: 1.421 € unter der Mindestliquidität</span></div><button type="button" class="btn sm" id="zaUnpin" aria-label="Festgehalten, lösen">Festgehalten<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div><div class="za-r-more"><ul class="kvs">
+  <li class="kv"><i class="key za-k-giro"></i><span class="k">Girokonto</span><span class="v">1.079 €</span></li>
+  <li class="kv zero"><i class="key za-k-tg"></i><span class="k">Tagesgeld</span><span class="v">–</span></li>
+  <li class="kv zero"><i class="key za-k-f1"></i><span class="k">Festgeld ≤ 6 M</span><span class="v">–</span></li>
+  <li class="kv zero"><i class="key za-k-f2"></i><span class="k">Festgeld 9–12 M</span><span class="v">–</span></li>
+  <li class="kv zero"><i class="key za-k-f3"></i><span class="k">Festgeld 18–36 M</span><span class="v">–</span></li>
+  <li class="kv zero"><i class="key za-k-ex"></i><span class="k">Bestand</span><span class="v">–</span></li></ul>
+  <div class="za-r-flows"><p class="group-l">Im Mai 2031 · keine Tranche läuft</p><ul class="kvs">
+  <li class="kv zero"><span class="k">Rückflüsse</span><span class="v">–</span></li>
+  <li class="kv zero"><span class="k">Neuanlagen</span><span class="v">–</span></li>
+  <li class="kv"><span class="k">Bedarf</span><span class="v">−1.656 €</span></li></ul></div></div></div></div></div></div></div>
+</div>

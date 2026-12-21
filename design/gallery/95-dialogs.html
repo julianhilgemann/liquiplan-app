@@ -1,33 +1,40 @@
-<!-- Shows src/styles/progress.css and dialogs.css: the progress dialog while optimising (.run-sheet), the JSON dialog (.modal) -->
-<h2>Progress dialog and dialog</h2>
+<!-- Shows src/styles/dialogs.css and progress.css: a .sheet on its scrim (.modal, .run-sheet), the progress of a run -->
+<h2>Dialogs</h2>
 
-<h3>.run-sheet .run-in: steps done, now, to do (markup from src/markup/overlays.html and views/progress.js)</h3>
-<div class="gx-stage" style="height: 560px">
+<h3>.run-sheet: one method and its stages, done, running, to do</h3>
+<div class="gx-stage" style="height: 620px">
 <div class="run-sheet">
-  <div class="run-in" role="dialog" aria-modal="true" tabindex="-1">
-    <div class="run-head"><h2>Optimiere die Festgeld-Leiter …</h2><span class="run-time">0,3 s</span></div>
-    <div class="run-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="26"><i style="width: 25.67%"></i></div>
-    <p class="run-now">MILP: Stückelung und Mindestbeträge</p>
-    <ol class="run-steps"><li class="done"><span class="ic" aria-hidden="true"></span><span>Solver starten</span></li><li class="done"><span class="ic" aria-hidden="true"></span><span>Stufe 1: T* suchen (Monat 52)</span></li><li class="done"><span class="ic" aria-hidden="true"></span><span>Stufe 2: Vermögen (LP)</span></li><li class="now" aria-current="step"><span class="ic" aria-hidden="true"></span><span>MILP: Stückelung und Mindestbeträge</span></li><li class="todo"><span class="ic" aria-hidden="true"></span><span>Stufe 4: Schlupf T*+1</span></li><li class="todo"><span class="ic" aria-hidden="true"></span><span>Zinsszenarien vergleichen</span><span class="run-sub">Szenario 2 von 5</span></li></ol>
-    <p class="run-best">Bester Plan bisher: reicht bis April 2031, 14 neue Anlagen</p>
-    <div class="run-compare"><label class="chk"><input type="checkbox"><span>Zinsszenarien vergleichen</span></label><p class="small muted">Nur wenn FIFORev mitrechnet: Jedes weitere Zinsszenario ist ein weiterer Lauf je Verfahren.</p></div>
-    <div class="run-foot"><button class="btn" type="button">Abbrechen</button><button class="btn primary" type="button">Beenden und Plan übernehmen</button></div>
+  <div class="sheet sm" role="dialog" aria-modal="true" tabindex="-1">
+    <div class="head"><h2>Optimiere die Festgeld-Leiter …</h2><p class="sub" aria-live="polite">MILP: Stückelung und Mindestbeträge</p></div>
+    <div class="run-row"><div class="run-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="32"><i style="width: 31.74%;"></i></div><span class="run-time small muted">1,2 s</span></div>
+    <ol class="run-steps"><li class="done"><span class="mark ok" aria-hidden="true"></span><span>Solver starten</span></li><li class="done"><span class="mark ok" aria-hidden="true"></span><span>Stufe 1: T* suchen (Monat 52)</span></li><li class="done"><span class="mark ok" aria-hidden="true"></span><span>Stufe 2: Vermögen (LP)</span></li><li class="done"><span class="mark ok" aria-hidden="true"></span><span>Stufe 3: kurze Laufzeiten (LP)</span></li><li class="now" aria-current="step"><span class="mark" aria-hidden="true"></span><span>MILP: Stückelung und Mindestbeträge</span></li><li class="todo"><span class="mark" aria-hidden="true"></span><span>Stufe 3: Tie-Break (MILP)</span></li><li class="todo"><span class="mark" aria-hidden="true"></span><span>Stufe 4: Schlupf T*+1</span></li><li class="todo"><span class="mark" aria-hidden="true"></span><span>Plan unabhängig nachrechnen und prüfen</span></li><li class="todo"><span class="mark" aria-hidden="true"></span><span>Zinsszenarien vergleichen</span><span class="run-sub">&nbsp;</span></li></ol>
+    <p class="note">Bester Plan bisher: reicht bis April 2031, 14 neue Anlagen</p>
+        <div class="sheet-foot"><button class="btn" type="button">Abbrechen</button><button class="btn primary" type="button">Beenden und Plan übernehmen</button></div>
   </div>
 </div>
 </div>
 
-<h3>.modal.open .modal-in (Export / Import)</h3>
-<div class="gx-stage" style="height: 470px">
-<div class="modal open" role="dialog" aria-modal="true">
-  <div class="modal-in">
-    <h2>Gesamtplan (JSON)</h2>
-    <p class="small muted">Der Gesamtplan als JSON: alle Eingaben samt Banken, Produkten und Beständen. Einfügen oder Datei wählen und „Übernehmen“.</p>
-    <textarea spellcheck="false">{
-  "docId": "lp20261114b",
-  "state": { "giro": 8450, "need": 1500 }
-}</textarea>
+<h3>.run-sheet: both methods, one row each</h3>
+<div class="gx-stage" style="height: 520px">
+<div class="run-sheet">
+  <div class="sheet sm" role="dialog" aria-modal="true" tabindex="-1">
+    <div class="head"><h2>Beide Verfahren berechnen die Festgeld-Leiter …</h2><p class="sub compact-status" aria-live="polite">Berechnung</p></div>
+    <div class="run-row"><div class="run-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="66" aria-valuetext="Geschätzter Fortschritt 66 %"><i style="width: 66.15%;"></i></div><span class="run-time small muted">1,5 s</span></div>
+    <ol class="run-steps"><li class="now" aria-current="step"><span class="mark" aria-hidden="true"></span><span>Optimierung (MILP) · Rechnet · <span>1,5 s</span></span><span class="run-sub">MILP: Stückelung und Mindestbeträge</span><button class="btn sm" type="button">Dieses Verfahren stoppen</button></li><li class="now" aria-current="step"><span class="mark" aria-hidden="true"></span><span>FIFORev · Rechnet · <span>1,5 s</span></span><span class="run-sub">Anlagen bündeln</span><button class="btn sm" type="button">Dieses Verfahren stoppen</button></li></ol>
+    <div class="run-compare"><label class="chk"><input type="checkbox"><span>Zinsszenarien vergleichen</span></label><p class="small muted">Nur wenn FIFORev mitrechnet: Jedes weitere Zinsszenario ist ein weiterer Lauf je Verfahren. Mit der Optimierung allein werden die Szenarien immer verglichen.</p></div>
+    <div class="sheet-foot"><button class="btn" type="button">Abbrechen</button></div>
+  </div>
+</div>
+</div>
+
+<h3>.modal: Export / Import</h3>
+<div class="gx-stage" style="height: 540px">
+<div class="modal open" id="modal" role="dialog" aria-modal="true" aria-label="Gesamtplan (JSON)">
+  <div class="sheet">
+    <div class="head"><h2>Gesamtplan (JSON)</h2><p class="sub">Alle Eingaben samt Banken, Produkten und Beständen. Einfügen oder Datei wählen und „Übernehmen“.</p></div>
+    <textarea id="modalText" aria-label="JSON">{ "docId": "lp20261114b", "state": { "giro": 8450, "need": 1500 } }</textarea>
     <input type="file" id="modalFile" accept=".json,application/json" aria-label="Datei">
-    <div class="ctl" style="justify-content: flex-end"><button class="btn" type="button">Kopieren</button><button class="btn" type="button">Als Datei speichern</button><button class="btn primary" type="button">Übernehmen</button><button class="btn" type="button">Schließen</button></div>
+    <div class="sheet-foot"><button class="btn" type="button" id="modalClose">Schließen</button><button class="btn" type="button" id="modalCopy">Kopieren</button><button class="btn" type="button" id="modalSave">Als Datei speichern</button><button class="btn primary" type="button" id="modalApply">Übernehmen</button></div>
   </div>
 </div>
 </div>

@@ -19,8 +19,9 @@
   <div class="gx-panel" style="flex: 1 1 280px"><ul class="kvs lg plain"><li class="kv"><span class="k">Festgeld 6 M<small>Bank A · Flex · 2,75 %</small></span><span class="v">2.800 €</span></li><li class="kv"><span class="k">Festgeld 12 M<small>Bank D · Treue · 3,25 %</small></span><span class="v">3.000 €</span></li></ul></div>
 </div>
 
-<h3>.legend with .key, .pager with .chev</h3>
+<h3>.legend with .key; a legend that switches its series (.lg: shown, hover, focus, switched off); .pager with .chev</h3>
 <div class="gx-panel"><div class="legend"><span><i class="key" style="background: var(--c-f2)"></i> Fläche oder Balken</span><span><i class="key ln" style="border-color: var(--c-opt)"></i> Linie</span><span><i class="key ln dash"></i> Grenze</span></div></div>
+<div class="gx-panel"><div class="legend" role="group"><button type="button" class="lg" aria-pressed="true"><i class="key" style="background: var(--c-giro)"></i><span>Girokonto</span></button><button type="button" class="lg is-hover" aria-pressed="true"><i class="key" style="background: var(--c-tg)"></i><span>Tagesgeld</span></button><button type="button" class="lg is-focus" aria-pressed="true"><i class="key" style="background: var(--c-f2)"></i><span>Festgeld 9–12 M</span></button><button type="button" class="lg" aria-pressed="false"><i class="key" style="background: var(--c-ex)"></i><span>Bestand</span></button><button type="button" class="lg" aria-pressed="false"><i class="key ln dash"></i><span>Sockel</span></button><button type="button" class="lg-all">Alle einblenden</button></div></div>
 <div class="gx-panel"><div class="pager"><button class="btn icon" type="button" aria-label="zurück"><i class="chev l"></i></button><select aria-label="Periode"><option>2027</option></select><button class="btn icon" type="button" aria-label="weiter"><i class="chev"></i></button></div></div>
 
 <h3>.steps with .step, .group-l and .mark</h3>

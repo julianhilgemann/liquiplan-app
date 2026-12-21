@@ -1,31 +1,88 @@
-<!-- Shows src/styles/toolbar.css: the toolbar (.top, .brand, .ctl) and the Export / Import menu popover (.menu, .menu-pop, .menu-heading) -->
+<!-- Shows src/styles/toolbar.css: the toolbar (.top) in its two forms, the status (.badge), the Export / Import menu (.menu-pop) -->
 <h2>Toolbar and menu</h2>
 
-<h3>.top with .brand and .ctl (the toolbar's own media rules apply at the page's width)</h3>
-<header class="top" style="position: relative"><div class="top-in">
-  <div class="brand"><h1>Liquiditätsplaner</h1><span>Festgeld-Leiter mit Überlebenshorizont</span></div>
-  <div class="ctl">
-    <button class="btn" type="button">Assistent</button>
-    <button class="btn cta" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.25 8a5.25 5.25 0 1 1-1.54-3.71" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M12.6 1.9v2.9H9.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Optimieren</span></button>
-    <span class="badge ok"><span class="dot"></span><span>Geprüft · 2,8 s</span></span>
-    <div class="seg" role="group"><button type="button" aria-pressed="true">DE</button><button type="button" aria-pressed="false">EN</button></div>
+<h3>The analysis: every control in the row, at the width of the window</h3>
+<div class="gx-bleed"><div id="app">
+<header class="top" style="position: relative">
+  <div class="top-in">
+    <div class="brand"><h1>Liquiditätsplaner</h1><span>Festgeld-Leiter mit Überlebenshorizont</span></div>
+    <div class="ctl">
+      <button class="btn" id="btnWizard" type="button">Assistent</button>
+      <button class="btn icon" id="btnInputs" type="button" aria-expanded="true" aria-label="Eingaben" title="Eingaben"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.72 5.17L10.63 4.93L10.83 2.47L13.17 2.47L13.37 4.93L14.28 5.17L15.21 5.56L16.03 6.03L17.91 4.44L19.56 6.09L17.97 7.97L18.44 8.79L18.83 9.72L19.07 10.63L21.53 10.83L21.53 13.17L19.07 13.37L18.83 14.28L18.44 15.21L17.97 16.03L19.56 17.91L17.91 19.56L16.03 17.97L15.21 18.44L14.28 18.83L13.37 19.07L13.17 21.53L10.83 21.53L10.63 19.07L9.72 18.83L8.79 18.44L7.97 17.97L6.09 19.56L4.44 17.91L6.03 16.03L5.56 15.21L5.17 14.28L4.93 13.37L2.47 13.17L2.47 10.83L4.93 10.63L5.17 9.72L5.56 8.79L6.03 7.97L4.44 6.09L6.09 4.44L7.97 6.03L8.79 5.56Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+      <label><span>Beispiel</span><select id="selPreset"><option>Demo-Szenario</option></select></label>
+      <label><span>Zinsszenario</span><select id="selScenario"><option>Eigene Leitzinsschritte</option></select></label>
+      <label id="freEngineLabel"><span>Verfahren</span><select id="freEngine"><option value="milp">Optimierung (MILP)</option><option value="fifo">FIFORev (experimentell)</option><option value="both">Beide vergleichen (experimentell)</option></select></label>
+      <label id="freModeLabel" class="hide"><span>Ausführung</span><select id="freMode"><option value="sequential">Nacheinander</option><option value="concurrent">Gleichzeitig</option></select></label>
+      <button class="btn cta" id="btnOptimize" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.25 8a5.25 5.25 0 1 1-1.54-3.71" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M12.6 1.9v2.9H9.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Optimieren</span></button>
+      <button class="btn" id="btnReplay" type="button" aria-label="Rechenweg" title="Rechenweg"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.75 13.75h3.5v-3.5h3.5v-3.5h3.5v-3.5h2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Rechenweg</span></button>
+      <span class="badge ok" id="solverBadge"><span class="dot"></span><span id="solverText">Geprüft · 2,8 s</span></span>
+      <button class="btn" id="btnHandbook" type="button" aria-label="Handbuch" title="Handbuch"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 4.2C6.6 3.1 4.6 2.7 2 2.85v9.4c2.6-.15 4.6.25 6 1.35 1.4-1.1 3.4-1.5 6-1.35v-9.4C11.4 2.7 9.4 3.1 8 4.2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 4.2v9.4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Handbuch</span></button>
+      <div class="seg" role="group" aria-label="Sprache / Language"><button type="button" id="langDe" aria-pressed="true">DE</button><button type="button" id="langEn" aria-pressed="false">EN</button></div>
+      <div class="menu" id="menuExport">
+        <button class="btn" id="btnMenu" type="button" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 13.5V3m0 0L2.25 5.75M5 3l2.75 2.75M11 2.5V13m0 0l-2.75-2.75M11 13l2.75-2.75" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Export / Import</span><i class="chev d" aria-hidden="true"></i></button>
+        <div class="menu-pop" role="menu"></div>
+      </div>
+      <button type="button" class="theme-switch" id="themeSwitch" role="switch" aria-checked="false" aria-label="Dunkler Modus" title="Dunkler Modus"><span class="ts-thumb"></span><svg class="ts-sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.13 1.13M11.67 11.67l1.13 1.13M3.2 12.8l1.13-1.13M11.67 4.33l1.13-1.13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><svg class="ts-moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.6 9.9A5.9 5.9 0 0 1 6.1 2.4a5.9 5.9 0 1 0 7.5 7.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
+    </div>
   </div>
-</div></header>
+</header>
+</div></div>
 
-<h3>.menu.open: the popover with headings, hover and a disabled item</h3>
-<div class="gx-stage" style="height: 470px">
-  <div class="menu open" style="position: absolute; right: 16px; top: 12px">
-    <button class="btn" type="button" aria-haspopup="true" aria-expanded="true"><span>Export / Import</span></button>
+<h3>A page mode (#app.rp, .wiz, .hb): the way back, language, appearance</h3>
+<div class="gx-bleed"><div id="app" class="rp">
+<header class="top" style="position: relative">
+  <div class="top-in">
+    <div class="brand"><h1>Liquiditätsplaner</h1><span>Festgeld-Leiter mit Überlebenshorizont</span></div>
+    <div class="ctl">
+      <button class="btn" id="btnWizard" type="button">Assistent</button>
+      <button class="btn icon" id="btnInputs" type="button" aria-expanded="true" aria-label="Eingaben" title="Eingaben"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.72 5.17L10.63 4.93L10.83 2.47L13.17 2.47L13.37 4.93L14.28 5.17L15.21 5.56L16.03 6.03L17.91 4.44L19.56 6.09L17.97 7.97L18.44 8.79L18.83 9.72L19.07 10.63L21.53 10.83L21.53 13.17L19.07 13.37L18.83 14.28L18.44 15.21L17.97 16.03L19.56 17.91L17.91 19.56L16.03 17.97L15.21 18.44L14.28 18.83L13.37 19.07L13.17 21.53L10.83 21.53L10.63 19.07L9.72 18.83L8.79 18.44L7.97 17.97L6.09 19.56L4.44 17.91L6.03 16.03L5.56 15.21L5.17 14.28L4.93 13.37L2.47 13.17L2.47 10.83L4.93 10.63L5.17 9.72L5.56 8.79L6.03 7.97L4.44 6.09L6.09 4.44L7.97 6.03L8.79 5.56Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+      <label><span>Beispiel</span><select id="selPreset"><option>Demo-Szenario</option></select></label>
+      <label><span>Zinsszenario</span><select id="selScenario"><option>Eigene Leitzinsschritte</option></select></label>
+      <label id="freEngineLabel"><span>Verfahren</span><select id="freEngine"><option value="milp">Optimierung (MILP)</option><option value="fifo">FIFORev (experimentell)</option><option value="both">Beide vergleichen (experimentell)</option></select></label>
+      <label id="freModeLabel" class="hide"><span>Ausführung</span><select id="freMode"><option value="sequential">Nacheinander</option><option value="concurrent">Gleichzeitig</option></select></label>
+      <button class="btn cta" id="btnOptimize" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.25 8a5.25 5.25 0 1 1-1.54-3.71" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M12.6 1.9v2.9H9.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Optimieren</span></button>
+      <button class="btn" id="btnReplay" type="button" aria-label="Rechenweg" title="Rechenweg"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.75 13.75h3.5v-3.5h3.5v-3.5h3.5v-3.5h2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Analyse</span></button>
+      <span class="badge ok" id="solverBadge"><span class="dot"></span><span id="solverText">Geprüft · 2,8 s</span></span>
+      <button class="btn" id="btnHandbook" type="button" aria-label="Handbuch" title="Handbuch"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 4.2C6.6 3.1 4.6 2.7 2 2.85v9.4c2.6-.15 4.6.25 6 1.35 1.4-1.1 3.4-1.5 6-1.35v-9.4C11.4 2.7 9.4 3.1 8 4.2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 4.2v9.4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Handbuch</span></button>
+      <div class="seg" role="group" aria-label="Sprache / Language"><button type="button" id="langDe" aria-pressed="true">DE</button><button type="button" id="langEn" aria-pressed="false">EN</button></div>
+      <div class="menu" id="menuExport">
+        <button class="btn" id="btnMenu" type="button" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 13.5V3m0 0L2.25 5.75M5 3l2.75 2.75M11 2.5V13m0 0l-2.75-2.75M11 13l2.75-2.75" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Export / Import</span><i class="chev d" aria-hidden="true"></i></button>
+        <div class="menu-pop" role="menu"></div>
+      </div>
+      <button type="button" class="theme-switch" id="themeSwitch" role="switch" aria-checked="false" aria-label="Dunkler Modus" title="Dunkler Modus"><span class="ts-thumb"></span><svg class="ts-sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.13 1.13M11.67 11.67l1.13 1.13M3.2 12.8l1.13-1.13M11.67 4.33l1.13-1.13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><svg class="ts-moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.6 9.9A5.9 5.9 0 0 1 6.1 2.4a5.9 5.9 0 1 0 7.5 7.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
+    </div>
+  </div>
+</header>
+</div></div>
+
+<h3>The foot of the analysis (.app-foot)</h3>
+<footer class="app-foot"><a href="#g-70-menu" class="is-hover">Version 1.7 · 17. Dez. 2026</a><span aria-hidden="true">·</span><a href="#g-70-menu">Handbuch</a></footer>
+
+<h3>.badge: the status in its four states</h3>
+<div class="gx-row">
+  <div class="gx-item" data-label="idle"><span class="badge"><span class="dot"></span><span>Noch nicht berechnet</span></span></div>
+  <div class="gx-item" data-label="ok"><span class="badge ok"><span class="dot"></span><span>Geprüft · 2,8 s</span></span></div>
+  <div class="gx-item" data-label="busy"><span class="badge busy"><span class="dot"></span><span>Optimiere …</span></span></div>
+  <div class="gx-item" data-label="err"><span class="badge err"><span class="dot"></span><span>Fehler</span></span></div>
+</div>
+
+<h3>.menu.open: hover, focus, a refused entry</h3>
+<div class="gx-stage" style="height: 640px">
+  <div class="menu open" style="position: absolute; right: 16px; top: 12px; max-width: calc(100% - 32px)">
+    <button class="btn" type="button" aria-haspopup="true" aria-expanded="true"><span>Export / Import</span><i class="chev d" aria-hidden="true"></i></button>
     <div class="menu-pop" role="menu">
       <button type="button" role="menuitem">HTML herunterladen</button>
-      <button type="button" role="menuitem" class="is-hover">Excel herunterladen (hover)</button>
-      <button type="button" role="menuitem" aria-disabled="true">Berechnungsergebnisse als JSON exportieren (disabled)</button>
-      <button type="button" role="menuitem">Gesamtplan als JSON exportieren</button>
+      <button type="button" role="menuitem" class="is-hover">Excel herunterladen</button>
+      <button type="button" role="menuitem" aria-disabled="true">Berechnungsergebnisse als JSON exportieren</button>
+      <button type="button" role="menuitem" class="is-focus">Gesamtplan als JSON exportieren</button>
       <button type="button" role="menuitem">Gesamtplan aus JSON importieren</button>
       <div class="menu-heading" role="presentation">Banken &amp; Produkte</div>
       <button type="button" role="menuitem">Banken importieren — aktualisieren / hinzufügen</button>
+      <button type="button" role="menuitem">Banken importieren — alle ersetzen</button>
       <button type="button" role="menuitem">Alle Banken exportieren</button>
+      <button type="button" role="menuitem">Bank exportieren</button>
       <div class="menu-heading" role="presentation">Bestände</div>
+      <button type="button" role="menuitem">Bestände importieren — alle ersetzen</button>
       <button type="button" role="menuitem">Bestände exportieren</button>
     </div>
   </div>

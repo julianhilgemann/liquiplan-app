@@ -9,8 +9,8 @@ import vm from 'node:vm';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..'), ctx = vm.createContext({});
 const html = readFileSync(resolve(root, 'dist/index.html'), 'utf8');
 for (const id of ['src-core', 'src-presets']) vm.runInContext(html.match(new RegExp('<script id="' + id + '">([\\s\\S]*?)</script>'))[1], ctx);
-for (const f of ['src/app/sim.js', 'src/app/moves.js']) vm.runInContext(readFileSync(resolve(root, f), 'utf8'), ctx, { filename: f });
-const { core: C, sim: S, moves: MV } = ctx.LP;
+for (const f of ['src/solver/model.js', 'src/app/sim.js', 'src/app/moves.js']) vm.runInContext(readFileSync(resolve(root, f), 'utf8'), ctx, { filename: f });
+const { core: C, sim: S, moves: MV } = ctx.LP, LP = ctx.LP;
 const clone = (x) => JSON.parse(JSON.stringify(x));
 let count = 0;
 function test(name, f) { f(); console.log('ok ' + (++count) + ' ' + name); }
@@ -95,8 +95,8 @@ test('a payout: route, arrival on settlementDate\'s day, listed under the first 
     'payouts by arrival, then Bank A\'s two deposits after one transfer');
   close(g.rows[0].amount, 3000 * (1 + 0.02 / 12), 'the payout of the one-month deposit');
   close(g.rows[2].amount, 9000, 'the transfer to Bank A');
-  close(g.rows.at(-1).amount, sim.s[1] - 9000, 'remains: the end of February less the deposits of March');
-  assert.equal(g.rows.at(-1).asOf, '2027-02-28');
+  close(g.rows.at(-1).amount, sim.ordCash[2] - 9000, 'remains: the money at the end of 25.02 less the deposits of March');
+  assert.equal(g.rows.at(-1).asOf, '2027-02-25');
   // the deposits of March at Bank A pay out in April and June; no order date after them has deposits: groups of their own.
   // The one-month deposit matures Thu 01.04.2027 and passes Bank A (Fri 02.04) and Bank B (Mon 05.04); the three-month
   // deposit of January matures Mon 05.04 and arrives Wed 07.04.
@@ -125,39 +125,6 @@ test('without a current account bank the route ends with the last reference bank
   assert.equal(pay.toHome, false); deq(clone(pay.route), ['Bank B', 'Bank D']); assert.equal(moves.pools.giro, null);
 });
 
-/* A gap in the model (issue 18): with a safety lead of 0 the deposits of a month are paid from the closing cash of the
-   month before, counted to its last day; a payout that reaches the current account after the order date (the
-   penultimate business day) still counts. The verification accepts such a plan; the rows show the payout under the next
-   order date, and the audit names the part of the deposits that depends on it. */
-test('audit "late": a payout after the order date that the deposits of the next month depend on', () => {
-  const s = state({ giro: 1000, need: 0 });
-  s.existing = [{ id: 'x2', bankId: 'demo-c', label: 'Spät', type: 'festgeld', amount: 10000, rate: 0, maturity: '2027-02-26' }];
-  C.syncBanks(s);
-  const { P, sim, moves, ver } = run(s, (P) => [{ t: 2, k: k(P, 'p1'), amount: 10000 }]);
-  assert.equal(ver.errors.length, 0, 'the verification accepts the plan: ' + JSON.stringify(ver.errors));
-  const au = MV.audit(P, sim, moves);
-  deq(au.map((a) => a.code), ['late']);
-  assert.equal(au[0].t, 2); assert.equal(au[0].order, '2027-02-25'); close(au[0].late, 10000, 'late'); close(au[0].amount, 10000 - (sim.s[1] - 10000), 'needed');
-});
-
-/* The other gap (the retirement example, January 2030): with a safety lead of 1 or more the model has no order rule, so a
-   month's income pays deposits valued on its first business day. Instead of a negative remaining balance the group has
-   an "income" row before its first transfer (after its payouts), as the second source of the money sent: the amount the
-   pool before the deposits did not hold, the month, and its one-offs by name. */
-test('audit "income": deposits that need their own month\'s income get a row that says so, not a negative remainder', () => {
-  const s = state({ giro: 1000, need: 0, lead: 1 });
-  s.existing = []; s.oneoffs = [{ id: 'o1', date: '2027-03-15', amount: 10000, label: 'Erbschaft' }, { id: 'o2', date: '2027-04-15', amount: 500, label: 'Später' }, { id: 'o3', date: '2027-03-20', amount: -200, label: 'Ausgabe' }];
-  C.syncBanks(s);
-  const { P, sim, moves, ver } = run(s, (P) => [{ t: 2, k: k(P, 'p1'), amount: 8000 }]);
-  assert.equal(ver.errors.length, 0, 'the verification accepts the plan: ' + JSON.stringify(ver.errors));
-  const g = moves.groups.find((h) => h.t === 2), last = g.rows[0];
-  deq(g.rows.map((r) => r.type), ['income', 'transfer', 'place']);
-  close(last.amount, 8000 - sim.s[1], 'what the pool at the end of February did not hold');
-  assert.ok(last.amount > 0); assert.equal(last.month, '2027-03-01'); close(last.inflow, 10000, 'the income of March');
-  deq(last.oneoffs, [{ label: 'Erbschaft', date: '2027-03-15', amount: 10000 }], 'the one-off inflows of March, by name');
-  deq(MV.audit(P, sim, moves).map((a) => a.code), ['income']);
-});
-
 test('a pinned deposit keeps its pin, and the order date of a later month is the penultimate business day before it', () => {
   const s = state(); s.pins = [{ id: 'pin1', month: '2027-05-01', productId: 'p2', amount: 2000 }];
   const P = C.prepare(s), placements = basePlan(P), sim = S.run(P, S.withPins(P, placements)), moves = MV.derive(P, sim, MV.routes(s));
@@ -182,4 +149,120 @@ test('every built-in example with a deposit in each of its first six months, at 
       deq(codes, [], id + ' lead ' + P.lead + ': ' + codes.join(', '));
     }
   }
+});
+
+/* The order rule: at every safety lead the deposits of a month, chosen and pinned, are paid from the money on the
+   account at the end of their order date, counted by the day (sim.js ordCash; model.js order-date rows). The
+   verification reports chosen deposits it does not cover as the error "order" (rule "date"), pins it does not cover as a
+   warning; the action list's pool before the deposits is that money. */
+test('order-date rule: a payout after the order date and a month\'s own income do not pay its deposits', () => {
+  // a holding that arrives on Fri 26.02.2027, after the order date of March (Thu 25.02)
+  const s = state({ giro: 1000, need: 0 });
+  s.existing = [{ id: 'x2', bankId: 'demo-c', label: 'Spät', type: 'festgeld', amount: 10000, rate: 0, maturity: '2027-02-26' }];
+  C.syncBanks(s);
+  const { P, sim, moves, ver } = run(s, (P) => [{ t: 2, k: k(P, 'p1'), amount: 10000 }]);
+  deq(ver.errors.map((e) => e.code + ':' + e.rule + '@' + e.month), ['order:date@2']);
+  assert.equal(isoOf(ver.errors[0].date), '2027-02-25');
+  close(sim.ordCash[2], sim.s[1] - 10000 - sim.intTG[1], 'the money on 25.02: the end of February without the holding and February\'s interest, credited on its last day');
+  // the rows of such a plan: an "income" row before the transfer for what the money on the order date does not hold,
+  // which the audit names (no pins: chosen deposits)
+  const gi = moves.groups.find((h) => h.t === 2);
+  deq(gi.rows.map((r) => r.type), ['income', 'transfer', 'place'], 'the holding arrives after the order date: not in the group');
+  close(gi.rows[0].amount, 10000 - sim.ordCash[2], 'what the money on the order date did not hold'); assert.equal(gi.rows[0].asOf, '2027-02-25');
+  deq(MV.audit(P, sim, moves).map((a) => a.code), ['income']);
+  // what the money on the order date covers passes, and the rows read the order date
+  const ok = run(s, (P) => [{ t: 2, k: k(P, 'p1'), amount: 1000 }]);
+  deq(ok.ver.errors, []); deq(ok.ver.warnings, []);
+  const g = ok.moves.groups.find((h) => h.t === 2), rem = g.rows.at(-1);
+  assert.equal(rem.type, 'remains'); assert.equal(rem.asOf, '2027-02-25'); close(rem.amount, ok.sim.ordCash[2] - 1000, 'remains: the money on the order date less the deposit');
+  deq(MV.audit(ok.P, ok.sim, ok.moves).map((a) => a.code), []);
+  // the same at a safety lead of 1 month: the month's one-off (15.03) does not pay a deposit valued on 01.03
+  const s1 = state({ giro: 1000, need: 0, lead: 1 });
+  s1.existing = []; s1.oneoffs = [{ id: 'o1', date: '2027-03-15', amount: 10000, label: 'Erbschaft' }]; C.syncBanks(s1);
+  const r1 = run(s1, (P) => [{ t: 2, k: k(P, 'p1'), amount: 8000 }]);
+  deq(r1.ver.errors.map((e) => e.code + '@' + e.month), ['order@2']);
+});
+
+test('order-date rule: a pin is never refused; one the money does not cover is a warning, and no chosen deposit may stand beside it', () => {
+  // the money for the pin arrives on 26.02, a day after the order date of March
+  const s = state({ giro: 1000, need: 0 }); s.existing = []; s.oneoffs = [{ id: 'o1', date: '2027-02-26', amount: 5000, label: 'Spät' }];
+  s.pins = [{ id: 'pin1', month: '2027-03-01', productId: 'p2', amount: 3000 }]; C.syncBanks(s);
+  const a = run(s, () => []);
+  deq(a.ver.errors, []); deq(a.ver.warnings.map((w) => w.code + '@' + w.month), ['order_pins@2']);
+  close(a.ver.warnings[0].missing, 3000 - a.sim.ordCash[2], 'the missing amount');
+  deq(MV.audit(a.P, a.sim, a.moves).map((x) => x.code), ['pins']);
+  const b = run(s, (P) => [{ t: 2, k: k(P, 'p1'), amount: 100 }]);
+  deq(b.ver.errors.map((e) => e.code + '@' + e.month), ['order@2']);
+  // month 0: a pin larger than the opening balance
+  const s0 = state({ giro: 1000, need: 0 }); s0.existing = []; s0.oneoffs = [{ id: 'o1', date: '2027-01-20', amount: 5000, label: 'Später' }];
+  s0.pins = [{ id: 'pin0', month: '2027-01-01', productId: 'p2', amount: 5000 }]; C.syncBanks(s0);
+  const c = run(s0, () => []);
+  deq(c.ver.errors, []); deq(c.ver.warnings.map((w) => w.code + '@' + w.month), ['order_pins@0']); close(c.ver.warnings[0].missing, 4000, 'month 0: 5000 against 1000 (the overnight interest of January is credited on its last day)');
+});
+
+test('order-date rule (pins): the optimiser leaves a pin month at least min(the pins, the money with the pins alone)', () => {
+  // 6000 on the account, a pin of 5000 in March: covered with nothing else placed
+  const s = state({ giro: 6000, need: 0 }); s.existing = []; s.oneoffs = [];
+  s.pins = [{ id: 'pin1', month: '2027-03-01', productId: 'p2', amount: 5000 }]; C.syncBanks(s);
+  const a = run(s, () => []);
+  deq(a.ver.errors, []); deq(a.ver.warnings, []);
+  // 3000 chosen in January for three months leave 3000 on the order date of March: the protected pin is short, an error
+  const b = run(s, (P) => [{ t: 0, k: k(P, 'p1'), amount: 3000 }]);
+  deq(b.ver.errors.filter((e) => e.code === 'order').map((e) => e.code + '@' + e.month + ':' + e.rule), ['order@2:pin']); deq(b.ver.warnings, []);
+  // the solver decides the same once before the search (model.js pinGuard): month 2 protected
+  const g = LP.model.pinGuard(a.P); deq(Object.keys(g.level), ['2']); assert.equal(g.level[2], 5000); deq(Object.keys(g.open), []);
+  close(g.money[2], a.sim.ordCash[2], 'the money on the order date of the pin month, by the model and by the simulator');
+  // the pin of test 13 (its money arrives a day late): open, and the solver puts no candidate beside it
+  const s2 = state({ giro: 1000, need: 0 }); s2.existing = []; s2.oneoffs = [{ id: 'o1', date: '2027-02-26', amount: 5000, label: 'Spät' }];
+  s2.pins = [{ id: 'pin1', month: '2027-03-01', productId: 'p2', amount: 3000 }]; C.syncBanks(s2);
+  const g2 = LP.model.pinGuard(C.prepare(s2)); deq(Object.keys(g2.open), ['2']); assert.ok(g2.level[2] < 3000 && g2.level[2] > g2.money[2] - 0.01, 'an open pin month keeps the money of the pins alone');
+});
+
+/* The error 'order' (rule 'pin') carries `alone`, the pins' shortfall with the pins alone: the page says "covered alone"
+   (v_orderPin) when it is a cent at most, else how short they are alone and what the plan adds (v_orderPinAlone). A month
+   without pins has no pin gap, even with the money below zero on its order date: its deposits are the error 'date'. */
+test('order-date rule: the pin error names the shortfall with the pins alone; a month without pins has no pin gap', () => {
+  // covered alone (6000 against a pin of 5000), short by 2000 after 3000 chosen in January
+  const s = state({ giro: 6000, need: 0 }); s.existing = []; s.oneoffs = [];
+  s.pins = [{ id: 'pin1', month: '2027-03-01', productId: 'p2', amount: 5000 }]; C.syncBanks(s);
+  const b = run(s, (P) => [{ t: 0, k: k(P, 'p1'), amount: 3000 }]), eb = b.ver.errors.find((e) => e.code === 'order');
+  assert.equal(eb.rule, 'pin'); assert.ok(eb.alone <= 0.01, 'covered with the pins alone: ' + eb.alone);
+  // short alone (the money arrives a day after the order date of March); 500 chosen in January for three months add to it
+  const s2 = state({ giro: 1000, need: 0 }); s2.existing = []; s2.oneoffs = [{ id: 'o1', date: '2027-02-26', amount: 5000, label: 'Spät' }];
+  s2.pins = [{ id: 'pin1', month: '2027-03-01', productId: 'p2', amount: 3000 }]; C.syncBanks(s2);
+  const alone = run(s2, () => []), c = run(s2, (P) => [{ t: 0, k: k(P, 'p1'), amount: 500 }]), ec = c.ver.errors.find((e) => e.code === 'order');
+  assert.equal(ec.rule, 'pin'); close(ec.alone, alone.sim.ordPinGap[2], 'alone: the shortfall of the pins-alone plan'); assert.ok(ec.alone > 1000, 'short alone');
+  assert.ok(ec.gap - ec.alone >= 500 && ec.gap - ec.alone < 501, 'the plan adds its 500 (and the interest they would have earned): ' + (ec.gap - ec.alone));
+  assert.ok(ec.gap > ec.allowed && ec.allowed >= ec.alone + 0.01, 'allowed: alone, the margin and a cent');
+  // no pins, the money below zero on the order date of February (5000 paid on 20.01): the deposits of February are 'date'
+  const s3 = state({ giro: 1000, need: 0, lead: 1 }); s3.existing = []; s3.oneoffs = [{ id: 'o1', date: '2027-01-20', amount: -5000, label: 'Früh' }]; C.syncBanks(s3);
+  const d = run(s3, (P) => [{ t: 1, k: k(P, 'p2'), amount: 100 }]);
+  assert.ok(d.sim.ordCash[1] < 0, 'below zero on the order date'); assert.equal(d.sim.ordPinGap[1], 0);
+  deq(d.ver.errors.filter((e) => e.code === 'order').map((e) => e.rule + '@' + e.month), ['date@1']);
+});
+
+/* What the action list shows (views/actions.js reads these fields): "remains" is the money on the account at the end
+   of the order date less the deposits ordered, dated on the order date, at every lead; the row in place of "remains"
+   appears only for pinned tranches the money does not cover, with the order date and what the pins cost, and its
+   amount is the verification's `missing`. */
+test('order-date rule: "remains" is the money at the end of the order date less the deposits; the pin row carries its date and the pins', () => {
+  for (const lead of [0, 1]) {
+    const s = state({ lead }), r = run(s, basePlan);
+    const rem = r.moves.groups.filter((g) => g.kind === 'order').map((g) => [g, g.rows.at(-1)]);
+    assert.ok(rem.length >= 2);
+    for (const [g, x] of rem) {
+      assert.equal(x.type, 'remains', `lead ${lead}: month ${g.t} ends with what remains`);
+      assert.equal(x.asOf, g.date, 'dated on the order date');
+      close(x.amount, r.sim.ordCash[g.t] - r.sim.place[g.t], `lead ${lead}: month ${g.t}, the simulator's order-date money less the deposits`);
+      close(x.before, r.sim.ordCash[g.t], 'the money before the deposits');
+      close(x.monthEnd, g.t > 0 ? r.sim.s[g.t - 1] : r.P.s0, 'and the end of the month before, for the lead-0 rule');
+    }
+  }
+  // the pin of test 13, whose money arrives a day after the order date: the warning's amount, dated, with the pins' cost
+  const s = state({ giro: 1000, need: 0 }); s.existing = []; s.oneoffs = [{ id: 'o1', date: '2027-02-26', amount: 5000, label: 'Spät' }];
+  s.pins = [{ id: 'pin1', month: '2027-03-01', productId: 'p2', amount: 3000 }]; C.syncBanks(s);
+  const a = run(s, () => []), g = a.moves.groups.find((h) => h.t === 2), pin = g.rows.find((x) => x.type === 'income');
+  deq(g.rows.map((x) => x.type), ['income', 'transfer', 'place']);
+  assert.equal(pin.asOf, '2027-02-25'); close(pin.pins, 3000, 'what the pinned tranches cost');
+  close(pin.amount, a.ver.warnings[0].missing, 'the amount is the warning\'s missing money'); close(pin.before, a.sim.ordCash[2], 'the money on the order date');
 });

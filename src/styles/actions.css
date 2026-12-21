@@ -11,6 +11,8 @@
 .acts-tbl .tag { display: inline-block; font-size: 11.5px; font-weight: 500; padding: 0 8px; line-height: 20px; border-radius: 999px; background: var(--fill); color: var(--ink-2); margin-right: 6px; }
 .acts-tbl tr.place .tag:first-child { background: var(--chip-place); color: var(--chip-place-ink); }
 .acts-tbl tr.mat .tag:first-child { background: var(--chip-mat); color: var(--chip-mat-ink); }
+/* a pinned tranche whose money is not on the account on its order date (views/actions.js `pinGap`) */
+.acts-tbl .tag.tag-warn { background: var(--warn-bg); color: var(--warn); }
 /* FIFORev's further action types, in Liquiplan's chip style */
 .acts-tbl tr.withdrawal .tag:first-child { background: var(--chip-withdrawal); color: var(--chip-withdrawal-ink); }
 .acts-tbl tr.transfer .tag:first-child { background: var(--chip-transfer); color: var(--chip-transfer-ink); }
@@ -44,8 +46,8 @@
 .fre-cmp .fre-reasons { text-align: left; font-size: 12.5px; }
 .fre-compat { margin-top: 12px; }
 .fre-compat > summary { cursor: pointer; font-size: 13px; color: var(--ink-2); }
-#freRefusal, #freNote { margin-bottom: 12px; }
-#freRefusal p, #freNote p { margin: 4px 0 0; }
+#freRefusal, #freNote, #planNote { margin-bottom: 12px; }
+#freRefusal p, #freNote p, #planNote p { margin: 4px 0 0; }
 .scen-more { margin-bottom: 10px; }
 @media (max-width: 720px) {
   .acts-tbl thead { display: none; }

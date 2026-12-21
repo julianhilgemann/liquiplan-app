@@ -32,7 +32,107 @@
   /* cfg: { integer:bool, loHint:int (months 0..loHint are feasible without new placements; -1 = unknown),
             timeScale:number, unlimited:bool (once the plan of the usual budgets stands, keep searching without one) }
      P.trancheCap = { on, max, left }: the plan may hold at most `left` new placements. */
+  /* The order rule (model.js, the order-date rows): a first search whose models carry the money on every order date
+     (ordInfo) but no rows for it; its plan stands if it keeps the rule (so a plan the rule does not bind is the plan of
+     the first search to the last placement), otherwise the whole search runs again with the rule's rows in every month
+     (cfg.ruleRows). The check reads the plan's own solution (ordViolations). The search without a time limit runs with
+     the rows after it, from its plan.
+     Pins (the pin rule): decided once before the search (model.js pinGuard): every pin month gets a hard row (the
+     money on its order date stays at its level), and one whose money does not cover its pins even alone is left without
+     candidates. The first search has neither (its plan stands when it keeps them); the check after it tests the levels
+     too (ordViolations).
+     What reaches the page: with the usual budgets the search posts no plan before its result (stage and tick messages
+     only), and the result is checked; without a time limit ('interim' and every 'better', which the page keeps when the
+     search is ended by hand) only the search with the rows runs, and onBetter tests every plan once more. */
   async function optimize(P, cfg, engine, progress) {
+    P = Object.assign({}, P, { pinGuard: MD.pinGuard(P) });
+    var r = await optimizeOrder(P, cfg, engine, progress);
+    if (P.pinGuard) { r.stages.pinsProtected = Object.keys(P.pinGuard.level).filter(function (t) { return !P.pinGuard.open[t]; }).map(Number); r.stages.pinsOpen = Object.keys(P.pinGuard.open).map(Number); }
+    return r;
+  }
+  async function optimizeOrder(P, cfg, engine, progress) {
+    cfg = cfg || {};
+    /* Without a time limit the page may keep any plan it is told of, so it is told only of plans that keep the rule
+       and are at least the plan of the usual budgets (the normal plan: as many months or more, and with as many no less
+       wealth): the search with the usual budgets runs first (posting none), then the search with the rule's rows starts
+       from its plan (cfg.seed) and goes on without a limit. Where the normal plan holds in that search's model
+       (cfg.atLeast) the search keeps it as its floor; where it does not, the search runs without it and the normal plan
+       stands in for anything below it (cfg.normal): 'interim' posts the normal plan, no 'better' below it is posted,
+       and the result is the normal plan (note 'order_normal', stages.orderNormal.kept). */
+    if (cfg.unlimited) {
+      var tU = Date.now(), rN = await optimizeOrder(P, Object.assign({}, cfg, { unlimited: false }), engine, progress);
+      var units = {}; rN.placements.forEach(function (p) { var nm = 'n' + p.t + '_' + p.k; units[nm] = (units[nm] || 0) + Math.round(p.amount / P.denom); });
+      var seedN = rN.T >= 0 ? { units: units, T: rN.T, placements: rN.placements } : null, atLeast = seedN ? repIn(P, seedN, 'normal') : null;
+      if (atLeast && atLeast.T < rN.T) atLeast = null; // it holds in fewer months only: not the plan of the normal search
+      var ru = await optimizeRun(P, Object.assign({}, cfg, { ruleRows: true, seed: atLeast ? seedN : null, atLeast: atLeast, normal: rN }), engine, progress);
+      var normal = { T: rN.T, n: rN.placements.length, wealth: rN.wealth, rule: rN.stages.orderRule, inModel: !!atLeast };
+      if (belowPlan(rN, ru.T, ru.wealth)) { // nothing at least as good: the normal plan is the result
+        normal.kept = true;
+        ru = Object.assign({}, rN, { notes: rN.notes.concat(['order_normal']), stages: Object.assign({}, rN.stages, { unlimited: ru.stages.unlimited }), ms: Date.now() - tU });
+      }
+      ru.stages.orderRule = 'unlimited'; ru.stages.orderNormal = normal;
+      return ru;
+    }
+    var kept = null, t0 = Date.now();
+    var r0 = await optimizeRun(P, Object.assign({}, cfg, { keep: function (M, x, T) { kept = { M: M, x: x, T: T }; } }), engine, progress);
+    var viol = [];
+    if (r0.placements.length) {
+      if (kept && kept.M) viol = MD.ordViolations(kept.M, kept.x);
+      else viol = ['?']; // no solution to read: the plan cannot be shown to keep the rule, so the search runs with it
+    }
+    if (!viol.length) { r0.stages.orderRule = 'kept'; return r0; }
+    /* The first plan repaired (model.js repairOrder), twice: with the money cut where the rule breaks, and with that
+       money moved on to the same product a month later. Each is tested in the model with the rule's rows of the last
+       month it reaches (repIn); the better of the two (months first, then wealth; the cut one on a tie) is where the
+       second search starts in every month it reaches (cfg.seed), and the result is the best of the second search and
+       the repair, in that order (the repair only when it has more months, or as many and more wealth). */
+    var reps = [];
+    if (r0.T >= 0) reps = [repIn(P, MD.repairOrder(P, r0.T, r0.placements), 'cut'), repIn(P, MD.repairOrder(P, r0.T, r0.placements, true), 'shift')];
+    var better = function (a, T, w) { return a && (a.T > T || (a.T === T && !(w >= a.obj - 0.005))); };
+    var bestRep = null; reps.forEach(function (e) { if (e && (!bestRep || better(e, bestRep.T, bestRep.obj))) bestRep = e; });
+    var r1 = await optimizeRun(P, Object.assign({}, cfg, { ruleRows: true, seed: bestRep ? Object.assign({}, bestRep.rep, { T: bestRep.T }) : null }), engine, progress);
+    // the trace is the second search's (the plan shown); the first one is summed up in stages.orderFirst
+    r1.stages.orderRule = 'again'; r1.stages.orderMonths = viol; r1.stages.orderFirst = { T: r0.T, n: r0.placements.length, wealth: r0.wealth, ms: r0.ms };
+    r1.stages.orderRepair = { used: bestRep ? (r1.stages.orderSeed ? 'start:' + bestRep.kind : 'no') : 'none' };
+    reps.forEach(function (e, i) { r1.stages.orderRepair[i ? 'shift' : 'cut'] = e ? { T: e.T, n: e.rep.placements.length, wealth: e.obj } : null; });
+    if (bestRep && better(bestRep, r1.T, r1.wealth)) { // the repair is the better plan: it is the result
+      r1.T = bestRep.T; r1.placements = MD.placementsOf(bestRep.M, bestRep.x, true); r1.wealth = bestRep.obj; r1.slack = r1.slackLP = null;
+      r1.notes = r1.notes.filter(function (n) { return !/^milp_(timeout|infeasible)_at_/.test(n) || +n.split('_').pop() > bestRep.T; });
+      r1.notes.push('order_repair'); r1.stages.orderRepair.used = 'result:' + bestRep.kind;
+    }
+    r1.ms = Date.now() - t0;
+    return r1;
+  }
+  /* a plan of T months and wealth w is below the plan `r` ({ T, wealth }): fewer months, or as many and less wealth,
+     beyond what the tie-break for shorter terms may give up (tieBreak: 5 cents, or a millionth of the wealth) */
+  function belowPlan(r, T, w) { return !!r && (T < r.T || (T === r.T && r.wealth != null && !(w >= r.wealth - Math.max(0.05, 1e-6 * Math.abs(r.wealth)) - 1e-6))); }
+  /* A repaired plan (repairOrder) in the integer model with the rule's rows for the last month it reaches, or for up
+     to three months fewer where it does not keep every row there: { kind, rep, T, M, x, obj }, or null. Bank caps and
+     the limit on new deposits, which the models carry only as they are found violated, are tested here. */
+  function repIn(P, rep, kind) {
+    if (!rep) return null;
+    var capN = P.trancheCap && P.trancheCap.on ? P.trancheCap.left : null;
+    for (var Tr = rep.T; Tr >= 0 && Tr >= rep.T - 3; Tr--) {
+      var rs = seedIn(P, Tr, rep, {}, { ruleRows: true });
+      if (!rs) continue;
+      if (MD.capViolations(rs.M, rs.x).length) return null;
+      if (capN != null && MD.placementsOf(rs.M, rs.x, true).length > capN) return null;
+      return { kind: kind, rep: rep, T: Tr, M: rs.M, x: rs.x, obj: rs.obj };
+    }
+    return null;
+  }
+  /* The plan `seed` (repairOrder: { units }) in the integer model of month T with candidates `cand` (and those of the
+     plan), opt as buildModel's: { M, x, obj } if it keeps every row there (simplex.js polish), else null. */
+  function seedIn(P, T, seed, cand, opt) {
+    if (!seed || T < 0) return null;
+    var c = Object.assign({}, cand), nm;
+    for (nm in seed.units) { var tk = nm.slice(1).split('_'); if (+tk[0] <= T) c[tk[0] + '_' + tk[1]] = 1; }
+    var M = MD.buildModel(P, T, Object.assign({}, opt, { nativeSemi: true, obj: 'wealth', integer: true, allowBeyond: true, cand: c })), x = new Float64Array(M.cols.length);
+    for (nm in seed.units) { if (+nm.slice(1).split('_')[0] > T) continue; if (M.byName[nm] == null) return null; x[M.byName[nm]] = seed.units[nm]; }
+    var p = LP.simplex.polish(M, x);
+    return p.ok ? { M: M, x: p.x, obj: p.obj } : null;
+  }
+  async function optimizeRun(P, cfg, engine, progress) {
     cfg = cfg || {}; progress = progress || function () { };
     var ts = cfg.timeScale || 1, H = P.H, t0 = Date.now();
     var capN = P.trancheCap && P.trancheCap.on ? P.trancheCap.left : null; // new placements the plan may hold (null: any number)
@@ -57,7 +157,8 @@
     // the dense embedded solver cannot carry many cap rows on a monthly grid: thin out the placement months for large models
     var K0 = P.products.length, grid = (capKeys && engine.active() === engine.embedded && H * K0 > 700) ? Math.ceil(H * K0 / 500) : 0, gridEv = eventMonths(P, H - 1);
     if (grid > 1) out.notes.push('grid_' + grid);
-    function B(T, opt) { return function (nativeSemi) { return MD.buildModel(P, T, Object.assign({ nativeSemi: nativeSemi, capKeys: capKeys, grid: grid, gridEv: gridEv, maxNew: lim }, opt)); }; }
+    var ruleRows = !!cfg.ruleRows; // the order rule's rows in every model of this search (optimizeOrder)
+    function B(T, opt) { return function (nativeSemi) { return MD.buildModel(P, T, Object.assign({ nativeSemi: nativeSemi, capKeys: capKeys, ruleRows: ruleRows, grid: grid, gridEv: gridEv, maxNew: lim }, opt)); }; }
     async function lazy(kind, build, o) { // solve, add violated cap rows, repeat
       var r;
       for (var it = 0; it < 25; it++) {
@@ -76,11 +177,33 @@
     // ----- stage 1: maximise T* by binary search on LP feasibility (monotone in T) -----
     var lo = Math.max(-1, Math.min(H - 1, cfg.loHint != null ? cfg.loHint : -1)), hi = H - 1, nLP = 0;
     async function feas(T) { nLP++; progress({ stage: 'search', T: T, lo: lo, hi: hi }); var r = await LPs(B(T, { obj: 'none', integer: false })); mark('probe', T, { ok: r.status === 'optimal', status: r.status }); return r.status === 'optimal'; }
-    if (lo < hi) { // gallop upwards from the known-feasible month, then bisect
+    /* The hint comes from the simulator, which counts a day below zero as 0 where the model's linear row charges it
+       (overnight interest by the day): the model may then miss the hint's month by cents.
+       If it does, no later month is in the model's reach either (feasibility is monotone): the search bisects below the
+       hint for the longest month the model confirms and plans there as usual. out.hintMiss = the hint: the plan's
+       months are then the simulator's to judge, and A.solveState (views/pipeline.js) keeps it only when the simulator
+       finds it reaching the hint, else the path without new deposits stands (the months come first; note
+       'hint_beyond_model' there). */
+    if (lo >= 0 && !(await feas(lo))) {
+      out.hintMiss = hi = lo; lo = -1;
+      while (hi - lo > 1) { var mh = (lo + hi) >> 1; if (await feas(mh)) lo = mh; else hi = mh; }
+    }
+    else if (lo < hi) { // gallop upwards from the known-feasible month, then bisect
       var step = 1, top = H; // `top` = smallest month known to be infeasible (H = none inside the horizon)
       while (lo < H - 1) { var tt = Math.min(H - 1, lo + step); if (await feas(tt)) { lo = tt; step *= 2; } else { top = tt; break; } }
       hi = top;
       while (hi - lo > 1) { var mid = (lo + hi) >> 1; if (await feas(mid)) lo = mid; else hi = mid; }
+    }
+    /* The coarse placement grid (the embedded solver, see `grid`) and overnight interest by the day: the day count leaves
+       thinner margins, and a month the grid misses by the interest of a deposit placed up to grid-1 months late may be
+       in reach on the monthly grid (example demo at lead 0: 58 € short on grid 3, reached on the monthly one). Such
+       months are asked on the monthly grid, and the search goes on without the grid; should its LP fail there, it
+       returns to the grid and its month (gridEdge, stage 2). */
+    var gridEdge = null;
+    if (grid > 1 && out.hintMiss == null && lo >= 0) {
+      var g0 = grid, lo0 = lo; grid = 0;
+      while (lo < H - 1 && await feas(lo + 1)) lo++;
+      if (lo > lo0) { gridEdge = { grid: g0, T: lo0 }; out.notes.push('grid_1'); } else grid = g0; // 'grid_1': the monthly grid again (views/shared.js gridNote reads the last one)
     }
     out.TLP = lo; out.stages.searchLPs = nLP;
     if (lo < 0) { out.T = -1; out.ms = Date.now() - t0; out.solver = engine.active().name; return out; }
@@ -113,11 +236,12 @@
       return best;
     }
     // stage 3 (MILP): among the plans with (nearly) the wealth of `m2`, the one that binds money for the shortest time; on the support of `m2`
-    async function tieBreak(Tq, m2, more) {
+    async function tieBreak(Tq, m2, more, floorW) { // floorW: the wealth it may not go below (the repaired first plan's, optimizeOrder)
       progress({ stage: 'tie', T: Tq });
-      var sup = supportKeys(m2.M, m2.x, 0.5), tolM = Math.max(0.05, 1e-6 * Math.abs(m2.obj));
-      var m3 = await MILPs(B(Tq, { obj: 'term', integer: true, allowBeyond: true, cand: sup, wealthMin: m2.obj - tolM }), Object.assign({ timeLimit: 1.5 * ts, embTime: 0.5, relGap: 1e-4, absGap: 1e-3 }, more));
-      var acc = (m3.status === 'optimal' || m3.status === 'feasible') && MD.wealthOf(m3.M, m3.x) >= m2.obj - tolM - 1e-6;
+      var sup = supportKeys(m2.M, m2.x, 0.5), tolM = Math.max(0.05, 1e-6 * Math.abs(m2.obj)), wMin = m2.obj - tolM;
+      if (floorW != null && floorW > wMin) wMin = Math.min(m2.obj, floorW);
+      var m3 = await MILPs(B(Tq, { obj: 'term', integer: true, allowBeyond: true, cand: sup, wealthMin: wMin }), Object.assign({ timeLimit: 1.5 * ts, embTime: 0.5, relGap: 1e-4, absGap: 1e-3 }, more));
+      var acc = (m3.status === 'optimal' || m3.status === 'feasible') && MD.wealthOf(m3.M, m3.x) >= wMin - 1e-6;
       if (acc) { planM = m3.M; planX = m3.x; out.stages.milp3 = m3.status; out.wealth = MD.wealthOf(m3.M, m3.x); }
       mark('tie', Tq, { ok: acc, status: m3.status, trail: m3.trail, nodes: m3.nodes, plan: acc ? planOf(m3, true) : null, more: more && more.more ? more.more : undefined });
       return m3;
@@ -128,6 +252,7 @@
       var r2 = await LPs(B(T, { obj: 'wealth', integer: false, allowBeyond: true }));
       mark('wealthLP', T, { status: r2.status, obj: r2.status === 'optimal' ? num(r2.obj) : null, plan: r2.status === 'optimal' ? planOf(r2, false) : null });
       if (r2.status !== 'optimal') {
+        if (gridEdge) { var Tg = T; grid = gridEdge.grid; T = gridEdge.T; gridEdge = null; out.notes.push('grid_' + grid); mark('back', T, { from: Tg }); continue; } // the monthly grid was too large: the grid and its month
         if (engine.active() === engine.embedded && grid < 12) { grid = grid > 1 ? grid * 2 : 3; out.notes.push('grid_' + grid); continue; } // too large: retry on a coarser placement grid
         out.notes.push('lp_stage2_failed'); break;
       }
@@ -144,7 +269,11 @@
       var s2 = supportKeys(r2.M, r2.x); for (var k2 in s2) cand[k2] = 1;
       progress({ stage: 'milp', T: T, cands: Object.keys(cand).length });
       var mopt = { timeLimit: 2.5 * ts, relGap: 1e-5, absGap: 0.05 };
-      var m2 = await MILPs(B(T, { obj: 'wealth', integer: true, allowBeyond: true, cand: cand }), mopt);
+      // the second search of the order rule: the first plan repaired, where it reaches month T, is where the search starts (and its floor)
+      var sd = cfg.seed && T <= cfg.seed.T ? seedIn(P, T, cfg.seed, cand, { capKeys: capKeys, ruleRows: ruleRows, grid: grid, gridEv: gridEv, maxNew: lim }) : null;
+      if (!sd && ruleRows && out.hintMiss == null && T >= 0 && T === Math.max(-1, cfg.loHint != null ? cfg.loHint : -1)) sd = seedIn(P, T, { units: {} }, cand, { capKeys: capKeys, ruleRows: ruleRows, grid: grid, gridEv: gridEv, maxNew: lim }); // the hint's month: from the plan without new deposits
+      else if (sd) { addKeys(cand, supportKeys(sd.M, sd.x, 0.5)); out.stages.orderSeed = { T: T, wealth: sd.obj }; }
+      var m2 = await MILPs(B(T, { obj: 'wealth', integer: true, allowBeyond: true, cand: cand }), sd ? Object.assign({ start: sd }, mopt) : mopt);
       milpStep(T, m2);
       if (!isPlan(m2)) {
         /* The search found no plan for month T. Unless it proved that there is none, that is not a "no": its budget
@@ -152,7 +281,9 @@
            With HiGHS: the first such month is given up without further ado, because it usually is out of reach and
            proving that can take HiGHS long. If the search then fails again one month lower, it is the search that is
            failing, not the months: now the yes/no question is put directly, first for the month given up, then for
-           this one. A "yes" comes with a plan, and the month given up is taken back.
+           this one. A "yes" comes with a plan, and the month given up is taken back. The second search of the order rule
+           does the same: a month its first plan reached is given up like any other, since with the rule's rows it is
+           often out of reach too, and a question that cannot decide it uses up its whole budget.
            Without HiGHS: the embedded search minimises the shortfall of month T on a slightly wider candidate set. */
         progress({ stage: 'milp2', T: T });
         out.stages.widened = true;
@@ -176,7 +307,12 @@
         } else {
           var rs = await LPs(B(T, { obj: 'slack', integer: false })), cs = addNeighbours(cand, T);
           if (rs.status === 'optimal') { var ss = supportKeys(rs.M, rs.x); for (var k3 in ss) cs[k3] = 1; }
-          var ms = await MILPs(B(T, { obj: 'slack', integer: true, allowBeyond: true, cand: cs }), { timeLimit: 2.5 * ts, relGap: 1e-6, absGap: 1e-4 });
+          /* the second search of the order rule: the search starts from the repaired first plan, with the
+             shortfall it leaves in month T (its own months end before T, or it would be the plan; the plan without new
+             deposits is the search's own first answer) */
+          var stE = null;
+          if (cfg.seed) { stE = { M: { byName: {} }, x: [] }; for (var nmS in cfg.seed.units) { var tkS = nmS.slice(1).split('_'); if (+tkS[0] > T) continue; cs[tkS[0] + '_' + tkS[1]] = 1; stE.M.byName[nmS] = stE.x.length; stE.x.push(cfg.seed.units[nmS]); } }
+          var ms = await MILPs(B(T, { obj: 'slack', integer: true, allowBeyond: true, cand: cs }), Object.assign({ timeLimit: 2.5 * ts, relGap: 1e-6, absGap: 1e-4 }, stE ? { start: stE } : {}));
           if (isPlan(ms) && ms.obj <= 0.004) found = ms; else if (ms.status === 'optimal') m2 = { status: 'infeasible' };
           mark('widen', T, { ok: !!found, status: ms.status, obj: num(ms.obj), nodes: ms.nodes, plan: found ? planOf(ms, true) : null });
         }
@@ -191,7 +327,7 @@
       }
       if (isPlan(m2)) {
         out.wealth = m2.obj; out.stages.milp2 = m2.status; planM = m2.M; planX = m2.x; best2 = m2;
-        tie3 = await tieBreak(T, m2); // ----- stage 3 (MILP): tie-break on the support of the incumbent -----
+        tie3 = await tieBreak(T, m2, undefined, sd ? sd.obj : null); // ----- stage 3 (MILP): tie-break on the support of the incumbent -----
         plan = MD.placementsOf(planM, planX, true);
         break;
       }
@@ -199,7 +335,17 @@
       out.stages.conservative = true;
       T--;
       mark('back', T, { from: T + 1 });
-      if (T <= Math.max(-1, cfg.loHint != null ? cfg.loHint : -1)) { plan = []; out.wealth = null; break; }
+      // below the hint (out.hintMiss) three months more are tried, then the path without new deposits (A.solveState)
+      var lowest = out.hintMiss != null ? Math.max(-1, out.TLP - 4) : Math.max(-1, cfg.loHint != null ? cfg.loHint : -1);
+      // with the rule's rows, where the model reaches the hint, its month is searched too, from the plan without new deposits
+      var hintSearch = ruleRows && out.hintMiss == null && lowest >= 0;
+      if (T < lowest || (T === lowest && !hintSearch)) {
+        /* below the hint with no plan: the plan without new deposits, which the simulator takes to the hint, is the
+           result there (the relaxation may reach the hint with deposits below their minimum where the integer search
+           does not, and the model counts days below zero). */
+        if (out.hintMiss == null) T = lowest;
+        plan = []; out.wealth = null; break;
+      }
     }
     if (plan == null) { // LP stage failed unexpectedly: fall back to the hint (no new placements)
       var Tf = T; T = Math.max(-1, cfg.loHint != null ? cfg.loHint : -1); plan = [];
@@ -285,6 +431,17 @@
       }
       if (plan == null) { plan = []; out.wealth = null; }
     }
+    /* the search without a time limit: the plan of the search with the usual budgets (cfg.atLeast, in this model)
+       stands where this search ends with fewer months, or as many and less wealth */
+    var aL = cfg.atLeast;
+    if (aL && (aL.T > T || (aL.T === T && !(out.wealth >= aL.obj - 0.005)))) {
+      if (aL.T !== T) { wLP = null; cand = addEvents(P, aL.T, supportKeys(aL.M, aL.x, 0.5), eventMonths(P, aL.T)); }
+      else cand = addKeys(cand || {}, supportKeys(aL.M, aL.x, 0.5));
+      T = aL.T; planM = aL.M; planX = aL.x; best2 = { status: 'feasible', M: aL.M, x: aL.x, obj: aL.obj }; tie3 = null;
+      plan = MD.placementsOf(planM, planX, true); out.wealth = aL.obj; out.stages.milp2 = 'feasible'; delete out.stages.milp3;
+      out.notes = out.notes.filter(function (n) { return !/^milp_(timeout|infeasible)_at_/.test(n) || +n.split('_').pop() > T; });
+      out.notes.push('order_normal');
+    }
     out.T = T; out.placements = plan; out.wealthLP = wLP;
 
     // ----- stage 4: minimal slack (shortfall) of the first month after T* -----
@@ -316,11 +473,11 @@
        plan after a given round is the same on every machine. */
     if (cfg.unlimited && out.integer !== false) {
       out.ms = Date.now() - t0; out.solver = engine.active().name; out.engine = engine.stats;
-      progress({ stage: 'more', T: T, note: 'interim', result: out });
+      progress({ stage: 'more', T: T, note: 'interim', result: belowPlan(cfg.normal, T, out.wealth) ? cfg.normal : out }); // never below the normal plan (optimizeOrder)
       var moved = false, lastTick = 0, noteNo = lim != null ? 'cap_infeasible_at_' : 'milp_infeasible_at_', noteOpen = lim != null ? 'cap_timeout_at_' : 'milp_timeout_at_';
       var live = function (part, Tq, round) {
         return {
-          onBetter: function (M, x, obj, nodes) { if (capKeys && MD.capViolations(M, x).length) return; progress({ stage: 'more', part: part, round: round, T: Tq, note: 'better', plan: MD.placementsOf(M, x, true), wealth: MD.wealthOf(M, x), nodes: nodes }); },
+          onBetter: function (M, x, obj, nodes) { if ((capKeys && MD.capViolations(M, x).length) || MD.ordViolations(M, x).length || belowPlan(cfg.normal, Tq, MD.wealthOf(M, x))) return; /* every plan posted keeps the order rule and is at least the normal plan */ progress({ stage: 'more', part: part, round: round, T: Tq, note: 'better', plan: MD.placementsOf(M, x, true), wealth: MD.wealthOf(M, x), nodes: nodes }); },
           onTick: function (nodes) { var nowMs = Date.now(); if (nowMs - lastTick < 400) return; lastTick = nowMs; progress({ stage: 'more', part: part, round: round, T: Tq, note: 'tick', nodes: nodes }); } // real time only spaces the messages
         };
       };
@@ -370,6 +527,7 @@
       out.stages.unlimited = 'complete';
     }
     out.ms = Date.now() - t0; out.solver = engine.active().name; out.engine = engine.stats;
+    if (cfg.keep) cfg.keep(planM, planX, T); // the order rule's check (optimizeOrder): the solution behind the plan (not posted)
     return out;
   }
 

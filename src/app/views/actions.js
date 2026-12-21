@@ -18,7 +18,8 @@
   /* The action list of either method, in reading order: { type, when, sort, text, amount, rate, … }. `type` is one of
      FIFORev's kinds (place, mat, transfer, top-up, withdrawal, closure, remains); the optimiser's plan uses place, mat,
      transfer and remains, and `income` with a neutral tag where the deposits of a month need that month's own income
-     (milpActions). The page groups consecutive rows with the same `when`. */
+     (milpActions); with the order-date rule `income` is a pinned tranche that the money on its order date does not cover
+     (`pinGap`, a warning tag). The page groups consecutive rows with the same `when`. */
   function buildActions(v) {
     if (v.engine === 'fifo') return v.plannedActions.map(function (r) { // FIFORev: dated instructions; from/to keep the engine's own words for the JSON export
       var d = C.parseISO(r[0]), type = r[1] === 'placement' ? 'place' : r[1] === 'maturity' ? 'mat' : r[1] === 'top up funds' ? 'top-up' : r[1], meta = r[7] || {};
@@ -61,15 +62,18 @@
             product: t('fg') + ' ' + r.product.term + ' ' + t('months_short') + (r.product.label ? ' · ' + r.product.label : ''),
             text: t('mv_place', { a: A.eur(r.amount), L: r.product.term, b: deposit || '–', r: A.pct(r.rate * 100), d: day(r.due) }) });
         } else if (r.type === 'remains') {
+          // the money on the account at the end of the order date less the deposits (moves.js)
           Object.assign(row, { from: pool, to: t('mv_stay'), asOf: r.asOf, buffer: r.buffer,
             // the plan checks the buffer at the month's end, after the month's income; what stays until then may be less
-            dates: [t('mv_dRemains')].concat(r.amount < r.buffer - 0.005 ? [t('mv_dBuffer', { b: A.eur(r.buffer) })] : []) });
+            dates: [t('mv_dOrderCash', { d: day(r.asOf) }), t('mv_dRemains')].concat(r.amount < r.buffer - 0.005 ? [t('mv_dBuffer', { b: A.eur(r.buffer) })] : []) });
           row.text = sentence('remains', A.eur2(r.amount), row.from, row.to);
-        } else if (r.type === 'income') { // the deposits cost more than the pool held before them (moves.js)
-          var m = A.monthLabel(C.parseISO(r.month), true);
-          Object.assign(row, { from: t('mv_incomeFrom', { m: m }), to: t('mv_incomeTo'), month: r.month, inflow: r.inflow, oneoffs: r.oneoffs,
-            dates: r.oneoffs.map(function (o) { return t('mv_incomeOne', { l: o.label || t('g_one'), a: A.eur2(o.amount), d: day(o.date) }); }).concat([t('mv_incomeDate')]),
-            text: t('mv_incomeText', { a: A.eur2(r.amount), m: m }) });
+        } else if (r.type === 'income') {
+          /* Only pinned tranches can cost more than the money on their order date (sim.js verify, warning 'order_pins'):
+             the user's own order, which the money on the account does not cover on that date */
+          var od = day(r.asOf);
+          Object.assign(row, { pinGap: true, from: t('mv_pinFrom', { d: od }), to: t('mv_pinTo'), asOf: r.asOf, before: r.before, pins: r.pins,
+            dates: [t('mv_pinOwn'), t('mv_pinHad', { b: A.eur2(r.before) })],
+            text: t('mv_pinText', { a: A.eur2(r.amount), d: od }) });
         }
         out.push(row);
       });
@@ -105,7 +109,7 @@
         // whole euros for the optimiser's deposits and the transfers that pay them; cents for payouts and what remains
         var cents = fifo || a.type === 'mat' || a.type === 'remains' || a.type === 'income';
         body.appendChild(el('tr', { class: a.type },
-          el('td', { class: 'l', 'data-l': t('c_type') }, el('span', { class: 'tag', text: t(a.type === 'income' ? 'mv_income' : 'fre_action_' + a.type) }), a.pinned ? el('span', { class: 'tag', text: t('t_pinned') }) : null),
+          el('td', { class: 'l', 'data-l': t('c_type') }, el('span', { class: a.pinGap ? 'tag tag-warn' : 'tag', text: t(a.pinGap ? 'mv_pinShort' : 'fre_action_' + a.type) }), a.pinned ? el('span', { class: 'tag', text: t('t_pinned') }) : null),
           el('td', { class: 'amt', 'data-l': t('c_amount'), text: cents ? A.eur2(a.amount) : A.eur(a.amount) }),
           el('td', { class: 'l', 'data-l': t('fre_from'), text: fifo ? a.bank : a.from || '–' }),
           el('td', { class: 'l', 'data-l': t('fre_to'), text: fifo ? a.product : a.to || '–' }),

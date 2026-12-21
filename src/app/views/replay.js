@@ -10,9 +10,17 @@
 
   /* With a limit on new deposits the trace has two more kinds: 'limit' (the plan found holds more deposits than allowed;
      it carries that plan) and 'cap' (is there a plan up to a month within the limit?). Steps with `limit` belong to the
-     search within the limit, steps with `more` (the number of the round) to the search without a time limit. */
-  var GROUP = { start: 'start', probe: 'find', wealthLP: 'build', tieLP: 'build', milp: 'build', widen: 'build', ask: 'build', back: 'build', tie: 'build', limit: 'build', cap: 'build', slack: 'check', verify: 'check' };
-  var NO_PLAN = { probe: 1, back: 1, slack: 1 }; // kinds that never carry a plan of their own
+     search within the limit, steps with `more` (the number of the round) to the search without a time limit.
+     The order rule (solver/optimize.js, optimizeOrder) adds 'again' here, after the start: the first search's plan
+     ordered deposits before their money was on the account; it was trimmed until it kept the rule, twice (stages.orderRepair:
+     { used, cut, shift }, repOf): with the money taken off kept liquid ('cut') and moved into the same product a month
+     later ('shift'); the search ran again with the rule from the better of the two, and the steps shown are those of
+     that second search (res.stages.orderRule 'again', orderFirst, orderMonths). With
+     overnight interest by the day the first probe asks about the starting month itself (`hint`): the model confirms
+     what the simulator found; where it does not (res.hintMiss), the search looks below that month, and A.solveState
+     keeps its plan only if the simulator finds it reaching the hint (else the note 'hint_beyond_model'). */
+  var GROUP = { again: 'start', start: 'start', probe: 'find', wealthLP: 'build', tieLP: 'build', milp: 'build', widen: 'build', ask: 'build', back: 'build', tie: 'build', limit: 'build', cap: 'build', slack: 'check', verify: 'check' };
+  var NO_PLAN = { again: 1, probe: 1, back: 1, slack: 1 }; // kinds that never carry a plan of their own
   var TARGET = { wealthLP: 1, tieLP: 1, milp: 1, widen: 1, back: 1, tie: 1 }; // kinds whose month is the month being planned for
   // on: the page is shown; i: current step; view: the result the steps were built from; menu: phone list view;
   // y: page scroll when entering; want: run id to open after; mode: 'search' | 'plan' for this step; off: hidden legend series
@@ -38,11 +46,16 @@
     if (!tr || !Array.isArray(tr.steps)) return null;
     var P = v.P, H = P.H, sim0 = SIM.run(P, SIM.withPins(P, []));
     var list = [{ kind: 'start', T: sim0.Tstar, ok: null, plan: [], sim: sim0 }];
-    tr.steps.forEach(function (s) { if (s && GROUP[s.kind] && s.kind !== 'start' && s.kind !== 'verify') list.push(Object.assign({}, s)); });
+    var stg = v.res.stages || {};
+    if (stg.orderRule === 'again') list.push({ kind: 'again', T: null, first: stg.orderFirst || null, months: Array.isArray(stg.orderMonths) ? stg.orderMonths : [], repair: repOf(stg.orderRepair) });
+    tr.steps.forEach(function (s) { if (s && GROUP[s.kind] && s.kind !== 'start' && s.kind !== 'verify' && s.kind !== 'again') list.push(Object.assign({}, s)); });
     list.push({ kind: 'verify', T: v.sim.Tstar, ok: true, plan: v.res.placements || [], sim: v.sim, solves: [] });
     var known = {}, last = 0, target = null, lo = sim0.Tstar, hi = sim0.Tstar;
     list.forEach(function (s, i) {
       s.i = i; s.group = s.more ? 'more' : GROUP[s.kind]; s.T = num(s.T); s.from = num(s.from);
+      // the hint check: no other probe asks about the month the path without new deposits reaches (optimize.js gallops from it)
+      if (s.kind === 'probe' && s.T != null && s.T === sim0.Tstar && !list.slice(0, i).some(function (p) { return p.kind === 'probe'; })) s.hint = true;
+      if (s.kind === 'probe' && !s.hint && list.slice(0, i).some(function (p) { return p.hint && p.ok === false; })) s.belowHint = true; // the search below a missed hint
       if (s.kind === 'limit') Object.keys(known).forEach(function (k) { if (known[k] === 'yes' && +k > sim0.Tstar) delete known[k]; }); // from here on a month counts as reachable only within the limit
       s.own = !NO_PLAN[s.kind] && Array.isArray(s.plan);
       s.prev = last; // the latest step before this one with a plan of its own (the first step always has one)
@@ -52,7 +65,7 @@
       if (s.kind === 'ask' && s.T != null) target = s.T;
       // what is known about the months after this step: the latest verdict for each month asked about
       if (s.T != null) {
-        if (s.kind === 'probe' && s.ok != null) known[s.T] = s.ok ? 'yes' : 'no';
+        if (s.kind === 'probe' && s.ok != null && !(s.hint && !s.ok)) known[s.T] = s.ok ? 'yes' : 'no'; // the start's month stays the start when the model misses it by cents
         if ((s.kind === 'milp' || s.kind === 'widen' || s.kind === 'ask') && s.ok === true) known[s.T] = 'yes';
         if (s.kind === 'ask' && s.ok === false) known[s.T] = 'no';
         if (s.kind === 'cap' && s.ok != null) known[s.T] = s.ok ? 'yes' : 'no';
@@ -70,6 +83,16 @@
     var top = Math.max(hi - 1, sim0.Tstar, v.sim.Tstar);
     S.zoomEnd = top >= 0 && top < H - 13 ? top + 13 : H;
     return list;
+  }
+  /* stages.orderRepair (solver/optimize.js): { used: 'none' | 'no' | 'start:cut' | 'start:shift' | 'result:cut' |
+     'result:shift', cut, shift: { T, n, wealth } or null }. The trimmed plan meant ('used', else the better of the two:
+     months first, then wealth, the cut one on a tie), what became of it ('start', 'result', 'no'), and the other form. */
+  function repOf(r) {
+    if (!r || !(r.cut || r.shift)) return null;
+    var u = String(r.used || '').split(':'), kind = u[1], c = r.cut, sh = r.shift;
+    if (!kind) kind = c && (!sh || c.T > sh.T || (c.T === sh.T && !(sh.wealth > c.wealth + 0.005))) ? 'cut' : 'shift';
+    var p = r[kind]; if (!p) return null;
+    return { kind: kind, how: u[0], T: p.T, n: p.n, wealth: p.wealth, other: r[kind === 'cut' ? 'shift' : 'cut'] || null };
   }
   function simOf(s) {
     if (s.sim) return s.sim;
@@ -136,11 +159,40 @@
         else if (s.T >= H - 1) a.push(h('rp_a_startAll', { m: m }));
         else a.push(h('rp_a_start', { m: m, sockel: A.term('sockel', t('rp_w_sockel')) }));
         break;
+      case 'again':
+        var f0 = s.first || {}, known0 = s.months.filter(function (x) { return typeof x === 'number'; }).map(function (x) { return esc(mon(x, true)); });
+        q = t('rp_q_again');
+        a.push(h(f0.T != null ? 'rp_a_again' : 'rp_a_againNoT', { m: esc(mon(f0.T, true)), n: esc(A.n0(f0.n || 0)) }));
+        a.push(!known0.length ? h('rp_a_againMonth0') : known0.length > 4 ? h('rp_a_againMonthsN', { n: esc(A.n0(known0.length)), list: known0.slice(0, 3).join(', ') })
+          : h('rp_a_againMonths', { list: known0.join(', ') }));
+        // the first plan trimmed until it keeps the rule (model.js repairOrder), and what became of it (optimize.js)
+        var rp = s.repair;
+        if (!rp) a.push(h('rp_a_againNoRepair'));
+        else {
+          a.push(h(rp.kind === 'shift' ? 'rp_a_againShift' : 'rp_a_againCut', { m: esc(mon(rp.T, true)), n: esc(A.n0(rp.n || 0)) }));
+          var ot = rp.kind === 'shift' && rp.other; // the money moved on was the better trimmed plan: what keeping it liquid gave
+          if (ot) a.push(ot.T < rp.T ? h('rp_a_againCutShorter', { m: esc(mon(ot.T, true)) }) : h('rp_a_againCutPoorer', { m: esc(mon(ot.T, true)), n: esc(A.n0(ot.n || 0)) }));
+          a.push(h(rp.how === 'result' ? 'rp_a_againResult' : rp.how === 'start' ? 'rp_a_againStart' : 'rp_a_againOwn'));
+        }
+        break;
       case 'probe':
+        if (s.hint) { // the model checks the simulator's starting month first (overnight interest by the day)
+          q = t('rp_q_hint', { m: mon(s.T, true) });
+          if (s.ok) { pill = YES; a.push(h('rp_a_hintYes', { m: m })); if (st[s.i + 1] && st[s.i + 1].kind === 'probe') a.push(h('rp_a_next', { m: esc(mon(st[s.i + 1].T, true)) })); }
+          else { // the search looks below the month; what stands in the end is decided by the simulator (A.solveState)
+            pill = NO; a.push(h('rp_a_hintNo', { m: m }));
+            a.push((S.view.res.notes || []).indexOf('hint_beyond_model') >= 0 ? h('rp_a_hintNoNone', { m: m }) : (S.view.sim.Tstar > s.T ? h('rp_a_hintNoKept', { m: m, r: esc(mon(S.view.sim.Tstar, true)) }) : h('rp_a_hintNoKeptAt', { m: m })));
+          }
+          break;
+        }
         q = t('rp_q_probe', { m: mon(s.T, true) });
         if (s.ok) { pill = YES; a.push(h('rp_a_probeYes', { m: m, div: div })); } else { pill = NO; a.push(h('rp_a_probeNo', { m: m, div: div })); }
         var nx = st[s.i + 1];
         if (nx && nx.kind === 'probe') a.push(h('rp_a_next', { m: esc(mon(nx.T, true)) }));
+        else if (s.belowHint) { // below a missed hint: the latest month the model confirmed
+          var rb = -1; st.forEach(function (p) { if (p.belowHint && p.ok === true && p.T > rb) rb = p.T; });
+          a.push(rb < 0 ? h('rp_a_foundNone') : h('rp_a_foundBelow', { m: esc(mon(rb, true)) }));
+        }
         else { var r = horizon(s.known, T0).reach; a.push(r >= H - 1 ? h('rp_a_foundAll') : r < 0 ? h('rp_a_foundNone') : h('rp_a_found', { m: esc(mon(r, true)) })); }
         break;
       case 'wealthLP':
@@ -209,6 +261,10 @@
       case 'verify':
         q = t('rp_q_verify'); pill = { cls: 'ok', text: t('rp_checked') };
         a.push(s.T < 0 ? h('rp_a_verifyNone') : s.T >= H - 1 ? h('rp_a_verifyAll', { m: m }) : h('rp_a_verify', { m: m }));
+        if (S.view.sim.ordCash && S.view.sim.place.some(function (x) { return x > 0; })) a.push(h((S.view.warnings || []).length ? 'rp_a_verifyOrderPins' : 'rp_a_verifyOrder')); // the order rule (sim.js verify)
+        if ((S.view.res.notes || []).indexOf('hint_beyond_model') >= 0) a.push(h('rp_a_verifyHint'));
+        var ag = S.steps.filter(function (p) { return p.kind === 'again'; })[0];
+        if (ag && (S.view.res.notes || []).indexOf('order_repair') >= 0) a.push(h('rp_a_verifyRepair', { n: String(ag.i + 1) })); // the trimmed first plan stands
         break;
     }
     return { q: q, a: a.join(' '), pill: pill };
@@ -221,7 +277,7 @@
       if (s.group !== grp) { grp = s.group; ol.appendChild(el('li', { class: 'rp-grp', text: t('rp_g_' + grp) })); }
       var mk = markOf(s);
       ol.appendChild(el('li', null, el('button', { type: 'button', class: 'wiz-item rp-item', id: 'rpStep' + i, 'aria-current': i === S.i ? 'step' : null, onclick: function () { S.menu = false; go(i, true); } },
-        el('span', { class: 'no', text: String(i + 1) }), el('span', { class: 'tt', text: t('rp_l_' + s.kind) }),
+        el('span', { class: 'no', text: String(i + 1) }), el('span', { class: 'tt', text: t(s.hint ? 'rp_l_hint' : 'rp_l_' + s.kind) }),
         el('span', { class: 'mo', text: s.T == null ? '' : mon(s.T) }),
         mk ? el('span', { class: 'meta ' + mk[0], title: mk[1] }, el('span', { class: 'sr', text: mk[1] })) : el('span', { class: 'meta' }),
         el('span', { class: 'chev', 'aria-hidden': 'true' }))));
@@ -287,8 +343,9 @@
   function drawPlan(s) {
     var P = S.view.P, H = P.H, st = S.steps, T0 = st[0].T, src = s, faded = false, cap = '';
     if (s.kind === 'probe') { src = st[0]; cap = t('rp_v_probe'); }
+    else if (s.kind === 'again') src = st[0]; // no plan of its own here (the stages give the trimmed plan's figures only): the path without new deposits
     else if (!s.own) { src = st[s.prev]; faded = true; cap = t('rp_v_faded', { n: s.prev + 1 }); }
-    $('rpVisTitle').textContent = t(s.kind === 'probe' ? 'rp_v_start' : faded ? 'rp_v_last' : TITLE[s.kind] || 'rp_v_plan');
+    $('rpVisTitle').textContent = t(s.kind === 'probe' || s.kind === 'again' ? 'rp_v_start' : faded ? 'rp_v_last' : TITLE[s.kind] || 'rp_v_plan');
     $('rpCap').textContent = cap; $('rpVis').classList.toggle('faded', faded);
     $('chartReplay').setAttribute('aria-label', t('chartTitle'));
     var items = balanceItems(); if (s.kind === 'probe') items = items.filter(function (it) { return it.key !== 'short'; });
@@ -348,6 +405,11 @@
       case 'start':
         f.push([L('rp_f_reach'), s.T < 0 ? t('k_none') : (s.T >= H - 1 ? '≥ ' : '') + mon(s.T)]);
         if (s.sim.firstShort >= 0) { f.push([L('rp_f_first'), mon(s.sim.firstShort)]); f.push([L('rp_f_short'), E(s.sim.shortfall)]); }
+        break;
+      case 'again':
+        if (s.first && s.first.T != null) { f.push([L('rp_f_firstT'), s.first.T < 0 ? t('k_none') : mon(s.first.T)]); f.push([L('rp_f_firstN'), A.n0(s.first.n || 0)]); }
+        if (s.months.length) f.push([L('rp_f_early'), A.n0(s.months.length)]);
+        if (s.repair && s.repair.T != null) { f.push([L('rp_f_repT'), s.repair.T < 0 ? t('k_none') : mon(s.repair.T)]); f.push([L('rp_f_repN'), A.n0(s.repair.n || 0)]); }
         break;
       case 'probe':
         f.push([L('rp_f_asked'), mon(s.T)]);
@@ -420,7 +482,7 @@
     return String(st);
   }
   function mixText(mix, pre) { // "189 monthly balances, 16 tax years" from { b: 189, x: 16 }; zero counts are left out
-    var out = [], other = 0, order = pre === 'r' ? 'boxmkwc' : 'unyqz';
+    var out = [], other = 0, order = pre === 'r' ? 'boxdmkwc' : 'unyqzev'; // d, e, v: the order-date rule (model.js)
     Object.keys(mix || {}).forEach(function (k) { if (order.indexOf(k) < 0) other += +mix[k] || 0; });
     order.split('').forEach(function (k) { if (+(mix || {})[k] > 0) out.push(plural('rp_' + pre + '_' + k, +mix[k])); });
     if (other > 0) out.push(plural('rp_' + pre + '_other', other));
@@ -451,6 +513,8 @@
       box.appendChild(dl);
     });
     box.appendChild(el('p', { class: 'rp-expl', text: t('rp_h_explain') }));
+    // the rows and columns of the order-date rule (model.js d<t>, de, dm, dz; e<t>, v<t>), in one sentence
+    if (sv.some(function (c) { return (c.mixR && c.mixR.d) || (c.mixC && (c.mixC.e || c.mixC.v)); })) box.appendChild(el('p', { class: 'rp-expl', text: t('rp_h_order') }));
   }
   function renderFoot() {
     var n = S.steps ? S.steps.length : 0, last = !n || S.i >= n - 1;

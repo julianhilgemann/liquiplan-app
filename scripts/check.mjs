@@ -13,7 +13,10 @@
 //      tr('…', '…') or A.lang === 'de' ? '…' : '…' (a choice of locale such as 'de-DE' : 'en-GB' is fine);
 //   3. in Node, side by side, one line each with its count: the bank input model, the FIFORev adapter, FIFORev's
 //      reference cases, the financial checks of both methods, FIFORev's output projection and its full 120-month demo,
-//      and the money moves of the optimiser's action list (check-moves.mjs);
+//      the money moves of the optimiser's action list (check-moves.mjs) and the yardstick's self-check
+//      (day-ledger/selfcheck.mjs); beside them the yardstick itself (day-ledger/measure.mjs) on the built page in
+//      Chromium: the optimiser's plans of the examples at safety leads 0 to 3, each counted by the day; a plan that
+//      fails it fails the check;
 //   4. in the browser: the page loads from file:// without errors; the bank input, bank editor and import suites;
 //   5. FIFORev's three browser suites (engine integration, rate comparison, the full demo through its worker), each in a
 //      page of its own with the network blocked, as scripts/check-fre.mjs runs them: they swap the charts for stand-ins
@@ -30,8 +33,9 @@
 //      before above its buffer (month 0: the opening balance and the payouts dated by the first order date), counted
 //      here, not by the app. After every one of these plans, the action list: in the table as drawn, each deposit is
 //      preceded in its group by transfers to its bank that add up to at least its amount, the rows fit the plan's
-//      dates (LP.moves.audit), no remaining balance is negative (a month whose deposits need its own income has a row
-//      that says so instead), and the tile shows the first transfer; what the audit says about the model is a note;
+//      dates (LP.moves.audit), no remaining balance is negative, no chosen deposit needs more than the money on its order
+//      date and none at a safety lead of 0 leaves the month before below its buffer, and the tile shows the first
+//      transfer; pinned tranches the money does not cover are a note;
 //   8. the search without a time limit: one run that ends by itself with the plan of the usual budgets, and one that is
 //      ended by hand and must keep a verified plan;
 //   9. FIFORev (#freEngine "fifo"): every example it accepts is planned with it and must equal its entry under "fifo" in
@@ -64,7 +68,8 @@
 
 import { execSync, spawn, spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
@@ -123,14 +128,23 @@ section('Translations');
 section('Node suites');
 {
   const SUITES = [['bank input model', 'check-bank-model.mjs'], ['FIFORev adapter', 'check-fiforev-adapter.mjs'], ['FIFORev reference cases', 'check-fiforev.mjs'],
-    ['financial checks of both methods','check-fre-financial.mjs'], ['FIFORev output projection', 'check-fre-output.mjs'], ['FIFORev full demo and work budgets', 'check-fiforev-performance.mjs'], ['money moves of the action list', 'check-moves.mjs']];
-  const results = await Promise.all(SUITES.map(([, file]) => runNode(file)));
+    ['financial checks of both methods','check-fre-financial.mjs'], ['FIFORev output projection', 'check-fre-output.mjs'], ['FIFORev full demo and work budgets', 'check-fiforev-performance.mjs'], ['money moves of the action list', 'check-moves.mjs'],
+    ['the yardstick\'s self-check', 'day-ledger/selfcheck.mjs', ['--dist', DIST]]];
+  // the yardstick on the built page, beside the suites: the examples at leads 0 to 3 (scripts/day-ledger)
+  const yardOut = mkdtempSync(join(tmpdir(), 'liquiplan-yardstick-'));
+  const yard = runNode('day-ledger/measure.mjs', ['--dist', DIST, '--out', yardOut, '--set', 'presets', '--leads', '0,1,2,3', '--jobs', '4']);
+  const results = await Promise.all(SUITES.map(([, file, extra]) => runNode(file, extra)));
   SUITES.forEach(([label, file], i) => {
     const r = results[i], lines = r.out.split('\n'), n = lines.filter((l) => /^ok\b/.test(l)).length, skipped = lines.filter((l) => /^skip\b/.test(l)).length;
     const tail = (r.err.trim() || r.out.trim()).split('\n').slice(-4).join(' | ');
     check(r.code === 0 && n > 0, `${label} (${file}): ${n} checks${skipped ? `, ${skipped} skipped` : ''}, ${(r.ms / 1000).toFixed(1)} s`, r.code === 0 ? 'no "ok" line' : `exit ${r.code}: ${tail}`);
     if (skipped) note(`${file}: ${skipped} checks skipped (${(lines.find((l) => /^skip\b/.test(l)) || '').replace(/^skip\s+/, '')})`);
   });
+  const y = await yard, summary = existsSync(join(yardOut, 'summary.json')) ? JSON.parse(readFileSync(join(yardOut, 'summary.json'), 'utf8')) : null;
+  const rows = summary ? summary.rows : [], bad = rows.filter((r) => r.error || (r.verdict && r.verdict.fail));
+  check(y.code === 0 && rows.length > 0 && !bad.length, `the yardstick (day-ledger/measure.mjs) on the built page: ${rows.length} plans of the examples at leads 0 to 3, counted by the day, none fails, ${(y.ms / 1000).toFixed(1)} s`,
+    bad.length ? bad.slice(0, 4).map((r) => `${r.name}: ${r.error || r.verdict.why.join('; ')}`).join(' | ') : `exit ${y.code}: ${(y.err.trim() || y.out.trim()).split('\n').slice(-3).join(' | ')}`);
+  rmSync(yardOut, { recursive: true, force: true });
 }
 
 // ---------- 4.–13. in the browser ----------
@@ -294,10 +308,11 @@ async function inBrowser(name) {
     await page.click('#emptyExample'); await settle(300);
     /* The optimiser's action list (issue 18, src/app/moves.js): in the table as drawn, every deposit is preceded in its
        group by transfers to its bank that add up to at least its amount, and the rows fit the plan's dates (the audit's
-       codes unpaid, early, value, month); no remaining balance is below zero, and every month whose deposits need that
-       month's own income (audit "income", issue 18's follow-up) has its row "From income" with a positive
-       amount instead, after the group's payouts and before its first transfer. The tile "Next step" names the first
-       transfer. What the audit finds about the model itself (income, buffer, late) is a note. */
+       codes unpaid, early, value, month); no remaining balance is below zero. The order rule: no chosen deposit needs
+       more than the money on its order date (audit "income") and, at a safety lead of 0, none leaves the month before
+       below its buffer (audit "buffer"); both fail the check. Pinned tranches the money does not cover (audit "pins")
+       are the user's own orders: their row comes after the group's payouts and before its first transfer, and they are
+       a note. The tile "Next step" names the first transfer. */
     const actionList = async (key) => {
       await page.evaluate(() => { const c = document.getElementById('actShowMat'); if (!c.checked) { c.checked = true; LP.app.renderActions(); } });
       const r = await page.evaluate(() => {
@@ -314,15 +329,15 @@ async function inBrowser(name) {
           if (type === 'place') { places++; const bank = td[2].textContent; sent[bank] = (sent[bank] || 0) - amount; if (!(sent[bank] >= -0.005)) problems.push(`${td[1].textContent} at ${bank} without a transfer before it`); }
         }
         const first = LP.app.buildActions(v).find((a) => a.type === 'transfer'), tile = [...document.querySelectorAll('#kpis .kpi')].map((k) => k.textContent).find((s) => first && s.includes(first.text));
-        const expected = audit.filter((a) => a.code === 'income').length;
-        if (income !== expected) problems.push(`${income} rows paid from the month's income, the audit counts ${expected}`);
+        const expected = audit.filter((a) => a.code === 'income' || a.code === 'pins').length;
+        if (income !== expected) problems.push(`${income} rows short of the money on their order date, the audit counts ${expected}`);
         return { problems, places, rows, deposits: v.sim.tranches.filter((t) => t.kind === 'new').length, audit, tile: !first || !!tile };
       });
-      const hard = r.audit.filter((a) => ['unpaid', 'early', 'value', 'month', 'negative'].includes(a.code));
+      const hard = r.audit.filter((a) => ['unpaid', 'early', 'value', 'month', 'negative', 'income', 'buffer'].includes(a.code));
       check(!r.problems.length && !hard.length && r.places === r.deposits && r.tile, tag(`${key}: the action list puts transfers that pay for them before all ${r.places} deposits (${r.rows} rows), its dates fit the plan, the tile shows the first transfer`),
         r.problems.concat(hard.map((a) => JSON.stringify(a))).slice(0, 4).join('; ') + (r.places !== r.deposits ? `; ${r.places} deposit rows for ${r.deposits} deposits` : '') + (r.tile ? '' : '; the tile does not show the first transfer'));
       const soft = r.audit.filter((a) => !hard.includes(a));
-      if (soft.length) note(tag(`${key}: the plan's own figures, by the action list's rules: ${soft.map((a) => JSON.stringify(a)).slice(0, 3).join('; ')}${soft.length > 3 ? ` and ${soft.length - 3} more` : ''}`));
+      if (soft.length) note(tag(`${key}: pinned tranches the money on their order date does not cover: ${soft.map((a) => JSON.stringify(a)).slice(0, 3).join('; ')}${soft.length > 3 ? ` and ${soft.length - 3} more` : ''}`));
     };
     // optimises what is loaded and checks the plan; `limit`: the highest number of new deposits it may hold
     const plan = async (id, key, limit) => {
@@ -819,9 +834,9 @@ function readPlan(page) {
 }
 
 // A Node script in scripts/: its output, exit code and run time
-function runNode(file) {
+function runNode(file, extra) {
   return new Promise((resolve) => {
-    const start = Date.now(), p = spawn(process.execPath, [join(ROOT, 'scripts', file)], { cwd: ROOT });
+    const start = Date.now(), p = spawn(process.execPath, [join(ROOT, 'scripts', file)].concat(extra || []), { cwd: ROOT });
     let out = '', err = '';
     p.stdout.on('data', (d) => { out += d; }); p.stderr.on('data', (d) => { err += d; });
     p.on('error', (e) => { err += e.message; });

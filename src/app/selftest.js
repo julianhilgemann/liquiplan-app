@@ -41,16 +41,26 @@
       sf.trancheCap = { on: true, max: nF + 5 };
       var rf = await solve(sf);
       lf.done(rf.ver.ok && JSON.stringify(rf.res.placements) === JSON.stringify(o.res.placements), t('st_maxFree', { n: nF + 5, k: rf.res.placements.length }));
-      var lx = line(t('st_xlsx', { d: '…', e: '…' }));
+      /* the workbook of example G, read back: interest (Liquidity!E) and closing balance (N) in every month, and in every
+         month with deposits the money at the end of the order date (AC) and what the deposits exceed it by (AF), against
+         the simulation. G starts on 30 November, so a day before the first plan month is counted too and month 0's
+         deposits are ordered "now". */
+      var lxd = line(t('st_xlsxDay', { i: '…', d: '…', o: '…', e: '…' }));
       try {
         await A.xlsxLibs();
-        var st0 = A.normalize(LP.presets.g()), built = await LP.xlsx.build(xlsxCtx({ P: o.P, sim: o.sim, res: o.res, base: o.base, scen: {} }, st0), window.ExcelJS, window.JSZip);
-        var wb = new window.ExcelJS.Workbook(); await wb.xlsx.load(built.data);
-        var ws = wb.getWorksheet('Liquidity'), maxd = 0, n, cell;
-        for (n = 0; n < o.P.H; n++) { cell = ws.getCell('N' + (6 + n)).value; maxd = Math.max(maxd, Math.abs((cell && cell.result != null ? cell.result : NaN) - o.sim.s[n])); }
-        var reach = ws.getCell('F2').value, reachV = reach && reach.result, expect = o.sim.firstShort >= 0 ? o.sim.firstShort : o.P.H;
-        lx.done(maxd <= 0.01 && reachV === expect, t('st_xlsx', { d: A.eur2(maxd), e: reachV + ' = ' + expect }));
-      } catch (e) { lx.done(false, t('st_xlsx', { d: '–', e: String(e && e.message || e) })); }
+        var bd = await LP.xlsx.build(xlsxCtx({ P: o.P, sim: o.sim, res: o.res, base: o.base, scen: {} }, A.normalize(LP.presets.g())), window.ExcelJS, window.JSZip);
+        var wbd = new window.ExcelJS.Workbook(); await wbd.xlsx.load(bd.data);
+        var wsd = wbd.getWorksheet('Liquidity'), dI = 0, dS = 0, n;
+        var cached = function (a) { var x = wsd.getCell(a).value; x = x && typeof x === 'object' ? x.result : x; return x == null ? 0 : x; }; // a cached 0 reads back as undefined
+        var dO = 0, nO = 0;
+        for (n = 0; n < o.P.H; n++) {
+          dI = Math.max(dI, Math.abs(cached('E' + (6 + n)) - o.sim.intTG[n])); dS = Math.max(dS, Math.abs(cached('N' + (6 + n)) - o.sim.s[n]));
+          if (cached('AD' + (6 + n)) > 0) { nO++; dO = Math.max(dO, Math.abs(cached('AC' + (6 + n)) - o.sim.ordCash[n]), Math.abs(cached('AF' + (6 + n)) - o.sim.ordGap[n])); }
+        }
+        var reachD = cached('F2'), expD = o.sim.firstShort >= 0 ? o.sim.firstShort : o.P.H;
+        lxd.done(!!wbd.getWorksheet('Days') && nO > 0 && dI <= 0.01 && dS <= 0.01 && dO <= 0.01 && reachD === expD,
+          t('st_xlsxDay', { i: A.eur2(dI), d: A.eur2(dS), o: A.eur2(dO) + ' (' + nO + ')', e: reachD + ' = ' + expD }));
+      } catch (e4) { lxd.done(false, t('st_xlsxDay', { i: '–', d: '–', o: '–', e: String(e4 && e4.message || e4) })); }
       // the ladder spreadsheet, read back: per month the tranches' closing balances add up to the locked capital, the cash lines match
       var lq = line(t('lx_st', { d: '…', n: '…' }));
       try {

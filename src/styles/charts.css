@@ -1,11 +1,6 @@
 .chart { width: 100%; height: 400px; }
 .chart.sm { height: 320px; }
 @media (max-width: 720px) { .chart { height: 320px; } .chart.sm { height: 290px; } }
-/* legends: a round key beside the name for an area or a bar, a short stroke for a line; the name in secondary text */
-.legend { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); font-size: var(--fs-sm); color: var(--ink-2); margin-bottom: var(--sp-3); }
-.legend i { display: inline-block; width: 10px; height: 10px; border-radius: var(--r-pill); margin-right: var(--sp-2); vertical-align: -1px; }
-.legend i.ln { height: 0; border-top: 2px solid var(--ink); width: 16px; border-radius: var(--r-pill); vertical-align: 3px; }
-.legend i.ln.dash { border-top-style: dashed; }
 /* legends whose entries switch a series on and off: each entry a pill button */
 #chartLegend, #strLegend { gap: 2px; margin-left: calc(-1 * var(--sp-2)); }
 .legend .lg { display: inline-flex; align-items: center; gap: var(--sp-2); border: 0; background: transparent; padding: 0 var(--sp-2); min-height: var(--h-ctl-sm); border-radius: var(--r-pill); font-size: var(--fs-sm); color: var(--ink-2); }

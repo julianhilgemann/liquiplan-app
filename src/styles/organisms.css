@@ -20,7 +20,7 @@
 }
 details.card { display: block; }
 /* a card that holds a list of rows with their own padding (a menu, search results) */
-.card.list { padding: var(--sp-2); background-size: calc(100% - 2 * var(--sp-5)) 1px; }
+.card.list { padding: var(--sp-2); background-size: calc(100% - 2 * var(--sp-2)) 1px; }
 
 /* tile: one answer of the overview. Same ground and radius as a card, the inset one step tighter; its last part (a small
    chart) stands at its foot, so tiles in a row end on one line */
@@ -35,18 +35,22 @@ details.card { display: block; }
 .tile.bad { background: var(--crit-bg); --ink: var(--crit); }
 .tile.hero::before, .tile.inverse::before, .tile.bad::before { content: none; }
 
-/* frame: a bordered box inside a card for what scrolls on its own: a table, the ladder, the action list. The one place a
-   hairline goes around something; frames are not nested */
-.frame { min-width: 0; overflow: auto; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--ground, var(--surface)); }
-.frame.tall { max-height: 560px; }
+/* frame: what scrolls on its own inside a card: a table, the ladder, the action list. No outline (a box in a box): its rows'
+   hairlines reach from edge to edge of the card's content, and .tall, which cuts its content off, ends in a hairline */
+.frame { min-width: 0; overflow: auto; background: var(--ground, var(--surface)); }
+.frame.tall { max-height: 560px; border-bottom: 1px solid var(--line); }
+@media (max-width: 720px) { .frame.tall { max-height: none; } } /* on a phone the page scrolls, not a box in it */
+
+/* inset: content grouped inside a card or the drawer: one entry of a list, the details of a deposit, a table of contents */
+.inset { min-width: 0; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-lg); background: var(--surface-2); }
 
 /* page: a full-page mode (wizard, step-by-step view, handbook): its head, a menu of steps beside the content, back and
    next at the foot. On a phone menu and content take turns (.show-menu).
    <section class="page"><div class="head page-head">…</div><div class="page-grid"><nav class="card list page-menu">…</nav><div class="page-main">…<div class="page-foot">…</div></div></div></section> */
-.page { max-width: 1160px; margin: 0 auto; padding: var(--sp-6) var(--sp-5) var(--sp-10); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); }
+.page { max-width: 1120px; margin: 0 auto; padding: var(--sp-6) var(--sp-5) var(--sp-10); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); }
 .page-head > h2 { font-size: var(--fs-xl); letter-spacing: -0.02em; }
 .page-head > .sub { font-size: var(--fs-md); }
-.page-grid { display: grid; grid-template-columns: 288px minmax(0, 1fr); gap: var(--sp-5); align-items: start; }
+.page-grid { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: var(--sp-5); align-items: start; }
 .page-menu { position: sticky; top: var(--sp-4); max-height: calc(100vh - var(--sp-8)); overflow: auto; overscroll-behavior: contain; }
 @media (min-width: 1360px) { .page-menu { top: calc(var(--top-h) + var(--sp-5)); max-height: calc(100vh - var(--top-h) - var(--sp-10)); } }
 .page-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--stack); min-width: 0; }

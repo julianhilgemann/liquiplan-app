@@ -53,9 +53,12 @@ The whole vocabulary. When two places do the same job they use the same part.
 | --- | --- | --- |
 | `.card` (`.list`) | one section, one chapter, one menu | `--inset` on all sides, `--stack` between its parts |
 | `.tile` (`.hero`, `.inverse`, `.bad`) | one answer of the overview | `.fig` at the top, `.foot` (a small chart) at the bottom; tiles in a row have one height |
-| `.frame` (`.tall`) | what scrolls on its own inside a card: table, ladder, action list | the only box with an outline; never nested, never around text |
+| `.frame` (`.tall`) | what scrolls on its own inside a card: table, ladder, action list | no outline: hairlines between rows; on a phone the page scrolls, not the frame |
+| `.inset` | content grouped inside a card or the drawer: an entry, a deposit's details, a table of contents | a quiet ground, no outline; never nested |
 | `.page` | a full-page mode | `.page-head`, `.page-grid` with `.page-menu` and `.page-main`, `.page-foot`; one width, one menu width |
 | `.sheet` (`.sm`) | a dialog | `.head`, content, `.sheet-foot` |
+
+Selected looks one way: a raised thumb in a row of pills (segments, years, navigation), a fill in a list. Nothing changes weight or size when it is selected in a row of pills.
 
 Three rules keep them together:
 

@@ -1,0 +1,22 @@
+<!-- Shows src/styles/organisms.css: the larger pieces a page is laid out with -->
+<h2>Organisms</h2>
+<p class="gx-note">An organism owns its ground, its inset (--inset) and the distance between its parts (--stack). What stands in it has no margin of its own.</p>
+
+<h3>.card with .head and .frame: a result section</h3>
+<section class="card"><div class="head"><h2>Szenariovergleich</h2><p class="sub">Zinsszenarien sind Beispielwerte.</p><div class="tools"><button class="btn" type="button">Berechnen</button></div></div>
+  <div class="legend"><span><i class="key" style="background: var(--c-opt)"></i> Optimiert</span><span><i class="key" style="background: var(--c-tg)"></i> Alles im Tagesgeld</span></div>
+  <div class="frame tall"><table class="tbl"><thead><tr><th>Szenario</th><th>Optimiert</th><th>Zinsen</th></tr></thead><tbody><tr><td>Aktuell</td><td>51 M</td><td>4.836 €</td></tr><tr><td>Zinsen steigen</td><td>52 M</td><td>5.464 €</td></tr></tbody></table></div></section>
+
+<h3>.tile and its tones: the same .fig and .kvs on every ground</h3>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: var(--stack)">
+  <div class="tile"><div class="fig"><span class="lab">Zinsen</span><span class="val">5.043 €</span><span class="sub">brutto</span></div><div class="foot"><ul class="kvs"><li class="kv"><span class="k">davon Festgeld</span><span class="v">4.447 €</span></li></ul></div></div>
+  <div class="tile hero"><div class="fig"><span class="lab">.tile.hero</span><span class="val">April 2031</span><span class="sub">52 Monate</span></div><div class="foot"><ul class="kvs"><li class="kv"><span class="k">gegenüber Tagesgeld</span><span class="v">+2 M</span></li></ul></div></div>
+  <div class="tile inverse"><div class="fig"><span class="lab">.tile.inverse</span><span class="val">21.600 €</span><span class="sub">in 6 Festgelder</span></div><div class="foot"><ul class="kvs"><li class="kv"><span class="k">Festgeld 6 M<small>Bank A · 2,75 %</small></span><span class="v">2.800 €</span></li></ul></div></div>
+  <div class="tile bad"><div class="fig"><span class="lab">.tile.bad</span><span class="val">Januar 2027</span><span class="sub">reicht nicht</span></div></div>
+</div>
+
+<h3>.sheet: a dialog</h3>
+<div class="gx-row"><div class="sheet sm"><div class="head"><h2>Neu beginnen?</h2><p class="sub">Die Eingaben werden gelöscht.</p></div><div class="sheet-foot"><button class="btn" type="button">Abbrechen</button><button class="btn primary" type="button">Neu beginnen</button></div></div></div>
+
+<h3>.page: a full-page mode</h3>
+<div class="gx-stage" style="height: auto"><section class="page"><div class="head page-head"><h2>Einrichtung</h2><p class="sub">Sechs Kapitel, nur die ersten beiden sind Pflicht.</p></div><div class="page-grid"><nav class="card list page-menu" style="position: static"><ol class="steps"><li><a class="step" aria-current="page"><span class="no">1</span><span class="tt">Startliquidität</span><span class="mark ok"></span></a></li><li><a class="step"><span class="no">2</span><span class="tt">Banken &amp; Produkte</span><span class="meta">5</span></a></li></ol></nav><div class="page-main"><div class="card"><div class="head"><h3>Startliquidität</h3><p class="sub">Pflichtkapitel</p></div><p style="margin: 0">Inhalt</p></div><div class="page-foot"><button class="btn lg" type="button" disabled>Zurück</button><button class="btn lg primary" type="button">Weiter</button></div></div></div></section></div>

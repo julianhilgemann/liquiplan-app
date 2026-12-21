@@ -46,7 +46,10 @@
 /* key: a series' colour beside its name, in every legend and every row: round for an area or a bar, .ln a stroke for a line */
 .key { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: var(--r-pill); }
 .key.ln { width: var(--sp-4); height: 0; border-top: 2px solid var(--ink); }
-.key.ln.dash { border-top-style: dashed; }
+.key.ln.dash { -webkit-mask: linear-gradient(90deg, currentColor 6px, transparent 6px 10px, currentColor 10px); mask: linear-gradient(90deg, currentColor 6px, transparent 6px 10px, currentColor 10px); } /* two dashes: a dashed border this short is drawn as one stroke */
+/* legend: keys with their names in one row, at the left below the head; only what the chart shows is listed */
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-4); font-size: var(--fs-sm); color: var(--ink-2); }
+.legend > span { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: var(--sp-6); }
 
 /* pager: back, what is shown, on. The arrows are round icon buttons with a .chev */
 .pager { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; }
@@ -80,7 +83,7 @@
 .mark { flex: none; position: relative; display: inline-grid; place-items: center; width: var(--sp-4); height: var(--sp-4); border-radius: 50%; }
 .mark.ok { background: var(--good); }
 .mark.ok::after { content: ""; width: 4px; height: 8px; margin-top: -2px; border: solid var(--surface); border-width: 0 2px 2px 0; transform: rotate(45deg); }
-.mark.no { background: var(--crit); }
-.mark.no::before, .mark.no::after { content: ""; position: absolute; width: 8px; height: 2px; border-radius: 1px; background: var(--surface); transform: rotate(45deg); }
-.mark.no::after { transform: rotate(-45deg); }
+.mark.bad { background: var(--crit); }
+.mark.bad::before, .mark.bad::after { content: ""; position: absolute; width: 8px; height: 2px; border-radius: 1px; background: var(--surface); transform: rotate(45deg); }
+.mark.bad::after { transform: rotate(-45deg); }
 .mark.dash::after { content: ""; width: 8px; height: 2px; border-radius: 1px; background: var(--muted); }

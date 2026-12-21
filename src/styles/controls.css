@@ -78,6 +78,9 @@ textarea { width: 100%; min-height: 110px; font: var(--fs-sm)/1.5 var(--mono); }
 .disclosure > summary::before { content: ""; flex: none; width: 6px; height: 6px; margin: 0 2px 0 var(--sp-1); border-right: 1.6px solid var(--muted); border-bottom: 1.6px solid var(--muted); transform: rotate(-45deg); transition: transform 0.15s ease-out; }
 .disclosure[open] > summary::before { transform: translateY(-2px) rotate(45deg); }
 .disclosure > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* .row: the summary is a whole row, its label at the left and the chevron at the right (the groups of the inputs drawer) */
+.disclosure.row > summary { display: flex; justify-content: space-between; min-height: var(--h-ctl-lg); padding: 0; border-radius: var(--r-sm); font-weight: 600; }
+.disclosure.row > summary::before { order: 2; margin: 0 var(--sp-1); }
 @media (pointer: coarse) { .disclosure > summary { min-height: var(--h-ctl-lg); } }
 @media (prefers-reduced-motion: reduce) { .disclosure > summary::before { transition: none; } }
 
@@ -96,7 +99,8 @@ textarea { width: 100%; min-height: 110px; font: var(--fs-sm)/1.5 var(--mono); }
 .nav button:hover, .yrs button:hover:not([aria-pressed="true"]) { background: var(--fill); color: var(--ink); }
 .nav button:active, .yrs button:active:not([aria-pressed="true"]) { background: var(--fill-2); }
 .nav button:focus-visible, .yrs button:focus-visible { outline-offset: -2px; } /* inside the pill, which clips what stands out */
-.yrs button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+/* selected: the raised thumb, as in the segmented control; the label's weight never changes, so nothing moves */
+.yrs button[aria-pressed="true"], .nav button[aria-current] { background: var(--thumb); box-shadow: var(--shadow-thumb); color: var(--ink); }
 
 /* appearance: one switch, sun and moon; the thumb sits behind the active mode, whose glyph takes the ink */
 .theme-switch { position: relative; flex: none; display: grid; grid-template-columns: 1fr 1fr; align-items: center; width: 64px; height: var(--h-ctl); padding: 2px; border: 0; border-radius: var(--r-pill); background: var(--fill); color: var(--muted); }

@@ -1,0 +1,27 @@
+<!-- Shows src/styles/molecules.css: the parts every view is put together from -->
+<h2>Molecules</h2>
+<p class="gx-note">One job, one part. Each reads --ink, --ink-2, --muted and --line, so it looks right on every tile without a variant.</p>
+
+<h3>.head: title, a line about it below, tools at the right</h3>
+<div class="gx-panel"><div class="head"><h2>Strategievergleich</h2><p class="sub">Gleiche Eingaben, gleiches Zinsszenario: drei Arten, das Geld anzulegen.</p><div class="tools"><div class="seg" role="group"><button type="button" aria-pressed="true">Verfügbar</button><button type="button" aria-pressed="false">Gesamtvermögen</button></div></div></div></div>
+<div class="gx-panel"><div class="head"><h2>Szenariovergleich</h2><p class="sub">Ohne Werkzeuge steht der Titel auf derselben Höhe.</p></div></div>
+
+<h3>.fig: one figure, in three sizes</h3>
+<div class="gx-panel"><div class="figs">
+  <div class="fig sm"><span class="lab">.fig.sm</span><span class="val">86 €</span><span class="sub">in einer Reihe</span></div>
+  <div class="fig"><span class="lab">.fig</span><span class="val">5.043 €</span><span class="sub">auf einer Kachel</span></div>
+  <div class="fig hero"><span class="lab">.fig.hero</span><span class="val">2031</span><span class="sub">einmal je Seite</span></div>
+</div></div>
+
+<h3>.kvs: rows of a name and a value</h3>
+<div class="gx-row">
+  <div class="gx-panel" style="flex: 1 1 280px"><ul class="kvs"><li class="kv"><i class="key" style="background: var(--c-giro)"></i><span class="k">Girokonto</span><span class="v">5.000 €</span></li><li class="kv"><i class="key" style="background: var(--c-tg)"></i><span class="k">Tagesgeld</span><span class="v">25.000 €</span></li><li class="kv zero"><i class="key" style="background: var(--c-f3)"></i><span class="k">Festgeld 18–36 M</span><span class="v">–</span></li></ul></div>
+  <div class="gx-panel" style="flex: 1 1 280px"><ul class="kvs lg plain"><li class="kv"><span class="k">Festgeld 6 M<small>Bank A · Flex · 2,75 %</small></span><span class="v">2.800 €</span></li><li class="kv"><span class="k">Festgeld 12 M<small>Bank D · Treue · 3,25 %</small></span><span class="v">3.000 €</span></li></ul></div>
+</div>
+
+<h3>.legend with .key, .pager with .chev</h3>
+<div class="gx-panel"><div class="legend"><span><i class="key" style="background: var(--c-f2)"></i> Fläche oder Balken</span><span><i class="key ln" style="border-color: var(--c-opt)"></i> Linie</span><span><i class="key ln dash"></i> Grenze</span></div></div>
+<div class="gx-panel"><div class="pager"><button class="btn icon" type="button" aria-label="zurück"><i class="chev l"></i></button><select aria-label="Periode"><option>2027</option></select><button class="btn icon" type="button" aria-label="weiter"><i class="chev"></i></button></div></div>
+
+<h3>.steps with .step, .group-l and .mark</h3>
+<div class="gx-panel" style="max-width: 320px; padding: 8px"><ol class="steps"><li class="group-l">Ausgangslage</li><li><button class="step" type="button" aria-current="step"><span class="no">1</span><span class="tt">Ohne neue Anlagen</span><span class="meta">Feb. 2031</span></button></li><li class="group-l">Horizont finden</li><li><button class="step" type="button"><span class="no">2</span><span class="tt">Reicht es?</span><span class="mark ok"></span></button></li><li><button class="step is-hover" type="button"><span class="no">3</span><span class="tt">Reicht es?</span><span class="mark bad"></span></button></li><li><button class="step is-focus" type="button"><span class="no">4</span><span class="tt">Kürzer, gestückelt</span><span class="mark dash"></span></button></li></ol></div>

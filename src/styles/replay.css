@@ -7,7 +7,6 @@
 #rpQ { scroll-margin-top: var(--sp-4); }
 @media (min-width: 1360px) { #rpQ { scroll-margin-top: calc(var(--top-h) + var(--sp-4)); } }
 /* a step's month and its mark: the marks stand in a column of their own */
-#rpSteps .step { column-gap: var(--sp-2); }
 #rpSteps .meta { display: grid; grid-template-columns: auto var(--sp-4); align-items: center; gap: var(--sp-2); }
 @media (min-width: 721px) and (max-width: 1023px) { /* the narrow menu: the month below the step's name */
   #rpSteps .step { grid-template-columns: var(--sp-6) minmax(0, 1fr) var(--sp-4); }

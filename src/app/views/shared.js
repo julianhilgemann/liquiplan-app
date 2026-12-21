@@ -144,6 +144,28 @@
     return function () { var sel = {}; items.forEach(function (it) { sel[it.name] = !off[it.key]; }); return { show: false, data: items.map(function (it) { return it.name; }), selected: sel }; };
   }
 
+  /* A frame that holds more to the right than it shows fades at that edge (.more, organisms.css) until it is scrolled to
+     its end: on a phone the only sign that the month grid goes on. Follows scrolling and changes of size. */
+  function scrollCue(frame) {
+    var sync = function () { frame.classList.toggle('more', frame.scrollWidth - frame.clientWidth - frame.scrollLeft > 2); };
+    frame.addEventListener('scroll', sync, { passive: true });
+    if (window.ResizeObserver) { var ro = new ResizeObserver(sync); ro.observe(frame); if (frame.firstElementChild) ro.observe(frame.firstElementChild); }
+    return frame;
+  }
+  /* The edge fade (.more, .more-l, .more-b in organisms.css) on what scrolls outside a card's frame: a row of pill tabs to
+     both sides, the drawer and a page's menu below. scrollCue does the same for a frame, whose first
+     column stays at the left edge. Follows scrolling, changes of size and new content. */
+  function edgeCue(box) {
+    var sync = function () {
+      box.classList.toggle('more', box.scrollWidth - box.clientWidth - box.scrollLeft > 2); box.classList.toggle('more-l', box.scrollLeft > 2);
+      box.classList.toggle('more-b', box.scrollHeight - box.clientHeight - box.scrollTop > 2);
+    };
+    box.addEventListener('scroll', sync, { passive: true });
+    if (window.ResizeObserver) { var ro = new ResizeObserver(sync); ro.observe(box); Array.prototype.forEach.call(box.children, function (n) { ro.observe(n); }); }
+    if (window.MutationObserver) new MutationObserver(sync).observe(box, { childList: true });
+    sync(); return box;
+  }
+  V.scrollCue = scrollCue; V.edgeCue = edgeCue;
   V.charts = charts; V.hasData = hasData; V.mLabel = mLabel; V.bucketOf = bucketOf; V.SERIES = SERIES; V.chart = chart; V.axisStyle = axisStyle;
   V.tipStyle = tipStyle; V.zoomSlider = zoomSlider; V.ground = ground; V.px = px; V.compact = compact; V.niceStep = niceStep; V.floorLine = floorLine; V.markShort = markShort; V.fitMark = fitMark; V.yearAxis = yearAxis; V.sw = sw; V.solverNote = solverNote; V.gridNote = gridNote; V.toggleLegend = toggleLegend;
   V.depName = depName; V.trancheBank = trancheBank;

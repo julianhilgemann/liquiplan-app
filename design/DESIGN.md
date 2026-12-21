@@ -53,12 +53,18 @@ The whole vocabulary. When two places do the same job they use the same part.
 | --- | --- | --- |
 | `.card` (`.list`) | one section, one chapter, one menu | `--inset` on all sides, `--stack` between its parts |
 | `.tile` (`.hero`, `.inverse`, `.bad`) | one answer of the overview | `.fig` at the top, `.foot` (a small chart) at the bottom; tiles in a row have one height |
-| `.frame` (`.tall`) | what scrolls on its own inside a card: table, ladder, action list | no outline: hairlines between rows; `.more` fades the right edge while there is more to scroll |
+| `.frame` (`.tall`) | what scrolls on its own inside a card: table, ladder, action list | no outline: hairlines between rows |
 | `.inset` | content grouped inside a card or the drawer: an entry, a deposit's details, a table of contents | a quiet ground, no outline; never nested |
 | `.page` | a full-page mode | `.page-head`, `.page-grid` with `.page-menu` and `.page-main`, `.page-foot` (`.stay` keeps back and next in view); one width, one menu width |
 | `.sheet` (`.sm`) | a dialog | `.head`, content, `.sheet-foot` |
 
 A table is `.tbl` in a `.frame`: rows of 36 px, amounts in the last column, a dash for zero (`.nil`), a group row (`tr.grp`) as a bold line with space above.
+
+Whatever scrolls and is cut off fades at that edge: `.more` right, `.more-l` left, `.more-b` below. It is one fade, on frames, the navigation, the years, the drawer and a page's menu.
+
+The toolbar has its title and controls on one line in every mode from 1360 px; the title gives way only while two methods are compared below 1440 px.
+
+Deleting an entry is `.btn.ghost.danger`. A dialog reports its own errors in a `.note.err` under the field they concern, not in a toast.
 
 Selected looks one way: a raised thumb in a row of pills (segments, years, navigation), a fill in a list. Nothing changes weight or size when it is selected.
 

@@ -140,21 +140,8 @@
     var r = b.getBoundingClientRect(), o = box.getBoundingClientRect();
     box.scrollLeft += r.left + r.width / 2 - o.left - o.width / 2;
   }
-  /* The edge fade (.more, .more-l, .more-b in organisms.css) on what scrolls outside a card's frame: a row of pill tabs to
-     both sides, the drawer and a page's menu below. V.scrollCue (views/grid.js) does the same for a frame, whose first
-     column stays at the left edge. Follows scrolling, changes of size and new content. */
-  function edgeCue(box) {
-    var sync = function () {
-      box.classList.toggle('more', box.scrollWidth - box.clientWidth - box.scrollLeft > 2); box.classList.toggle('more-l', box.scrollLeft > 2);
-      box.classList.toggle('more-b', box.scrollHeight - box.clientHeight - box.scrollTop > 2);
-    };
-    box.addEventListener('scroll', sync, { passive: true });
-    if (window.ResizeObserver) { var ro = new ResizeObserver(sync); ro.observe(box); Array.prototype.forEach.call(box.children, function (n) { ro.observe(n); }); }
-    if (window.MutationObserver) new MutationObserver(sync).observe(box, { childList: true });
-    sync(); return box;
-  }
-  edgeCue($('nav')); edgeCue($('ladYears')); edgeCue($('side'));
-  Array.prototype.forEach.call(document.querySelectorAll('.page-menu'), edgeCue);
+  V.edgeCue($('nav')); V.edgeCue($('ladYears')); V.edgeCue($('side')); // what scrolls outside a frame fades at its edges
+  Array.prototype.forEach.call(document.querySelectorAll('.page-menu'), V.edgeCue);
   if (window.ResizeObserver) new ResizeObserver(showYear).observe($('ladYears')); // drawn while hidden, or the window turned
   // one calendar year per page, twelve month columns, every tranche with a readable caption (no hover needed)
   function ladderYear(P, sim, trs, g) {
@@ -218,5 +205,5 @@
 
   A.renderLadder = renderLadder;
 
-  V.trancheDates = trancheDates; V.trancheTotals = trancheTotals; V.lad = lad; V.renderLadder = renderLadder; V.edgeCue = edgeCue;
+  V.trancheDates = trancheDates; V.trancheTotals = trancheTotals; V.lad = lad; V.renderLadder = renderLadder;
 })();

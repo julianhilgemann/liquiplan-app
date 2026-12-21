@@ -42,15 +42,7 @@
   }
   A.resetOverrides = function () { A.touch(function (st) { st.overrides = {}; }); renderGrid(); };
 
-  /* A frame that holds more to the right than it shows fades at that edge (.frame.more, tables.css) until it is scrolled to
-     its end: on a phone the only sign that the month grid goes on. Follows scrolling and changes of size. */
-  function scrollCue(frame) {
-    var sync = function () { frame.classList.toggle('more', frame.scrollWidth - frame.clientWidth - frame.scrollLeft > 2); };
-    frame.addEventListener('scroll', sync, { passive: true });
-    if (window.ResizeObserver) { var ro = new ResizeObserver(sync); ro.observe(frame); if (frame.firstElementChild) ro.observe(frame.firstElementChild); }
-    return frame;
-  }
-  Array.prototype.forEach.call(document.querySelectorAll('.main .frame'), scrollCue);
+  Array.prototype.forEach.call(document.querySelectorAll('.main .frame'), V.scrollCue);
 
-  V.renderGrid = renderGrid; V.scrollCue = scrollCue;
+  V.renderGrid = renderGrid;
 })();

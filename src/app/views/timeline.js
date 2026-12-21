@@ -2,15 +2,21 @@
 (function () {
   'use strict';
   var LP = window.LP, A = LP.app, V = LP.views, $ = A.$, t = A.t, esc = A.esc;
-  var mLabel = V.mLabel, bucketOf = V.bucketOf, SERIES = V.SERIES, chart = V.chart, axisStyle = V.axisStyle, tipStyle = V.tipStyle, compact = V.compact, sw = V.sw, toggleLegend = V.toggleLegend; // shared.js
+  var bucketOf = V.bucketOf, SERIES = V.SERIES, chart = V.chart, axisStyle = V.axisStyle, tipStyle = V.tipStyle, compact = V.compact, sw = V.sw, toggleLegend = V.toggleLegend; // shared.js
 
   // ---------- month-end balances of one simulated plan; shared by the main chart and the step-by-step view ----------
-  function balanceItems(sim) { // legend entries: the stacked areas, the buffer line, the shortfall band
+  /* Legend entries: the stacked areas, the buffer line, the shortfall. With P only what that plan has: a kind of money that
+     is never there, a minimum of zero and a shortfall that never comes are left out. */
+  function balanceItems(sim, P) {
     var items = SERIES.map(function (s) { return { key: s[0], name: t(s[1]), color: A.css(s[2]), mark: 'area' }; });
     if (sim && sim.fifo) { items[0].name = t('fre_seriesCash'); items.push({ key: 'transit', name: t('fre_seriesTransit'), color: A.css('--muted'), mark: 'area' }); } // FIFORev: settled bank balances, and money on its way between banks
     items.push({ key: 'floor', name: t('seriesFloor'), color: A.css('--ink'), mark: 'dash' });
     items.push({ key: 'short', name: t('shortfall'), color: A.css('--c-crit'), mark: 'area' });
-    return items;
+    if (!sim || !P) return items;
+    var some = function (a) { return !!a && Array.prototype.some.call(a, function (x) { return x > 0.5; }); }, has = { giro: true, tg: true, transit: some(sim.transit), floor: some(P.floor), short: sim.firstShort >= 0 };
+    has.ex = some(sim.lockedExisting) || P.existing.some(function (e) { return e.amount > 0.5; });
+    P.products.forEach(function (p, k) { if (some(sim.lockedByK[k])) has[bucketOf(p.term)] = true; });
+    return items.filter(function (it) { return has[it.key]; });
   }
   /* The chart parts of `sim` (a run of LP.sim): x labels (Start, then one per month), the series (stacked areas, buffer
      line, shortfall band) and the tooltip. off: the series hidden in the legend, which the tooltip leaves out. */
@@ -36,7 +42,7 @@
       return { name: nameOf(s), type: 'line', stack: 'all', symbol: 'none', data: data[s[0]], lineStyle: { width: 1.5, color: gap, join: 'round' }, areaStyle: { color: A.css(s[2]), opacity: 1 }, itemStyle: { color: A.css(s[2]) }, emphasis: { disabled: true } };
     });
     var none = x.map(function () { return null; });
-    series.push({ name: t('seriesFloor'), type: 'line', symbol: 'none', data: floor, step: 'end', lineStyle: { width: 1.5, type: [5, 4], color: A.css('--ink') }, itemStyle: { color: A.css('--ink') }, z: 5 });
+    series.push({ name: t('seriesFloor'), type: 'line', symbol: 'none', data: floor, step: 'end', lineStyle: V.floorLine(), itemStyle: { color: A.css('--ink') }, z: 5 });
     series.push({ name: t('shortfall'), type: 'line', symbol: 'none', data: none, itemStyle: { color: A.css('--c-crit') }, silent: true,
       markArea: { silent: true, itemStyle: { color: A.css('--c-crit-band'), opacity: 1 }, label: { show: areas.length > 0, position: 'insideTop', distance: 8, color: A.css('--crit'), fontFamily: A.css('--font'), fontSize: fs, formatter: t('shortfall') }, data: areas } });
     function tip(ps) {
@@ -52,10 +58,10 @@
   function balanceOption(b, legend, zoomEnd) {
     var ax = axisStyle();
     return {
-      animation: false, legend: legend, grid: { left: 6, right: 14, top: 14, bottom: 52, containLabel: true },
+      animation: false, legend: legend, grid: { left: 0, right: 8, top: 24, bottom: 46, containLabel: true },
       xAxis: Object.assign({ type: 'category', boundaryGap: false, data: b.x }, ax, { splitLine: { show: false } }),
       yAxis: Object.assign({ type: 'value' }, ax, { axisLine: { show: false }, axisLabel: Object.assign({}, ax.axisLabel, { formatter: compact }) }),
-      tooltip: Object.assign({ trigger: 'axis', axisPointer: { type: 'line', lineStyle: { color: A.css('--muted'), width: 1 } }, formatter: b.tip }, tipStyle()),
+      tooltip: Object.assign({ trigger: 'axis', axisPointer: { type: 'line', lineStyle: { color: A.css('--muted'), width: 1, type: 'solid' } }, formatter: b.tip }, tipStyle()),
       dataZoom: [{ type: 'inside', startValue: 0, endValue: zoomEnd }, V.zoomSlider(zoomEnd)],
       series: b.series
     };
@@ -64,13 +70,13 @@
   var mainOff = {};
   function renderMain() {
     var v = A.view;
-    var legendOpt = toggleLegend($('chartLegend'), 'chartMain', balanceItems(v&&v.sim), mainOff);
+    var legendOpt = v ? toggleLegend($('chartLegend'), 'chartMain', balanceItems(v.sim, v.P), mainOff) : null; if (!v) $('chartLegend').innerHTML = '';
     var ch = chart('chartMain'); if (!ch) return;
     if (!v) { ch.clear(); return; }
     var P = v.P, sim = v.sim, H = P.H, b = balances(P, sim, mainOff), zoomEnd = sim.Tstar >= 0 && sim.Tstar < H - 13 ? sim.Tstar + 13 : H;
-    if (sim.Tstar >= 0 && sim.Tstar < H - 1) b.series.push({ name: '__tstar', type: 'line', symbol: 'none', data: b.none, silent: true, z: 6,
-      markLine: { silent: true, symbol: 'none', lineStyle: { color: A.css('--accent'), width: 1.5, type: 'solid' }, label: { formatter: 'T* ' + mLabel(P, sim.Tstar), color: A.css('--accent'), fontFamily: A.css('--font'), fontWeight: 600, fontSize: V.px('--fs-xs'), position: 'insideEndTop' }, data: [{ xAxis: sim.Tstar + 1 }] } });
-    ch.setOption(balanceOption(b, legendOpt(), zoomEnd), true);
+    V.markShort(b.series, P, sim, zoomEnd);
+    var opt = balanceOption(b, legendOpt(), zoomEnd); V.yearAxis(ch, P, opt, zoomEnd);
+    ch.setOption(opt, true);
   }
 
   V.renderMain = renderMain; V.balances = balances; V.balanceItems = balanceItems; V.balanceOption = balanceOption;

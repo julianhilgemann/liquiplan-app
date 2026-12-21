@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   var LP = window.LP, A = LP.app, V = LP.views, $ = A.$, t = A.t, esc = A.esc;
-  var bucketOf = V.bucketOf, SERIES = V.SERIES, compact = V.compact; // shared.js
+  var bucketOf = V.bucketOf, SERIES = V.SERIES, compact = V.compact, niceStep = V.niceStep; // shared.js
 
   // st.model: what the bands show (from A.view); st.geo: the drawing's positions; st.cur: the cursor (null, or 0 = start, j = end of month j - 1)
   // st.pin: the month held by a click, a tap or the keys (null: none); st.press: the press under way
@@ -68,7 +68,7 @@
     measureCtx.font = (weight || 400) + ' ' + px + 'px ' + (A.css('--font') || 'sans-serif');
     return measureCtx.measureText(s).width;
   }
-  function niceStep(x) { var p = Math.pow(10, Math.floor(Math.log(x) / Math.LN10)), f = x / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; }
+  function arrows(s) { return s.split(/([▲▼])/).map(function (p) { return p.trim(); }).filter(Boolean); } // a label's words and arrows, in order
   function r1(x) { return Math.round(x * 10) / 10; }
   function clamp(x, lo, hi) { return Math.max(lo, Math.min(hi, x)); }
   // a bar from the baseline y0 with height h (up when dir is -1, down when 1) and round far corners
@@ -97,12 +97,11 @@
 
   function draw(W) {
     var m = st.model, P = m.P, M = m.M, d = m.d, narrow = W < 520, fs = parseFloat(A.css('--fs-xs')) || 11.5, i, j, out = [];
-    // band 1's value lines; their labels take a gutter on the right, so they never sit on the data
+    // band 1's value lines; their labels take a gutter on the left, as in the other charts, so they never sit on the data
     var top = 1; for (j = 0; j <= M; j++) top = Math.max(top, m.total[j], j > 0 ? m.P.floor[j - 1] || 0 : 0);
     var step = niceStep(top / 3), ticks = [], gutter = 0; top = Math.max(top * 1.06, step);
     for (var gv = step; gv < top; gv += step) { ticks.push(gv); gutter = Math.max(gutter, textW(compact(gv), fs)); }
-    gutter = Math.ceil(gutter) + 10;
-    var padX = 6, R = W - gutter, inner = R - padX, X = function (x) { return padX + inner * x / M; };
+    var padX = Math.ceil(gutter) + 8, R = W, inner = R - padX, X = function (x) { return padX + inner * x / M; };
     // band 1: balances
     var t1 = 24, h1 = clamp(Math.round(W * 0.3), 150, 250), b1 = t1 + h1;
     var Y = function (val) { return b1 - h1 * val / top; };
@@ -119,7 +118,10 @@
     var t2 = b1 + 34, h2 = nl ? nl * pitch : 24, b2 = t2 + h2;
     // band 3: flows, on a square-root scale: one large month (the first placement, a large maturity) leaves the ordinary
     // months readable and is still clearly the largest; the band's label says so, the readout carries the amounts
-    var t3 = b2 + 34, h3 = clamp(Math.round(W * 0.12), 64, 112), b3 = t3 + h3, Ht = b3 + 28;
+    // The name of the scale follows the label, or takes a row of its own where it would run across the shortfall's line
+    var flowW = arrows(t('za_bandFlow')).reduce(function (n, s) { return n + (s === '▲' || s === '▼' ? 13 : textW(s, fs, 600) + 5); }, 0), gx = m.first >= 0 && m.first < M ? X(m.first) : -1;
+    var noteBelow = gx >= 0 && gx < flowW + textW('· ' + t('za_sqrt'), fs) + 4;
+    var t3 = b2 + (noteBelow ? 48 : 34), h3 = clamp(Math.round(W * 0.12), 64, 112), b3 = t3 + h3, Ht = b3 + 28;
     var fh = flowScale(m, h3), base3 = r1(t3 + fh.up);
 
     // grid: a line at every January through all bands, the value lines of band 1
@@ -146,7 +148,7 @@
     var fl = '', anyFloor = false;
     for (i = 0; i < M; i++) { var fy = r1(Y(P.floor[i] || 0)); if (P.floor[i] > 0) anyFloor = true; fl += (i ? 'V' + fy : 'M' + r1(X(0)) + ' ' + fy) + 'H' + r1(X(i + 1)); }
     if (anyFloor) out.push('<path class="za-floor" d="' + fl + '"/>');
-    ticks.forEach(function (v) { if (Y(v) >= t1 + fs / 2) out.push('<text x="' + W + '" y="' + r1(Y(v) + fs * 0.35) + '" text-anchor="end">' + esc(compact(v)) + '</text>'); });
+    ticks.forEach(function (v) { if (Y(v) >= t1 + fs / 2) out.push('<text x="' + (padX - 8) + '" y="' + r1(Y(v) + fs * 0.35) + '" text-anchor="end">' + esc(compact(v)) + '</text>'); });
 
     // band 2: one rung per deposit
     var rungs = m.rungs.map(function (r, k) {
@@ -167,19 +169,26 @@
     out.push('<path class="za-base" d="M' + padX + ' ' + base3 + 'H' + R + '"/>');
 
     // the shortfall's line and the cursor go below the labels: the labels' halo keeps them readable where a line crosses
-    var gx = m.first >= 0 && m.first < M ? X(m.first) : -1;
     if (gx >= 0) out.push('<rect class="za-gap-line" x="' + r1(gx - 0.75) + '" y="' + (t1 - 8) + '" width="1.5" height="' + (b3 - t1 + 12) + '"/>');
     // the cursor: a line through the bands and a dot on the total; a pinned month adds a head at each end of the line
     out.push('<g class="za-cur" id="zaCur"><rect class="za-cur-line" x="-0.75" y="' + (t1 - 8) + '" width="1.5" height="' + (b3 - t1 + 12) + '"/>' +
       '<path class="za-cur-pin" d="' + pinHead(t1 - 8, 1) + pinHead(b3 + 4, -1) + '"/><circle class="za-cur-dot" id="zaCurDot" cx="0" cy="0" r="4.5"/></g>');
     // band labels, then the shortfall's label beside its line where it does not meet them
-    var lab = [[t('za_bandBal'), 14], [t('za_bandLad'), t2 - 10], [t('za_bandFlow'), t3 - 10]];
-    // the flows band's label names its scale, in the label's row and quieter
-    lab.forEach(function (l, k) { out.push('<text class="za-band-l za-halo" x="' + padX + '" y="' + r1(l[1]) + '">' + esc(l[0]) + (k === 2 && fh.note ? '<tspan class="za-band-n"> · ' + esc(fh.note) + '</tspan>' : '') + '</text>'); });
+    var lab = [[t('za_bandBal'), 14], [t('za_bandLad'), t2 - 10], [t('za_bandFlow'), t3 - (noteBelow ? 24 : 10)]];
+    // they start at the title's edge. An arrow in a label is drawn in the colour of its bars, so the label is their legend;
+    // the flows band's label names its scale, quieter
+    lab.forEach(function (l, k) {
+      var x = 0, y = r1(l[1]);
+      arrows(l[0]).forEach(function (s) {
+        if (s === '▲' || s === '▼') { out.push(s === '▲' ? '<path class="za-up" d="M' + r1(x) + ' ' + (y - 1) + 'h8l-4 -7Z"/>' : '<path class="za-dn" d="M' + r1(x) + ' ' + (y - 8) + 'h8l-4 7Z"/>'); x += 13; return; }
+        out.push('<text class="za-band-l za-halo" x="' + r1(x) + '" y="' + y + '">' + esc(s) + '</text>'); x += textW(s, fs, 600) + 5;
+      });
+      if (k === 2 && fh.note) out.push('<text class="za-halo" x="' + (noteBelow ? 0 : r1(x)) + '" y="' + (noteBelow ? r1(y + 14) : y) + '">' + (noteBelow ? '' : '· ') + esc(fh.note) + '</text>');
+    });
     if (gx >= 0) {
       var gl = t('za_gapFrom', { m: A.monthLabel(P.months[m.first], true) }), glw = textW(gl, fs, 600), bandW = textW(lab[0][0], fs, 600);
       // in the row of the band labels: left of the line, right of it, or at the right edge; inside the band only where none fits
-      var free = padX + bandW + 16, gxl = gx - 6 - glw >= free ? [gx - 6, 'end', 14] : gx + 6 >= free && gx + 6 + glw <= W ? [gx + 6, 'start', 14]
+      var free = bandW + 16, gxl = gx - 6 - glw >= free ? [gx - 6, 'end', 14] : gx + 6 >= free && gx + 6 + glw <= W ? [gx + 6, 'start', 14]
         : W - glw >= free ? [W, 'end', 14] : [Math.min(R, Math.max(gx + 6 + glw, padX + glw)), 'end', t1 + 16];
       out.push('<text class="za-gap-l za-halo" x="' + r1(gxl[0]) + '" y="' + gxl[2] + '" text-anchor="' + gxl[1] + '">' + esc(gl) + '</text>');
     }
@@ -190,8 +199,8 @@
       if (mo.m !== 1 && !lead) continue;
       if (!lead && every > 1 && mo.y % every) continue;
       if (lead) { var toJan = (13 - mo.m) % 12; if (toJan * slot < yl + 8) continue; }
-      var lx = X(i); if (lx + yl > W || lx < lastX + yl + 4) continue;
-      out.push('<text x="' + r1(lx) + '" y="' + (b3 + 22) + '">' + mo.y + '</text>'); lastX = lx;
+      var lx = X(i); if (lx + yl / 2 > W || lx < lastX + yl + 4) continue;
+      out.push('<text x="' + r1(lx) + '" y="' + (b3 + 22) + '" text-anchor="middle">' + mo.y + '</text>'); lastX = lx;
     }
 
     var plot = $('zaPlot');
@@ -236,21 +245,19 @@
     var runText = st.cur == null ? (n === 1 ? t('za_inPlan1') : t('za_inPlan', { n: n })) : n === 0 ? t('za_run0') : n === 1 ? t('za_run1') : t('za_run', { n: n });
     var rows = m.shown.map(function (key) {
       var val = d[key][j];
-      return '<li class="za-row' + (val > 0.5 ? '' : ' zero') + '"><i class="za-k-' + key + '"></i><span class="n">' + esc(seriesName(m, key)) + '</span><span class="v">' + (val > 0.5 ? A.eur(val) : '–') + '</span></li>';
+      return '<li class="kv' + (val > 0.5 ? '' : ' zero') + '"><i class="key za-k-' + key + '"></i><span class="k">' + esc(seriesName(m, key)) + '</span><span class="v">' + (val > 0.5 ? A.eur(val) : '–') + '</span></li>';
     }).join('');
     var i = j - 1, fmt = function (x, sign) { return i >= 0 && x > 0.5 ? sign + A.eur(x) : '–'; };
     var flows = [[t('za_back'), fmt(i >= 0 ? m.up[i] : 0, '+')], [t('za_placed'), fmt(i >= 0 ? m.dn[i] : 0, '−')], [t('za_need'), fmt(i >= 0 ? m.need[i] : 0, '−')]].map(function (f) {
-      return '<li class="za-row' + (f[1] === '–' ? ' zero' : '') + '"><span class="n">' + esc(f[0]) + '</span><span class="v">' + f[1] + '</span></li>';
+      return '<li class="kv' + (f[1] === '–' ? ' zero' : '') + '"><span class="k">' + esc(f[0]) + '</span><span class="v">' + f[1] + '</span></li>';
     }).join('');
     box.classList.toggle('gap', m.first >= 0 && m.first < m.M); // room for the two-line "not covered" line, kept in every month
-    box.innerHTML = '<div class="za-r-key"><div class="za-r-head"><span class="za-r-when">' + esc(when(m, j)) + '</span><span>' + esc(runText) + '</span></div>' +
-      '<div class="za-r-fig"><span class="za-r-total">' + A.eur(m.total[j]) + '</span>' +
-      (pinned ? '<button type="button" class="za-pin" id="zaUnpin" aria-label="' + esc(t('za_unpin')) + '">' + esc(t('za_pinned')) + '<span aria-hidden="true">×</span></button>' : '') + '</div>' +
-      '<div class="za-r-split">' + esc(t('za_split', { a: A.eur(liq), b: A.eur(lock) })) + '</div>' +
-      '<div class="za-r-state' + (s.bad ? ' bad' : '') + '">' + esc(s.text) + '</div></div>' +
-      '<div class="za-r-more"><ul class="za-rows">' + rows + '</ul>' +
-      '<div class="za-r-sub">' + esc(i >= 0 ? t('za_inMonth', { m: A.monthLabel(m.P.months[i], true) }) : t('za_month')) + '</div>' +
-      '<ul class="za-flows">' + flows + '</ul></div>';
+    box.innerHTML = '<div class="za-r-key"><div class="fig"><span class="lab">' + esc(when(m, j)) + '</span><span class="val">' + A.eur(m.total[j]) + '</span>' +
+      '<span class="sub">' + esc(t('za_split', { a: A.eur(liq), b: A.eur(lock) })) + '</span><span class="sub za-r-state' + (s.bad ? ' bad' : '') + '">' + esc(s.text) + '</span></div>' +
+      (pinned ? '<button type="button" class="btn sm" id="zaUnpin" aria-label="' + esc(t('za_unpin')) + '">' + esc(t('za_pinned')) + '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>' : '') + '</div>' +
+      '<div class="za-r-more"><ul class="kvs">' + rows + '</ul>' +
+      '<div class="za-r-flows"><p class="group-l">' + esc([i >= 0 ? t('za_inMonth', { m: A.monthLabel(m.P.months[i], true) }) : t('za_month'), runText].join(' · ')) + '</p>' +
+      '<ul class="kvs">' + flows + '</ul></div></div>';
   }
   /* The slider's name, value and value text. Its value text names the month and nothing else; with no month chosen it says
      so and that the readout shows the start, which is what the page shows: no cursor, the start in the readout. */

@@ -50,19 +50,48 @@
   // the zoom slider under a time chart: a quiet track with the series' outline, the window in the neutral fill, round handles
   function zoomSlider(endValue) {
     var line2 = A.css('--line-2');
-    return { type: 'slider', startValue: 0, endValue: endValue, height: 20, bottom: 8, brushSelect: false, borderColor: A.css('--line'), borderRadius: px('--r-sm'), backgroundColor: 'transparent',
+    return { type: 'slider', startValue: 0, endValue: endValue, height: 20, bottom: 2, brushSelect: false, borderColor: A.css('--line'), borderRadius: px('--r-sm'), backgroundColor: 'transparent',
       fillerColor: A.css('--fill'), textStyle: { color: A.css('--muted'), fontFamily: A.css('--font'), fontSize: px('--fs-xs') },
       handleStyle: { color: A.css('--surface'), borderColor: A.css('--field-line'), borderWidth: 1 }, moveHandleStyle: { color: line2, opacity: 1 },
       emphasis: { handleStyle: { borderColor: A.css('--ink-2') }, moveHandleStyle: { color: A.css('--muted') } },
       dataBackground: { lineStyle: { color: line2, width: 1 }, areaStyle: { color: A.css('--line'), opacity: 1 } },
       selectedDataBackground: { lineStyle: { color: A.css('--muted'), width: 1 }, areaStyle: { color: A.css('--fill-2'), opacity: 1 } } };
   }
-  function compact(v) { return Math.abs(v) >= 10000 ? A.n0(v / 1000) + ' Tsd.' : A.n0(v); }
+  function compact(v) { return (v < 0 ? '\u2212' : '') + (Math.abs(v) >= 10000 ? A.n0(Math.abs(v) / 1000) + ' Tsd.' : A.n0(Math.abs(v))); } // an axis value, with a true minus sign
+  function niceStep(x) { var p = Math.pow(10, Math.floor(Math.log(x) / Math.LN10)), f = x / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; } // a round distance between value lines, at least x
+  function floorLine() { return { width: 1.5, type: [4, 3], color: A.css('--ink') }; } // the minimum liquidity: one dash pattern everywhere (.za-floor in zeitachse.css draws the same)
+  /* The shortfall in a chart of month-end balances, as the timeline draws it: a line in the critical colour where the first
+     month not covered begins, its name in the row above the plot, and the band behind the months not covered (balances() in
+     timeline.js puts the band there; its own label goes, the line names it). It hangs on the shortfall's series, so the
+     legend switches line and band together. zoomEnd: the last index shown, which decides the side the name stands on. */
+  function markShort(series, P, sim, zoomEnd) {
+    var i = sim.firstShort, name = t('shortfall'), s = series.filter(function (x) { return x.name === name; })[0];
+    if (!s || !(i >= 0)) return;
+    var left = i > 0.4 * zoomEnd;
+    if (s.markArea) s.markArea.label = { show: false };
+    s.markLine = { silent: true, symbol: 'none', lineStyle: { color: A.css('--c-crit'), width: 1.5, type: 'solid' }, data: [{ xAxis: i }],
+      label: { position: 'end', distance: 6, align: left ? 'right' : 'left', padding: left ? [0, 6, 0, 0] : [0, 0, 0, 6], color: A.css('--crit'), fontFamily: A.css('--font'), fontSize: px('--fs-xs'), fontWeight: 600, formatter: t('za_gapFrom', { m: A.monthLabel(P.months[i], true) }) } };
+  }
+  /* The month axis of a chart with zoom, as the timeline has it: a year and a hairline at every January. Zoomed in to
+     30 months or fewer it names months instead. opt: the options about to be set; changes its x axis and follows the zoom. */
+  function yearAxis(ch, P, opt, zoomEnd) {
+    var line = axisStyle().splitLine, years = zoomEnd > 30;
+    function jan(i) { var m = P.months[i]; return !!m && (m.m === 1 || (i === 0 && m.m <= 8)); } // index i = the start of month i
+    function part(on) {
+      return on ? { axisLabel: { interval: jan, hideOverlap: true, formatter: function (s, i) { return P.months[i] ? String(P.months[i].y) : ''; } }, splitLine: Object.assign({}, line, { show: true, interval: function (i) { return i > 0 && jan(i); } }) }
+        : { axisLabel: { interval: 'auto', hideOverlap: true, formatter: function (s) { return s; } }, splitLine: { show: false } };
+    }
+    var p = part(years); Object.assign(opt.xAxis, { axisLabel: Object.assign({}, opt.xAxis.axisLabel, p.axisLabel), splitLine: p.splitLine });
+    if (!ch.lpZoom && ch.on) ch.on('datazoom', function () { ch.lpZoom(); });
+    ch.lpZoom = function () {
+      var z = ch.getOption().dataZoom[0], on = z.endValue - z.startValue > 30;
+      if (on !== years) { years = on; ch.setOption({ xAxis: part(on) }); }
+    };
+  }
   // tooltip key, as in the legends: a short stroke for a line, a round key for an area or a bar (with a hairline ring, so
   // the lightest series still shows on the tooltip's ground)
   function sw(color, line) {
-    return line ? '<span style="display:inline-block;width:12px;height:0;border-top:2px solid ' + color + ';border-radius:1px;margin-right:7px;vertical-align:middle"></span>'
-      : '<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:' + color + ';box-shadow:inset 0 0 0 1px var(--line);margin:0 8px 0 1px;vertical-align:-1px"></span>';
+    return line ? '<i class="key ln tip-k" style="border-top-color:' + color + '"></i>' : '<i class="key tip-k" style="background:' + color + '"></i>';
   }
 
   function solverNote(res) { return res.solver && !/^FIFORev(?:\s|$)/.test(res.solver) && res.solver !== 'HiGHS' ? '<br>' + esc(t('k_fallback')) : ''; } // the LP solver decides which plan is found
@@ -86,7 +115,7 @@
   function toggleLegend(box, chartId, items, off) {
     box.innerHTML = '';
     var btns = items.map(function (it) {
-      var sw = el('i', { class: it.mark === 'area' ? '' : 'ln' + (it.mark === 'dash' ? ' dash' : ''), style: it.mark === 'area' ? 'background:' + it.color : 'border-top-color:' + it.color });
+      var sw = el('i', { class: 'key' + (it.mark === 'area' ? '' : ' ln') + (it.mark === 'dash' ? ' dash' : ''), style: it.mark === 'area' ? 'background:' + it.color : 'border-top-color:' + it.color });
       var b = el('button', { type: 'button', class: 'lg', onclick: function () { off[it.key] = !off[it.key]; sync(); } }, sw, el('span', { text: it.name }));
       box.appendChild(b); return b;
     });
@@ -104,7 +133,7 @@
   }
 
   V.charts = charts; V.hasData = hasData; V.mLabel = mLabel; V.bucketOf = bucketOf; V.SERIES = SERIES; V.chart = chart; V.axisStyle = axisStyle;
-  V.tipStyle = tipStyle; V.zoomSlider = zoomSlider; V.ground = ground; V.px = px; V.compact = compact; V.sw = sw; V.solverNote = solverNote; V.gridNote = gridNote; V.toggleLegend = toggleLegend;
+  V.tipStyle = tipStyle; V.zoomSlider = zoomSlider; V.ground = ground; V.px = px; V.compact = compact; V.niceStep = niceStep; V.floorLine = floorLine; V.markShort = markShort; V.yearAxis = yearAxis; V.sw = sw; V.solverNote = solverNote; V.gridNote = gridNote; V.toggleLegend = toggleLegend;
   V.depName = depName; V.trancheBank = trancheBank;
   /* The plan on screen in legends, cards and columns: the optimiser's words for its own plans, the method's for a plan
      from FIFORev ("Optimiert" → "FIFORev", "T* optimiert" → "T* FIFORev", the scenario card's hint). */

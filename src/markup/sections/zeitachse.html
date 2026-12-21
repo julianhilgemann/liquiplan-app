@@ -1,11 +1,11 @@
 <!--# The timeline: three bands on one month axis (balances by kind, one rung per deposit, money back and placed), one cursor through all three, and a readout of the month under it. Drawn by views/zeitachse.js. -->
 <section class="card za" id="sec-zeit" aria-labelledby="zaTitle">
-  <div class="card-head"><h2 id="zaTitle" data-i18n="za_title">Zeitachse</h2><p><span class="za-hint-fine" data-i18n="za_hint">Mit dem Zeiger über die Monate fahren oder mit den Pfeiltasten monatsweise gehen.</span><span class="za-hint-touch" data-i18n="za_hintTouch">Antippen oder seitlich über die Monate ziehen.</span></p></div>
+  <div class="head"><h2 id="zaTitle" data-i18n="za_title">Zeitachse</h2><p class="sub"><span class="za-hint-fine" data-i18n="za_hint">Mit dem Zeiger über die Monate fahren oder mit den Pfeiltasten monatsweise gehen.</span><span class="za-hint-touch" data-i18n="za_hintTouch">Antippen oder seitlich über die Monate ziehen.</span></p></div>
   <div class="za-body">
     <div class="za-grid">
       <div class="za-plot" id="zaPlot" tabindex="0" role="slider" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"></div>
       <div class="za-read" id="zaRead"></div>
     </div>
   </div>
-  <p class="za-live" id="zaLive" aria-live="polite"></p>
+  <p class="sr" id="zaLive" aria-live="polite"></p>
 </section>

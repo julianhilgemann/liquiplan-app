@@ -61,7 +61,7 @@
     tile('', esc(t('k_interest')), esc(A.eur(v.sim.interestToT)), esc(t('k_interestDep', { d: A.eur(v.sim.interestDepToT) })) + '<br>' + esc(t('k_interestSub', { t: A.eur(v.sim.taxToT) })));
     tile('k-lock', esc(t('k_locked')), esc(A.pct(100 * v.sim.lockShareAvg, 0)), esc(t('k_lockedSub', { p: A.pct(100 * v.sim.lockSharePeak, 0) })));
     var acts = V.buildActions(v), first = null;
-    for (var i = 0; i < acts.length; i++) if (v.engine==='fifo' ? ['place','transfer','withdrawal','top-up','closure'].includes(acts[i].type)&&!['automatic-interest','external-payment'].includes(acts[i].role) : acts[i].type === 'place') { first = acts[i]; break; }
+    for (var i = 0; i < acts.length; i++) if (v.engine==='fifo' ? ['place','transfer','withdrawal','top-up','closure'].includes(acts[i].type)&&!['automatic-interest','external-payment'].includes(acts[i].role) : ['transfer','place'].includes(acts[i].type)) { first = acts[i]; break; } // the first thing to do: for the optimiser the first transfer
     tile('full', esc(t('k_next')), first ? '<strong>' + esc(first.when) + ':</strong> ' + esc(first.text) : esc(t('k_noAction')), '', 'sm');
   }
 

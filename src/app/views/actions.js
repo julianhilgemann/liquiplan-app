@@ -37,13 +37,15 @@
     var P = v.P, M = LP.moves.derive(P, v.sim, v.routes || LP.moves.routes(A.state)), out = [], day = function (s) { return A.dateStr(C.parseISO(s)); };
     var pool = t('mv_pool', { g: V.depName(M.pools.giro, t('fre_nameGiro')), o: V.depName(M.pools.tg, t('fre_nameSavings')) });
     var via = function (p, list) { return list && list.length ? t('fre_via', { p: p, v: list.join(' → ') }) : p; };
+    // a new deposit as freAccount writes it, with the term kept on one line ("36 M")
+    var account = function (bank, p) { return V.depName(bank == null ? t('fre_nameGiro') : bank, p.label || t('fg')) + (p.term ? ' · ' + p.term + '\u00a0' + t('months_short') : ''); };
     var sentence = function (type, a, from, to) { return t('fre_action_' + type) + ' ' + a + ' · ' + from + ' → ' + to; };
     M.groups.forEach(function (g) {
       var gd = C.parseISO(g.date), when = g.kind !== 'order' ? A.dateStr(gd, true) : t(g.now ? 'a_now' : 'a_until', { d: A.dateStr(gd, true) });
       g.rows.forEach(function (r) {
         var row = { type: r.type, sort: gd, when: when, date: g.date, amount: r.amount, rate: r.rate == null ? null : r.rate }, deposit;
         if (r.type === 'mat') {
-          deposit = r.source === 'existing' ? V.depName(r.bank, r.label || t('d_existing')) : freAccount({ bank: r.bank, product: { label: r.product.label || t('fg'), term: r.product.term } });
+          deposit = r.source === 'existing' ? V.depName(r.bank, r.label || t('d_existing')) : account(r.bank, r.product);
           var dest = V.depName(r.toHome ? M.pools.giro : '', t('fre_nameGiro'));
           Object.assign(row, { from: deposit, to: via(dest, r.toHome ? r.route.slice(0, -1) : r.route), via: r.toHome ? r.route.slice(0, -1) : r.route, maturity: r.maturity, arrival: r.arrival,
             dates: [t('mv_dDue', { d: day(r.maturity) }), t('mv_dArrive', { d: day(r.arrival) })], bank: r.bank, due: '',
@@ -54,12 +56,14 @@
           row.text = sentence('transfer', A.eur(r.amount), row.from, row.to);
         } else if (r.type === 'place') {
           deposit = V.depName(r.bank, r.product.label);
-          Object.assign(row, { pinned: r.pinned, from: r.bank || '–', to: freAccount({ bank: r.bank, product: { label: r.product.label || t('fg'), term: r.product.term } }), order: r.order, value: r.value, maturity: r.due,
+          Object.assign(row, { pinned: r.pinned, from: r.bank || '–', to: account(r.bank, r.product), order: r.order, value: r.value, maturity: r.due,
             dates: [t('mv_dValue', { d: day(r.value) }), t('mv_dDue', { d: day(r.due) })], bank: r.bank, due: day(r.due),
             product: t('fg') + ' ' + r.product.term + ' ' + t('months_short') + (r.product.label ? ' · ' + r.product.label : ''),
             text: t('mv_place', { a: A.eur(r.amount), L: r.product.term, b: deposit || '–', r: A.pct(r.rate * 100), d: day(r.due) }) });
         } else if (r.type === 'remains') {
-          Object.assign(row, { from: pool, to: t('mv_stay'), dates: [t('mv_dRemains')], asOf: r.asOf });
+          Object.assign(row, { from: pool, to: t('mv_stay'), asOf: r.asOf, buffer: r.buffer,
+            // the plan checks the buffer at the month's end, after the month's income; what stays until then may be less
+            dates: [t('mv_dRemains')].concat(r.amount < r.buffer - 0.005 ? [t('mv_dBuffer', { b: A.eur(r.buffer) })] : []) });
           row.text = sentence('remains', A.eur2(r.amount), row.from, row.to);
         } else if (r.type === 'income') { // the deposits cost more than the pool held before them (moves.js)
           var m = A.monthLabel(C.parseISO(r.month), true);
@@ -107,7 +111,7 @@
           el('td', { class: 'l', 'data-l': t('fre_to'), text: fifo ? a.product : a.to || '–' }),
           el('td', { 'data-l': t('c_rate'), text: a.rate ? A.pct(a.rate * 100) : '–' }),
           fifo ? el('td', { 'data-l': t(cols[5][0]), text: A.eur2(a.locked) })
-            : el('td', { class: 'dates', 'data-l': t(cols[5][0]) }, (a.dates || ['–']).map(function (s) { return el('span', { text: s }); }))));
+            : el('td', { class: 'dates', 'data-l': t(cols[5][0]) }, (a.dates || ['–']).map(function (s) { return el('span', { class: a.type === 'remains' || a.type === 'income' ? 'mv-text' : null, text: s }); }))));
       });
     });
     tbl.appendChild(body); box.appendChild(tbl);

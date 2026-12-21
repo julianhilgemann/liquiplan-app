@@ -11,16 +11,17 @@
      place     a new deposit, as before.
      remains   what stays liquid once the deposits of an order date are paid: the pool at the end of the month before
                (month 0: the opening balance and the payouts there by the first order date) less those deposits. The
-               plan leaves it in the pool at the overnight rate until the next order.
+               plan leaves it in the pool at the overnight rate until the next order. `buffer` is the month's buffer,
+               which the plan checks at the month's end, after its income: what remains may lie below it.
      income    in place of `remains` when the deposits cost more than that pool held: `amount` is the difference, which
                the plan pays from money it counts in the deposits' own month (`month`, its income `inflow` and the
                one-offs of that month by name), by the month and not by the day. With a safety lead of 1 or more the
                model has no order rule, so a month's income can pay deposits valued on its first business day.
 
    Groups. Every month with new deposits is one group, under its order date: the payouts that reach the current account
-   after the previous order date and by this one (so they are there when the money is sent), then per bank the
-   transfer followed by its deposits, then what remains. A payout whose next order date has no deposits forms a group
-   of its own under its arrival date.
+   after the previous order date and by this one (so they are there when the money is sent), then the `income` row if
+   there is one, then per bank the transfer followed by its deposits, then what remains. A payout whose next order
+   date has no deposits forms a group of its own under its arrival date.
 
    routes(state) takes what the rows need from the inputs (banks and routes, the current account's and the overnight
    money's bank, each product's and holding's bank, the one-off inflows by name); the view keeps it from the run, so a later edit of the inputs does
@@ -101,26 +102,28 @@
       // per bank, in the order the banks first appear: the transfer, then its deposits
       var seen = [], at = {};
       g.places.forEach(function (p) { var key = p.bankId || '#' + p.bank; if (!at[key]) { at[key] = []; seen.push(key); } at[key].push(p); });
-      var placed = 0;
-      seen.forEach(function (key) {
-        var list = at[key], sum = list.reduce(function (s, p) { return s + p.amount; }, 0), first = list[0];
-        placed += sum;
-        g.rows.push({ type: 'transfer', t: g.t, amount: sum, from: { pool: true, giro: pools.giro, tg: pools.tg }, bank: first.bank, bankId: first.bankId, via: inbound(first.bankId),
-          send: g.date, by: g.value, places: list.map(function (p) { return p.tranche; }) });
-        g.rows = g.rows.concat(list);
-      });
-      // what stays liquid: the pool before these deposits, less them
+      var placed = g.places.reduce(function (s, p) { return s + p.amount; }, 0);
+      // the pool before these deposits
       var before = g.t > 0 ? sim.s[g.t - 1] : P.s0 + g.pays.reduce(function (s, p) { return s + p.amount; }, 0);
       var common = { t: g.t, before: before, placed: placed, floor: P.floor[g.t > 0 ? g.t - 1 : 0], from: { pool: true, giro: pools.giro, tg: pools.tg } };
-      if (before - placed >= -CENT) g.rows.push(Object.assign({ type: 'remains', amount: before - placed, rate: P.rTG[g.t], asOf: g.t > 0 ? iso(lastDay(C.ymOf(P.idx0 + g.t - 1))) : g.date }, common));
-      else {
+      if (before - placed < -CENT) {
         // the deposits cost more than the pool held before them: the plan pays the rest from money it counts in the deposits'
         // own month, by the month and not by the day (with a safety lead of 1 or more there is no order rule, model.js).
         // The month's income and its one-offs by name; which part of it pays is not said, because the plan does not say.
+        // Listed before the transfers, as the second source of the money they send.
         var ym = C.ymOf(P.idx0 + g.t);
         g.rows.push(Object.assign({ type: 'income', amount: placed - before, month: C.iso(ym.y, ym.m, 1), inflow: P.inflow[g.t],
           oneoffs: (R.oneoffs || []).filter(function (o) { var d = C.parseISO(o.date); return Math.max(0, C.ymIdx(d.y, d.m) - P.idx0) === g.t; }) }, common));
       }
+      seen.forEach(function (key) {
+        var list = at[key], sum = list.reduce(function (s, p) { return s + p.amount; }, 0), first = list[0];
+        g.rows.push({ type: 'transfer', t: g.t, amount: sum, from: { pool: true, giro: pools.giro, tg: pools.tg }, bank: first.bank, bankId: first.bankId, via: inbound(first.bankId),
+          send: g.date, by: g.value, places: list.map(function (p) { return p.tranche; }) });
+        g.rows = g.rows.concat(list);
+      });
+      // what stays liquid: that pool less the deposits; `buffer` is the month's, which the plan checks at its end
+      if (before - placed >= -CENT) g.rows.push(Object.assign({ type: 'remains', amount: before - placed, rate: P.rTG[g.t], buffer: P.floor[g.t],
+        asOf: g.t > 0 ? iso(lastDay(C.ymOf(P.idx0 + g.t - 1))) : g.date }, common));
       delete g.places;
     });
     groups.forEach(function (g) { delete g.pays; });

@@ -22,7 +22,10 @@
 /* whole-pixel lines: with the font's own line height a two-line row is a fraction of a pixel tall, the rows below start
    between pixels, and the pinned first cell (its own layer) then loses its bottom border to rounding */
 .acts-milp td { line-height: 20px; }
-.acts-milp td.dates span { display: block; }
+.acts-milp td.dates span { display: block; white-space: nowrap; }
+.acts-milp td.dates span.mv-text { white-space: normal; } /* a sentence, not a date */
+/* headings on one line ("Zins p. a."); each date line above stays whole, also on the phone */
+.acts-milp th { white-space: nowrap; }
 .acts-tbl .action-detail { font-weight: normal; font-size: 11px; margin-top: 3px; white-space: normal; }
 .fre-result-line { justify-content: space-between; margin-bottom: 10px; }
 .fre-result-details { margin-bottom: 12px; }

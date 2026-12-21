@@ -77,6 +77,7 @@ test('an order date: per bank the transfer, then its deposits; what remains last
   const place = g.rows[1];
   assert.equal(place.order, '2027-01-04'); assert.equal(place.value, '2027-01-04'); assert.equal(place.due, '2027-04-05', '4 April 2027 is a Sunday: the next business day');
   close(g.rows[4].amount, P.s0 - 8000, 'remains in month 0: the opening balance less the deposits');
+  assert.equal(g.rows[4].buffer, P.floor[0], 'remains carries the buffer of its month, which the plan checks at its end');
   assert.equal(MV.audit(P, sim, moves).length, 0);
 });
 
@@ -140,16 +141,17 @@ test('audit "late": a payout after the order date that the deposits of the next 
 });
 
 /* The other gap (the retirement example, January 2030): with a safety lead of 1 or more the model has no order rule, so a
-   month's income pays deposits valued on its first business day. Instead of a negative remaining balance the group ends
-   with an "income" row: the amount the pool before the deposits did not hold, the month, and its one-offs by name. */
+   month's income pays deposits valued on its first business day. Instead of a negative remaining balance the group has
+   an "income" row before its first transfer (after its payouts), as the second source of the money sent: the amount the
+   pool before the deposits did not hold, the month, and its one-offs by name. */
 test('audit "income": deposits that need their own month\'s income get a row that says so, not a negative remainder', () => {
   const s = state({ giro: 1000, need: 0, lead: 1 });
   s.existing = []; s.oneoffs = [{ id: 'o1', date: '2027-03-15', amount: 10000, label: 'Erbschaft' }, { id: 'o2', date: '2027-04-15', amount: 500, label: 'Später' }, { id: 'o3', date: '2027-03-20', amount: -200, label: 'Ausgabe' }];
   C.syncBanks(s);
   const { P, sim, moves, ver } = run(s, (P) => [{ t: 2, k: k(P, 'p1'), amount: 8000 }]);
   assert.equal(ver.errors.length, 0, 'the verification accepts the plan: ' + JSON.stringify(ver.errors));
-  const g = moves.groups.find((h) => h.t === 2), last = g.rows.at(-1);
-  deq(g.rows.map((r) => r.type), ['transfer', 'place', 'income']);
+  const g = moves.groups.find((h) => h.t === 2), last = g.rows[0];
+  deq(g.rows.map((r) => r.type), ['income', 'transfer', 'place']);
   close(last.amount, 8000 - sim.s[1], 'what the pool at the end of February did not hold');
   assert.ok(last.amount > 0); assert.equal(last.month, '2027-03-01'); close(last.inflow, 10000, 'the income of March');
   deq(last.oneoffs, [{ label: 'Erbschaft', date: '2027-03-15', amount: 10000 }], 'the one-off inflows of March, by name');

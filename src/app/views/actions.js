@@ -59,26 +59,27 @@
       g.items.push(a);
     });
     if (!groups.length) { box.appendChild(el('div', { class: 'empty', text: t('a_none') })); return; }
-    var cols = [['c_type', 'l'], ['c_amount', ''], ['c_product', 'l'], ['c_bank', 'l'], ['c_rate', ''], ['c_due', '']];
-    if(v.engine==='fifo'){cols[2]=['fre_from','l'];cols[3]=['fre_to','l'];cols[5]=['fre_locked',''];}
-    var tbl = el('table', { class: 'tbl acts-tbl' }), body = el('tbody');
+    // the amount comes last, right-aligned under the sum of its group; the classes place the cells on a phone (actions.css)
+    var fifo = v.engine === 'fifo', cols = fifo ? [['c_type', 'l'], ['fre_from', 'l'], ['fre_to', 'l'], ['c_rate', ''], ['fre_locked', ''], ['c_amount', '']]
+      : [['c_type', 'l'], ['c_product', 'l'], ['c_bank', 'l'], ['c_rate', ''], ['c_due', ''], ['c_amount', '']];
+    var tbl = el('table', { class: 'tbl acts-tbl' + (fifo ? ' fifo' : '') });
     tbl.appendChild(el('thead', null, el('tr', null, cols.map(function (c,i) { return el('th', { class: c[1], scope: 'col', text: t(c[0]) }); }))));
     groups.forEach(function (gr) {
       var sp = 0, sm = 0, np=0, nm=0; gr.items.forEach(function (a) { if (a.type === 'place') {sp += a.amount;np++;} else if(a.type==='mat') {sm += a.amount;nm++;} });
-      var sum = [(v.engine!=='fifo'?sp:np>1) ? t('sum_place', { a: v.engine==='fifo'?A.eur2(sp):A.eur(sp) }) : '', (v.engine!=='fifo'?sm:nm>1) ? t('sum_mat', { a: v.engine==='fifo'?A.eur2(sm):A.eur(sm) }) : ''].filter(Boolean).join(' · ');
-      body.appendChild(el('tr', { class: 'grp' }, el('td', { colspan: cols.length }, el('span', { class: 'grp-when', text: gr.when }), el('span', { class: 'grp-sum', text: sum }))));
+      var sum = [(fifo?np>1:sp) ? t('sum_place', { a: A.money(sp) }) : '', (fifo?nm>1:sm) ? t('sum_mat', { a: A.money(sm) }) : ''].filter(Boolean).join(' · ');
+      var body = el('tbody', null, el('tr', { class: 'grp' }, el('td', { colspan: 3 }, el('span', { class: 'grp-when', text: gr.when })), el('td', { colspan: 3, text: sum })));
       gr.items.forEach(function (a) {
-        var mat = a.type === 'mat', fifo=v.engine==='fifo';
+        var end = fifo ? (a.locked == null ? '' : A.money(a.locked)) : a.due;
+        var cell = function (cls, val) { return el('td', { class: cls + (val ? '' : ' nil'), text: val || '–' }); };
+        var last = cell('end', end); last.setAttribute('data-l', t(cols[4][0]));
         body.appendChild(el('tr', { class: a.type },
-          el('td', { class: 'l', 'data-l': t('c_type') }, el('span', { class: 'tag', text: fifo?t('fre_action_'+a.type):mat ? t('t_mature') : t('t_place') }), a.pinned ? el('span', { class: 'tag', text: t('t_pinned') }) : null),
-          el('td', { class: 'amt', 'data-l': t('c_amount'), text: v.engine==='fifo'||mat ? A.eur2(a.amount) : A.eur(a.amount) }),
-          el('td', { class: 'l', 'data-l': fifo?t('fre_from'):t('c_product'), text: fifo?a.bank:a.product }),
-          el('td', { class: 'l', 'data-l': fifo?t('fre_to'):t('c_bank'), text: fifo?a.product:a.bank || '–' }),
-          el('td', { 'data-l': t('c_rate'), text: a.rate ? A.pct(a.rate * 100) : '–' }),
-          el('td', { 'data-l': fifo?t('fre_locked'):t('c_due'), text: v.engine==='fifo'?A.eur2(a.locked):a.due || '–' })));
+          el('td', { class: 'l' }, el('span', { class: 'tag', text: fifo ? t('fre_action_' + a.type) : t(a.type === 'mat' ? 't_mature' : 't_place') }), a.pinned ? el('span', { class: 'tag', text: t('t_pinned') }) : null),
+          cell('l p', fifo ? a.bank : a.product), cell('l to', fifo ? a.product : a.bank), cell('', a.rate ? A.pct(a.rate * 100) : ''), last,
+          el('td', { class: 'amt', text: A.money(a.amount) })));
       });
+      tbl.appendChild(body);
     });
-    tbl.appendChild(body); box.appendChild(tbl);
+    box.appendChild(tbl);
   }
 
   A.renderActions = renderActions; A.buildActions = buildActions;

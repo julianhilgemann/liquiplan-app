@@ -57,7 +57,7 @@
    return LP.i18n.de[key]!=null?tn(key,p.n,{n:p.n,d:day(p.date),p:quote(p.name||'')}):i.message; // a code this version does not know: the engine's own (English) words
  }
  V.freIssueText=issueText;
- function reasons(issues){return el('ul',{class:'fre-reasons'},issues.map(i=>el('li',{text:issueText(i)})));}
+ function reasons(issues){return el('ul',{},issues.map(i=>el('li',{text:issueText(i)})));}
 
  // ---------- what a slot of the progress sheet says (status words and stages from the language files) ----------
  const STAGES={'Validating inputs and building calendar':'inputs','Initial cash benchmark':'benchmark','Cash-only benchmark transfers':'benchmark','Constructing weekly FIFORev deposit ladder':'ladder',
@@ -149,19 +149,19 @@
    const table=el('table',{class:'tbl fre-cmp'},el('thead',{},el('tr',{},[el('th',{scope:'col',class:'l',text:t('fre_colWhat')}),...c.slots.map(s=>el('th',{scope:'col',text:engineName(s.kind)}))]))),body=el('tbody');
    const row=(name,fn)=>body.append(el('tr',{},[el('th',{scope:'row',class:'l',text:name}),...c.slots.map(s=>{const x=fn(s);return el('td',{},x instanceof Node?x:document.createTextNode(String(x)));})]));
    row(t('fre_rowStatus'),s=>{const w=t('fre_st_'+s.status);if(s.status==='refused')return el('div',{},el('div',{text:w}),reasons(s.issues||[]));if(s.status==='failed')return el('div',{},el('div',{text:w}),el('div',{class:'small muted',text:slotDetail(s)}));return w;});
-   row(t('fre_rowMonths'),s=>s.view?V.monthsText(s.view.sim.Tstar+1):'—');
-   row(t('fre_rowUntil'),s=>{if(!s.view)return '—';const T=s.view.sim.Tstar,P=s.view.P;return T<0?t('k_none'):(T>=P.H-1?'≥ ':'')+V.mLabel(P,T,true);});
-   if(good.some(s=>s.kind==='fifo'))row(t('fre_rowOwn'),s=>s.view&&s.kind==='fifo'?V.monthsText(s.view.sim.nativeRunway):'—');
-   row(common>0?t('fre_rowInterest',{m:V.mLabel(P0,common-1,true)}):t('fre_rowInterestNone'),s=>s.view&&common>0?A.eur2(s.view.audit.rows[common-1].realizedInterest):'—');
-   row(t('fre_rowDeposits'),s=>s.view?A.n0(s.view.sim.tranches.filter(x=>x.kind==='new').length):'—');
-   row(t('fre_rowTime'),s=>s.view?new Intl.NumberFormat('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1}).format((s.ms||0)/1000)+' s':'—'); // German numbers in both languages, as the status shows them
-   row(t('fre_rowVersion'),s=>s.kind==='fifo'?'FIFORev '+((s.view&&s.view.diagnostics.notes.search.version)||'35.3'):(s.view&&s.view.res.solver)||A.solver.info.solver||'—');
-   table.append(body);host.append(el('div',{class:'tblwrap'},table));
+   row(t('fre_rowMonths'),s=>s.view?V.monthsText(s.view.sim.Tstar+1):'–');
+   row(t('fre_rowUntil'),s=>{if(!s.view)return '–';const T=s.view.sim.Tstar,P=s.view.P;return T<0?t('k_none'):(T>=P.H-1?'≥ ':'')+V.mLabel(P,T,true);});
+   if(good.some(s=>s.kind==='fifo'))row(t('fre_rowOwn'),s=>s.view&&s.kind==='fifo'?V.monthsText(s.view.sim.nativeRunway):'–');
+   row(common>0?t('fre_rowInterest',{m:V.mLabel(P0,common-1,true)}):t('fre_rowInterestNone'),s=>s.view&&common>0?A.eur2(s.view.audit.rows[common-1].realizedInterest):'–');
+   row(t('fre_rowDeposits'),s=>s.view?A.n0(s.view.sim.tranches.filter(x=>x.kind==='new').length):'–');
+   row(t('fre_rowTime'),s=>s.view?new Intl.NumberFormat('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1}).format((s.ms||0)/1000)+' s':'–'); // German numbers in both languages, as the status shows them
+   row(t('fre_rowVersion'),s=>s.kind==='fifo'?'FIFORev '+((s.view&&s.view.diagnostics.notes.search.version)||'35.3'):(s.view&&s.view.res.solver)||A.solver.info.solver||'–');
+   table.append(body);host.append(V.scrollCue(el('div',{class:'frame'},table)));
    const fifo=good.find(s=>s.kind==='fifo');
    if(fifo){
      host.append(el('p',{class:'small muted',text:t('fre_ownNote')}));
-     host.append(el('h3',{class:'fre-h',text:t('fre_notesTitle')}),el('ul',{class:'fre-notes'},fifoSentences(fifo.view).map(s=>el('li',{text:s}))));
-     const d=el('details',{class:'fre-compat disclosure'},el('summary',{text:t('fre_compat')}));
+     host.append(el('section',{},el('h3',{text:t('fre_notesTitle')}),el('ul',{},fifoSentences(fifo.view).map(s=>el('li',{text:s})))));
+     const d=el('details',{class:'disclosure'},el('summary',{text:t('fre_compat')}));
      d.append(el('ul',{},fifo.view.compatibility.issues.map(i=>el('li',{},el('strong',{text:t('fre_sev_'+i.severity)+': '}),document.createTextNode(issueText(i))))));
      host.append(d);
    }

@@ -1,14 +1,26 @@
 /* ---------- methodology / glossary / tests ---------- */
-.prose { max-width: 72ch; font-size: 14.5px; line-height: 1.6; }
-.prose h3 { margin: var(--sp-5) 0 6px; font-size: 15px; }
+.prose { max-width: 72ch; font-size: var(--fs-read); line-height: 1.6; }
+.prose h3 { margin: var(--sp-6) 0 var(--sp-2); font-size: var(--fs-read); }
 .prose h3:first-child { margin-top: 0; }
 .prose ul, .prose ol { margin: 0 0 var(--sp-3); padding-left: var(--sp-5); }
-.prose li { margin-bottom: 3px; }
-pre.lp { background: var(--surface-2); border-radius: var(--r); padding: var(--sp-3) var(--sp-4); overflow-x: auto; font: var(--fs-sm)/1.55 var(--mono); max-width: 100%; }
+.prose li { margin-bottom: var(--sp-1); }
+/* the model as text: the ground and radius of an inset; long lines wrap, so nothing is cut */
+pre.lp { margin: 0; background: var(--surface-2); border-radius: var(--r-lg); padding: var(--sp-3) var(--sp-4); font: var(--fs-sm)/1.55 var(--mono); max-width: 100%; white-space: pre-wrap; overflow-wrap: break-word; }
+/* the section on the page: two columns of a readable width where the card has room for them, the model across both */
+#methodBody { max-width: none; columns: 2 400px; column-gap: var(--sp-10); }
+#methodBody > p, #methodBody > ul, #methodBody > ol { max-width: 72ch; }
+#methodBody > pre, #methodBody > h3:has(+ pre) { column-span: all; }
+#methodBody > pre { margin-bottom: var(--sp-6); }
+#methodBody > pre + h3 { margin-top: 0; }
+#methodBody > h3 { break-after: avoid; }
+#methodBody > :last-child, #methodBody li:last-child { margin-bottom: 0; }
+#methodBody li { break-inside: avoid; }
+a.btn { text-decoration: none; } /* underlined is only a link in running text (belongs with .btn in controls.css) */
 .term { text-decoration: underline dotted; text-decoration-color: var(--muted); text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: help; }
 .term:hover { text-decoration-color: currentColor; }
 /* the tooltip of a glossary term: the opposite tone, like a toast */
 .tip { position: fixed; z-index: 100; max-width: 300px; background: var(--inverse); color: var(--inverse-ink); padding: var(--sp-2) var(--sp-3); border-radius: var(--r); font-size: var(--fs-sm); line-height: 1.45; pointer-events: none; display: none; box-shadow: var(--shadow-pop); }
+/* the self-test: one row per check, its result as a pill */
 .tests { display: grid; font-size: var(--fs-md); }
-.tests div { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: var(--sp-3); align-items: baseline; padding: var(--sp-2) 0; border-bottom: 1px solid var(--line); }
-.tests div:last-child { border-bottom: 0; }
+.tests:empty { display: none; }
+.tests div { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: var(--sp-3); align-items: baseline; padding: var(--sp-2) 0; border-top: 1px solid var(--line); }

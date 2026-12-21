@@ -71,11 +71,14 @@
       A[k] = function () { if (xlsxBlock() === 'fre_xlsxPending') { A.toast(xlsxWhy('fre_xlsxPending'), true); return Promise.resolve(); } return f.apply(this, arguments); };
     });
   });
+  function kindOf(tr) { return tr.kind === 'existing' ? 'ex' : bucketOf(tr.term); } // the chart series a deposit belongs to
   function renderLadder() {
     syncXlsx();
     var v = A.view, g = $('gantt'), leg = $('ladderLegend'); g.innerHTML = ''; leg.innerHTML = ''; $('trancheDetail').innerHTML = ''; $('ladYears').innerHTML = '';
-    [['f1', 'seriesF1'], ['f2', 'seriesF2'], ['f3', 'seriesF3'], ['f4', 'seriesF4'], ['ex', 'seriesEx']].forEach(function (s) { leg.appendChild(el('span', { html: '<i style="background:' + A.css('--c-' + s[0]) + '"></i>' + esc(t(s[1])) })); });
-    leg.appendChild(el('span', { html: '<i style="background:transparent;box-shadow:inset 0 0 0 2px ' + A.css('--ink') + '"></i>' + A.term('pin', t('d_pinned')) }));
+    // only what the ladder shows is listed
+    var has = function (k) { return v.sim.tranches.some(function (tr) { return k === 'pin' ? tr.pinned : kindOf(tr) === k; }); };
+    [['f1', 'seriesF1'], ['f2', 'seriesF2'], ['f3', 'seriesF3'], ['f4', 'seriesF4'], ['ex', 'seriesEx']].forEach(function (s) { if (!v || has(s[0])) leg.appendChild(el('span', null, el('i', { class: 'key', style: 'background:var(--c-' + s[0] + ')' }), t(s[1]))); });
+    if (!v || has('pin')) leg.appendChild(el('span', { html: '<i class="key" style="box-shadow:inset 0 0 0 2px var(--ink)"></i>' + A.term('pin', t('d_pinned')) }));
     if (!lad.mode) lad.mode = window.matchMedia('(max-width: 900px)').matches ? 'year' : 'all';
     $('ladYear').setAttribute('aria-pressed', lad.mode === 'year'); $('ladAll').setAttribute('aria-pressed', lad.mode === 'all');
     $('ladPager').classList.toggle('hide', lad.mode !== 'year' || !v);
@@ -85,41 +88,50 @@
     if (!trs.length) { $('ladPager').classList.add('hide'); g.appendChild(el('div', { class: 'empty', text: P.products.length ? t('a_none') : t('noProducts') })); return; }
     if (lad.mode === 'year') ladderYear(P, sim, trs, g); else ladderAll(P, sim, trs, g);
   }
+  var pen = null;
+  function textW(s, weight) { // the width of a line of the ladder's small type
+    if (!pen) pen = document.createElement('canvas').getContext('2d');
+    pen.font = weight + ' ' + A.css('--fs-xs') + ' ' + A.css('--font'); return pen.measureText(s.replace(/\d/g, '0')).width; // tabular figures: every digit as wide as a zero
+  }
   // the planned span on one time axis: from the start to the last maturity or T* + 1, not the whole horizon
   function ladderAll(P, sim, trs, g) {
     var H = P.H, end = 0;
     trs.forEach(function (tr) { end = Math.max(end, Math.min(H, tr.due)); });
     if (sim.Tstar >= 0 && sim.Tstar < H - 1) end = Math.max(end, sim.Tstar + 2);
     var M = Math.min(H, Math.max(12, end + 1)); // months shown
-    var wrapW = Math.max(640, g.parentNode.clientWidth || 800), ppm = Math.max(7, (wrapW - 2) / M), W = Math.floor(ppm * M);
+    var wrapW = Math.max(640, g.clientWidth || 800), ppm = Math.max(7, wrapW / M), W = Math.floor(ppm * M);
     g.style.width = W + 'px';
     var axis = el('div', { class: 'g-axis' }), xT = (sim.Tstar >= 0 && sim.Tstar < H - 1) ? (sim.Tstar + 1) * ppm : -1;
-    var clash = function (x) { return xT >= 0 && x > xT - 10 && x < xT + 96; }, qOK = ppm * 3 >= 34;
+    // the T* flag stands right of its line, or left of it near the end; an axis label that it, the line or the edge would cut is left out
+    var flag = 'T* ' + mLabel(P, sim.Tstar), flagW = xT >= 0 ? textW(flag, 600) + 12 : 0, flip = xT + flagW > W;
+    var clash = function (x, s, w) { var e = x + textW(s, w) + 8; return e > W || (xT >= 0 && e > (flip ? xT - flagW : xT) && x < (flip ? xT : xT + flagW)); }, qOK = ppm * 3 >= 34;
     var mfmt = new Intl.DateTimeFormat(A.lang === 'de' ? 'de-DE' : 'en-GB', { month: 'short', timeZone: 'UTC' });
     for (var i = 0; i < M; i++) {
-      var mo = P.months[i], x = i * ppm, toJan = (13 - mo.m) % 12;
+      var mo = P.months[i], x = i * ppm, toJan = 13 - mo.m;
       if (mo.m === 1 || i === 0) { // year boundary (and the year the plan starts in, when there is room before the next January)
         if (i > 0) g.appendChild(el('div', { class: 'g-grid', style: 'left:' + x + 'px' }));
-        if (!clash(x) && (i > 0 || toJan * ppm >= 44) && (ppm * 12 >= 44 || mo.y % 2 === 0)) axis.appendChild(el('span', { class: 'y', style: 'left:' + x + 'px', text: String(mo.y) }));
+        if (!clash(x, String(mo.y), 600) && (i > 0 || toJan * ppm >= 44) && (ppm * 12 >= 44 || mo.y % 2 === 0)) axis.appendChild(el('span', { class: i ? 'y' : 'y s', style: 'left:' + x + 'px', text: String(mo.y) }));
       } else if (qOK && (mo.m - 1) % 3 === 0) { // quarters, when they fit
         g.appendChild(el('div', { class: 'g-grid q', style: 'left:' + x + 'px' }));
-        if (!clash(x)) axis.appendChild(el('span', { style: 'left:' + x + 'px', text: mfmt.format(new Date(Date.UTC(mo.y, mo.m - 1, 1))).replace('.', '') }));
+        var ml = mfmt.format(new Date(Date.UTC(mo.y, mo.m - 1, 1))).replace('.', '');
+        if (!clash(x, ml, 400)) axis.appendChild(el('span', { style: 'left:' + x + 'px', text: ml }));
       }
     }
     g.appendChild(axis);
     var lanes = [], laneEnd = [];
     trs.forEach(function (tr, ri) {
-      var b = tr.kind === 'existing' ? 'ex' : bucketOf(tr.term), x0 = tr.start * ppm, x1 = Math.min(M, tr.due) * ppm, w = Math.max(4, x1 - x0 - 2);
+      var b = kindOf(tr), x0 = tr.start * ppm, x1 = Math.min(M, tr.due) * ppm, w = Math.max(12, x1 - x0 - 2);
       var li = 0; while (li < laneEnd.length && laneEnd[li] > tr.start) li++;
       if (li === laneEnd.length) { lanes.push(el('div', { class: 'g-row' })); g.appendChild(lanes[li]); }
       laneEnd[li] = Math.max(tr.due, tr.start + Math.ceil((w + 4) / ppm));
-      var label = (tr.exactDates?A.eur2(tr.amount):A.eur(tr.amount)) + ' · ' + A.pct(tr.rate * 100) + (w >= 200 && trancheBank(P, tr) ? ' · ' + trancheBank(P, tr) : ''), title = trancheTitle(P, tr);
-      var kLabel = A.n0(tr.amount / 1000) + 'k', kFits = w >= 12 + 7 * kLabel.length; // the short label when the bar holds it: the bar's padding and about 7 px a character
-      var bar = el('button', { type: 'button', class: 'g-bar' + (tr.pinned ? ' pin' : '') + (lad.open === ri ? ' sel' : ''), style: 'left:' + x0 + 'px;width:' + w + 'px;background:' + A.css('--c-' + b) + ';color:var(--c-' + b + '-ink)', title: title, 'aria-label': title,
-        onclick: function () { lad.open = ri; Array.prototype.forEach.call(g.querySelectorAll('.g-bar.sel'), function (n) { n.classList.remove('sel'); }); bar.classList.add('sel'); var box = $('trancheDetail'); box.innerHTML = ''; box.appendChild(trancheDetail(tr)); } }, w >= 104 ? label : (kFits ? kLabel : ''));
+      // the longest label that fits between the round ends: amount, rate and bank, then without the bank, then the amount alone, or none
+      var amt = A.money(tr.amount), full = amt + ' · ' + A.pct(tr.rate * 100), bank = trancheBank(P, tr), title = trancheTitle(P, tr);
+      var label = [bank ? full + ' · ' + bank : full, full, amt, ''].filter(function (s) { return !s || textW(s, 500) + 11 <= w; })[0];
+      var bar = el('button', { type: 'button', class: 'g-bar' + (tr.pinned ? ' pin' : '') + (lad.open === ri ? ' sel' : ''), style: 'left:' + x0 + 'px;width:' + w + 'px;background:var(--c-' + b + ');color:var(--c-' + b + '-ink)', title: title, 'aria-label': title,
+        onclick: function () { lad.open = ri; Array.prototype.forEach.call(g.querySelectorAll('.g-bar.sel'), function (n) { n.classList.remove('sel'); }); bar.classList.add('sel'); var box = $('trancheDetail'); box.innerHTML = ''; box.appendChild(trancheDetail(tr)); } }, label);
       lanes[li].appendChild(bar);
     });
-    if (sim.Tstar >= 0 && sim.Tstar < H - 1) g.appendChild(el('div', { class: 'g-line', style: 'left:' + ((sim.Tstar + 1) * ppm) + 'px' }, el('span', { class: xT > W - 110 ? 'flip' : null, text: 'T* ' + mLabel(P, sim.Tstar) })));
+    if (sim.Tstar >= 0 && sim.Tstar < H - 1) g.appendChild(el('div', { class: 'g-line', style: 'left:' + ((sim.Tstar + 1) * ppm) + 'px' }, el('span', { class: flip ? 'flip' : null, text: flag })));
     if (lad.open != null && trs[lad.open]) $('trancheDetail').appendChild(trancheDetail(trs[lad.open]));
   }
   // one calendar year per page, twelve month columns, every tranche with a readable caption (no hover needed)
@@ -148,10 +160,10 @@
       var a0 = Math.max(tr.start, j0), a1 = Math.min(tr.due, j0 + 12);
       if (a1 <= a0) return;
       nAct++;
-      var b = tr.kind === 'existing' ? 'ex' : bucketOf(tr.term), before = tr.start < j0, after = tr.due > j0 + 12;
-      var cap = el('div', { class: 'yv-cap' }, el('span', { class: 'yv-main', text: (tr.exactDates?A.eur2(tr.amount):A.eur(tr.amount)) + ' · ' + trancheName(P, tr) + ' · ' + A.pct(tr.rate * 100) }),
+      var b = kindOf(tr), before = tr.start < j0, after = tr.due > j0 + 12;
+      var cap = el('div', { class: 'yv-cap' }, el('span', { class: 'yv-main', text: A.money(tr.amount) + ' · ' + trancheName(P, tr) + ' · ' + A.pct(tr.rate * 100) }),
         el('span', { class: 'yv-side', text: (trancheBank(P, tr, false) ? trancheBank(P, tr, false) + ' · ' : '') + (tr.exactDates ? (tr.exactDates.value||t('start'))+' → '+tr.exactDates.due : mLabel(P, tr.start) + ' → ' + (tr.due < H ? mLabel(P, tr.due) : '> ' + mLabel(P, H - 1))) + (tr.pinned ? ' · ' + t('d_pinned') : '') }));
-      var bar = el('span', { class: 'yv-bar' + (before ? ' cut-l' : '') + (after ? ' cut-r' : '') + (tr.pinned ? ' pin' : ''), style: 'left:' + ((a0 - j0) / 12 * 100) + '%;width:' + ((a1 - a0) / 12 * 100) + '%;background:' + A.css('--c-' + b) + ';color:var(--c-' + b + '-ink)' });
+      var bar = el('span', { class: 'yv-bar' + (before ? ' cut-l' : '') + (after ? ' cut-r' : '') + (tr.pinned ? ' pin' : ''), style: 'left:' + ((a0 - j0) / 12 * 100) + '%;width:' + ((a1 - a0) / 12 * 100) + '%;background:var(--c-' + b + ')' });
       var row = el('button', { type: 'button', class: 'yv-row' + (lad.open === ri ? ' sel' : ''), 'aria-expanded': lad.open === ri ? 'true' : 'false', 'aria-label': trancheTitle(P, tr),
         onclick: function () { lad.open = lad.open === ri ? null : ri; renderLadder(); } }, cap, el('span', { class: 'yv-track' }, bar, tsIn ? el('i', { class: 'yv-t', style: 'left:' + tsPos + '%' }) : null));
       rowsBox.appendChild(row);
@@ -159,22 +171,27 @@
     });
     if (!nAct) rowsBox.appendChild(el('div', { class: 'empty', text: t('l_none') }));
     g.appendChild(rowsBox);
-    g.appendChild(el('div', { class: 'yv-sum', text: t(nAct === 1 ? 'l_sum1' : 'l_sum', { y: lad.year, n: nAct, a: A.eur(placed), b: A.eur(matured) }) + (tsIn ? ' · ' + t('l_ts', { m: mLabel(P, sim.Tstar) }) : '') }));
+    g.appendChild(el('p', { class: 'yv-sum small muted', text: t(nAct === 1 ? 'l_sum1' : 'l_sum', { y: lad.year, n: nAct, a: A.eur(placed), b: A.eur(matured) }) + (tsIn ? ' · ' + t('l_ts', { m: mLabel(P, sim.Tstar) }) : '') }));
   }
-  function trancheTitle(P, tr) { var b = trancheBank(P, tr, false); return trancheName(P, tr) + (b ? ' · ' + b : '') + ' · ' + (tr.exactDates?A.eur2(tr.amount):A.eur(tr.amount)) + ' · ' + A.pct(tr.rate * 100) + ' · ' + (tr.exactDates ? (tr.exactDates.value||t('start'))+' → '+tr.exactDates.due : mLabel(P, tr.start) + ' → ' + (tr.due < P.H ? mLabel(P, tr.due) : '> ' + mLabel(P, P.H - 1))); }
+  function trancheTitle(P, tr) { var b = trancheBank(P, tr, false); return trancheName(P, tr) + (b ? ' · ' + b : '') + ' · ' + A.money(tr.amount) + ' · ' + A.pct(tr.rate * 100) + ' · ' + (tr.exactDates ? (tr.exactDates.value||t('start'))+' → '+tr.exactDates.due : mLabel(P, tr.start) + ' → ' + (tr.due < P.H ? mLabel(P, tr.due) : '> ' + mLabel(P, P.H - 1))); }
   function trancheDetail(tr) {
     var v = A.view, P = v.P, d = trancheDates(P, tr), tot = trancheTotals(tr);
-    function dd(k, val) { return el('div', null, el('dt', { text: k }), el('dd', { text: val })); }
-    var items = [dd(t('d_product'), trancheProduct(P, tr) + (tr.pinned ? ' (' + t('d_pinned') + ')' : '')), dd(t('d_bank'), tr.bank || '–'), dd(t('d_amount'), (tr.exactDates?A.eur2(tr.amount):A.eur(tr.amount))), dd(t('d_rate'), A.pct(tr.rate * 100)),
-      dd(t('d_conv'), t('conv_' + tr.conv))];
-    if (tr.kind !== 'existing') { items.push(dd(t('d_order'), d.now ? t('a_now', { d: A.dateStr(d.order, true) }) : A.dateStr(d.order, true))); items.push(dd(t('d_placed'), A.dateStr(d.value, true))); }
-    items.push(dd(t('d_due'), d.due ? A.dateStr(d.due, true) : '–')); if(tr.exactDates){if(tr.kind==='existing'&&d.value)items.push(dd(t('d_placed'),A.dateStr(d.value,true)));if(d.release)items.push(dd(t('fre_release'),A.dateStr(d.release,true)));if(d.arrival)items.push(dd(t('fre_arrival'),A.dateStr(d.arrival,true)));} items.push(dd(t('d_payout'), A.eur2(tot.payout))); items.push(dd(t('d_interest'), A.eur2(tot.interest))); items.push(dd(t('d_yield'), A.pct(tot.yield * 100)));
+    function kv(k, val) { return el('li', { class: 'kv' }, el('span', { class: 'k', text: k }), el('span', { class: 'v', text: val })); }
+    function kvs(rows) { return el('ul', { class: 'kvs plain' }, rows); }
+    // what it is, its dates, what it pays
+    var what = [kv(t('d_product'), trancheProduct(P, tr) + (tr.pinned ? ' (' + t('d_pinned') + ')' : '')), kv(t('d_bank'), tr.bank || '–'), kv(t('d_amount'), A.money(tr.amount)), kv(t('d_rate'), A.pct(tr.rate * 100))], when = [];
+    if (tr.kind !== 'existing') { when.push(kv(t('d_order'), d.now ? t('a_now', { d: A.dateStr(d.order, true) }) : A.dateStr(d.order, true))); when.push(kv(t('d_placed'), A.dateStr(d.value, true))); }
+    else if (tr.exactDates && d.value) when.push(kv(t('d_placed'), A.dateStr(d.value, true)));
+    when.push(kv(t('d_due'), d.due ? A.dateStr(d.due, true) : '–'));
+    if (tr.exactDates && d.release) when.push(kv(t('fre_release'), A.dateStr(d.release, true)));
+    if (tr.exactDates && d.arrival) when.push(kv(t('fre_arrival'), A.dateStr(d.arrival, true)));
+    var pays = [kv(t('d_conv'), t('conv_' + tr.conv)), kv(t('d_interest'), A.eur2(tot.interest)), kv(t('d_payout'), A.eur2(tot.payout)), kv(t('d_yield'), A.pct(tot.yield * 100))];
     var btn = null;
     if (tr.kind !== 'existing' && !tr.exactDates) {
       if (tr.pinned) btn = el('button', { class: 'btn sm', type: 'button', text: t('d_unpin'), onclick: function () { A.touch(function (st) { st.pins = st.pins.filter(function (p) { return p.id !== tr.pinId; }); }, true); } });
       else btn = el('button', { class: 'btn sm', type: 'button', text: t('d_pin'), onclick: function () { A.touch(function (st) { st.pins.push({ id: 'n' + Date.now().toString(36), month: P.months[tr.start].key, productId: P.products[tr.k].id, amount: tr.amount }); }, true); } });
     }
-    return el('div', { class: 'detail' }, el('dl', null, items), btn ? el('div', null, btn) : null);
+    return el('div', { class: 'inset lad-d' }, kvs(what), kvs(when), kvs(pays), btn);
   }
 
   A.renderLadder = renderLadder;

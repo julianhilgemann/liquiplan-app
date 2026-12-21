@@ -94,6 +94,9 @@
      caps,
      checkpoints:{applicable:r.fundingCheckpointSummary.applicable,missed:r.fundingCheckpointSummary.missed,missedCovered:missed.filter(x=>index(x.withdrawalDate)<=T).length},
      reserve:{amount:eur(r.bank0Reserve||0),days:r.reserveDaysOutsideTolerance||0,daysAfter:r.reserveDaysAfterRunway||0,bank:acc.bankName('bank0')},
+     // rounded up to whole euros (#20): first legs from cash, whole ones, reinvested payouts, and the fallbacks the plan noted (a floor
+     // only where the cents would have covered the need; otherwise the deposit was partial anyway)
+     rounding:(x=>x?{placements:x.placements,whole:x.wholeUnits,payout:x.notWhole.filter(y=>y.reason==='payout').length,cents:x.fallbacks.filter(f=>f.fallback==='cents').length,floor:x.fallbacks.filter(f=>f.fallback==='floor'&&f.centsCover).length}:null)(r.placementRoundingSummary),
      search:{limited:!!r.search.limited,fallback:!!d.primaryFallback,idleLimited:!!d.idleInvestmentLimited,capLimited:!!(r.capRelief&&r.capRelief.limited),
        replays:d.computation?d.computation.searchReplays:null,quantum:d.computation?eur(d.computation.interestRankingQuantumCents):null,version:d.computation?d.computation.version:null}
    };

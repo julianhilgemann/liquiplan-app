@@ -476,6 +476,22 @@ async function inBrowser(name) {
       check(r.reconciles, tag(`${id} (${r.scenario}): FIFORev's monthly waterfall reconciles; ${r.Tstar + 1} months by the app's rule, ${r.nativeRunway} by its own count, ${r.placements} new deposits, interest ${(r.interestCents / 100).toFixed(2)}`));
       baselineFifo(id, { rateScenario: r.scenario, Tstar: r.Tstar, nativeRunway: r.nativeRunway, placements: r.placements, digest: r.digest, interestCents: r.interestCents });
     }
+    // #20: the demo with FIFORev's new deposits rounded up to whole euros, chosen in the inputs; its own baseline entry
+    if (single.demo) {
+      await load('demo');
+      const round = (v) => page.evaluate((v) => { const s = document.getElementById('in-fre-round'); s.value = v; s.dispatchEvent(new Event('change')); return LP.app.state.placementRounding || ''; }, v);
+      const set = await round('CEILING');
+      const ok = set === 'CEILING' && await runAll() && await page.waitForFunction(() => LP.app.view && LP.app.view.engine === 'fifo' && !LP.app.stale, null, { timeout: 5000 }).then(() => true, () => false);
+      if (check(ok, tag('demo, FIFORev rounding new deposits up to whole euros: planned'), 'setting ' + set)) {
+        const r = await readPlan(page), d = await page.evaluate(() => { const A = LP.app, x = A.view.diagnostics.notes.rounding, text = document.getElementById('frePanels').textContent;
+          return { x, said: !!x && text.includes(A.t('fre_roundNote', { w: A.n0(x.whole), n: A.n0(x.placements) })),
+            whole: A.view.compatibility.issues.some((i) => i.code === 'denomination' && i.params.rounding === 'CEILING') }; });
+        check(r.reconciles && d.x && d.x.placements > 0 && d.x.whole + d.x.payout + d.x.cents >= d.x.placements && d.said && d.whole,
+          tag(`demo, rounded up to whole euros: ${d.x && d.x.whole} of ${d.x && d.x.placements} new deposits from cash are whole euros (${d.x && d.x.payout} reinvest a payout, ${d.x && d.x.cents} fell back to cents); the notes say so; ${r.Tstar + 1} months, ${r.placements} deposits`), JSON.stringify(d));
+        baselineFifo('demo+ceiling', { rateScenario: r.scenario, Tstar: r.Tstar, nativeRunway: r.nativeRunway, placements: r.placements, digest: r.digest, interestCents: r.interestCents });
+      }
+      check(await round('') === '' && !Object.prototype.hasOwnProperty.call(await page.evaluate(() => LP.app.state), 'placementRounding'), tag('back to the cent: the saved inputs no longer carry the setting'));
+    }
     // with a FIFORev result on screen; then with the refusal box (the example FIFORev refuses, loaded and run again)
     if (!await page.evaluate(() => !!(LP.app.view && LP.app.view.engine === 'fifo' && !LP.app.stale))) { await load(presets.find((id) => single[id]) || 'demo'); await runAll(); await settle(300); }
     await widths('the analysis with a FIFORev result');

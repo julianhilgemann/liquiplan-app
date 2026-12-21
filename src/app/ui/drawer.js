@@ -27,7 +27,7 @@
   function hinted(f, hint) { return el('div', { class: 'f-hinted' }, f, typeof hint === 'string' ? el('p', { class: 'small muted', text: hint }) : hint); } // a field, or a pair, with its hint right below it
   function entryHead(title, key, i) { // the head of an entry (a holding, a payment, a pin): its name, duplicate and remove
     return el('div', { class: 'head' }, el('h3', { text: title }), el('div', { class: 'tools' }, dup(key, i),
-      el('button', { class: 'btn sm ghost', type: 'button', text: t('remove'), onclick: function () { touch(function (st) { st[key].splice(i, 1); }, true); } })));
+      el('button', { class: 'btn sm ghost danger', type: 'button', text: t('remove'), onclick: function () { touch(function (st) { st[key].splice(i, 1); }, true); } })));
   }
   function touch(fn, rerender) { // apply an input change
     fn(A.state);
@@ -167,7 +167,7 @@
       titles.push({ span: span, text: text });
       d.addEventListener('toggle', function () { if (d.isConnected) opened[k] = d.open; }); return d;
     }
-    function btn(label, fn, disabled) { return el('button', { type: 'button', class: 'btn sm', text: label, onclick: fn, disabled: !!disabled }); }
+    function btn(label, fn, disabled, look) { return el('button', { type: 'button', class: 'btn sm' + (look || ''), text: label, onclick: fn, disabled: !!disabled }); }
     function num(label, o, k, opt, fix) { // a number of a bank or product, stored as `fix` makes it and shown as stored
       opt = opt || {};
       var f = field({ label: label, value: o[k] == null ? opt.dflt : o[k], min: opt.min, max: opt.max, eur: opt.eur, noNeg: opt.noNeg, bad: opt.bad, empty: 'empty' in opt ? opt.empty : 0, set: function (v) {
@@ -244,7 +244,7 @@
         fold(bk + ':more', function () { return t('fre_bankMore'); }, routeFields(b, bk), A.bankHasRoute(b)),
         el('div', { class: 'tools' }, key(btn(t('bim_addProduct'), function () { edit(function (st) { var p = {id: nextId('p', st.products.concat((st.stash || {}).offers || [])), bankId: b.id, bank: b.name, label: '', term: 12, rate: 0, min: 0, max: 0, conv: 'simple', on: true, procDays: 0}; st.products.push(p); st.sec.offers = true; opened[bk] = opened['p:' + p.id] = true; }); }), bk + ':addProduct'),
           key(btn(t('bim_duplicateBank'), function(){ edit(function(st){var c=JSON.parse(JSON.stringify(b)); c.id=nextId('bank-',st.banks); c.name=copyName(b.name,st.banks,'name'); st.banks.push(c); [st.products,(st.stash||{}).offers||[]].forEach(function(list){list.filter(function(p){return p.bankId===b.id;}).forEach(function(p){var q=JSON.parse(JSON.stringify(p));q.id=nextId('p',allProducts(st));q.bankId=c.id;q.bank=c.name;list.push(q);});}); opened['b:'+c.id]=true;}); }), bk + ':duplicate'),
-          key(btn(t('bim_removeBank'), function () { if (usedBank(b)) { A.toast(t('bim_bankInUse'), true); return; } if (window.confirm(t('bim_confirmRemoveBank',{name:b.name,n:productCount(b)}))) edit(function (st) { st.products=st.products.filter(function(p){return p.bankId!==b.id;}); if(st.stash.offers) st.stash.offers=st.stash.offers.filter(function(p){return p.bankId!==b.id;}); st.sec.offers=st.products.length>0; st.banks.splice(st.banks.indexOf(b), 1); }); }, usedBank(b)), bk + ':remove')),
+          key(btn(t('bim_removeBank'), function () { if (usedBank(b)) { A.toast(t('bim_bankInUse'), true); return; } if (window.confirm(t('bim_confirmRemoveBank',{name:b.name,n:productCount(b)}))) edit(function (st) { st.products=st.products.filter(function(p){return p.bankId!==b.id;}); if(st.stash.offers) st.stash.offers=st.stash.offers.filter(function(p){return p.bankId!==b.id;}); st.sec.offers=st.products.length>0; st.banks.splice(st.banks.indexOf(b), 1); }); }, usedBank(b), ' ghost danger'), bk + ':remove')),
         usedBank(b) ? el('p',{class:'small muted',text:t('bim_bankInUse')}) : null];
       listed(b).sort(function (a, b) { return (+a.term || 0) - (+b.term || 0); }).forEach(function (p) {
         var pk = 'p:' + p.id, pinned = hasPin(p);
@@ -263,7 +263,7 @@
           key(field({ label: t('f_conv'), type: 'select', value: p.conv || 'simple', options: convOpts, set: function (v) { update(p, 'conv', v); } }), pk + ':conv'),
           hinted(key(days(t('q10d'), p, 'procDays'), pk + ':procDays'), t('w_procTip')),
           el('div', { class: 'tools' }, key(btn(t('bim_duplicateProduct'), function () { edit(function (st) { var c = JSON.parse(JSON.stringify(p)); c.id = nextId('p', allProducts(st)); c.label = copyName(c.label || '', allProducts(st).filter(function (q) { return q.bankId === b.id; }), 'label'); st.products.push(c); opened['p:' + c.id] = true; }); }), pk + ':duplicate'),
-            key(btn(t('bim_removeProduct'), function () { if (!hasPin(p)) edit(function (st) { st.products.splice(st.products.indexOf(p), 1); st.sec.offers=st.products.length>0; }); }, pinned), pk + ':remove')),
+            key(btn(t('bim_removeProduct'), function () { if (!hasPin(p)) edit(function (st) { st.products.splice(st.products.indexOf(p), 1); st.sec.offers=st.products.length>0; }); }, pinned, ' ghost danger'), pk + ':remove')),
           pinned ? el('p', { class: 'small muted', text: t('bim_productReferenced') }) : null
         ]));
       });

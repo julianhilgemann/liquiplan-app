@@ -42,7 +42,6 @@
 @media (min-width: 721px) { #hbMenu { top: calc(var(--hb-top) + var(--hb-head) + var(--hb-bar)); max-height: calc(100vh - var(--hb-top) - var(--hb-head) - var(--hb-bar) - var(--sp-5)); } }
 
 /* one chapter: a card. Text is set at a reading measure; tables of contents, formulas and figures may take the card's width */
-#hbChTitle { font-size: var(--fs-xl); letter-spacing: -0.02em; }
 #hbBody, #hbBody .prose { max-width: none; font-size: var(--fs-read); line-height: 1.6; }
 #hbBody :is(p, ul, ol, dl, .note) { max-width: var(--hb-measure); }
 #hbBody [id] { scroll-margin-top: calc(var(--hb-top) + var(--hb-head) + var(--hb-bar) + var(--sp-3)); }
@@ -64,7 +63,7 @@
 /* sections: a hairline between two, more space above a heading than below it */
 .hb-sec + .hb-sec { margin-top: var(--sp-6); border-top: 1px solid var(--line); padding-top: var(--sp-5); }
 .hb-sec > :last-child { margin-bottom: 0; }
-#hbBody h3 { margin: 0 0 var(--sp-2); font-size: var(--fs-lg); line-height: 1.3; letter-spacing: -0.015em; }
+#hbBody h3 { margin: 0 0 var(--sp-2); font-size: var(--fs-read); line-height: 1.3; } /* one step below the chapter's title */
 .hb-sec > h3:focus { outline: none; }
 .hb-sec > h3:focus-visible { outline: 2px solid var(--focus); outline-offset: var(--sp-1); border-radius: var(--sp-1); }
 /* a heading is a link to itself: copy it, or open it in a new tab */
@@ -89,7 +88,7 @@
 
 /* glossary: entries close together, without the hairline of a chapter's sections */
 .hb-gloss .hb-sec + .hb-sec { margin-top: var(--sp-4); padding-top: 0; border-top: 0; }
-#hbBody.hb-gloss h3 { margin-bottom: var(--sp-1); font-size: var(--fs-read); letter-spacing: 0; }
+#hbBody.hb-gloss h3 { margin-bottom: var(--sp-1); letter-spacing: 0; }
 /* changelog: the kind of a change (a pill in the colours of the chips) beside its text */
 .hb-date { color: var(--muted); font-size: var(--fs-md); }
 #hbBody .hb-log { max-width: calc(var(--hb-measure) + 100px); padding: 0; list-style: none; }

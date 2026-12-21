@@ -37,7 +37,7 @@ export async function bankEditorSmoke() {
       let inp = k(host, 'p:tp-1:rate'); type(inp, '3,6'); await tick();
       check(host + ': a rate edit is stored', A.state.products.find((p) => p.id === 'tp-1').rate === 3.6);
       check(host + ': a rate edit keeps the field and its focus', inp.isConnected && document.activeElement === inp);
-      check(host + ': the product title shows the new rate', k(host, 'S:p:tp-1').textContent.includes('3,60 %'));
+      check(host + ': the product title shows the new rate', k(host, 'S:p:tp-1').textContent.includes('3,60\u00a0%'));
       inp = k(host, 'b:tb-n:name'); const add = k(host, 'b:tb-n:addProduct'), n0 = A.state.products.length;
       type(inp, 'Nordbank Neu'); await tick();
       check(host + ': a bank rename keeps the field and its focus', inp.isConnected && document.activeElement === inp && A.state.banks.find((b) => b.id === 'tb-n').name === 'Nordbank Neu');

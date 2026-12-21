@@ -13,7 +13,7 @@ export async function bankImportSmoke() {
   const answer = (yes) => { asked = []; window.confirm = (m) => { asked.push(String(m)); return yes; }; };
   const menu = (id) => { if (!$('menuExport').classList.contains('open')) $('btnMenu').click(); $(id).click(); };
   const close = () => { if ($('modal').classList.contains('open')) $('modalClose').click(); };
-  const lastError = () => { const e = Array.from($('toasts').querySelectorAll('.toast.err')).filter((n) => !toastsBefore.has(n)); return e.length ? e[e.length - 1].textContent : ''; };
+  const refused = () => $('modalErr').textContent; // why the dialog did not take the text, below it; closing takes it away
   const clearToasts = () => { Array.from($('toasts').children).forEach((n) => { if (!toastsBefore.has(n)) n.remove(); }); };
   const autosave = () => { try { return localStorage.getItem(store); } catch (e) { return null; } };
   // import a text through a menu entry; returns whether the state and the autosave stayed as they were, and the message
@@ -21,9 +21,9 @@ export async function bankImportSmoke() {
     await wait(400); clearToasts(); answer(yes); // a pending autosave lands first
     const before = JSON.stringify(A.state), saved = autosave();
     menu(id); $('modalText').value = typeof obj === 'string' ? obj : JSON.stringify(obj); $('modalApply').click();
-    const open = $('modal').classList.contains('open'); close();
+    const open = $('modal').classList.contains('open'), msg = refused(); close();
     await wait(400);
-    return { same: JSON.stringify(A.state) === before, savedSame: autosave() === saved, msg: lastError(), open, asked: asked.slice() };
+    return { same: JSON.stringify(A.state) === before, savedSame: autosave() === saved, msg, open, asked: asked.slice() };
   }
   const noIds = (s) => !/zz-|bank-\d|legacy-bank|Cannot read|is not a function|undefined|\[object/.test(s);
   // a made-up plan: Alpha Bank has two offers, Beta Bank only a holding, Solo Bank one offer and nothing else
@@ -71,7 +71,7 @@ export async function bankImportSmoke() {
     r = await via('btnHoldingsImport', { ...clone(holdings), banks: [{ id: 'zz-b', name: 'Beta Bank' }], existing: [{ id: 'zz-e1', bankId: 'zz-b', label: { x: 1 }, type: 'festgeld', amount: 5000, rate: 2, maturity: '2027-06-15' }] });
     check('a holding whose label is not text is refused', r.same && r.msg.startsWith('Import abgelehnt:') && noIds(r.msg));
     r = await via('btnImJson', '{"products": [');
-    check('text that is not JSON keeps its own message', r.same && r.msg.startsWith('Das JSON konnte nicht gelesen werden'));
+    check('text that is not JSON keeps its own message', r.same && r.msg.startsWith('Das JSON konnte nicht gelesen werden') && r.msg.includes('Zeile\u00a01, Zeichen\u00a015') && $('modalErr').textContent === '');
 
     // the plan's rule (LP.core.checkPlan): a file with a value that neither method could calculate with is refused by
     // every import, with a sentence that names the record and the field; nothing changes, nothing is asked. A file that

@@ -9,14 +9,17 @@
      transfer  the money for the new deposits at one bank, from the pool to that bank, sent on the order date and there
                by the value date (core.js placementDates). The plan has no travel time into a bank, only that gap.
      place     a new deposit, as before.
-     remains   what stays liquid once the deposits of an order date are paid: the pool at the end of the month before
-               (month 0: the opening balance and the payouts there by the first order date) less those deposits. The
-               plan leaves it in the pool at the overnight rate until the next order. `buffer` is the month's buffer,
+     remains   what stays liquid once the deposits of an order date are paid: the money on the account at the end of
+               the order date, counted by the day (sim.js ordCash, the figure the simulator's order test reads), less
+               those deposits. The plan leaves it in the pool at the overnight rate until the next order. `asOf` is the
+               order date, `monthEnd` the pool at the end of the month before (month 0: the opening balance and the
+               payouts there by the first order date), which the lead-0 rule reads, and `buffer` the month's buffer,
                which the plan checks at the month's end, after its income: what remains may lie below it.
-     income    in place of `remains` when the deposits cost more than that pool held: `amount` is the difference, which
-               the plan pays from money it counts in the deposits' own month (`month`, its income `inflow` and the
-               one-offs of that month by name), by the month and not by the day. With a safety lead of 1 or more the
-               model has no order rule, so a month's income can pay deposits valued on its first business day.
+     income    in place of `remains` when the deposits cost more than the money on their order date: `amount` is the
+               difference. Only pinned tranches can be short of it (the verification's warning 'order_pins'); the row
+               carries `asOf` (the order date), `pins` (what the group's pinned tranches cost), the month's income
+               `inflow` and its one-offs by name, and the page words it as the user's own order that the money does not
+               cover.
 
    Groups. Every month with new deposits is one group, under its order date: the payouts that reach the current account
    after the previous order date and by this one (so they are there when the money is sent), then the `income` row if
@@ -103,17 +106,19 @@
       var seen = [], at = {};
       g.places.forEach(function (p) { var key = p.bankId || '#' + p.bank; if (!at[key]) { at[key] = []; seen.push(key); } at[key].push(p); });
       var placed = g.places.reduce(function (s, p) { return s + p.amount; }, 0);
-      // the pool before these deposits
-      var before = g.t > 0 ? sim.s[g.t - 1] : P.s0 + g.pays.reduce(function (s, p) { return s + p.amount; }, 0);
-      var common = { t: g.t, before: before, placed: placed, floor: P.floor[g.t > 0 ? g.t - 1 : 0], from: { pool: true, giro: pools.giro, tg: pools.tg } };
+      // the pool before these deposits: the money on the account at the end of the order date, counted by the day
+      // (sim.js ordCash); `monthEnd`: the end of the month before, which the lead-0 rule reads
+      var before = sim.ordCash[g.t];
+      var common = { t: g.t, before: before, placed: placed, floor: P.floor[g.t > 0 ? g.t - 1 : 0], from: { pool: true, giro: pools.giro, tg: pools.tg },
+        monthEnd: g.t > 0 ? sim.s[g.t - 1] : P.s0 + g.pays.reduce(function (s, p) { return s + p.amount; }, 0) };
       if (before - placed < -CENT) {
-        // the deposits cost more than the pool held before them: the plan pays the rest from money it counts in the deposits'
-        // own month, by the month and not by the day (with a safety lead of 1 or more there is no order rule, model.js).
-        // The month's income and its one-offs by name; which part of it pays is not said, because the plan does not say.
-        // Listed before the transfers, as the second source of the money they send.
+        // the deposits cost more than the money on their order date: only pinned tranches can (sim.js verify, the warning
+        // 'order_pins'); `asOf` is that date and `pins` what the group's pinned tranches cost. Listed before the
+        // transfers, with the month's income and its one-offs by name.
         var ym = C.ymOf(P.idx0 + g.t);
         g.rows.push(Object.assign({ type: 'income', amount: placed - before, month: C.iso(ym.y, ym.m, 1), inflow: P.inflow[g.t],
-          oneoffs: (R.oneoffs || []).filter(function (o) { var d = C.parseISO(o.date); return Math.max(0, C.ymIdx(d.y, d.m) - P.idx0) === g.t; }) }, common));
+          oneoffs: (R.oneoffs || []).filter(function (o) { var d = C.parseISO(o.date); return Math.max(0, C.ymIdx(d.y, d.m) - P.idx0) === g.t; }) }, common,
+          { asOf: g.date, pins: g.places.reduce(function (s, p) { return s + (p.pinned ? p.amount : 0); }, 0) }));
       }
       seen.forEach(function (key) {
         var list = at[key], sum = list.reduce(function (s, p) { return s + p.amount; }, 0), first = list[0];
@@ -122,13 +127,11 @@
         g.rows = g.rows.concat(list);
       });
       // what stays liquid: that pool less the deposits; `buffer` is the month's, which the plan checks at its end
-      if (before - placed >= -CENT) g.rows.push(Object.assign({ type: 'remains', amount: before - placed, rate: P.rTG[g.t], buffer: P.floor[g.t],
-        asOf: g.t > 0 ? iso(lastDay(C.ymOf(P.idx0 + g.t - 1))) : g.date }, common));
+      if (before - placed >= -CENT) g.rows.push(Object.assign({ type: 'remains', amount: before - placed, rate: P.rTG[g.t], buffer: P.floor[g.t], asOf: g.date }, common));
       delete g.places;
     });
     groups.forEach(function (g) { delete g.pays; });
     return { groups: groups, pools: pools };
-    function lastDay(ym) { return { y: ym.y, m: ym.m, d: C.daysInMonth(ym.y, ym.m) }; }
   }
   // the payout of a new deposit over its whole life (ladder.js trancheTotals), for the conventions other than annual
   function payout(tr) {
@@ -143,12 +146,12 @@
        early      a payout listed under an order date it arrives after;
        month      a payout whose arrival lies in another month than the one the simulator counts it in;
        value      a deposit's order or value date that is not core.js placementDates';
-       income     the deposits of an order date need money the plan counts only in their own month (the `income` row);
+       income     chosen deposits of an order date that the money on it does not cover (the `income` row);
+       pins       the `income` row of pinned tranches alone, which the money on their order date does not cover (the
+                  verification's warning 'order_pins'; the page words that row as the user's own order);
        negative   a `remains` row below zero (derive writes an `income` row instead, so this flags a broken derivation);
-       buffer     with a safety lead of 0: what remains is below the buffer of the month before (pins excluded, as in the
-                  order rule of model.js);
-       late       with a safety lead of 0: the deposits of a month need money the simulator counts at the end of the month
-                  before, but which reaches the current account only after the order date (amount: the part needed). */
+       buffer     with a safety lead of 0: the end of the month before less the deposits is below that month's buffer
+                  (pins excluded, as in the lead-0 rows of model.js). */
   function audit(P, sim, M) {
     var C = LP.core, out = [];
     M.groups.forEach(function (g) {
@@ -167,20 +170,12 @@
           var a = C.parseISO(r.arrival), m = Math.max(0, C.ymIdx(a.y, a.m) - P.idx0);
           if (m !== r.t) out.push({ code: 'month', arrival: r.arrival, counted: r.t, month: m, amount: r.amount, bank: r.bank });
         }
-        if (r.type === 'income') out.push({ code: 'income', t: r.t, order: g.date, amount: r.amount, inflow: r.inflow });
-        if (r.type === 'remains' || r.type === 'income') {
-          if (r.type === 'remains' && r.amount < -CENT) out.push({ code: 'negative', t: r.t, amount: r.amount });
-          r = Object.assign({}, r, { amount: r.before - r.placed });
-          var pins = 0; g.rows.forEach(function (x) { if (x.type === 'place' && x.pinned) pins += x.amount; });
-          if (P.lead === 0 && r.amount + pins < r.floor - CENT) out.push({ code: 'buffer', t: r.t, amount: r.amount, floor: r.floor });
-          if (P.lead === 0 && r.t > 0) {
-            // payouts the simulator counts in month t-1 that arrive after this order date
-            var late = 0;
-            M.groups.forEach(function (h) { h.rows.forEach(function (x) { if (x.type === 'mat' && x.t === r.t - 1 && x.arrival > g.date) late += x.amount; }); });
-            var short = r.placed - pins - (r.before - late - r.floor);
-            if (late > 0 && short > CENT) out.push({ code: 'late', t: r.t, order: g.date, late: late, amount: Math.min(short, late) });
-          }
-        }
+        var pins = 0; g.rows.forEach(function (x) { if (x.type === 'place' && x.pinned) pins += x.amount; });
+        // what the pins alone cannot pay is the warning 'pins'; chosen deposits beside it are 'income'
+        if (r.type === 'income') out.push(r.placed - pins < CENT ? { code: 'pins', t: r.t, order: g.date, amount: r.amount } : { code: 'income', t: r.t, order: g.date, amount: r.amount, inflow: r.inflow });
+        if (r.type === 'remains' && r.amount < -CENT) out.push({ code: 'negative', t: r.t, amount: r.amount });
+        // the lead-0 rule reads the end of the month before (`monthEnd`)
+        if ((r.type === 'remains' || r.type === 'income') && P.lead === 0 && r.monthEnd - r.placed + pins < r.floor - CENT) out.push({ code: 'buffer', t: r.t, amount: r.monthEnd - r.placed, floor: r.floor });
       });
     });
     return out;

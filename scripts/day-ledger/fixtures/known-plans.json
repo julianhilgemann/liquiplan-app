@@ -1,0 +1,7 @@
+{
+  "note": "Placements of plans with a known verdict for selfcheck.mjs; states come from plans.mjs. moves-test8-L0: the optimiser's plan of version 1.8; openpin-neg and pinguard-mismatch: plans of the optimiser with both rules (breaker); pins-breakpin: a hand-broken plan of the edge case pins at lead 0 (breaker).",
+  "moves-test8-L0": [{"t":0,"k":2,"amount":1000},{"t":2,"k":2,"amount":10000},{"t":4,"k":2,"amount":1000},{"t":6,"k":2,"amount":10000},{"t":7,"k":2,"amount":100},{"t":8,"k":2,"amount":1000},{"t":11,"k":2,"amount":10100},{"t":12,"k":2,"amount":1100}],
+  "openpin-neg-L0": [{"t":21,"k":3,"amount":2900},{"t":23,"k":3,"amount":700}],
+  "pinguard-mismatch-L0": [{"t":8,"k":0,"amount":79600},{"t":20,"k":0,"amount":3700},{"t":21,"k":0,"amount":300},{"t":23,"k":0,"amount":87600},{"t":25,"k":0,"amount":88800},{"t":27,"k":0,"amount":53200},{"t":31,"k":0,"amount":91900},{"t":35,"k":0,"amount":94100}],
+  "pins-breakpin-L0": [{"t":0,"k":0,"amount":11400},{"t":0,"k":1,"amount":3000},{"t":0,"k":2,"amount":4000},{"t":0,"k":3,"amount":2100},{"t":2,"k":1,"amount":3400},{"t":9,"k":0,"amount":1400},{"t":9,"k":1,"amount":400},{"t":9,"k":3,"amount":1300},{"t":10,"k":0,"amount":1300},{"t":10,"k":1,"amount":500},{"t":6,"k":0,"amount":1500}]
+}

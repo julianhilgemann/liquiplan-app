@@ -234,7 +234,7 @@
   }
   function renderQ(s) {
     var box = $('rpQ'), x = qa(s); box.innerHTML = '';
-    box.appendChild(el('div', { class: 'head' }, el('h2', { text: x.q }), el('p', { class: 'sub', text: t('rp_pos', { n: s.i + 1, N: S.steps.length }) + ' · ' + t('rp_g_' + s.group) })));
+    box.appendChild(el('div', { class: 'head' }, el('h2', { text: x.q }), el('p', { class: 'sub', text: t('rp_pos', { n: s.i + 1, N: S.steps.length }) })));
     box.appendChild(el('p', { class: 'rp-answer' }, x.pill ? el('span', { class: 'pill ' + x.pill.cls, text: x.pill.text }) : null, el('span', { html: x.a })));
   }
   function renderStrip(s) {
@@ -397,7 +397,7 @@
         if (num(s.nodes) != null) f.push([L('rp_f_nodes'), A.n0(s.nodes)]);
         break;
       case 'back':
-        f.push([L('rp_f_given'), mon(s.from)]); f.push([L('rp_f_target'), s.T > T0 ? mon(s.T) : mon(s.T) + ' · ' + t('rp_g_start')]);
+        f.push([L('rp_f_given'), mon(s.from)]); f.push([L('rp_f_target'), s.T > T0 ? mon(s.T) : mon(s.T) + ' (' + t('rp_g_start') + ')']);
         break;
       case 'tie':
         b0 = termOf(st[s.prev].plan); b1 = s.own ? termOf(s.plan) : b0;
@@ -413,7 +413,7 @@
         f.push([L('rp_f_reach'), s.T < 0 ? t('k_none') : (s.T >= H - 1 ? '≥ ' : '') + mon(s.T)]);
         if (num(v.res.wealth) != null) f.push([L('rp_f_wealth'), money(v.res.wealth)]);
         f.push([L('rp_f_newDep'), A.n0(termOf(v.res.placements).n)]);
-        f.push([A.term('tstar', t('k_interest')), E(s.sim.interestToT)]);
+        f.push([A.term('tstar', V.interestLabel(s.T, H)), E(s.sim.interestToT)]);
         break;
     }
     box.innerHTML = ''; box.classList.toggle('hide', !f.length);
@@ -446,7 +446,7 @@
     groups.forEach(function (g) {
       var c = g.last, dl = el('dl', { class: 'kvs rp-facts' }), row = function (k, v) { dl.appendChild(el('div', { class: 'kv' }, el('dt', { class: 'k', text: k }), el('dd', { class: 'v', text: v }))); };
       if (groups.length > 1) box.appendChild(el('h3', { text: t('rp_k_' + c.kind) || c.kind }));
-      row(t('rp_h_solver'), solverName(c.solver) + (groups.length > 1 ? '' : ' · ' + t('rp_k_' + c.kind)));
+      row(t('rp_h_solver'), solverName(c.solver) + (groups.length > 1 ? '' : ', ' + t('rp_k_' + c.kind)));
       if (num(c.rows) != null && num(c.cols) != null) row(t('rp_h_sizeL'), t('rp_h_sizeV', { r: A.n0(c.rows), c: A.n0(c.cols) }));
       var mr = mixText(c.mixR, 'r'), mc = mixText(c.mixC, 'c');
       if (mr) row(t('rp_h_rows'), mr);

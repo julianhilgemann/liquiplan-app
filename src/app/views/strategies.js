@@ -29,7 +29,7 @@
       box.appendChild(el('div', { class: 'strat' },
         el('div', { class: 'fig' }, el('span', { class: 'lab' }, el('i', { class: 'key ln', style: 'border-top-color:' + A.css(s[2]) }), el('span', { text: V.planLabel(s[1]) })),
           el('span', { class: 'val', text: big }), el('span', { class: 'sub', text: reach || '\u00a0' })),
-        el('ul', { class: 'kvs' }, el('li', { class: 'kv' }, el('span', { class: 'k', text: t('str_int') }), el('span', { class: 'v', text: sm ? A.eur(sm.interestToT) : '–' }))),
+        el('ul', { class: 'kvs' }, el('li', { class: 'kv' }, el('span', { class: 'k', text: sm ? V.interestLabel(T, H) : t('k_interest') }), el('span', { class: 'v', text: sm ? A.eur(sm.interestToT) : '–' }))),
         el('p', { class: 'small muted', text: desc[s[0]] || t(s[3], { r: '…', n: A.state.naiveReserve, p: '…' }) })));
     });
     var ch = chart('chartStrat'); if (!ch) return;
@@ -60,7 +60,7 @@
       tooltip: Object.assign({ trigger: 'axis', axisPointer: { type: 'line', lineStyle: { color: A.css('--muted'), width: 1, type: 'solid' } }, formatter: function (ps) {
         var idx = ps[0].dataIndex, tt = idx - 1, html = '<strong>' + esc(x[idx]) + '</strong>';
         STRATS.forEach(function (s) { if (stratOff[s[0]]) return; var sm = sims[s[0]], bad = tt >= 0 && !sm.ok[tt];
-          html += '<br>' + sw(A.css(s[2]), true) +'<span style="color:' + A.css('--ink-2') + '">' + esc(V.planLabel(s[1])) + (bad ? ' · ' + esc(t('shortfall')) : '') + '</span><strong style="float:right;margin-left:16px">' + A.eur(data[s[0]][idx]) + '</strong>'; });
+          html += '<br>' + sw(A.css(s[2]), true) +'<span style="color:' + A.css('--ink-2') + '">' + esc(V.planLabel(s[1])) + (bad ? ', ' + esc(t('shortfall')) : '') + '</span><strong style="float:right;margin-left:16px">' + A.eur(data[s[0]][idx]) + '</strong>'; });
         if (!tot && tt >= 0 && !stratOff.floor) html += '<br><span style="color:' + A.css('--ink-2') + '">' + esc(t('seriesFloor')) + ': ' + A.eur(P.floor[tt]) + '</span>';
         return html;
       } }, tipStyle()),

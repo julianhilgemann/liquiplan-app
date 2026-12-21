@@ -11,9 +11,9 @@
     mjFail: 'Die Formeln konnten nicht geladen werden (MathJax von jsDelivr). Sie stehen hier in TeX-Schreibweise.',
     eqScroll: 'Formel, seitlich verschiebbar',
     chart: {
-      title: 'Spielzeugmodell: 12 oder 24 Monate?', sub: 'Beträge in Tausend Euro · Tagesgeld 1,5 %',
+      title: 'Spielzeugmodell: 12 oder 24 Monate?', sub: 'Beträge in Tausend Euro, Tagesgeld 1,5 %',
       aria: 'Ebene der Beträge a (waagrecht) und b (senkrecht) mit zulässigem Bereich, Bedingungen 1 bis 4, Höhenlinie des Ziels und dem Weg des Simplex. Pfeiltasten: Schritt vor und zurück.',
-      axA: 'a · 12 Monate', axB: 'b · 24 Monate',
+      axA: 'a (12 Monate)', axB: 'b (24 Monate)',
       back: 'Zurück', next: 'Weiter', play: 'Abspielen', pause: 'Anhalten', reset: 'Neu starten',
       cons: ['a + b ≤ 90: Heute bleibt der Sockel.', 'Monat 12: Zahlung Z, der Sockel bleibt.', 'a ≤ 60: Grenze der Bank A', 'b ≤ 60: Grenze der Bank B'], binding: 'greift',
       r12: 'Zins 12 Monate', r24: 'Zins 24 Monate', z: 'Zahlung Z in Monat 12', grid: 'Ganze Schritte zu 10.000 € zeigen',
@@ -82,7 +82,7 @@ $$D \sum_{(\tau, k) \in O_{bt}} n_{\tau k} \;\le\; \max(0,\ G_b - F_{b t})$$
       'th-lex': { title: 'Ein Ziel nach dem anderen', sections: [
         ['th-lex-order', 'Vier Ziele, streng nacheinander', R`<p>Der Planer verfolgt vier Ziele in fester Reihenfolge ({lexi|lexikographisch}):</p>
 <ol>
-<li>den {tstar} so spät wie möglich,</li>
+<li>den {tstar|Überlebenshorizont T*} so spät wie möglich,</li>
 <li>bei diesem $T^*$ das Vermögen in $T^*$ so groß wie möglich,</li>
 <li>bei gleichem Vermögen das Geld so kurz wie möglich binden,</li>
 <li>berichten, wie viel im Monat $T^*+1$ mindestens fehlt.</li>
@@ -96,7 +96,7 @@ $$\begin{gathered} \min \sum_{\tau, k} D\, n_{\tau k}\, L_k \\ \text{mit}\ \ W \
 <p>Gleich gute Leitern gibt es oft, und die kürzere hält mehr Geld beweglich. Mit ganzen Schritten sucht diese Stufe nur unter den Anlagen (Monat, Produkt), die der Plan aus Stufe 2 schon nutzt, und übernimmt ihr Ergebnis nur, wenn das Vermögen die Toleranz einhält.</p>`],
         ['th-lex-slack', 'Der Monat danach', R`<p>Endet $T^*$ vor dem Planungsende, misst die vierte Stufe im Monat $T^* + 1$ den kleinsten Fehlbetrag $z$ (den {slack}):</p>
 $$\begin{gathered} \min z \\ \text{mit}\ \ u_{T^*+1} + z \ge f_{T^*+1}, \quad z \ge 0 \end{gathered}$$
-<p>Das LP liefert eine untere Schranke, eine ganzzahlige Suche einen Wert, den ein Plan mit ganzen Schritten erreicht; die Kachel zeigt den größeren als „Fehlbetrag im Folgemonat“. Diese Stufe ändert den Plan nicht und ist frei von den Bedingungen der Stufen 2 und 3: Sie sagt, wie viel einem beliebigen Plan für einen weiteren Monat mindestens fehlen würde.</p>`],
+<p>Das LP liefert eine untere Schranke, eine ganzzahlige Suche einen Wert, den ein Plan mit ganzen Schritten erreicht; die Kachel nennt den größeren als den Betrag, der im ersten Monat des Engpasses fehlt. Diese Stufe ändert den Plan nicht und ist frei von den Bedingungen der Stufen 2 und 3: Sie sagt, wie viel einem beliebigen Plan für einen weiteren Monat mindestens fehlen würde.</p>`],
         ['th-lex-why', 'Warum keine gewichtete Summe', R`<p>Naheliegend wäre ein einziges Ziel, etwa mit einer Ja-/Nein-Variable $\delta_t$ für „Monat $t$ gedeckt“: $\max\ \alpha \sum_t \delta_t + W$. Dann hinge der Plan am Gewicht $\alpha$. Ist es zu klein, kauft ein hoher Zins einen Monat Sicherheit ab, ohne dass das jemand beschlossen hat. Ist es groß, rechnet der Solver mit Zahlen sehr verschiedener Größe und verliert Genauigkeit, und welches $\alpha$ genügt, hängt von den Eingaben ab. Die feste Reihenfolge braucht kein Gewicht: „Zinsen verkürzen T* nie“ ist eine Eigenschaft des Verfahrens, keine Frage der Einstellung. Der Preis sind mehrere Programme statt eines und die kleine Toleranz $\varepsilon$ zwischen den Stufen, damit Rundungsfehler der einen die nächste nicht unlösbar machen.</p>`]
       ] },
       'th-int': { title: 'Ganze Schritte und Mindestbeträge', sections: [
@@ -138,7 +138,7 @@ $$n_{\tau k} \le M_k \, y_{\tau k}, \qquad \sum_{\tau, k} y_{\tau k} \le N .$$
 <li>Der Simulator zeigt, dass der Plan trägt, nicht dass er der beste ist. Bestmöglich ist er im Sinn der Stufen: auf der Kandidatenmenge und im Suchbudget. Wie weit ein besserer Plan höchstens entfernt wäre, sagen die LP-Schranken.</li>
 <li>Modell und Simulator vereinfachen gleich: Giro und Tagesgeld sind ein Topf, die Steuer wird im Dezember abgerechnet, Banktage nach Fälligkeit zählen in ganzen Monaten. Der Simulator findet Rechenfehler, keine Modellfehler.</li>
 <li>Künftige Zinsen sind Annahmen. Der Szenariovergleich optimiert jede Zinsannahme für sich; die Excel-Datei rechnet den Plan zusätzlich mit verschobenen Zinsen nach.</li>
-<li>Der „Fehlbetrag im Folgemonat“ ist mit frei teilbaren Beträgen eine echte Untergrenze; mit ganzen Schritten ist er der kleinste, den die Suche gefunden hat.</li>
+<li>Der Fehlbetrag im ersten Monat des Engpasses ist mit frei teilbaren Beträgen eine echte Untergrenze; mit ganzen Schritten ist er der kleinste, den die Suche gefunden hat.</li>
 </ul>`]
       ] }
     }

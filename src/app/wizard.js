@@ -140,7 +140,7 @@
       if (on) b.appendChild(rows('events', function (r, i) {
         return [q('07a', t('q07a'), txtIn(r.date, function (v) { change(function () { r.date = v; }); }, { type: 'date', id: 'wq07a' + i })),
           q('07b', t('q07b'), numIn(r.change, function (v) { change(function () { r.change = v; }); }, { id: 'wq07b' + i, step: 0.05, ph: '+0,25 / -0,25' }))];
-      }, function (r) { return r.date ? A.dateStr(C.parseISO(r.date)) + ' · ' + A.pp(+r.change || 0) : ''; }, t('w_addEvent')));
+      }, function (r) { return r.date ? A.dateStr(C.parseISO(r.date)) + ', ' + A.pp(+r.change || 0) : ''; }, t('w_addEvent')));
     },
     function (s, b) { // 4 banks and products (before holdings)
       b.appendChild(q('', t('f_capOn'), yesNo(!!s.bankCap.on, function (v) { change(function (st) { st.bankCap.on = v; }, true); $('wBankCapOn-' + (v ? 'yes' : 'no')).focus({ preventScroll: true }); }, 'wBankCapOn'))); // redraws: shows or hides the field
@@ -214,7 +214,7 @@
     var form = el('div', { class: 'q-list' });
     body.innerHTML = '';
     body.appendChild(el('div', { class: 'head' }, el('h2', { text: t(TITLES[W.step]) }),
-      el('p', { class: 'sub', text: t('hb_ch', { n: W.step + 1, N: CH.length }) + ' · ' + t(W.step < 2 ? 'w_req' : 'w_opt') })));
+      el('p', { class: 'sub', text: t('hb_ch', { n: W.step + 1, N: CH.length }) + ', ' + t(W.step < 2 ? 'w_req' : 'w_opt') })));
     body.appendChild(form);
     CH[W.step](s, form);
     $('wizBack').disabled = W.step === 0;

@@ -22,7 +22,10 @@
     $('scenCaps').textContent = v && C.hasBankCaps(v.P) ? t('bim_naiveUnconstrained') : '';
     var ch = chart('chartScen');
     if (!v) { if (ch) ch.clear(); return; }
-    var head = el('tr', null, [t('sc_col'), V.planLabel('sc_T'), t('sc_Ttg'), t('sc_Tnv'), t('sc_int'), t('sc_gTG'), t('sc_gNv')].map(function (h, i) { return el('th', { class: i ? '' : 'l', text: h }); }));
+    // the interest column is named for a shortfall as soon as one row runs into one
+    var rows = C.scenariosFor(A.state).map(function (sc) { return v.scen[sc]; }).filter(function (r) { return r && !r.aborted && !r.fail; });
+    var never = rows.length > 0 && rows.every(function (r) { return r.T >= r.H - 1; });
+    var head = el('tr', null, [t('sc_col'), V.planLabel('sc_T'), t('sc_Ttg'), t('sc_Tnv'), V.interestLabel(never ? v.P.H : -1, v.P.H), t('sc_gTG'), t('sc_gNv')].map(function (h, i) { return el('th', { class: i ? '' : 'l', text: h }); }));
     tb.appendChild(el('thead', null, head));
     var body = el('tbody'), names = [], d = [[], [], []], P = v.P;
     function mm(T, H) { return T < 0 ? '0 M' : (T >= H - 1 ? '≥ ' : '') + (T + 1) + ' M'; }

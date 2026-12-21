@@ -39,8 +39,8 @@
       r.end = run; rows.push(r);
     });
     var d = close - open;
-    $('wfSum').innerHTML = '<strong>' + esc(p.label) + '</strong> · ' + esc(t('wf_open')) + ' ' + esc(A.eur(open)) + ' → ' + esc(t('wf_close')) + ' <strong>' + esc(A.eur(close)) + '</strong> · ' + esc(t('wf_change')) + ' ' + esc((d < 0 ? '−' : '+') + A.eur(Math.abs(d)));
-    if(sim.fifo){var unpaid=sim.unpaid.slice(p.a,p.b+1).reduce(function(a,b){return a+b;},0);$('wfSum').appendChild(document.createTextNode(' · '+t('fre_wfUnpaid',{a:A.eur2(unpaid)})));}
+    $('wfSum').innerHTML = '<strong>' + esc(p.label) + ':</strong> ' + esc(t('wf_open')) + ' ' + esc(A.eur(open)) + ' → ' + esc(t('wf_close')) + ' <strong>' + esc(A.eur(close)) + '</strong> (' + esc((d < 0 ? '−' : '+') + A.eur(Math.abs(d))) + ')';
+    if(sim.fifo){var unpaid=sim.unpaid.slice(p.a,p.b+1).reduce(function(a,b){return a+b;},0);$('wfSum').appendChild(document.createTextNode('. '+t('fre_wfUnpaid',{a:A.eur2(unpaid)})));}
     var host = $('chartWf'), hNew = Math.max(260, rows.length * 40 + 40) + 'px';
     if (host.style.height !== hNew) { host.style.height = hNew; if (charts.chartWf) charts.chartWf.resize(); }
     var ch = chart('chartWf'); if (!ch) return;
@@ -54,7 +54,7 @@
       yAxis: Object.assign({ type: 'category', inverse: true, data: rows.map(function (r) { return r.name; }) }, ax, { axisLine: { show: false }, splitLine: { show: false },
         axisLabel: Object.assign({}, ax.axisLabel, { color: ink2, fontSize: fs, lineHeight: 15 }, narrow ? { width: 84, overflow: 'break' } : { width: 150, overflow: 'truncate' }) }),
       xAxis: Object.assign({ type: 'value', boundaryGap: [neg ? '18%' : 0, '18%'], splitNumber: narrow ? 2 : 5 }, ax, { axisLine: { show: false }, axisLabel: Object.assign({}, ax.axisLabel, { formatter: compact, hideOverlap: true }) }),
-      tooltip: Object.assign({ trigger: 'item', formatter: function (q) { var r = rows[q.dataIndex]; return '<strong>' + esc(lab(r)) + '</strong><br><span style="color:' + ink2 + '">' + esc(r.name) + ' · ' + esc(p.label) + '</span>'; } }, tipStyle()),
+      tooltip: Object.assign({ trigger: 'item', formatter: function (q) { var r = rows[q.dataIndex]; return '<strong>' + esc(lab(r)) + '</strong><br><span style="color:' + ink2 + '">' + esc(r.name) + ', ' + esc(p.label) + '</span>'; } }, tipStyle()),
       series: [{
         type: 'custom', encode: { x: [0, 1], y: 2 }, data: rows.map(function (r, k) { return [r.lo, r.hi, k]; }),
         renderItem: function (params, api) {

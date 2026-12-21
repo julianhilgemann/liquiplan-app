@@ -109,11 +109,11 @@
   function solverNote(res) { return res.solver && !/^FIFORev(?:\s|$)/.test(res.solver) && res.solver !== 'HiGHS' ? '<br>' + esc(t('k_fallback')) : ''; } // the LP solver decides which plan is found
   function gridNote(res) { var g = 0; (res.notes || []).forEach(function (n) { if (n.indexOf('grid_') === 0) g = +n.slice(5); }); return g > 1 ? '<br>' + esc(t('k_grid', { n: g })) : ''; }
 
-  // The name of a deposit, the same in every view and both spreadsheets: "<bank> · <product name>";
+  // The name of a deposit, the same in every view and both spreadsheets: "<bank> <product name>";
   // the bank alone when the product has no name, the product name alone when the bank has none.
   function depName(bank, label) {
     bank = String(bank || '').trim(); label = String(label || '').trim();
-    return bank && label && bank !== label ? bank + ' · ' + label : bank || label;
+    return bank && label && bank !== label ? bank + ' ' + label : bank || label;
   }
   // a tranche of the plan by that rule: a new deposit takes its product's name, a holding its own label;
   // `own === false` leaves the holding's label out where the place already shows it beside the name
@@ -170,11 +170,14 @@
   V.tipStyle = tipStyle; V.zoomSlider = zoomSlider; V.ground = ground; V.px = px; V.compact = compact; V.niceStep = niceStep; V.floorLine = floorLine; V.markShort = markShort; V.fitMark = fitMark; V.yearAxis = yearAxis; V.sw = sw; V.solverNote = solverNote; V.gridNote = gridNote; V.toggleLegend = toggleLegend;
   V.depName = depName; V.trancheBank = trancheBank;
   /* The plan on screen in legends, cards and columns: the optimiser's words for its own plans, the method's for a plan
-     from FIFORev ("Optimiert" → "FIFORev", "T* optimiert" → "T* FIFORev", the scenario card's hint). */
+     from FIFORev ("Optimiert" → "FIFORev", also as a column of the scenario table; the scenario card's hint). */
   var FIFO_WORDS = { leg_opt: 'fre_nameFifo', sc_T: 'fre_scT', scenHint: 'fre_scenHint' };
   V.planLabel = function (key) { return FIFO_WORDS[key] && A.view && A.view.engine === 'fifo' ? A.t(FIFO_WORDS[key]) : A.t(key); };
   // what the views say while a run is under way: the optimiser "optimises", FIFORev and a comparison "calculate"
   V.busyText = function () { return A.t(A.runKind === 'fifo' ? 'fre_busyFifo' : A.runKind === 'both' ? 'fre_busyBoth' : 's_solving'); };
+  /* The interest up to the last secured month T has one name in every view and both spreadsheets: until the shortfall, or,
+     for a plan that never runs short within the horizon of H months, until its end. */
+  V.interestLabel = function (T, H) { return A.t(T >= H - 1 ? 'k_interestAll' : 'k_interest'); };
   // "1 Monat", "52 Monate"
   V.monthsText = function (n) { return n === 1 ? A.t('rp_mo1') : A.t('k_months', { n: n }); };
 })();

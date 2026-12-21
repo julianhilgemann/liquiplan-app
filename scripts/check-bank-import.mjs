@@ -65,7 +65,7 @@ export async function bankImportSmoke() {
     check('a bank file sent to the complete-plan import: the message names both bank imports', r.same && r.asked.length === 0 && r.msg.includes(LP.i18n.de.bim_importMerge) && r.msg.includes(LP.i18n.de.bim_importReplace));
     const pinGone = { format: 'liquiplan-bank-catalogue', version: 1, banks: plan.banks, products: [{ id: 'zz-p2', bankId: 'zz-a', term: 24, rate: 3, min: 0, max: 0, conv: 'simple', on: true }] };
     r = await via('btnBankReplace', pinGone);
-    check('a pinned placement is named by month and product', r.same && /März 2026/.test(r.msg) && r.msg.includes('Alpha Bank · Festzins · 12 Monate') && noIds(r.msg));
+    check('a pinned placement is named by month and product', r.same && /März 2026/.test(r.msg) && ['Alpha Bank', 'Festzins', '12 Monate'].every((w) => r.msg.includes(w)) && noIds(r.msg));
     r = await via('btnBankMerge', { format: 'liquiplan-bank-catalogue', version: 1, banks: [{ id: 'zz-a', name: 'Alpha Bank' }], products: [{ id: 'zz-x', bankId: 'zz-a', term: 0.5, rate: 3 }] });
     check('a term that is not a whole number of months is refused', r.same && r.msg.includes('240') && noIds(r.msg));
     r = await via('btnHoldingsImport', { ...clone(holdings), banks: [{ id: 'zz-b', name: 'Beta Bank' }], existing: [{ id: 'zz-e1', bankId: 'zz-b', label: { x: 1 }, type: 'festgeld', amount: 5000, rate: 2, maturity: '2027-06-15' }] });
@@ -83,18 +83,18 @@ export async function bankImportSmoke() {
     r = await via('btnImJson', clone(full));
     check('the plan rule: a complete plan with every new field valid is imported and both methods can calculate it', !r.same && !r.msg && A.state.withdrawalDays === 7 && A.state.existing[0].startDate === '2025-06-15' && calculable());
     const fixed = clone(A.state), holdFile = LP.core.holdingsJSON(A.state), bankFile = LP.core.bankCatalogue(A.state);
-    const HOLD = 'Altvertrag · Beta Bank', PROD = 'Alpha Bank · Festzins · 12 Monate';
+    const HOLD = ['Altvertrag', 'Beta Bank'], PROD = ['Alpha Bank', 'Festzins', '12 Monate']; // how an entry is named in a message
     const PLAN_BAD = [
-      ['opening after maturity (tester: openAfterMat)', (f) => { f.existing[0].startDate = '2028-01-01'; }, ['Vertragsbeginn', HOLD, '15.06.2027']],
-      ['opening after the start date (tester: openAfterStart)', (f) => { f.existing[0].startDate = '2026-02-01'; }, ['Vertragsbeginn', HOLD, 'Startdatum', '05.01.2026']],
-      ['opening that is not a day', (f) => { f.existing[0].startDate = '2025-02-30'; }, ['Vertragsbeginn', HOLD, 'kein gültiger Tag']],
-      ['product processing days 1.5 (tester: proc15)', (f) => { f.products[0].procDays = 1.5; }, ['Banktage', PROD, '0 bis 365']],
-      ['product processing days -2', (f) => { f.products[0].procDays = -2; }, ['Banktage', PROD, '0 bis 365']],
-      ['parked offer processing days 400', (f) => { f.stash.offers[0].procDays = 400; }, ['Banktage', 'Alpha Bank · Parkzins · 6 Monate']],
-      ['product convention monthly', (f) => { f.products[0].conv = 'monthly'; }, ['Zinskonvention', PROD, '„thesaurierend, vierteljährlich“']],
-      ['holding processing days 400 (tester: hproc400)', (f) => { f.existing[0].procDays = 400; }, ['Banktage', HOLD, '0 bis 365']],
-      ['holding convention monthly', (f) => { f.existing[0].conv = 'monthly'; }, ['Zinskonvention', HOLD]],
-      ['final payout -1', (f) => { f.existing[0].maturityValue = -1; }, ['Endauszahlung', HOLD, 'ab 0 €']],
+      ['opening after maturity (tester: openAfterMat)', (f) => { f.existing[0].startDate = '2028-01-01'; }, ['Vertragsbeginn', ...HOLD, '15.06.2027']],
+      ['opening after the start date (tester: openAfterStart)', (f) => { f.existing[0].startDate = '2026-02-01'; }, ['Vertragsbeginn', ...HOLD, 'Startdatum', '05.01.2026']],
+      ['opening that is not a day', (f) => { f.existing[0].startDate = '2025-02-30'; }, ['Vertragsbeginn', ...HOLD, 'kein gültiger Tag']],
+      ['product processing days 1.5 (tester: proc15)', (f) => { f.products[0].procDays = 1.5; }, ['Banktage', ...PROD, '0 bis 365']],
+      ['product processing days -2', (f) => { f.products[0].procDays = -2; }, ['Banktage', ...PROD, '0 bis 365']],
+      ['parked offer processing days 400', (f) => { f.stash.offers[0].procDays = 400; }, ['Banktage', 'Alpha Bank', 'Parkzins', '6 Monate']],
+      ['product convention monthly', (f) => { f.products[0].conv = 'monthly'; }, ['Zinskonvention', ...PROD, '„thesaurierend, vierteljährlich“']],
+      ['holding processing days 400 (tester: hproc400)', (f) => { f.existing[0].procDays = 400; }, ['Banktage', ...HOLD, '0 bis 365']],
+      ['holding convention monthly', (f) => { f.existing[0].conv = 'monthly'; }, ['Zinskonvention', ...HOLD]],
+      ['final payout -1', (f) => { f.existing[0].maturityValue = -1; }, ['Endauszahlung', ...HOLD, 'ab 0 €']],
       ['notice days 1000 (tester: notice1000)', (f) => { f.withdrawalDays = 1000; }, ['Kündigungsfrist', '0 bis 365']],
       ['next credit on 30 February', (f) => { f.nextCreditDate = '2027-02-30'; }, ['nächsten Zinsgutschrift']],
       ['credit frequency WEEKLY', (f) => { f.payoutFrequency = 'WEEKLY'; }, ['Zinsintervall', '„Vierteljährlich“']],
@@ -107,11 +107,11 @@ export async function bankImportSmoke() {
       check('the plan rule, complete plan, ' + name + ': refused without a question, plan and autosave unchanged, the field named', r.same && r.savedSame && r.open && r.asked.length === 0 && r.msg.startsWith('Import abgelehnt:') && words.every((w) => r.msg.includes(w)) && noIds(r.msg) && JSON.stringify(A.state) === JSON.stringify(fixed));
     }
     const HOLD_BAD = [
-      ['opening after maturity', (f) => { f.existing[0].startDate = '2028-01-01'; }, ['Vertragsbeginn', HOLD, '15.06.2027']],
-      ['opening after the start date', (f) => { f.existing[0].startDate = '2026-02-01'; }, ['Vertragsbeginn', HOLD, '05.01.2026']],
-      ['holding processing days 400', (f) => { f.existing[0].procDays = 400; }, ['Banktage', HOLD]],
-      ['final payout -1', (f) => { f.existing[0].maturityValue = -1; }, ['Endauszahlung', HOLD]],
-      ['holding convention monthly', (f) => { f.existing[0].conv = 'monthly'; }, ['Zinskonvention', HOLD]],
+      ['opening after maturity', (f) => { f.existing[0].startDate = '2028-01-01'; }, ['Vertragsbeginn', ...HOLD, '15.06.2027']],
+      ['opening after the start date', (f) => { f.existing[0].startDate = '2026-02-01'; }, ['Vertragsbeginn', ...HOLD, '05.01.2026']],
+      ['holding processing days 400', (f) => { f.existing[0].procDays = 400; }, ['Banktage', ...HOLD]],
+      ['final payout -1', (f) => { f.existing[0].maturityValue = -1; }, ['Endauszahlung', ...HOLD]],
+      ['holding convention monthly', (f) => { f.existing[0].conv = 'monthly'; }, ['Zinskonvention', ...HOLD]],
       ['notice days 3.5', (f) => { f.withdrawalDays = 3.5; }, ['Kündigungsfrist']],
       ['credit frequency WEEKLY', (f) => { f.payoutFrequency = 'WEEKLY'; }, ['Zinsintervall']],
       ['next credit on 30 February', (f) => { f.nextCreditDate = '2027-02-30'; }, ['nächsten Zinsgutschrift']],
@@ -123,9 +123,9 @@ export async function bankImportSmoke() {
       check('the plan rule, holdings file, ' + name + ': refused before the question, plan and autosave unchanged, the field named', r.same && r.savedSame && r.open && r.asked.length === 0 && words.every((w) => r.msg.includes(w)) && noIds(r.msg));
     }
     for (const mode of ['btnBankMerge', 'btnBankReplace']) for (const [name, mut, words] of [
-      ['processing days -2', (f) => { f.products[0].procDays = -2; }, ['Banktage', PROD, '0 bis 365']],
-      ['convention monthly', (f) => { f.products[0].conv = 'monthly'; }, ['Zinskonvention', PROD]],
-      ['parked offer processing days 1.5', (f) => { f.parkedProducts[0].procDays = 1.5; }, ['Banktage', 'Alpha Bank · Parkzins · 6 Monate']]]) {
+      ['processing days -2', (f) => { f.products[0].procDays = -2; }, ['Banktage', ...PROD, '0 bis 365']],
+      ['convention monthly', (f) => { f.products[0].conv = 'monthly'; }, ['Zinskonvention', ...PROD]],
+      ['parked offer processing days 1.5', (f) => { f.parkedProducts[0].procDays = 1.5; }, ['Banktage', 'Alpha Bank', 'Parkzins', '6 Monate']]]) {
       const f = clone(bankFile); mut(f);
       r = await via(mode, f);
       check('the plan rule, bank file (' + mode + '), ' + name + ': refused before any question, plan unchanged, the field named', r.same && r.savedSame && r.open && r.asked.length === 0 && words.every((w) => r.msg.includes(w)) && noIds(r.msg));

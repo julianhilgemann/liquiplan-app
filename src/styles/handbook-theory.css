@@ -1,7 +1,7 @@
 /* ---------- handbook, theory chapters: formulas and the simplex chart (theory.js, simplex-chart.js) ---------- */
 /* sections, headings and their spacing come from handbook.css (.hb-sec), as in every other chapter */
 /* display formulas: a wide one scrolls inside its own box, never the page */
-.th-eq { max-width: 100%; margin: 8px 0 12px; padding: 2px 0; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; }
+.th-eq { width: fit-content; min-width: min(100%, var(--hb-measure)); max-width: 100%; margin: var(--sp-2) 0 var(--sp-3); padding: 2px 0; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; }
 .th-eq > mjx-container[jax="SVG"][display="true"] { margin: 0 !important; }
 .th-eq[tabindex]:focus-visible { outline-offset: 0; border-radius: var(--r-sm); }
 /* a formula cut off at the right fades out there until it is scrolled to its end */
@@ -9,26 +9,24 @@
 .th-m { white-space: nowrap; }
 .th-m mjx-container[jax="SVG"] { overflow: visible; }
 mjx-container[jax="SVG"] { color: inherit; }
-.prose .th-cons li { margin-bottom: 8px; }
-.prose .th-cons .th-eq { margin: 6px 0 4px; }
+.prose .th-cons li { margin-bottom: var(--sp-2); }
+.prose .th-cons .th-eq { margin: var(--sp-1) 0; }
 /* while MathJax loads the TeX is shown faint; if it cannot load, the TeX stays, set as code */
 .th-wait .th-eq, .th-wait .th-m { opacity: 0.35; }
-.th-raw .th-eq { font: var(--fs-sm)/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; background: var(--surface-2); border-radius: var(--r); padding: 8px 12px; }
+.th-raw .th-eq { font: var(--fs-sm)/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; background: var(--surface-2); border-radius: var(--r-lg); padding: var(--sp-3) var(--sp-4); }
 .th-raw .th-m { font-family: var(--mono); font-size: 0.9em; white-space: normal; overflow-wrap: anywhere; }
-.th-mjnote { margin: 0 0 14px; }
+.th-mjnote { margin: 0 0 var(--sp-4); }
 
 /* the chart: plot, steps and words on the left, conditions and controls on the right (stacked when narrow) */
-/* a card inside the chapter's card: outlined by a hairline in both themes, no ground of its own */
-.card.th-fig { --pad-x: var(--sp-4); container-type: inline-size; margin: var(--sp-4) 0; padding: var(--sp-4); border-color: var(--line); border-radius: var(--r-lg); background: none; font-size: var(--fs-md); line-height: 1.45; }
-.th-fig-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin-bottom: 10px; }
-.th-fig-h strong { font-size: var(--fs-md); }
-.th-fig-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px 18px; }
+/* it takes the width of the chapter's card, between two hairlines: no box in a box */
+.th-fig { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--stack); margin: var(--sp-5) 0; padding: var(--sp-4) 0; border: solid var(--line); border-width: 1px 0; font-size: var(--fs-md); line-height: 1.45; }
+.th-fig-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4) var(--sp-5); }
 @container (min-width: 520px) { .th-fig-grid { grid-template-columns: minmax(0, 1fr) 210px; } }
 .th-main, .th-side { min-width: 0; }
 .th-plot { min-width: 0; }
 .th-svg { display: block; max-width: 100%; height: auto; border-radius: var(--r-sm); }
 .th-svg:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.th-svg text { font: 11px var(--font); }
+.th-svg text { font: var(--fs-xs) var(--font); }
 .th-tk { fill: var(--muted); }
 .th-at { fill: var(--ink-2); font-weight: 500; }
 .th-gl { stroke: var(--grid); stroke-width: 1; }
@@ -56,20 +54,20 @@ mjx-container[jax="SVG"] { color: inherit; }
 .th-grip { stroke: var(--ink-2); stroke-width: 1; }
 .th-knob, .th-grip { pointer-events: none; } /* the 44 px circle under them takes the pointer */
 .th-hd.drag .th-knob, .th-hd:hover .th-knob { stroke: var(--ink); fill: var(--fill-2); }
-.th-ctl { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--sp-3); }
-.th-status { margin-top: 10px; }
-.th-status p { margin: 0 0 4px; }
-.th-status .pill { margin-left: 4px; vertical-align: 1px; }
-.th-fig .th-leg { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; }
-.th-fig .th-leg li { display: grid; grid-template-columns: 20px minmax(0, 1fr); align-items: start; gap: 8px; margin: 0; color: var(--ink-2); }
+.th-ctl { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-3); }
+.th-status { margin-top: var(--sp-3); }
+#hbBody .th-status p { margin: 0 0 var(--sp-1); }
+.th-status .pill { margin-left: var(--sp-1); vertical-align: 1px; }
+.th-fig .th-leg { list-style: none; margin: 0 0 var(--sp-3); padding: 0; display: grid; gap: var(--sp-2); }
+.th-fig .th-leg li { display: grid; grid-template-columns: var(--sp-5) minmax(0, 1fr); align-items: start; gap: var(--sp-2); margin: 0; color: var(--ink-2); }
 .th-leg .pill { margin-left: 2px; vertical-align: 1px; }
 .th-fig .th-leg li.on { color: var(--ink); }
-.th-num { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1.25px solid var(--line-2); font-size: 11px; font-weight: 600; }
+.th-num { display: grid; place-items: center; width: var(--sp-5); height: var(--sp-5); border-radius: 50%; border: 1.25px solid var(--line-2); font-size: var(--fs-xs); font-weight: 600; }
 .th-leg li.on .th-num { background: var(--ink); border-color: var(--ink); color: var(--surface); }
-.th-sl { margin-bottom: 8px; }
+.th-sl { margin-bottom: var(--sp-2); }
 .th-sl-h { display: flex; justify-content: space-between; gap: var(--sp-2); font-size: var(--fs-sm); }
 .th-sl-h output { font-variant-numeric: tabular-nums; color: var(--ink-2); white-space: nowrap; }
-.th-sl input[type="range"] { margin: 4px 0 0; min-height: 28px; }
-.th-gridchk { margin: var(--sp-3) 0 6px; font-size: var(--fs-sm); }
-.th-hint { margin: 6px 0 0; }
-@media (pointer: coarse) { .th-sl input[type="range"] { min-height: 44px; } .th-gridchk { min-height: 44px; } .th-gridchk input { width: 20px; height: 20px; } }
+.th-sl input[type="range"] { margin: var(--sp-1) 0 0; min-height: var(--h-ctl-sm); }
+.th-gridchk { margin: var(--sp-3) 0 var(--sp-2); font-size: var(--fs-sm); }
+#hbBody .th-hint { margin: var(--sp-2) 0 0; }
+@media (pointer: coarse) { .th-sl input[type="range"] { min-height: var(--h-ctl-lg); } .th-gridchk { min-height: var(--h-ctl-lg); } .th-gridchk input { width: var(--sp-5); height: var(--sp-5); } }

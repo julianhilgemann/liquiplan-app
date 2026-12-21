@@ -111,7 +111,8 @@
     handle.appendChild(hit); handle.appendChild(svgEl('circle', { class: 'th-knob', r: '7.5' })); handle.appendChild(svgEl('path', { class: 'th-grip', d: 'M-3.5 -2h7M-3.5 0.5h7M-3.5 3h7' }));
     [gFrame, gModel, gLines, gDyn, gGrid, handle].forEach(function (g) { svg.appendChild(g); });
     function btn(text, fn) { return el('button', { type: 'button', class: 'btn sm', text: text, onclick: fn }); }
-    var bBack = btn('‹ ' + L.back, function () { stop(); go(st.k - 1); }), bNext = btn(L.next + ' ›', function () { stop(); go(st.k + 1); });
+    var bBack = btn(L.back, function () { stop(); go(st.k - 1); }), bNext = btn(L.next, function () { stop(); go(st.k + 1); });
+    bBack.insertBefore(el('i', { class: 'chev l', 'aria-hidden': 'true' }), bBack.firstChild); bNext.appendChild(el('i', { class: 'chev', 'aria-hidden': 'true' }));
     var bPlay = btn(L.play, function () { if (st.play) stop(); else play(); }), bReset = btn(L.reset, function () { stop(); go(0, true); });
     bPlay.setAttribute('aria-pressed', 'false');
     var status = el('div', { class: 'th-status', id: 'th-lp-status' }), live = el('div', { class: 'sr', 'aria-live': 'polite' });
@@ -129,8 +130,8 @@
     }
     var pct = function (v) { return A.pct(v, 2); }, keur = function (v) { return A.eur(v * 1000); };
     var gridBox = el('input', { type: 'checkbox', onchange: function () { st.grid = gridBox.checked; drawModel(); describe(); } });
-    var fig = el('figure', { class: 'card th-fig tex2jax_ignore' },
-      el('figcaption', { class: 'th-fig-h' }, el('strong', { text: L.title }), el('span', { class: 'muted small', text: L.sub })),
+    var fig = el('figure', { class: 'th-fig tex2jax_ignore' },
+      el('figcaption', { class: 'head' }, el('strong', { text: L.title }), el('span', { class: 'sub', text: L.sub })),
       el('div', { class: 'th-fig-grid' },
         el('div', { class: 'th-main' }, el('div', { class: 'th-plot' }, svg), el('div', { class: 'th-ctl' }, bBack, bNext, bPlay, bReset), status, live),
         el('div', { class: 'th-side' }, legend, slider('r12', L.r12, pct), slider('r24', L.r24, pct), slider('Z', L.z, keur),

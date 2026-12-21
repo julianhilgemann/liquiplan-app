@@ -82,7 +82,7 @@
         : { axisLabel: { interval: 'auto', hideOverlap: true, formatter: function (s) { return s; } }, splitLine: { show: false } };
     }
     var p = part(years); Object.assign(opt.xAxis, { axisLabel: Object.assign({}, opt.xAxis.axisLabel, p.axisLabel), splitLine: p.splitLine });
-    if (!ch.lpZoom) ch.on('datazoom', function () { ch.lpZoom(); });
+    if (!ch.lpZoom && ch.on) ch.on('datazoom', function () { ch.lpZoom(); });
     ch.lpZoom = function () {
       var z = ch.getOption().dataZoom[0], on = z.endValue - z.startValue > 30;
       if (on !== years) { years = on; ch.setOption({ xAxis: part(on) }); }

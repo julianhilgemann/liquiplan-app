@@ -18,7 +18,7 @@
     return el('div', { class: 'fig' + cls }, lab ? div('lab', lab) : null, val == null ? null : typeof val === 'string' ? div('val', val) : val, (subs || []).map(function (s) { return s ? div('sub', s) : null; }));
   }
   function sg(n) { return n < 0 ? '\u2212' + -n : (n > 0 ? '+' : '') + n; } // a signed number, with the minus sign
-  function monthsGained(n) { return esc(sg(n).replace(/\d+$/, '') + V.monthsText(Math.abs(n))).replace(/ (.+)$/, ' <small>$1</small>'); } // "+2 Monate", the unit smaller than the number
+  function monthsGained(n) { return esc(sg(n).replace(/\d+$/, '') + V.monthsText(Math.abs(n))).replace(/ (.+)$/, ' <span class="small">$1</span>'); } // "+2 Monate", the unit smaller than the number
   function years(n) { var y = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 }).format(n / 12); return y === '1' ? t('k_years1') : t('k_years', { y: y }); }
   function shortYear(y) { return '’' + String(y).slice(2); }
 

@@ -121,8 +121,8 @@
    const c=n.checkpoints,r=n.reserve; // a single payment or day has sentences of its own
    if(c.missed)out.push(c.applicable===1?t(c.missedCovered?'fre_checkpoints1':'fre_checkpoints1Out'):t('fre_checkpoints',{m:A.n0(c.missed),n:A.n0(c.applicable),k:A.n0(c.missedCovered)}));
    if(r.days){const b=r.bank==null?t('fre_nameGiro'):r.bank;out.push(r.days===1?t(r.daysAfter?'fre_reserveDays1After':'fre_reserveDays1',{b:b,a:A.eur(r.amount)}):t('fre_reserveDays',{n:A.n0(r.days),b:b,a:A.eur(r.amount),k:A.n0(r.daysAfter)}));}
-   const d=n.rounding; // rounded up to whole euros (#20): how many are whole, and why the others are not
-   if(d&&d.placements){out.push(t('fre_roundNote',{w:A.n0(d.whole),n:A.n0(d.placements)}));for(const [k,x] of [['fre_roundPayout',d.payout],['fre_roundFallback',d.cents],['fre_roundFloor',d.floor]])if(x)out.push(tn(k,x,{n:A.n0(x)}));}
+   const d=n.rounding; // rounded up to whole euros (#20): of all new deposits, the whole ones and the others by their reason; the parts add up
+   if(d&&d.placements){const rest=d.placements-d.whole,parts=[['fre_roundSecond',d.second],['fre_roundPayout',d.payout],['fre_roundFallback',d.cents]].filter(p=>p[1]).map(([k,x])=>tn(k,x,{n:A.n0(x)}));out.push(rest?t('fre_roundNote',{w:A.n0(d.whole),n:A.n0(d.placements)})+' '+tn('fre_roundRest',rest,{r:A.n0(rest),list:parts.join('; ')}):t('fre_roundAll',{n:A.n0(d.placements)}));if(d.floor)out.push(tn('fre_roundFloor',d.floor,{n:A.n0(d.floor)}));}
    if(s.fallback)out.push(t('fre_fallback'));
    out.push(t(s.limited?'fre_searchLimited':'fre_searchDone'));
    if(s.idleLimited)out.push(t('fre_idleLimited'));

@@ -134,6 +134,28 @@
     if (sim.Tstar >= 0 && sim.Tstar < H - 1) g.appendChild(el('div', { class: 'g-line', style: 'left:' + ((sim.Tstar + 1) * ppm) + 'px' }, el('span', { class: flip ? 'flip' : null, text: flag })));
     if (lad.open != null && trs[lad.open]) $('trancheDetail').appendChild(trancheDetail(trs[lad.open]));
   }
+  // the selected year stands in the middle of its row, clear of both faded edges; at either end the row stops there
+  function showYear() {
+    var box = $('ladYears'), b = box.querySelector('[aria-pressed="true"]'); if (!b) return;
+    var r = b.getBoundingClientRect(), o = box.getBoundingClientRect();
+    box.scrollLeft += r.left + r.width / 2 - o.left - o.width / 2;
+  }
+  /* The edge fade (.more, .more-l, .more-b in organisms.css) on what scrolls outside a card's frame: a row of pill tabs to
+     both sides, the drawer and a page's menu below. V.scrollCue (views/grid.js) does the same for a frame, whose first
+     column stays at the left edge. Follows scrolling, changes of size and new content. */
+  function edgeCue(box) {
+    var sync = function () {
+      box.classList.toggle('more', box.scrollWidth - box.clientWidth - box.scrollLeft > 2); box.classList.toggle('more-l', box.scrollLeft > 2);
+      box.classList.toggle('more-b', box.scrollHeight - box.clientHeight - box.scrollTop > 2);
+    };
+    box.addEventListener('scroll', sync, { passive: true });
+    if (window.ResizeObserver) { var ro = new ResizeObserver(sync); ro.observe(box); Array.prototype.forEach.call(box.children, function (n) { ro.observe(n); }); }
+    if (window.MutationObserver) new MutationObserver(sync).observe(box, { childList: true });
+    sync(); return box;
+  }
+  edgeCue($('nav')); edgeCue($('ladYears')); edgeCue($('side'));
+  Array.prototype.forEach.call(document.querySelectorAll('.page-menu'), edgeCue);
+  if (window.ResizeObserver) new ResizeObserver(showYear).observe($('ladYears')); // drawn while hidden, or the window turned
   // one calendar year per page, twelve month columns, every tranche with a readable caption (no hover needed)
   function ladderYear(P, sim, trs, g) {
     var H = P.H, y0 = P.months[0].y, lastM = 0;
@@ -143,7 +165,7 @@
     if (lad.year == null || years.indexOf(lad.year) < 0) lad.year = years[0];
     var box = $('ladYears');
     years.forEach(function (yy) { box.appendChild(el('button', { type: 'button', 'aria-pressed': yy === lad.year ? 'true' : 'false', text: String(yy), onclick: function () { lad.year = yy; lad.open = null; renderLadder(); } })); });
-    var curBtn = box.querySelector('[aria-pressed="true"]'); if (curBtn && curBtn.scrollIntoView) { try { box.scrollLeft = Math.max(0, curBtn.offsetLeft - box.clientWidth / 2 + curBtn.offsetWidth / 2); } catch (e) { /* ignore */ } }
+    showYear();
     $('ladPrev').disabled = years.indexOf(lad.year) <= 0; $('ladNext').disabled = years.indexOf(lad.year) >= years.length - 1;
     $('ladPrev').onclick = function () { lad.year = years[Math.max(0, years.indexOf(lad.year) - 1)]; lad.open = null; renderLadder(); };
     $('ladNext').onclick = function () { lad.year = years[Math.min(years.length - 1, years.indexOf(lad.year) + 1)]; lad.open = null; renderLadder(); };
@@ -196,5 +218,5 @@
 
   A.renderLadder = renderLadder;
 
-  V.trancheDates = trancheDates; V.trancheTotals = trancheTotals; V.lad = lad; V.renderLadder = renderLadder;
+  V.trancheDates = trancheDates; V.trancheTotals = trancheTotals; V.lad = lad; V.renderLadder = renderLadder; V.edgeCue = edgeCue;
 })();

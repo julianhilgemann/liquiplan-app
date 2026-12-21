@@ -1,7 +1,7 @@
 /* ---------- actions: what the action list adds to the table (tables.css): the chips, and two lines per entry on a phone ---------- */
 .acts-tbl td.p, .acts-tbl td.to { white-space: normal; } /* a long name wraps before the amount leaves the card */
 .acts-tbl td.amt { font-weight: 600; }
-.acts-tbl tr.mat td { color: var(--ink-2); }
+.acts-tbl tr.mat td:not(.nil) { color: var(--ink-2); }
 .acts-tbl tr.mat td.amt { font-weight: 400; }
 /* the kind of an action: a chip in the colour of its kind */
 .acts-tbl .tag { display: inline-block; font-size: var(--fs-xs); font-weight: 500; padding: 0 var(--sp-2); line-height: var(--sp-5); border-radius: var(--r-pill); background: var(--fill); color: var(--ink-2); }
@@ -37,9 +37,7 @@
 }
 
 /* ---------- the comparison of both methods (views/fiforev-comparison.js; markup in sections/overview.html) ---------- */
-.fre-result-line { justify-content: space-between; }
-/* closed, the panel is one quiet line on the page; open, a card like any other */
-.fre-result-details:not([open]) { padding: 0; background: none; border: 0; color: var(--ink-2); }
+/* one card (#freCard): which result is on screen in its head, the details folded below it */
 .fre-result-details > p, #frePanels { margin: var(--stack) 0 0; }
 #frePanels { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--stack); }
 #frePanels p { margin: 0; }

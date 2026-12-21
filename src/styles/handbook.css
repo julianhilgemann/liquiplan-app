@@ -122,9 +122,6 @@
 .app-foot a { color: var(--muted); text-decoration: none; }
 .app-foot a:hover { color: var(--link); text-decoration: underline; }
 .app-foot a:empty, .app-foot a:empty + span { display: none; }
-.es-help { margin-top: var(--sp-2) !important; font-size: var(--fs-md) !important; }
-.es-help a { color: var(--link); text-decoration: none; }
-.es-help a:hover { text-decoration: underline; }
 
 @media (pointer: coarse) {
   .hb-toc li { padding: var(--sp-2) 0; }

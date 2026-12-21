@@ -30,6 +30,8 @@
 /* several figures side by side */
 .figs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--sp-4); }
 
+@media (max-width: 720px) { .figs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
 /* kv: rows of a name and its value under hairlines. .k may carry a second line (<small>), .key a chart colour; .zero is a
    row with nothing in it; .kvs.lg is the row you read one by one, .kvs.plain has no line above its first row.
    <ul class="kvs"><li class="kv"><i class="key"></i><span class="k">…<small>…</small></span><span class="v">…</span></li></ul> */
@@ -71,7 +73,7 @@
 .step:hover { background: var(--fill); }
 .step:active { background: var(--fill-2); }
 .step:focus-visible { outline-offset: -2px; }
-.step[aria-current] { background: var(--fill-2); font-weight: 600; }
+.step[aria-current] { background: var(--fill-2); } /* the fill and the number mark it; a bolder title would wrap differently and move the list */
 .step > .no { width: var(--sp-6); height: var(--sp-6); display: grid; place-items: center; border-radius: 50%; background: var(--fill); color: var(--ink-2); font-size: var(--fs-xs); font-weight: 600; }
 .step[aria-current] > .no { background: var(--accent); color: var(--accent-ink); }
 .step > .tt { min-width: 0; }

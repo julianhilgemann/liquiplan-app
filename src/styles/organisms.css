@@ -55,8 +55,17 @@ details.card { display: block; }
 .page-menu { position: sticky; top: var(--sp-4); max-height: calc(100vh - var(--sp-8)); overflow: auto; overscroll-behavior: contain; }
 @media (min-width: 1360px) { .page-menu { top: calc(var(--top-h) + var(--sp-5)); max-height: calc(100vh - var(--top-h) - var(--sp-10)); } }
 .page-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--stack); min-width: 0; }
+/* the head keeps the height of a lead of two lines, so the content starts on the same line in every page mode */
+@media (min-width: 721px) { .page-head { align-content: start; min-height: calc(var(--h-ctl) + var(--sp-1) + 2 * 1.45 * var(--fs-md)); } }
+/* the last lines of a menu card: quiet buttons whose text starts where the steps' numbers do */
+.page-menu { gap: var(--sp-2); }
+.menu-foot { display: flex; flex-wrap: wrap; justify-content: space-between; padding-top: var(--sp-2); border-top: 1px solid var(--line); }
+.menu-foot > a { text-decoration: none; }
 .page-foot { display: flex; justify-content: space-between; gap: var(--sp-2); }
 .page-foot > .btn { min-width: 112px; }
+/* .stay: a page that is stepped through keeps back and next at the bottom of the window, so going on never needs scrolling */
+.page-foot.stay { position: sticky; bottom: 0; z-index: 20; padding: var(--sp-3) 0 var(--sp-4); background: var(--bg); }
+.page-foot.stay::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: var(--stack); background: linear-gradient(to top, var(--bg), transparent); pointer-events: none; }
 .page-back { display: none; align-items: center; gap: var(--sp-2); justify-self: start; min-height: var(--h-ctl-lg); padding: 0; border: 0; background: transparent; color: var(--link); font-size: var(--fs-read); text-decoration: none; }
 @media (min-width: 721px) and (max-width: 1023px) { .page-grid { grid-template-columns: 232px minmax(0, 1fr); gap: var(--sp-4); } }
 @media (max-width: 720px) {
@@ -66,6 +75,13 @@ details.card { display: block; }
   .page-menu { position: static; max-height: none; overflow: visible; }
   .page-back { display: inline-flex; }
   .page-foot > .btn { flex: 1; min-width: 0; }
+  /* at the thumb: a bar across the window, translucent like the toolbar */
+  .page:not(.show-menu):has(.page-foot.stay) { padding-bottom: 0; }
+  .page-foot.stay { margin: 0 calc(-1 * var(--sp-4)); padding: var(--sp-3) var(--sp-4) calc(var(--sp-3) + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--line); }
+  .page-foot.stay::before { content: none; }
+}
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  @media (max-width: 720px) and (prefers-reduced-transparency: no-preference) { .page-foot.stay { background: var(--bar); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); } }
 }
 
 /* sheet: a dialog over the scrim: head, content, actions at the right; on a phone it comes up from the bottom edge */

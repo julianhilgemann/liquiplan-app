@@ -47,7 +47,6 @@
 
 /* 3 · the chart: a legend whose entries switch series has round grounds that stand out by their own padding */
 #rpLegend:has(.lg) { gap: 2px; margin-left: calc(-1 * var(--sp-2)); }
-@media (max-width: 720px) { #rpFigs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* 4 · under the hood: values are words here, so they wrap */
 .rp-facts .v { margin: 0; flex: 2; white-space: normal; font-weight: 500; }

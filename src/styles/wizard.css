@@ -1,27 +1,3 @@
-/* ---------- the three page modes together (wizard, step-by-step view, handbook): what organisms.css does not carry yet ----------
-   Their frame is .page (organisms.css) and their lists, heads and figures are the parts of molecules.css. */
-/* the head keeps the height of a lead of two lines, so the content starts on the same line in every page mode */
-@media (min-width: 721px) { .page-head { align-content: start; min-height: calc(var(--h-ctl) + var(--sp-1) + 2 * 1.45 * var(--fs-md)); } }
-/* the current step is marked by its fill and its number alone: a bolder title wraps differently and moves the list under the pointer */
-.page-menu .step[aria-current] { font-weight: 400; }
-/* the last lines of a menu card: quiet buttons whose text starts where the steps' numbers do */
-.page-menu { gap: var(--sp-2); }
-.menu-foot { display: flex; flex-wrap: wrap; justify-content: space-between; padding-top: var(--sp-2); border-top: 1px solid var(--line); }
-.menu-foot > a { text-decoration: none; }
-/* back and next where a page is stepped through: they stay at the bottom of the window, so going on never needs scrolling */
-#wizard .page-foot, #replay .page-foot { position: sticky; bottom: 0; z-index: 20; padding: var(--sp-3) 0 var(--sp-4); background: var(--bg); }
-#wizard .page-foot::before, #replay .page-foot::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: var(--stack); background: linear-gradient(to top, var(--bg), transparent); pointer-events: none; }
-@media (max-width: 720px) {
-  /* at the thumb: a bar across the window */
-  #wizard:not(.show-menu), #replay:not(.show-menu) { padding-bottom: 0; }
-  #wizard .page-foot, #replay .page-foot { margin: 0 calc(-1 * var(--sp-4)); padding: var(--sp-3) var(--sp-4) calc(var(--sp-3) + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--line); }
-  #wizard .page-foot::before, #replay .page-foot::before { content: none; }
-}
-@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-  @media (max-width: 720px) { #wizard .page-foot, #replay .page-foot { background: var(--bar); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); } }
-}
-@media (prefers-reduced-transparency: reduce) and (max-width: 720px) { #wizard .page-foot, #replay .page-foot { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; } }
-
 /* ---------- setup wizard ---------- */
 .wiz .shell { display: none; }
 /* in the wizard the toolbar keeps only what the wizard needs: the way back, the handbook, language, appearance, Export / Import

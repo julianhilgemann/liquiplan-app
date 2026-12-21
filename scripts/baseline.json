@@ -31,6 +31,14 @@
         "placements": 22,
         "digest": "bb2fbb85",
         "interestCents": 155864
+      },
+      "demo+ceiling": {
+        "rateScenario": "events",
+        "Tstar": 50,
+        "nativeRunway": 53,
+        "placements": 35,
+        "digest": "2c640e86",
+        "interestCents": 424546
       }
     }
   },

@@ -55,17 +55,21 @@ The whole vocabulary. When two places do the same job they use the same part.
 | `.tile` (`.hero`, `.inverse`, `.bad`) | one answer of the overview | `.fig` at the top, `.foot` (a small chart) at the bottom; tiles in a row have one height |
 | `.frame` (`.tall`) | what scrolls on its own inside a card: table, ladder, action list | no outline: hairlines between rows; `.more` fades the right edge while there is more to scroll |
 | `.inset` | content grouped inside a card or the drawer: an entry, a deposit's details, a table of contents | a quiet ground, no outline; never nested |
-| `.page` | a full-page mode | `.page-head`, `.page-grid` with `.page-menu` and `.page-main`, `.page-foot`; one width, one menu width |
+| `.page` | a full-page mode | `.page-head`, `.page-grid` with `.page-menu` and `.page-main`, `.page-foot` (`.stay` keeps back and next in view); one width, one menu width |
 | `.sheet` (`.sm`) | a dialog | `.head`, content, `.sheet-foot` |
 
 A table is `.tbl` in a `.frame`: rows of 36 px, amounts in the last column, a dash for zero (`.nil`), a group row (`tr.grp`) as a bold line with space above.
 
-Selected looks one way: a raised thumb in a row of pills (segments, years, navigation), a fill in a list. Nothing changes weight or size when it is selected in a row of pills.
+Selected looks one way: a raised thumb in a row of pills (segments, years, navigation), a fill in a list. Nothing changes weight or size when it is selected.
+
+Text has a reading measure: a paragraph runs 62 to 85 characters, however wide its card is (the methodology sets two columns where there is room). Lists, tables, charts and figures use the full width.
+
+A search field stands in the title's row, as `.tools` of its `.head`.
 
 Three rules keep them together:
 
 1. **Distance belongs to the organism.** Two values lay out the page: `--inset` inside an organism and `--stack` between its parts. A molecule or a view element has no outer margin.
-2. **Tone is set once.** A tile in another colour redefines `--ink`, `--ink-2`, `--muted` and `--line` for itself; the molecules on it follow. No part has a variant for a ground.
+2. **Tone is set once.** A tile in another colour redefines `--ink`, `--ink-2`, `--muted`, `--line`, `--link` and `--focus` for itself; the molecules on it follow. No part has a variant for a ground.
 3. **A view's stylesheet draws only what exists nowhere else.** A label, a figure, a row, a header or a box in a view's stylesheet is a part in the wrong place.
 
 ## Tokens
@@ -100,7 +104,7 @@ Names are an interface: stylesheets, charts and the gallery read them. Changing 
 - **Dark** is the black of A. Content stands on `--bg`; `--surface` appears only where something has to lift (a popover, the opposite tile, a field). Separation comes from space and hairlines. The brand and the main action are green.
 - **Light** is the tile board of B. `--bg` is a light neutral, tiles are white without an outline, the headline tile is brand blue with white text, the opposite tile is near-black. The brand and the main action are blue.
 - Both themes share every shape, size and position: switching the theme changes colour and nothing else.
-- Before a result every overview tile is quiet (`.kpi.quiet`: card ground, no brand or opposite tone, no dots). The brand headline tile and the opposite tile appear with a result.
+- Before a result every overview tile is quiet (`.kpis.skeleton`: card ground, no brand or opposite tone, no dots). The brand headline tile and the opposite tile appear with a result.
 - Increase Contrast (`prefers-contrast: more`) strengthens lines and secondary text through tokens, in both themes.
 
 ## Typography

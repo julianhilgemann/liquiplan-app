@@ -1,29 +1,49 @@
-<!-- Shows src/styles/tables.css and actions.css (.fre-cmp, .fre-result-details): tables, the month grid with its editable cells, the comparison panel -->
+<!-- Shows src/styles/tables.css and actions.css: .tbl in a .frame, as the month grid, the action list and the comparison -->
 <h2>Tables</h2>
 
-<h3>.tblwrap table.tbl: the month grid (tr.short, tr.tstar, td.in with an override .ov)</h3>
-<div class="tblwrap"><table class="tbl"><thead><tr><th>Monat</th><th>Wiederk. Ein</th><th>Bedarf</th><th>Extra-Bedarf</th><th><span class="term" tabindex="0">Min.-Liquidität</span></th><th>Netto</th><th>Liquidität</th><th>Gebunden</th><th>Status</th></tr></thead><tbody>
-<tr><td>Jan. 2027</td><td></td><td>0</td><td class="in"><input type="text" inputmode="decimal" placeholder="0" aria-label="Extra-Bedarf"><button type="button" class="rs" aria-label="zurücksetzen">×</button></td><td class="in"><input type="text" placeholder="2.500" aria-label="Min.-Liquidität"><button type="button" class="rs" aria-label="zurücksetzen">×</button></td><td>0</td><td>8.450</td><td>61.600</td><td><span class="pill ok">OK</span></td></tr>
-<tr><td>Feb. 2027</td><td>200</td><td>1.500</td><td class="in ov"><input type="text" value="800" aria-label="Extra-Bedarf"><button type="button" class="rs" aria-label="zurücksetzen">×</button></td><td class="in"><input type="text" placeholder="2.500" class="is-hover" aria-label="Min.-Liquidität (hover)"><button type="button" class="rs" aria-label="zurücksetzen">×</button></td><td>-2.100</td><td>6.364</td><td>61.600</td><td><span class="pill ok">OK</span></td></tr>
-<tr class="tstar"><td>Apr. 2031</td><td>200</td><td>1.700</td><td class="in"><input type="text" placeholder="0" class="is-focus" aria-label="Extra-Bedarf (focus)"><button type="button" class="rs" aria-label="zurücksetzen">×</button></td><td class="in"><input type="text" placeholder="2.500" aria-label="Min.-Liquidität"><button type="button" class="rs" aria-label="zurücksetzen">×</button></td><td>-1.500</td><td>2.611</td><td>0</td><td><span class="pill warn">T*</span></td></tr>
-<tr class="short"><td>Mai 2031</td><td>200</td><td>1.700</td><td class="in"><input type="text" placeholder="0" aria-label="Extra-Bedarf"><button type="button" class="rs" aria-label="zurücksetzen">×</button></td><td class="in"><input type="text" placeholder="2.500" aria-label="Min.-Liquidität"><button type="button" class="rs" aria-label="zurücksetzen">×</button></td><td>-1.500</td><td>1.111</td><td>0</td><td><span class="pill bad">Engpass</span></td></tr>
-</tbody></table></div>
+<h3>The month grid: a month at a time, cells with a field (hover, focus, .is-set), the last covered month (.tstar), a shortfall (.short)</h3>
+<section class="card"><div class="head"><h2>Monatsraster</h2><p class="sub">Die Eingabefelder sind editierbar; überschriebene Werte sind gelb markiert.</p><div class="tools"><button class="btn" type="button">Alle Überschreibungen zurücksetzen</button></div></div>
+<div class="frame tall"><table class="tbl"><thead><tr><th>Monat</th><th>Wiederk. Ein</th><th>Fälligkeiten</th><th>Bedarf</th><th>Extra-Bedarf</th><th><span class="term" tabindex="0">Min.-Liquidität</span></th><th>Netto</th><th>Liquidität</th><th>Gebunden</th><th>Status</th></tr></thead><tbody>
+<tr><td>Jan. 2027</td><td class="nil">–</td><td class="nil">–</td><td class="nil">–</td><td class="in"><input type="text" placeholder="0" aria-label="Wert"><button type="button" class="rs" aria-label="zurücksetzen"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></td><td class="in"><input type="text" placeholder="2.500" aria-label="Wert"><button type="button" class="rs" aria-label="zurücksetzen"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></td><td class="nil">–</td><td class="liq">8.450</td><td>61.600</td><td class="nil">OK</td></tr>
+<tr><td>Feb. 2027</td><td>200</td><td class="nil">–</td><td>1.500</td><td class="in is-set"><input type="text" placeholder="0" value="800" aria-label="Wert"><button type="button" class="rs" aria-label="zurücksetzen"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></td><td class="in"><input type="text" placeholder="2.500" class="is-hover" aria-label="Wert"><button type="button" class="rs" aria-label="zurücksetzen"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></td><td>−2.100</td><td class="liq">6.364</td><td>61.600</td><td class="nil">OK</td></tr>
+<tr class="tstar"><td>Apr. 2031</td><td>200</td><td class="nil">–</td><td>1.656</td><td class="in"><input type="text" placeholder="0" class="is-focus" aria-label="Wert"><button type="button" class="rs" aria-label="zurücksetzen"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></td><td class="in"><input type="text" placeholder="2.500" aria-label="Wert"><button type="button" class="rs" aria-label="zurücksetzen"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></td><td>−1.456</td><td class="liq">2.534</td><td class="nil">–</td><td><span class="pill warn">T*</span></td></tr>
+<tr class="short"><td>Mai 2031</td><td>200</td><td class="nil">–</td><td>1.656</td><td class="in"><input type="text" placeholder="0" aria-label="Wert"><button type="button" class="rs" aria-label="zurücksetzen"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></td><td class="in"><input type="text" placeholder="2.500" aria-label="Wert"><button type="button" class="rs" aria-label="zurücksetzen"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></td><td>−1.456</td><td class="liq">1.078</td><td class="nil">–</td><td><span class="pill bad">Engpass</span></td></tr>
+</tbody></table></div></section>
 
-<h3>With a caption, and text columns (.l)</h3>
-<div class="tblwrap"><table class="tbl" id="scenTable"><caption class="small muted">Der naive Plan berücksichtigt keine Grenzen je Bank; sein Ergebnis kann die eingestellten Grenzen überschreiten.</caption><thead><tr><th class="l">Szenario</th><th>T* optimiert</th><th>Alles im Tagesgeld</th><th>Naiv</th><th>Zinsen bis T*</th></tr></thead><tbody>
-<tr><td>Eigene Leitzinsschritte ●</td><td>52 M (Apr. 2031)</td><td>50 M</td><td>8 M</td><td>5.043 €</td></tr>
-<tr><td>Zinsen fallen ab 2028 um 1 Pp</td><td>51 M (März 2031)</td><td>50 M</td><td>8 M</td><td>4.631 €</td></tr>
-</tbody></table></div>
+<h3>The action list (.acts-tbl): a group row per date, a chip per kind; on a phone two lines per entry</h3>
+<section class="card"><div class="head"><h2>Was ist wann zu tun</h2><div class="tools"><label class="chk small"><input type="checkbox" checked><span>Fälligkeiten anzeigen</span></label></div></div>
+<div class="frame tall"><table class="tbl acts-tbl"><thead><tr><th class="l" scope="col">Art</th><th class="l" scope="col">Produkt</th><th class="l" scope="col">Bank</th><th scope="col">Zins p. a.</th><th scope="col">Fällig am</th><th scope="col">Betrag</th></tr></thead><tbody>
+<tr class="grp"><td colspan="3"><span class="grp-when">Sofort (Mo 04.01.2027)</span></td><td colspan="3">Anlagen 21.600 €</td></tr>
+<tr class="place"><td class="l"><span class="tag">Anlage</span></td><td class="l p">Festgeld 6 M · Flex</td><td class="l to">Bank A</td><td>2,75 %</td><td class="end" data-l="Fällig am">05.07.2027</td><td class="amt">2.800 €</td></tr>
+<tr class="place"><td class="l"><span class="tag">Anlage</span></td><td class="l p">Festgeld 6 M · Aktion</td><td class="l to">Bank D</td><td>2,85 %</td><td class="end" data-l="Fällig am">05.07.2027</td><td class="amt">7.000 €</td></tr>
+<tr class="place"><td class="l"><span class="tag">Anlage</span></td><td class="l p">Festgeld 12 M · Treue</td><td class="l to">Bank D</td><td>3,25 %</td><td class="end" data-l="Fällig am">04.01.2028</td><td class="amt">3.000 €</td></tr>
+<tr class="place"><td class="l"><span class="tag">Anlage</span></td><td class="l p">Festgeld 18 M · Kombi</td><td class="l to">Bank C</td><td>3,20 %</td><td class="end" data-l="Fällig am">04.07.2028</td><td class="amt">2.500 €</td></tr>
+<tr class="place"><td class="l"><span class="tag">Anlage</span></td><td class="l p">Festgeld 24 M · Plus</td><td class="l to">Bank B</td><td>3,35 %</td><td class="end" data-l="Fällig am">04.01.2029</td><td class="amt">3.800 €</td></tr>
+<tr class="place"><td class="l"><span class="tag">Anlage</span></td><td class="l p">Festgeld 36 M · Premium</td><td class="l to">Bank B</td><td>3,50 %</td><td class="end" data-l="Fällig am">04.01.2030</td><td class="amt">2.500 €</td></tr></tbody>
+<tbody>
+<tr class="grp"><td colspan="3"><span class="grp-when">Do 15.04.2027</span></td><td colspan="3">Fälligkeiten 12.066 €</td></tr>
+<tr class="mat"><td class="l"><span class="tag">Fälligkeit</span></td><td class="l p">Festgeld 1</td><td class="l to">Bank A</td><td>2,20 %</td><td class="end nil" data-l="Fällig am">–</td><td class="amt">12.066 €</td></tr></tbody></table></div></section>
 
-<h3>The comparison panel (details.card.fre-result-details, .fre-cmp)</h3>
-<details class="card fre-result-details" open><summary>Details &amp; Vergleich</summary>
-<p class="small muted">Beide Ergebnisse werden nach derselben Regel gemessen.</p>
-<div class="tblwrap"><table class="tbl fre-cmp"><thead><tr><th></th><th>Optimierung (MILP)</th><th>FIFORev</th></tr></thead><tbody>
-<tr><th scope="row">Monate</th><td>52 Monate</td><td>51 Monate</td></tr>
-<tr><th scope="row">Status</th><td>Fertig</td><td>Fertig<ul class="fre-reasons"><li>eine Anlage weniger</li></ul></td></tr>
-</tbody></table></div>
-<p class="fre-h">Hinweise von FIFORev</p><ul class="fre-notes"><li>Wöchentlicher Zugriff geht nur in FIFORev ein.</li></ul>
-<details class="fre-compat"><summary>Was beide Verfahren unterschiedlich rechnen</summary><ul><li>FIFORev rechnet taggenau.</li></ul></details>
-</details>
-<details class="card fre-result-details"><summary>Details &amp; Vergleich (closed)</summary></details>
-<div class="ctl fre-result-line"><span class="small">Ergebnis: Optimierung (MILP)</span><label><span>Angezeigtes Ergebnis</span> <select><option>Optimierung (MILP)</option></select></label></div>
+<h3>FIFORev's list (.acts-tbl.fifo): from one account to another, four more kinds</h3>
+<section class="card"><div class="frame"><table class="tbl acts-tbl fifo"><thead><tr><th class="l" scope="col">Art</th><th class="l" scope="col">Von</th><th class="l" scope="col">Nach</th><th scope="col">Zins p. a.</th><th scope="col">Gebunden</th><th scope="col">Betrag</th></tr></thead><tbody>
+<tr class="grp"><td colspan="3"><span class="grp-when">07.01.2027</span></td><td colspan="3">Anlagen 9.306,36 €</td></tr>
+<tr class="transfer"><td class="l"><span class="tag">Überweisung</span></td><td class="l p">Hausbank · Tagesgeld</td><td class="l to">Bank B</td><td class="nil">–</td><td class="end" data-l="Gebunden">40.000 €</td><td class="amt">21.068,62 €</td></tr>
+<tr class="place"><td class="l"><span class="tag">Anlage</span></td><td class="l p">Bank B</td><td class="l to">Bank B · Premium · 36 M</td><td>3,50 %</td><td class="end" data-l="Gebunden">49.306,36 €</td><td class="amt">9.306,36 €</td></tr>
+<tr class="mat"><td class="l"><span class="tag">Fälligkeit</span></td><td class="l p">Bank A</td><td class="l to">Hausbank</td><td class="nil">–</td><td class="end" data-l="Gebunden">51.400 €</td><td class="amt">12.066 €</td></tr>
+<tr class="withdrawal"><td class="l"><span class="tag">Abhebung</span></td><td class="l p">Hausbank</td><td class="l to">Außerhalb des Plans</td><td class="nil">–</td><td class="end" data-l="Gebunden">63.400 €</td><td class="amt">1.500 €</td></tr>
+<tr class="top-up"><td class="l"><span class="tag">Aufstockung</span></td><td class="l p">Hausbank</td><td class="l to">Hausbank · Tagesgeld</td><td class="nil">–</td><td class="end" data-l="Gebunden">39.867,98 €</td><td class="amt">2.368,68 €</td></tr>
+<tr class="closure"><td class="l"><span class="tag">Auflösung</span></td><td class="l p">Hausbank · Tagesgeld</td><td class="l to">–</td><td class="nil">–</td><td class="end" data-l="Gebunden">0 €</td><td class="amt">0 €</td></tr></tbody></table></div></section>
+
+<h3>The comparison of both methods: a quiet line while closed, a card when open (.fre-result-details, .fre-cmp)</h3>
+<div class="ctl fre-result-line"><label><span>Angezeigtes Ergebnis</span> <select><option>Optimierung (MILP)</option></select></label></div>
+<details class="card fre-result-details disclosure"><summary>Details &amp; Vergleich</summary></details>
+<details class="card fre-result-details disclosure" open><summary>Details &amp; Vergleich</summary>
+<p class="small muted">Beide Ergebnisse sind nach derselben Regel gezählt.</p>
+<div id="frePanels"><div class="frame"><table class="tbl fre-cmp"><thead><tr><th scope="col" class="l">Kennzahl</th><th scope="col">Optimierung (MILP)</th><th scope="col">FIFORev</th></tr></thead><tbody>
+<tr><th scope="row" class="l">Stand</th><td>Fertig</td><td>Fertig</td></tr>
+<tr><th scope="row" class="l">Gesicherte Monate</th><td>52 Monate</td><td>51 Monate</td></tr>
+<tr><th scope="row" class="l">Gesichert bis</th><td>April 2031</td><td>März 2031</td></tr>
+<tr><th scope="row" class="l">Eigene Zählung von FIFORev (ohne Sockel)</th><td>–</td><td>53 Monate</td></tr>
+<tr><th scope="row" class="l">Gutgeschriebene Zinsen bis März 2031</th><td>5.036,68 €</td><td>4.244,20 €</td></tr>
+<tr><th scope="row" class="l">Neue Festgelder</th><td>25</td><td>37</td></tr></tbody></table></div>
+<section><h3>Hinweise von FIFORev</h3><ul><li>FIFORev behandelt das Limit der Hausbank als Ziel für Umschichtungen, nicht als feste Grenze. Die Optimierung zählt beim Limit nur das Festgeld.</li></ul></section></div></details>

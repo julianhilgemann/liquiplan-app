@@ -14,7 +14,8 @@
 //      fonts, shadows, the rest as values). The values shown are read in the page (getComputedStyle), so they follow
 //      the theme. A token added to tokens.css appears without a change here;
 //   3. the specimens, design/gallery/*.html in file-name order, one group per file;
-//   4. at the end, and on stdout, the classes of each stylesheet that no specimen uses.
+//   4. at the end, and on stdout, the classes of each stylesheet that no specimen uses: first the ones still to be shown,
+//      then the ones that need no specimen, with the reason (NO_SPECIMEN below).
 //
 // Theme: the switch at the top sets data-theme on <html> as the app does (light, dark, or none = follow the system);
 // the URL hash #light or #dark picks one on load (scripts/shots.mjs uses it).
@@ -28,6 +29,7 @@
 //   <div class="gx-panel"> … </div>                       a surface (white tile / dark surface) to put a specimen on
 //   <div class="gx-stage" style="height:…"> … </div>     a box that holds position: fixed and absolute parts (dialogs,
 //                                                          menus, toasts) inside it
+//   <div class="gx-bleed"> … </div>                       as wide as the window (the toolbar)
 //   <p class="gx-note"> … </p>                             a line of explanation
 // No scripts in specimens; ids may repeat where a rule of the app needs one.
 
@@ -166,12 +168,25 @@ const used = new Set();
 for (const s of specs) for (const m of s.body.matchAll(/\bclass\s*=\s*"([^"]*)"/g)) for (const c of m[1].split(/\s+/)) if (c) used.add(c);
 
 // ---------- 4. classes without a specimen ----------
-const missing = parsed.filter((s) => s.file !== 'styles/tokens.css').map((s) => ({ file: s.file, classes: [...classesOf(s.nodes)].filter((c) => !used.has(c) && !/^is-/.test(c)).sort() })).filter((s) => s.classes.length);
+// what needs none, and why; every other class that no specimen uses is listed as still to be shown
+const NO_SPECIMEN = [
+  ['a state of the whole page (on #app, .shell, .page or .main), nothing to look at by itself', /^(blank|cmp|hb|rp|wiz|shell|side-off|drawer|scrim|is-empty|show-menu|searching|rp-empty)$/],
+  ['hides something, or shows it to a screen reader only', /^(hide|sr|progress|compact-status|num)$/],
+  ['the box a chart library draws in, and the key in its tooltip', /^(chart|tip-k)$/],
+  ['a highlight that fades, and the closer spacing of the glossary', /^hb-(target|gloss)$/],
+  ['the same rule as .s2, which is shown', /^s3$/],
+  ['the marks of the timeline, one SVG drawn by src/app/views/zeitachse.js: see the picture of the view (shots.mjs --views=zeitachse)', /^(za(-.*)?|on|at)$/, 'zeitachse.css'],
+  ['the formulas and the simplex figure, drawn by src/app/handbook/: see the theory chapters', /^(th-.*|on|drag)$/, 'handbook-theory.css'],
+];
+const whyNone = (file, c) => (NO_SPECIMEN.find(([, re, only]) => re.test(c) && (!only || file.endsWith('/' + only))) || [])[0];
+const unused = parsed.filter((s) => s.file !== 'styles/tokens.css').map((s) => ({ file: s.file, classes: [...classesOf(s.nodes)].filter((c) => !used.has(c) && !/^is-(hover|active|focus|focus-within)$/.test(c)).sort() }));
+const missing = unused.map((s) => ({ file: s.file, classes: s.classes.filter((c) => !whyNone(s.file, c)) })).filter((s) => s.classes.length);
+const needNone = NO_SPECIMEN.map(([why]) => ({ why, classes: [...new Set(unused.flatMap((s) => s.classes.filter((c) => whyNone(s.file, c) === why)))].sort() })).filter((n) => n.classes.length);
 
 // ---------- the page ----------
 const CHROME = `
 html { scroll-padding-top: 64px; }
-body.gx { margin: 0; }
+body.gx { margin: 0; container-type: inline-size; }
 .gx-top { position: sticky; top: 0; z-index: 200; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 20px; background: var(--bar); border-bottom: 1px solid var(--line); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
 .gx-top h1 { margin-right: auto; }
 .gx-toc { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 12px 20px 0; max-width: 1280px; margin: 0 auto; font-size: 13px; }
@@ -187,6 +202,7 @@ body.gx { margin: 0; }
 .gx-item[data-label]::after { content: attr(data-label); font: 11.5px/1.3 var(--mono); color: var(--muted); }
 .gx-panel { background: var(--surface); border: 1px solid var(--card-line); border-radius: var(--r-lg); padding: 16px; min-width: 0; }
 .gx-stage { position: relative; transform: translateZ(0); overflow: hidden; border: 1px dashed var(--line-2); border-radius: var(--r); min-height: 120px; min-width: 0; }
+.gx-bleed { width: 100cqw; margin-inline: calc(50% - 50cqw); }
 .gx-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px 12px; }
 .gx-sw { display: grid; grid-template-columns: 36px minmax(0, 1fr); column-gap: 8px; align-items: center; font-size: 12px; min-width: 0; }
 .gx-sw i { grid-row: span 2; width: 36px; height: 36px; border-radius: var(--r-sm); box-shadow: inset 0 0 0 1px var(--line-2); position: relative; }
@@ -242,11 +258,11 @@ ${states}</style>
 <body class="gx">
 <header class="gx-top"><h1>Liquiplan · design system</h1>
 <div class="seg" role="group" aria-label="Theme" id="gxTheme"><button type="button" value="system" aria-pressed="true">System</button><button type="button" value="light" aria-pressed="false">Light</button><button type="button" value="dark" aria-pressed="false">Dark</button></div></header>
-<nav class="gx-toc"><a href="#g-tokens">Tokens</a>${specs.map((s) => `<a href="#${s.id}">${esc(s.title)}</a>`).join('')}${missing.length ? '<a href="#g-missing">Without a specimen</a>' : ''}</nav>
+<nav class="gx-toc"><a href="#g-tokens">Tokens</a>${specs.map((s) => `<a href="#${s.id}">${esc(s.title)}</a>`).join('')}${missing.length + needNone.length ? '<a href="#g-missing">Without a specimen</a>' : ''}</nav>
 <main class="gx-main">
 ${tokenPart()}
 ${specs.map((s) => { const src = `<p class="gx-src">design/gallery/${esc(s.file)}${s.note ? ' · ' + esc(s.note) : ''}</p>`; return `<section class="gx-group" id="${s.id}">\n${/<\/h2>/.test(s.body) ? s.body.replace(/<\/h2>/, '</h2>\n' + src) : src + s.body}\n</section>`; }).join('\n')}
-${missing.length ? `<section class="gx-group" id="g-missing"><h2>Without a specimen</h2><p class="gx-note">Classes in the stylesheets that no file in design/gallery/ uses (page structure, or a specimen still to be written).</p><div class="gx-missing">${missing.map((m) => `<b>src/${esc(m.file)}</b>${m.classes.map(esc).join(' ')}`).join('')}</div></section>` : ''}
+${missing.length + needNone.length ? `<section class="gx-group" id="g-missing"><h2>Without a specimen</h2>${missing.length ? `<p class="gx-note">Still to be shown: classes in the stylesheets that no file in design/gallery/ uses.</p><div class="gx-missing">${missing.map((m) => `<b>src/${esc(m.file)}</b>${m.classes.map(esc).join(' ')}`).join('')}</div>` : ''}${needNone.length ? `<p class="gx-note">Need none:</p><div class="gx-missing">${needNone.map((n) => `<b>${esc(n.why)}</b>${n.classes.map(esc).join(' ')}`).join('')}</div>` : ''}</section>` : ''}
 </main>
 <script>${SCRIPT}</script>
 </body>
@@ -259,3 +275,4 @@ if (!quiet && missing.length) {
   console.log(`classes without a specimen (${missing.reduce((a, m) => a + m.classes.length, 0)}):`);
   for (const m of missing) console.log(`  src/${m.file}: ${m.classes.join(' ')}`);
 }
+if (!quiet) for (const n of needNone) console.log(`needs none (${n.classes.length}), ${n.why}`);

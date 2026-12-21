@@ -1,11 +1,10 @@
 /* no data yet: skeleton tiles and one clear way forward */
 .main.is-empty > .card:not(#emptyState), .main.is-empty #nav, .main.is-empty #presetNote { display: none !important; }
-.kpis.skeleton .lab { color: var(--muted); }
+.kpis.skeleton .tile { --ink: var(--muted); } /* quiet: labels in the third tone, no figures yet */
 .main.is-empty #emptyState { order: -1; } /* the explanation comes first, the skeleton below */
 .main.is-empty.stale .kpis { opacity: 1; }
 .sk { display: inline-block; max-width: 100%; height: 0.7em; border-radius: var(--r-pill); background: var(--fill); vertical-align: middle; }
 .kpis.skeleton .sub .sk { height: 0.6em; }
-.kpis.skeleton .kpi > * { min-width: 0; } /* a placeholder bar never widens its tile */
 .empty-state { display: grid; justify-items: center; text-align: center; gap: var(--sp-2); padding: var(--sp-10) var(--sp-6) var(--sp-8); }
 .empty-state.hide { display: none; }
 /* a saved plan this version could not read was set aside: say so first, with a way to keep it and a way to let it go */
@@ -18,8 +17,9 @@
 .es-icon { width: 64px; height: 64px; border-radius: 50%; background: var(--fill); color: var(--muted); display: grid; place-items: center; margin-bottom: var(--sp-1); }
 .es-icon svg { width: 36px; height: 36px; margin: 0 0 1px 1px; } /* optically centred: the glyph's mass sits right of its axis */
 .empty-state h2 { font-size: var(--fs-xl); margin-top: var(--sp-1); }
-.empty-state p { max-width: 52ch; margin: 0; color: var(--ink-2); font-size: var(--fs-md); line-height: 1.5; }
-.es-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); margin-top: var(--sp-3); }
+.empty-state p { max-width: 52ch; margin: 0; color: var(--ink-2); line-height: 1.5; text-wrap: balance; }
+.empty-state p > a { color: var(--link); text-underline-offset: 3px; }
+.es-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); margin: var(--sp-3) 0 var(--sp-1); }
 .empty-state:not(.ready) .es-ready, .empty-state.ready .es-empty { display: none; }
 @media (max-width: 720px) { .es-acts { width: 100%; } .es-acts .btn { flex: 1 1 100%; } }
 /* blank slate (no data yet): the toolbar keeps only Optimise (inactive), the handbook, language and theme; no inputs panel, no placeholder tiles */

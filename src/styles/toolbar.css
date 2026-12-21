@@ -71,7 +71,7 @@
   #app:not(.wiz, .rp, .hb, .blank) #btnMenu { padding: 0 var(--sp-2); gap: var(--sp-1); }
   #app:not(.wiz, .rp, .hb, .blank) #btnMenu svg { display: block; }
   #app:not(.wiz, .rp, .hb, .blank) #btnMenu span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  /* the status: a fixed slot of two short lines, so that "Geprüft, mit Hinweisen · 2,1 s" fits without moving anything */
+  /* the status: a fixed slot of two short lines, so that "Geprüft, mit Hinweisen" and the time fit without moving anything */
   .badge { width: 8.75rem; }
   .badge > span:last-child { white-space: normal; line-height: 1.15; font-size: var(--fs-xs); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
   /* while two methods are compared "Rechenweg" and "Handbuch" are icons at every width */
@@ -103,27 +103,43 @@
 @media (pointer: coarse) and (min-width: 1360px) { .top-in { padding-top: 0; padding-bottom: var(--sp-1); } } /* the touch height leaves less above and below */
 @media (pointer: coarse) and (min-width: 721px) and (max-width: 1519px) { #app:not(.rp) #btnReplay { width: var(--h-ctl-lg); } }
 
-/* Phone: the title with the inputs button and the appearance switch beside it; below, a grid of six tracks, so that a row
-   holds two controls or three. The main action and the status take full rows at the end. */
+/* Phone: two rows. The title with two round buttons at the right, the inputs (in a page mode the way back) and the menu;
+   below them Optimieren with the status beside it. Everything else is in the menu, which opens as part of the toolbar
+   (.top.open) and pushes the page down: nothing is covered, and it closes where it opened. main.js ("the toolbar on a
+   phone") opens it and puts the elements into the order they are seen in, so there is no `order` here. Every control is as
+   tall as a finger needs it, whatever the pointer. */
+#btnTools { display: none; }
 @media (max-width: 720px) {
-  .top-in { padding: var(--sp-3) var(--sp-4); }
-  .brand { width: 100%; min-height: var(--h-ctl-lg); padding-right: calc(var(--switch-w) + var(--h-ctl-lg) + var(--sp-5)); }
-  .top .ctl .theme-switch, .top .ctl #btnInputs { position: absolute; top: calc(var(--sp-3) + (var(--h-ctl-lg) - var(--h-ctl)) / 2); right: var(--sp-4); }
-  .top .ctl #btnInputs { right: calc(var(--sp-4) + var(--switch-w) + var(--sp-3)); width: var(--h-ctl); }
-  .top .ctl { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--sp-2); width: 100%; align-items: end; }
-  .top .ctl > * { min-width: 0; grid-column: span 3; }
-  .top .ctl #btnWizard, .top .ctl #btnReplay, .top .ctl #btnHandbook { order: -1; } /* they share the first row */
-  .top .ctl #btnWizard, .top .ctl #btnReplay, .top .ctl #btnHandbook, .wiz .top .ctl > * { grid-column: span 2; }
-  .rp .top .ctl #btnReplay, .hb .top .ctl > *, .hb .top .ctl #btnHandbook, #app.blank:not(.wiz) .top .ctl #btnHandbook { grid-column: span 3; }
-  #app.wiz #menuExport, #app.blank #menuExport, #app:not(.cmp) .top .ctl #freEngineLabel { grid-column: 1 / -1; } /* alone in its row: the whole row */
-  .top .ctl #btnReplay, .top .ctl #btnHandbook { padding: 0 var(--sp-1); }
-  .top .ctl #btnReplay svg, .top .ctl #btnHandbook svg { display: none; } /* three in a row: labels only */
-  .top .ctl .btn, .top .ctl .seg, .top .ctl select, .menu, .menu > .btn { width: 100%; }
-  .top .ctl #btnOptimize { order: 9; grid-column: 1 / -1; }
-  .top .ctl .badge { order: 10; grid-column: 1 / -1; width: auto; height: var(--sp-5); }
-  .menu-pop { max-width: calc(100vw - var(--sp-8)); min-width: min(260px, calc(100vw - var(--sp-8))); }
-}
-@media (pointer: coarse) and (max-width: 720px) {
-  .top .ctl .theme-switch, .top .ctl #btnInputs { top: var(--sp-3); }
-  .top .ctl #btnInputs { width: var(--h-ctl-lg); }
+  .top-in { padding: var(--sp-3) var(--sp-4); gap: 0 var(--sp-2); }
+  .brand { flex: 1 1 0; min-height: var(--h-ctl-lg); margin-right: 0; }
+  .top-in > :is(#btnInputs, #btnTools) { display: inline-flex; flex: none; width: var(--h-ctl-lg); min-height: var(--h-ctl-lg); }
+  #btnTools[aria-expanded="false"] .tb-x, #btnTools[aria-expanded="true"] .tb-lines { display: none; }
+  #app.blank .top #btnInputs { display: none; } /* nothing to enter there yet: the start page leads to the wizard */
+  .top .ctl { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--sp-2); width: 100%; padding-top: var(--sp-2); align-items: center; }
+  .top .ctl > * { min-width: 0; grid-column: 1 / -1; }
+  .top .ctl :is(.btn, .seg, select, .menu, .theme-switch) { width: 100%; }
+  .top .ctl :is(.btn, .seg button, select) { min-height: var(--h-ctl-lg); }
+  .top .ctl :is(.btn, .seg button) { font-size: var(--fs-md); }
+  /* the second row: the status is a slot of two short lines, so its text never moves anything */
+  .top .ctl > :is(#btnOptimize, .badge) { grid-column: span 3; }
+  .blank .top .ctl > #btnOptimize { grid-column: 1 / -1; }
+  .top .ctl .badge { width: auto; height: var(--h-ctl-lg); padding: 0 var(--sp-1); }
+  .badge > span:last-child { white-space: normal; line-height: 1.2; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+  /* the menu, open: the three pages side by side, a row per select with its name before it, language and appearance, Export / Import */
+  .top .ctl > :is(#btnWizard, #btnReplay, #btnHandbook) { grid-column: span 2; padding: 0 var(--sp-1); }
+  #app:is(.wiz, .blank) .top .ctl > #btnHandbook { grid-column: 1 / -1; }
+  .top .ctl > :is(#btnReplay, #btnHandbook) svg { display: none; }
+  .top .ctl > label { display: grid; grid-template-columns: 6.25rem minmax(0, 1fr); align-items: center; gap: var(--sp-2); font-size: var(--fs-md); color: var(--ink-2); }
+  .top .ctl > label > span { padding-left: 0; }
+  .top .ctl > :is(.seg, .theme-switch) { grid-column: span 3; height: calc(var(--h-ctl-lg) + 4px); } /* a segment is as tall as a button, inside its pill */
+  /* Export / Import unfolds in the menu instead of lying over the page */
+  .menu.open .menu-pop { position: static; max-height: none; min-width: 0; margin-top: var(--sp-1); padding: 0; background: none; box-shadow: none; }
+  /* the menu, closed */
+  .top:not(.open) .ctl > :is(#btnWizard, #btnReplay, #btnHandbook, label, .seg, .theme-switch, #menuExport) { display: none; }
+  /* a page mode: one row, the way back between the title and the menu. In the wizard the handbook's button is in the menu
+     (!important: handbook.css shows it there with it) */
+  #app:is(.wiz, .rp, .hb) .brand { padding-right: 6.5rem; }
+  .wiz .top .ctl > #btnWizard, .rp .top .ctl > #btnReplay, .hb .top .ctl > #btnHandbook { display: inline-flex; position: absolute; top: var(--sp-3); right: calc(var(--sp-4) + var(--h-ctl-lg) + var(--sp-2)); width: auto; padding: 0 var(--sp-4); }
+  #app.wiz:not(.hb) .top:not(.open) .ctl > #btnHandbook { display: none !important; }
+  #app:is(.wiz, .rp, .hb) .top:not(.open) .ctl { padding-top: 0; }
 }

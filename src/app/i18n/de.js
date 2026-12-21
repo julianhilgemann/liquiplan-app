@@ -353,7 +353,12 @@
     rp_v_free: 'Monatsendstände des Plans ohne Höchstzahl', rp_f_allowed: 'Erlaubt',
     rp_r_c: 'Höchstzahl der Anlagen|Höchstzahlen der Anlagen', rp_h_callsLimit: '{n}: Nach der Hauptsuche wird je eine Anlage freigegeben und neu gesucht', rp_h_card: 'Höchstzahl', rp_h_cardV: 'höchstens {n} neue Anlagen; die Suche setzt sie beim Verzweigen durch, ohne eigene Zeile',
     st_max: 'Höchstzahl: „{p}“ mit höchstens {n} neuen Anlagen besteht die Prüfung ({k} Anlagen, T* {a}; ohne Höchstzahl {f} Anlagen, T* {b})',
-    st_maxFree: 'Höchstzahl, die nicht greift, ändert den Plan nicht (erlaubt {n}, der Plan braucht {k})'
+    st_maxFree: 'Höchstzahl, die nicht greift, ändert den Plan nicht (erlaubt {n}, der Plan braucht {k})',
+
+    // the toolbar's menu on a phone (toolbar.css, main.js)
+    tb_menu: 'Menü',
+    // the limit of a bank in the bank editor (ui/drawer.js)
+    bim_limit: 'Grenze {v}'
   };
 
   LP.i18n = { de: DE };

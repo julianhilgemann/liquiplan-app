@@ -42,7 +42,8 @@
 //  12. no sideways overflow at 360, 768 and 1440 px in the analysis, the wizard, the step-by-step view, the handbook, the
 //      analysis with a FIFORev result, with FIFORev's refusal box and with the comparison's details panel open (German
 //      and English), and in the toolbar while comparing at 1280 px in both languages; the toolbar is one row from 1360
-//      to 1920 px, for one method and for two, in both languages; no gap between the handbook's pinned title and search
+//      to 1920 px, for one method and for two, in both languages; on a phone it is two rows with a menu that opens from
+//      the keyboard, closes with Escape and returns the focus, and the example's note stands below the tiles; no gap between the handbook's pinned title and search
 //      while a chapter scrolls;
 //  13. the in-app self-test passes every line;
 //  14. README links into the code such as [`name()`](src/app/x.js#L42) point at a line that contains the name;
@@ -357,6 +358,23 @@ async function inBrowser(name) {
     // ----- layout of the analysis, the wizard and the step-by-step view (with a result on screen) -----
     section(tag('Layout'));
     await widths('the analysis');
+    // the toolbar on a phone: two rows, everything else in the menu; the keyboard opens and closes it. The note is hidden with own
+    // data (g is loaded here); its place in the document is the place it is seen in
+    const bad = [];
+    for (const w of [320, 360, 390]) {
+      await page.setViewportSize({ width: w, height: 844 }); await settle(200);
+      const at = () => page.evaluate(() => { const q = (id) => document.getElementById(id), f = document.activeElement; return { h: Math.round(document.querySelector('.top').getBoundingClientRect().height), exp: q('btnTools').getAttribute('aria-expanded'), focus: f && f.id, over: Math.round(Math.max(...Array.from(document.querySelectorAll('.top .ctl > *, .top .btn')).map((n) => n.getBoundingClientRect().right)) - document.querySelector('.top .ctl').getBoundingClientRect().right),
+        shown: ['btnInputs', 'btnTools', 'btnOptimize', 'solverBadge', 'btnWizard', 'btnReplay', 'btnHandbook', 'selPreset', 'selScenario', 'freEngine', 'langSeg', 'themeSwitch', 'btnMenu'].filter((id) => q(id).offsetParent).length,
+        note: (!q('presetNote').offsetParent || q('presetNote').getBoundingClientRect().top >= q('kpis').getBoundingClientRect().bottom) && !!(q('kpis').compareDocumentPosition(q('presetNote')) & 4) && !!(q('presetNote').compareDocumentPosition(q('nav')) & 4) }; });
+      const say = (ok, what, s) => { if (!ok) bad.push(`${w}px: ${what} ${JSON.stringify(s)}`); };
+      let s = await at(); say(s.h <= 125 && s.shown === 4 && s.exp === 'false' && s.over <= 0, 'closed', s); say(s.note, "the example's note is not between the tiles and the navigation", s);
+      await page.focus('#btnTools'); await page.keyboard.press('Enter'); await settle(100);
+      s = await at(); say(s.shown === 13 && s.exp === 'true' && s.focus === 'btnWizard' && s.over <= 0, 'open', s);
+      await page.keyboard.press('Escape'); await settle(100);
+      s = await at(); say(s.shown === 4 && s.exp === 'false' && s.focus === 'btnTools', 'after Escape', s);
+    }
+    await page.setViewportSize({ width: 1280, height: 900 }); await settle(200);
+    check(!bad.length, tag("on a phone the toolbar is two rows, its menu opens, closes with Escape and returns the focus, and the example's note stands below the tiles"), bad.join('; '));
     await page.click('#btnWizard'); await settle(300);
     await widths('the wizard');
     await page.click('#btnWizard'); await settle(400);

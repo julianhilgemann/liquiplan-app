@@ -351,7 +351,12 @@
     rp_v_free: 'Month-end balances of the plan without the limit', rp_f_allowed: 'Allowed',
     rp_r_c: 'limit on the number of deposits|limits on the number of deposits', rp_h_callsLimit: '{n}: after the main search one deposit at a time is set free and searched for again', rp_h_card: 'Limit', rp_h_cardV: 'at most {n} new deposits; the search enforces it when it branches, without a row of its own',
     st_max: 'Limit: “{p}” with at most {n} new deposits passes the verification ({k} deposits, T* {a}; without the limit {f} deposits, T* {b})',
-    st_maxFree: 'A limit that does not bind leaves the plan unchanged (allowed {n}, the plan needs {k})'
+    st_maxFree: 'A limit that does not bind leaves the plan unchanged (allowed {n}, the plan needs {k})',
+
+    // the toolbar's menu on a phone (toolbar.css, main.js)
+    tb_menu: 'Menu',
+    // the limit of a bank in the bank editor (ui/drawer.js)
+    bim_limit: 'Limit {v}'
   };
 
   LP.i18n.en = EN;

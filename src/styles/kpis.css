@@ -63,8 +63,10 @@
 .ov-rb.p-tg { background: var(--c-tg); }
 .ov-rb.p-nv { background: var(--c-naive); }
 
-/* ---------- the example's explanation above the tiles, the navigation below them ---------- */
-.ov-about { margin: 0; padding: 0 var(--sp-5); max-width: 120ch; text-wrap: pretty; } /* on the tiles' text edge */
+/* ---------- the example's explanation above the tiles (on a phone below them, main.js places it), then the navigation ----------
+   Its text starts on the tiles' text edge and runs at most about 80 characters, counted: 36 times its size, as in
+   the handbook (1ch is the width of a digit, wider than the average letter). */
+.ov-about { box-sizing: content-box; margin: 0; padding: 0 var(--sp-5); max-width: calc(36 * var(--fs-sm)); text-wrap: pretty; }
 #nav { justify-self: stretch; }
 #nav > button { flex: 1 0 auto; }
 

@@ -65,14 +65,14 @@
   function productName(p) {
     if (!p) return quote(t('imp_unknownProduct'));
     var label = String(p.label || '').trim();
-    return quote([p.bank || t('bim_unassigned')].concat(label ? [label] : [], p.term ? [p.term === 1 ? t('imp_month') : t('imp_months', { n: p.term })] : []).join(' · '));
+    return quote(LP.views.depName(p.bank || t('bim_unassigned'), label) + (p.term ? ', ' + (p.term === 1 ? t('imp_month') : t('imp_months', { n: p.term })) : ''));
   }
   function holdingName(h) {
     if (!h) return quote(t('imp_unknownHolding'));
     var label = String(h.label || '').trim(), parts = label ? [label] : [];
     if (h.bank) parts.push(h.bank);
     if (h.amount != null) parts.push(A.eur(h.amount));
-    return quote(parts.join(' · ') || t('imp_unknownHolding'));
+    return quote(parts.join(', ') || t('imp_unknownHolding'));
   }
   function monthName(s) { var d = LP.core.parseISO(s); return d && d.m >= 1 && d.m <= 12 ? A.monthLabel({ y: d.y, m: d.m }, true) : String(s || '?'); }
   function choices(keys) { return keys.map(function (k) { return quote(t(k)); }).join(', '); } // what a select of the app offers, by its labels
@@ -228,6 +228,52 @@
     A.resizeCharts();
   }
   function setLang(l) { A.lang = l; A.state.lang = l; A.save(); A.renderStatic(); A.renderSide(); A.renderAll(); A.onSolverInfo(); A.wizard.render(); A.replay.render(); A.handbook.render(); syncAside(); }
+  /* ---------- the toolbar on a phone (up to 720 px, toolbar.css) ----------
+     Closed it is two rows: title, inputs and menu; Optimieren and the status. Everything else is in the menu, which the
+     class .open on the toolbar shows. So that Tab and a screen reader meet the controls in the order they are seen in, the
+     same elements are put into that order there, and back into the order of the markup on a wider window; the example's
+     note goes with them (above the tiles, on a phone below them). Ids, texts and events stay with the elements. */
+  var phone = window.matchMedia('(max-width: 720px)');
+  function toolsOpen(on, back) { // back: the focus returns to the button
+    var b = $('btnTools'), bar = document.querySelector('.top'), first;
+    bar.classList.toggle('open', on); b.setAttribute('aria-expanded', on ? 'true' : 'false');
+    if (on) {
+      first = Array.prototype.filter.call(bar.querySelectorAll('.ctl button, .ctl select'), function (n) { return n.id !== 'btnOptimize' && !n.disabled && n.offsetParent && getComputedStyle(n).position !== 'absolute'; })[0]; // absolute: the way back of a page mode, always there
+      if (first) first.focus({ preventScroll: true });
+    } else if (back) b.focus({ preventScroll: true });
+  }
+  function wireTools() {
+    var bar = document.querySelector('.top'), ctl = bar.querySelector('.ctl'), wide = Array.prototype.slice.call(ctl.children);
+    var narrow = [$('btnOptimize'), $('solverBadge'), $('btnWizard'), $('btnReplay'), $('btnHandbook')].concat(wide.filter(function (n) { return n.tagName === 'LABEL'; }), $('langSeg'), $('themeSwitch'), $('menuExport'));
+    function place() {
+      var f = document.activeElement;
+      toolsOpen(false);
+      (phone.matches ? narrow : wide).forEach(function (n) { ctl.appendChild(n); });
+      if (phone.matches) { bar.querySelector('.top-in').insertBefore($('btnInputs'), $('btnTools')); $('main').insertBefore($('presetNote'), $('nav')); }
+      else $('main').insertBefore($('presetNote'), $('staleNote').nextSibling);
+      if (f && f !== document.activeElement && bar.contains(f)) f.focus({ preventScroll: true }); // an element that is moved loses it
+    }
+    if (phone.matches) place();
+    phone.addEventListener('change', place);
+    $('btnTools').onclick = function () { toolsOpen(!bar.classList.contains('open'), true); };
+    // choosing a page, the inputs or Optimieren closes the menu; a select, the language and the appearance leave it open,
+    // and so does a page that is not available (the button says why)
+    bar.addEventListener('click', function (e) {
+      var b = e.target.closest('#btnWizard, #btnReplay, #btnHandbook, #btnInputs, #btnOptimize');
+      if (b && b.getAttribute('aria-disabled') !== 'true') toolsOpen(false);
+    });
+    document.addEventListener('keydown', function (e) { // Escape closes the innermost: a dialog, Export / Import, then the menu, then what the page does with it
+      if (e.key !== 'Escape' || !bar.classList.contains('open') || bar.inert || $('menuExport').classList.contains('open')) return;
+      e.stopPropagation(); toolsOpen(false, true);
+    }, true);
+    // leaving a page mode, the button that opened it is in the closed menu and cannot take the focus: the menu's button does
+    var app = $('app'), was = '';
+    function mode() { return ['hb', 'rp', 'wiz'].filter(function (c) { return app.classList.contains(c); })[0] || ''; }
+    new MutationObserver(function () {
+      var now = mode(), left = was && was !== now, a = document.activeElement; was = now;
+      if (left && phone.matches && (!a || a === document.body || !a.offsetParent)) $('btnTools').focus({ preventScroll: true });
+    }).observe(app, { attributes: true, attributeFilter: ['class'] });
+  }
   function wire() {
     $('btnInputs').onclick = function () { toggleSide(); };
     $('btnCloseSide').onclick = function () { toggleSide(false); $('btnInputs').focus(); }; // the focus goes back to what opens it
@@ -302,6 +348,7 @@
     $('ladXlsx').onclick = function () { A.exportLadderXlsx(); };
     $('btnResetOv').onclick = function () { A.resetOverrides(); };
     $('btnSelftest').onclick = function () { A.selftest(); };
+    wireTools();
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeModal(); closeMenu(); if (isNarrow()) toggleSide(false); } });
     var rz = null; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(A.resizeCharts, 150); });
     // re-colour the charts when the viewer switches between light and dark

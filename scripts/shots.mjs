@@ -10,6 +10,7 @@
 //                             src/markup/sections/ (timeline, strategies, ladder, waterfall, actions, scenarios, grid,
 //                             methodology, and any section added later); the picture is the section with a margin.
 //                             "all" leaves out selftest (the self-test card); name it to get it
+//                menu         the toolbar's menu open on a phone (widths up to 720 px; it does not exist on wider ones)
 //                inputs       the inputs drawer open (the viewport, made as tall as the drawer's content)
 //                blank        the start without data
 //                wizard       the setup wizard; replay: the step-by-step view; handbook: the handbook's start page
@@ -56,7 +57,7 @@ const PRESET = opt('preset', 'demo');
 const OUT = (() => { const o = opt('out', 'dist/shots'); return isAbsolute(o) ? o : join(ROOT, o); })();
 const VIEWS_ARG = opt('views', 'overview');
 const HEIGHT = 900;
-const FIXED = ['overview', 'inputs', 'blank', 'wizard', 'replay', 'handbook', 'gallery'];
+const FIXED = ['overview', 'menu', 'inputs', 'blank', 'wizard', 'replay', 'handbook', 'gallery'];
 const NOT_IN_ALL = ['selftest'];
 
 function fail(msg) { console.error(msg); process.exit(2); }
@@ -170,6 +171,7 @@ async function inContext(dpr, widths) {
     await each(widths, async (w, theme, lang) => {
       for (const v of others) {
         if (v === 'overview') await take(v, w, theme, lang, 'overview');
+        else if (v === 'menu') { if (w <= 720) await take(v, w, theme, lang, 'viewport', () => press('btnTools'), () => press('btnTools')); }
         else if (v === 'inputs') await take(v, w, theme, lang, 'inputs');
         else if (v === 'wizard') await take(v, w, theme, lang, 'full', async () => { await press('btnWizard'); await appClass('wiz', true); }, async () => { await press('btnWizard'); await appClass('wiz', false); });
         else if (v === 'replay') await take(v, w, theme, lang, 'full', async () => { await press('btnReplay'); await appClass('rp', true); }, async () => { await page.keyboard.press('Escape'); await appClass('rp', false); });
@@ -219,7 +221,7 @@ async function inContext(dpr, widths) {
     await chartsDrawn(page);
     const sw = await page.evaluate(() => document.documentElement.scrollWidth);
     const file = `${view}-${width}-${theme}-${lang}.png`, path = join(OUT, file);
-    if (kind === 'full' || kind === 'inputs') await page.screenshot({ path, fullPage: kind === 'full' });
+    if (kind === 'full' || kind === 'inputs' || kind === 'viewport') await page.screenshot({ path, fullPage: kind === 'full' });
     else {
       const box = await page.evaluate(([kind, id]) => {
         const n = kind === 'overview' ? document.getElementById('nav') : document.getElementById(id);

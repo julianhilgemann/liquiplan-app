@@ -121,8 +121,8 @@
     function set(o, text) { if (o.textContent !== text) o.textContent = text; }
     document.querySelectorAll('[data-giro-guess]').forEach(fillGuess); // a renamed bank may now be, or no longer be, the guessed one
   };
-  // a product in a list: its deposit name ("bank · product name", see LP.views.depName), its term and its rate
-  A.productName = function (p) { return LP.views.depName(p.bank, p.label) + ' · ' + p.term + ' ' + t('months_short') + ' · ' + A.pct(+p.rate); };
+  // a product in a list: its deposit name (LP.views.depName), its term and its rate: "Bank B Premium, 36 M, 3,50 %"
+  A.productName = function (p) { return LP.views.depName(p.bank, p.label) + ', ' + p.term + ' ' + t('months_short') + ', ' + A.pct(+p.rate); };
   // without a named bank a holding cannot be assigned to one: say where banks are added (holdings in the panel and the wizard)
   A.noBankHint = function () { return A.state.banks.some(function (b) { return b.name; }) ? null : el('p', { class: 'small muted', text: t('bim_noBankYet', { ch: t('bim_banksProducts') }) }); };
   // the bank titles show the global limit a bank falls back to: a change of the global limit updates them in place
@@ -161,10 +161,10 @@
     function update(o, k, v) { apply(function () { o[k] = v; }, false); A.refreshNames(); refresh(); }
     shown[host] = { root: root, refresh: refresh }; // the global limit fields refresh the titles too (A.refreshBankTitles)
     function key(node, k) { (node.tagName === 'BUTTON' ? node : node.querySelector('input, select')).setAttribute('data-bim-k', k); return node; } // a stable name for the focus
-    function fold(k, text, children, auto) { // auto (true or false): a sub-fold that is open while its fields hold a value, until it is opened or closed by hand
-      var span = el('span', { text: text() }), sub = auto != null;
-      var d = el('details', { class: k.charAt(0) === 'b' && !sub ? 'inset disclosure row' : 'disclosure', 'data-bim-key': k, 'data-bim-auto': sub ? (auto ? '1' : '0') : null, open: k in opened ? !!opened[k] : !!auto }, el('summary', { 'data-bim-k': 'S:' + k }, span), el('div', { class: 'fields' }, children));
-      titles.push({ span: span, text: text });
+    function fold(k, text, children, auto, line) { // line: a second, quiet line below the title; auto (true or false): a sub-fold that is open while its fields hold a value, until it is opened or closed by hand
+      var span = el('span', { text: text() }), sub = auto != null, small = line && el('small', { class: 'small muted', text: line() });
+      var d = el('details', { class: k.charAt(0) === 'b' && !sub ? 'inset disclosure row' : 'disclosure', 'data-bim-key': k, 'data-bim-auto': sub ? (auto ? '1' : '0') : null, open: k in opened ? !!opened[k] : !!auto }, el('summary', { 'data-bim-k': 'S:' + k }, small ? el('span', null, span, el('br'), small) : span), el('div', { class: 'fields' }, children));
+      titles.push({ span: span, text: text }); if (small) titles.push({ span: small, text: line });
       d.addEventListener('toggle', function () { if (d.isConnected) opened[k] = d.open; }); return d;
     }
     function btn(label, fn, disabled, look) { return el('button', { type: 'button', class: 'btn sm' + (look || ''), text: label, onclick: fn, disabled: !!disabled }); }
@@ -190,12 +190,12 @@
     function leadsBack(b, id) { var q = bankById(id), seen = Object.create(null); while (q && !seen[q.id]) { if (q === b) return true; seen[q.id] = true; q = q.referenceBankId ? bankById(q.referenceBankId) : null; } return !!q; } // b's money would come back to b
     function hasPin(p) { return s.pins.some(function (x) { return x.productId === p.id; }) || holdings().some(function(x){return x.productId===p.id;}); }
     function copyName(name, list, key) { var base = name.replace(/ \(copy(?: \d+)?\)$/i,'').replace(/ \(Kopie(?: \d+)?\)$/i,''); var n=1, v; do { v = t('bim_copySuffix') + (n === 1 ? '' : ' ' + n); v = base ? base + ' (' + v + ')' : v.charAt(0).toUpperCase() + v.slice(1); n++; } while(list.some(function(x){return x[key]===v;})); return v; }
-    function bankTitle(b) {
-      var inherited = C.bankLimit({ bankCap: s.bankCap }, b.name), cap = b.cap != null ? A.eur(b.cap) : inherited === null ? t('bim_uncapped') : t('bim_inherit') + ': ' + A.eur(inherited);
-      var n = listed(b).length;
-      return (b.name || t('bim_unassigned')) + ' · ' + t(n === 1 ? 'bim_nProduct' : 'bim_nProducts', { n: n }) + ' · ' + cap;
+    function bankTitle(b) { var n = listed(b).length; return (b.name || t('bim_unassigned')) + ', ' + t(n === 1 ? 'bim_nProduct' : 'bim_nProducts', { n: n }); }
+    function bankLimit(b) {
+      var inherited = C.bankLimit({ bankCap: s.bankCap }, b.name);
+      return b.cap != null ? t('bim_limit', { v: A.eur(b.cap) }) : inherited === null ? t('bim_uncapped') : t('bim_inherit') + ': ' + A.eur(inherited);
     }
-    function productTitle(p) { return (p.label ? p.label + ' · ' : '') + (p.term || '?') + ' ' + t('months_short') + ' · ' + A.pct(+p.rate || 0) + (p.on === false ? ' · ' + t('bim_inactive') : ''); }
+    function productTitle(p) { return (p.label ? p.label + ', ' : '') + (p.term || '?') + ' ' + t('months_short') + ', ' + A.pct(+p.rate || 0) + (p.on === false ? ', ' + t('bim_inactive') : ''); }
     root.appendChild(el('p', { class: 'small muted', text: t('bim_hint') }));
     root.appendChild(el('div', { class: 'tools' }, key(btn(t('bim_add'), function () {
       edit(function (st) { var n = 1, name; do { name = t('f_bank') + ' ' + n++; } while (st.banks.some(function (b) { return b.name === name; })); var b = { id: nextId('bank-', st.banks), name: name }; st.banks.push(b); opened['b:' + b.id] = true; });
@@ -267,7 +267,7 @@
           pinned ? el('p', { class: 'small muted', text: t('bim_productReferenced') }) : null
         ]));
       });
-      root.appendChild(fold(bk, function () { return bankTitle(b); }, children));
+      root.appendChild(fold(bk, function () { return bankTitle(b); }, children, null, function () { return bankLimit(b); }));
     });
     return root;
   };
@@ -417,6 +417,6 @@
     var n = $('chainInfo'); if (!n) return;
     var parts = (S.info.chain || []).map(function (c) { return (c.name === 'embedded' ? new LP.solve.EmbeddedBackend().name : c.name) + ': ' + (c.ok ? 'ok' : '✕ ' + (c.error || '')); });
     (S.info.demoted || []).forEach(function (d) { parts.push(t('s_demoted', { n: d.name, w: d.why })); });
-    n.textContent = t('s_chain') + ' — ' + (parts.join(' · ') || '…');
+    n.textContent = t('s_chain'); (parts.length ? parts : ['…']).forEach(function (p) { n.appendChild(el('div', { text: p })); }); // one solver per line
   };
 })();

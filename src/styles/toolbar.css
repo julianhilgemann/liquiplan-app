@@ -1,22 +1,24 @@
 /* ---------- toolbar ----------
-   Two forms. The analysis: selects with their label above, every control on one line at the foot of the row. The page
-   modes and the blank start (#app.wiz, .rp, .hb, .blank): no labelled select, the controls stand in the middle. Where the
-   bar is pinned (from 1360 px) it is one row and --top-h high in every mode. */
+   The title and the controls stand on one line at the foot of the row, the labels of the selects above it. Where the bar is
+   pinned (from 1360 px) it is one row, --top-h high, and that line has the same height in every mode, so nothing jumps
+   between the analysis and the page modes or the blank start (#app.wiz, .rp, .hb, .blank).
+   In the analysis the controls follow the title and the free space lies after the status, so a control that joins the row
+   (comparing two methods) moves only what stands after it; in the page modes they stand at the right. */
 .top { --switch-w: 64px; position: relative; z-index: 30; background: var(--surface); border-bottom: 1px solid var(--line); }
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
   .top { background: var(--bar); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
 }
 @media (prefers-reduced-transparency: reduce) { .top { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; } }
-.top-in { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); padding: var(--sp-2) var(--sp-5); max-width: 1680px; margin: 0 auto; }
+.top-in { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sp-2) var(--sp-3); padding: var(--sp-2) var(--sp-5); max-width: 1680px; margin: 0 auto; }
 @media (min-width: 1360px) {
   .top { position: sticky; top: 0; }
-  .top-in { min-height: calc(var(--top-h) - 1px); }
+  .top-in { flex-wrap: nowrap; min-height: calc(var(--top-h) - 1px); padding-top: var(--sp-1); padding-bottom: calc(var(--sp-3) + 2px); }
 }
-.brand { display: flex; flex-direction: column; justify-content: center; margin-right: auto; min-width: 0; }
+.brand { display: flex; align-items: center; gap: var(--sp-3); min-height: var(--h-ctl); margin-right: auto; min-width: 0; }
 .brand span { font-size: var(--fs-sm); color: var(--muted); white-space: nowrap; }
 .ctl { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
 .top .ctl { align-items: flex-end; gap: var(--sp-2) var(--sp-1); }
-.top .ctl label { display: flex; flex-direction: column; gap: 2px; font-size: var(--fs-xs); font-weight: 500; color: var(--muted); }
+.top .ctl label { display: flex; flex-direction: column; gap: 2px; font-size: var(--fs-xs); font-weight: 500; line-height: 1.2; color: var(--muted); }
 .top .ctl label > span { padding-left: var(--sp-2); } /* the label starts where the text of its field does */
 .top .btn, .top select { font-size: var(--fs-sm); }
 .top select { color: var(--ink); } /* the value, not the colour of the label it stands in */
@@ -32,12 +34,9 @@
   #selPreset { width: 8.75rem; }
   #selScenario { width: 11.25rem; } /* fits „Eigene Leitzinsschritte“ */
   #freEngine { width: 11.75rem; } /* fits „FIFORev (experimentell)“ */
-  #freMode { width: 8.25rem; } /* fits „Nacheinander“ */
-  :lang(en) #freMode { width: 10rem; } /* fits "One after the other" */
-}
-/* comparing: the full name „Beide vergleichen (experimentell)“ wherever the row has room for it (from 1440 px, and where
-   the toolbar wraps anyway); from 1360 to 1439 px the closed select cuts it, as it cuts the longer examples */
-@media (min-width: 1440px), (min-width: 721px) and (max-width: 1359px) {
+  #freMode { width: 7.5rem; } /* fits „Nacheinander“ */
+  :lang(en) #freMode { width: 9.25rem; } /* fits "One after the other" */
+  /* comparing: the full name „Beide vergleichen (experimentell)“ */
   #app.cmp #freEngine { width: 15.5rem; }
   :lang(en) #app.cmp #freEngine { width: 14rem; }
 }
@@ -68,7 +67,6 @@
    wide, so a wider window has no more room. */
 @media (max-width: 1599px) { .brand span { display: none; } }
 @media (min-width: 721px) {
-  #app:not(.wiz, .rp, .hb, .blank) .brand { align-self: flex-end; min-height: var(--h-ctl); }
   #app:not(.wiz, .rp, .hb, .blank) .brand span { display: none; }
   #app:not(.wiz, .rp, .hb, .blank) #btnMenu { padding: 0 var(--sp-2); gap: var(--sp-1); }
   #app:not(.wiz, .rp, .hb, .blank) #btnMenu svg { display: block; }
@@ -76,18 +74,33 @@
   /* the status: a fixed slot of two short lines, so that "Geprüft, mit Hinweisen · 2,1 s" fits without moving anything */
   .badge { width: 8.75rem; }
   .badge > span:last-child { white-space: normal; line-height: 1.15; font-size: var(--fs-xs); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
-  /* while two methods are compared the title gives way: from 1360 px that keeps the one row, below it the row of the
-     title is saved, so that the comparison is no taller than a single method */
-  #app.cmp:not(.wiz, .rp, .hb, .blank) .brand { display: none; }
+  /* while two methods are compared "Rechenweg" and "Handbuch" are icons at every width */
+  #app.cmp:not(.wiz, .rp, .hb, .blank) :is(#btnReplay, #btnHandbook) { width: var(--h-ctl); padding: 0; }
+  #app.cmp:not(.wiz, .rp, .hb, .blank) :is(#btnReplay, #btnHandbook) span { display: none; }
 }
+/* one row: the controls take the width beside the title. Comparing, the row never wraps: the method's select gives up what is
+   missing, and its closed field cuts the name as it cuts the longer examples */
+@media (min-width: 1360px) {
+  #app:not(.wiz, .rp, .hb, .blank) .brand { margin-right: 0; }
+  #app:not(.wiz, .rp, .hb, .blank) .top .ctl { flex: 1; min-width: 0; }
+  #app:not(.wiz, .rp, .hb, .blank) .badge { margin-right: auto; }
+  #app.cmp:not(.wiz, .rp, .hb, .blank) .top .ctl { flex-wrap: nowrap; }
+  #app.cmp:not(.wiz, .rp, .hb, .blank) .top .ctl > * { flex: none; }
+  #app.cmp:not(.wiz, .rp, .hb, .blank) .top .ctl > #freEngineLabel { flex: 0 1 auto; min-width: 0; }
+}
+@media (min-width: 1520px) { #app:not(.wiz, .rp, .hb, .blank) .brand { margin-right: var(--sp-3); } }
+/* below 1440 px the row does not hold the title beside the fourth select, and where the toolbar wraps the title would add a
+   third row: there it gives way while comparing */
+@media (min-width: 721px) and (max-width: 1439px) { #app.cmp:not(.wiz, .rp, .hb, .blank) .brand { display: none; } }
 @media (min-width: 721px) and (max-width: 1519px) { #app:not(.rp) #btnReplay { width: var(--h-ctl); padding: 0; } #app:not(.rp) #btnReplay span { display: none; } }
 @media (min-width: 721px) and (max-width: 1100px) { .top-in { padding-left: var(--sp-4); padding-right: var(--sp-4); } } /* the inset of the page below it (.shell) */
-@media (min-width: 1360px) { #app.cmp:not(.wiz, .rp, .hb, .blank) .top .ctl { margin-left: auto; } }
 @media (pointer: coarse) { .top { --switch-w: 84px; } }
 @media (pointer: coarse) and (min-width: 721px) {
-  #app:not(.wiz, .rp, .hb, .blank) .brand { min-height: var(--h-ctl-lg); }
+  .brand { min-height: var(--h-ctl-lg); }
   .badge { height: var(--h-ctl-lg); }
+  #app.cmp:not(.wiz, .rp, .hb, .blank) :is(#btnReplay, #btnHandbook) { width: var(--h-ctl-lg); }
 }
+@media (pointer: coarse) and (min-width: 1360px) { .top-in { padding-top: 0; padding-bottom: var(--sp-1); } } /* the touch height leaves less above and below */
 @media (pointer: coarse) and (min-width: 721px) and (max-width: 1519px) { #app:not(.rp) #btnReplay { width: var(--h-ctl-lg); } }
 
 /* Phone: the title with the inputs button and the appearance switch beside it; below, a grid of six tracks, so that a row

@@ -49,8 +49,9 @@ a.btn, a.btn:hover { text-decoration: none; }
 /* the strongest button on a tile in the opposite tone ("Als Nächstes", the floating stale note): the opposite again.
    The stale note's Optimieren repeats the toolbar's, which already carries the main-action colour, so it takes this look. */
 .btn.on-inverse, .stale-note .btn.cta { background: var(--inverse-ink); color: var(--inverse); font-weight: 600; }
-.btn.on-inverse:hover:not([disabled]), .stale-note .btn.cta:hover:not([disabled]) { background: var(--inverse-muted); }
-.btn.on-inverse:active:not([disabled]), .stale-note .btn.cta:active:not([disabled]) { background: var(--inverse-muted); box-shadow: inset 0 0 0 100vmax var(--fill-2); }
+/* hover and pressed: a neutral fill over the same ground, clearly brighter than the disabled button */
+.btn.on-inverse:hover:not([disabled]), .stale-note .btn.cta:hover:not([disabled]) { background: var(--inverse-ink); box-shadow: inset 0 0 0 100vmax var(--fill-2); }
+.btn.on-inverse:active:not([disabled]), .stale-note .btn.cta:active:not([disabled]) { background: var(--inverse-ink); box-shadow: inset 0 0 0 100vmax var(--fill-3); }
 .btn.on-inverse:focus-visible, .stale-note .btn.cta:focus-visible { outline-color: var(--inverse-ink); }
 .btn.on-inverse[disabled] { opacity: var(--o-disabled); }
 /* a quiet action written as a link */

@@ -137,8 +137,8 @@
    line.classList.toggle('hide',!v||!(active||v.engine==='fifo'));line.setAttribute('aria-label',t('fre_region'));
    identity.textContent=v?t('fre_shown',{e:engineName(v.engine)}):'';
    identity.classList.toggle('hide',active&&good.length>1); // the result picker names the method when comparing
-   $('freViewControl').classList.toggle('hide',!active||good.length<2);
-   panel.classList.toggle('hide',!active);
+   $('freViewControl').classList.toggle('hide',!active||good.length<2);$('freViewTitle').classList.toggle('hide',!active||good.length<2);
+   panel.classList.toggle('hide',!active);$('freCard').classList.toggle('hide',!active&&line.classList.contains('hide')); // one card: the result on screen, its details inside
    if(!active)return;
    if(!good.length)panel.open=true; // failures stay visible; the details of a result are folded by default
    picker.replaceChildren();

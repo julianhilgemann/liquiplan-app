@@ -14,8 +14,17 @@
       s: new Float64Array(H), giro: new Float64Array(H), tg: new Float64Array(H), locked: new Float64Array(H),
       lockedByK: P.products.map(function () { return new Float64Array(H); }), lockedExisting: new Float64Array(H),
       matPay: new Float64Array(H), place: new Float64Array(H), intTG: new Float64Array(H), intFG: new Float64Array(H), realizedInterest:new Float64Array(H),
-      tax: new Float64Array(H), avail: new Float64Array(H), trCash: new Float64Array(H), ok: [], tranches: [], Tstar: -1, firstShort: -1
+      tax: new Float64Array(H), avail: new Float64Array(H), trCash: new Float64Array(H), ok: [], tranches: [], Tstar: -1, firstShort: -1,
+      orderCash: new Float64Array(H), orderGap: new Float64Array(H)
     };
+    /* With a safety lead of 0 months the deposits chosen for month t (not the pinned ones, which are the user's own
+       orders) are paid from the liquidity at the end of month t-1 above its buffer; in month 0 from the opening balance
+       plus the holdings' payouts that reach the current account by the first order date, after the pins of month 0,
+       above the buffer, and at least 0 (model.js, the order rows). orderCash[t]: that amount after the chosen deposits;
+       orderGap[t]: by how much the chosen deposits exceed what the rule allows. Both are set for months with chosen
+       deposits; verify reports a gap as the error 'order'. */
+    var orders = P.lead === 0, early0 = 0;
+    if (orders) P.existing.forEach(function (x) { if (x.early && x.t === 0) early0 += x.final; });
     var byMonth = {};
     (placements || []).forEach(function (p) { (byMonth[p.t] = byMonth[p.t] || []).push(p); });
     var liq = P.s0, taxableYTD = 0, active = [], uncredited=0;
@@ -64,13 +73,18 @@
       // 3) one-off and recurring flows of the month
       liq += P.inflow[t] - P.outflow[t];
       // 4) new placements (from the plan, or decided by a baseline policy)
-      var todays = byMonth[t] || [];
-      if (opts.policy) { var spare = liq - mat; for (i = 1; i < P.lead; i++) if (t - i >= 0) spare -= res.matPay[t - i]; if (P.lead === 0) spare = liq; todays = todays.concat(opts.policy(t, spare, P) || []); }
+      var todays = byMonth[t] || [], chosen = 0, pinned = 0, floorO = P.floor[t > 0 ? t - 1 : 0];
+      for (i = 0; i < todays.length; i++) if (todays[i].pinned) pinned += todays[i].amount;
+      var onOrder = t > 0 ? res.s[t - 1] : P.s0 + early0 - pinned, allowed = t > 0 ? onOrder - floorO : Math.max(0, onOrder - floorO);
+      // a policy (the naive plan) gets what it may spend: at lead 0 what the order rule leaves above both buffers
+      if (opts.policy) { var spare = liq - mat; for (i = 1; i < P.lead; i++) if (t - i >= 0) spare -= res.matPay[t - i]; if (P.lead === 0) spare = Math.min(liq, onOrder - Math.max(0, floorO - P.floor[t])); todays = todays.concat(opts.policy(t, spare, P) || []); }
       for (i = 0; i < todays.length; i++) {
         var p = todays[i], pr = P.products[p.k];
         var nt = { kind: 'new', pinned: !!p.pinned, pinId: p.pinId, bank: pr.bank, start: t, term: pr.term, due: t + pr.term + ((pr.releaseOffsets || [])[t] || 0), amount: p.amount, principal: p.amount, rate: pr.rate[t], conv: pr.conv, k: p.k, interest: 0, payout: 0, open: true };
         liq -= p.amount; res.place[t] += p.amount; active.push(nt); res.tranches.push(nt);
+        if (!p.pinned) chosen += p.amount;
       }
+      if (orders && chosen > 0) { res.orderCash[t] = onOrder - chosen; res.orderGap[t] = Math.max(0, chosen - allowed); }
       // 5) tax: settled once a year in December on the interest above the allowance
       if (P.tax.on && P.isDec[t]) { var tx = P.tax.rate * Math.max(0, taxableYTD - P.tax.allowance); liq -= tx; res.tax[t] = tx; }
       if (P.isDec[t]) taxableYTD = 0;
@@ -140,6 +154,8 @@
     });
     if (P.trancheCap && P.trancheCap.on && (result.placements || []).length > P.trancheCap.left) errors.push({ code: 'count', n: (result.placements || []).length, max: P.trancheCap.left });
     var sim = run(P, withPins(P, result.placements));
+    // lead 0: the deposits chosen for a month within the plan's horizon must be paid from the month before (run, orderGap)
+    for (var to = 0; to <= result.T && to < P.H; to++) if (sim.orderGap[to] > CENT) { errors.push({ code: 'order', month: to, gap: sim.orderGap[to], date: LP.core.placementDates(P, to).order }); break; }
     if (sim.Tstar < result.T) errors.push({ code: 'horizon', claimed: result.T, simulated: sim.Tstar, month: sim.firstShort });
     if (LP.core.hasBankCaps(P)) {
       var byBank = Object.create(null), fresh = Object.create(null);

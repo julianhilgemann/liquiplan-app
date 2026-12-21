@@ -43,7 +43,9 @@ financial equivalence.
   Shared payout modes include simple at maturity, annual payouts, annual
   compounding and quarterly compounding; partial quarters use simple prorating.
   MILP continues using its denomination. FIFORev does not use this denomination
-  or a new product increment; its contractual sums remain in cents.
+  or a new product increment; its contractual sums remain in cents unless the
+  plan sets `placementRounding` to `CEILING` (since Liquiplan 1.8), which rounds
+  each new deposit up to the next whole euro that covers its target.
 - Savings credit frequency/date and access delay can be supplied. FIFORev
   accrues daily and honours dated access and notice; MILP uses pooled monthly
   accrual and does not enforce each access date separately. Legacy missing

@@ -31,6 +31,14 @@
         "placements": 22,
         "digest": "bb2fbb85",
         "interestCents": 155864
+      },
+      "demo+ceiling": {
+        "rateScenario": "events",
+        "Tstar": 50,
+        "nativeRunway": 53,
+        "placements": 35,
+        "digest": "2c640e86",
+        "interestCents": 424546
       }
     }
   },
@@ -69,6 +77,13 @@
       "T": 51,
       "placements": 21,
       "digest": "7236a380"
+    },
+    "demo+lead0": {
+      "rateScenario": "events",
+      "Tstar": 51,
+      "T": 51,
+      "placements": 28,
+      "digest": "5c87d409"
     },
     "ruhestand": {
       "rateScenario": "current",

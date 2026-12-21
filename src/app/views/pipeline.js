@@ -212,6 +212,8 @@
     var n = $('verifyError'), lines = []; failure = null;
     r.ver.errors.slice(0, 4).forEach(function (e) {
       if (e.code === 'horizon') lines.push(t('v_horizon', { c: e.claimed + 1, s: e.simulated + 1, m: e.month >= 0 ? A.monthLabel(r.P.months[e.month]) : '–' }));
+      else if (e.code === 'order') lines.push(e.month > 0 ? t('v_order', { m: A.monthLabel(r.P.months[e.month]), p: A.monthLabel(r.P.months[e.month - 1]), a: A.eur2(e.gap) })
+        : t('v_order0', { m: A.monthLabel(r.P.months[0]), d: A.dateStr(e.date, true), a: A.eur2(e.gap) }));
       else lines.push(t('v_other', { c: e.code }));
     });
     n.classList.remove('hide');

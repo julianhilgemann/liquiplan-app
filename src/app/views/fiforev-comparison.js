@@ -19,7 +19,7 @@
  mode.value=(navigator.hardwareConcurrency||1)>=4?'concurrent':'sequential';
 
  /* The rate-scenario choice matters only when FIFORev takes part (the optimiser alone always compares): the checkbox in
-    the inputs and its hint are shown only then. drawer.js passes both through A.rateOpt. */
+    the inputs and its hint are shown only then. drawer.js passes both through A.rateOpt, and so FIFORev's rounding of new deposits. */
  A.rateOpt=function(n){n.classList.add('fre-rates');n.classList.toggle('hide',engine.value==='milp');return n;};
  function syncEngine(){
    $('freModeLabel').classList.toggle('hide',engine.value!=='both');$('app').classList.toggle('cmp',engine.value==='both'); // toolbar.css makes room for the fourth select
@@ -51,6 +51,7 @@
      case 'scenario_override':return t('fre_is_scenario_override',{a:t('sc_'+p.from),b:t('sc_'+p.to)});
      case 'credit_roll':return t('fre_is_credit_roll',{a:day(p.from),b:day(p.to)});
      case 'past_maturity':return t('fre_is_past_maturity',{p:quote(p.name),a:A.eur2(p.amount)});
+     case 'denomination':return t(p.rounding==='CEILING'?'fre_roundIs':'fre_is_denomination'); // the rounding chosen for FIFORev (#20)
      case 'holding_type':return t('fre_is_holding_type',{p:quote(p.name),t:LP.i18n.de['ty_'+p.type]!=null?t('ty_'+p.type):p.type}); // the type as the inputs name it
    }
    const key='fre_is_'+i.code;
@@ -120,6 +121,8 @@
    const c=n.checkpoints,r=n.reserve; // a single payment or day has sentences of its own
    if(c.missed)out.push(c.applicable===1?t(c.missedCovered?'fre_checkpoints1':'fre_checkpoints1Out'):t('fre_checkpoints',{m:A.n0(c.missed),n:A.n0(c.applicable),k:A.n0(c.missedCovered)}));
    if(r.days){const b=r.bank==null?t('fre_nameGiro'):r.bank;out.push(r.days===1?t(r.daysAfter?'fre_reserveDays1After':'fre_reserveDays1',{b:b,a:A.eur(r.amount)}):t('fre_reserveDays',{n:A.n0(r.days),b:b,a:A.eur(r.amount),k:A.n0(r.daysAfter)}));}
+   const d=n.rounding; // rounded up to whole euros (#20): of all new deposits, the whole ones and the others by their reason; the parts add up
+   if(d&&d.placements){const rest=d.placements-d.whole,parts=[['fre_roundSecond',d.second],['fre_roundPayout',d.payout],['fre_roundFallback',d.cents]].filter(p=>p[1]).map(([k,x])=>tn(k,x,{n:A.n0(x)}));out.push(rest?t('fre_roundNote',{w:A.n0(d.whole),n:A.n0(d.placements)})+' '+tn('fre_roundRest',rest,{r:A.n0(rest),list:parts.join('; ')}):t('fre_roundAll',{n:A.n0(d.placements)}));if(d.floor)out.push(tn('fre_roundFloor',d.floor,{n:A.n0(d.floor)}));}
    if(s.fallback)out.push(t('fre_fallback'));
    out.push(t(s.limited?'fre_searchLimited':'fre_searchDone'));
    if(s.idleLimited)out.push(t('fre_idleLimited'));

@@ -27,6 +27,11 @@
       var li = line(t('st_monoI', { a: '…', b: '…' })), si = LP.presets.g();
       si.oneoffs.push({ id: 'oX', date: '2027-09-15', amount: 6000, label: 'Zufluss' });
       var ri = await solve(si); li.done(ri.ver.ok && ri.sim.Tstar >= o.sim.Tstar, t('st_monoI', { a: (o.sim.Tstar + 1) + ' M', b: (ri.sim.Tstar + 1) + ' M' }));
+      // a safety lead of 0 months (issue 17): the demo's deposits are paid from the month before (sim.js orderGap), the plan passes
+      var l0 = line(t('st_lead0', { p: t('p_demo'), n: '…', a: '…' })), s0 = LP.presets.demo(); s0.lead = 0;
+      var r0 = await solve(s0), m0 = 0, ok0 = r0.ver.ok && r0.P.lead === 0 && r0.sim.Tstar >= r0.res.T;
+      for (var t0 = 0; t0 <= r0.res.T; t0++) if (r0.sim.place[t0] > 0) { m0++; if (r0.sim.orderGap[t0] > 0.005) ok0 = false; }
+      l0.done(ok0 && m0 > 0, t('st_lead0', { p: t('p_demo'), n: m0, a: lab(r0.P, r0.sim.Tstar) }));
       // the limit on new deposits: example G with at most four, and a limit with room to spare, which must leave the plan as it is
       var nF = o.res.placements.length, lm = line(t('st_max', { p: t('p_g'), n: 4, k: '…', a: '…', f: nF, b: (o.sim.Tstar + 1) + ' M' })), sm = LP.presets.g();
       sm.trancheCap = { on: true, max: 4 };

@@ -420,7 +420,7 @@
     return String(st);
   }
   function mixText(mix, pre) { // "189 monthly balances, 16 tax years" from { b: 189, x: 16 }; zero counts are left out
-    var out = [], other = 0, order = pre === 'r' ? 'bxmkwc' : 'unyqz';
+    var out = [], other = 0, order = pre === 'r' ? 'boxmkwc' : 'unyqz';
     Object.keys(mix || {}).forEach(function (k) { if (order.indexOf(k) < 0) other += +mix[k] || 0; });
     order.split('').forEach(function (k) { if (+(mix || {})[k] > 0) out.push(plural('rp_' + pre + '_' + k, +mix[k])); });
     if (other > 0) out.push(plural('rp_' + pre + '_other', other));

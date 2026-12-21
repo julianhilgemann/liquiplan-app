@@ -6,6 +6,16 @@ What changed in Liquiplan for the people who use it, newest release first. The a
 
 Version numbers are MAJOR.MINOR, with a third number for a release that only fixes things. MINOR goes up with every release that adds or changes something users see, MAJOR only when saved inputs or exported JSON stop working with the new version.
 
+## 1.8 · Transfers, order date and whole euros
+
+*21 December 2026*
+
+- **New:** What to do and when: for a plan of the optimiser, every new deposit is now preceded by where its money comes from. For each order date the list first gives the payouts that reach the current account by then, with their way through the reference banks and the day they arrive; then, for each bank, one transfer from the current account or overnight money, followed by the deposits at that bank; and last what stays liquid until the next order. When a month’s deposits cost more than was liquid before them, a row “From income” says how much of them the plan pays from that month’s income. The column “Dates” gives the days of each row, and the row types and their colours are the same as for FIFORev. The plans themselves do not change.
+- **New:** FIFORev can round new deposits up to whole euros: the setting “FIFORev deposit amounts” under “Optimisation and baseline”, shown as soon as FIFORev takes part. The few cents above mature with the deposit, interest included, and stay in the account; equal deposits at the same bank can then be combined more often. How many deposits are whole euros is listed in the notes from FIFORev. Without the setting FIFORev plans to the cent as before, and for the optimiser it changes nothing.
+- **Fixed:** Safety lead of 0 months: the optimiser could pay for new deposits with money that only arrives later in the same month, for instance with a maturity on 20 January for a deposit to be ordered on 29 December. Now it pays a month’s new deposits from the liquidity at the end of the month before, as far as it lies above the buffer, and those of the first month from the balance on the start date and the payouts received by the first order date. What arrives during a month counts at its end and can cover that month’s need. Pinned tranches stay as entered; in the first month they reduce what the optimiser may add there. Plans with a lead of 0 months can change as a result: early deposits become smaller or move a month back, and T\* can come a month earlier. Plans with a lead of 1 or 3 months stay as they are.
+- **Fixed:** FIFORev with a reference bank: when a deposit you hold matured, its money travelled through the reference bank to the current account and shortly afterwards back the same way into new deposits. Now it stays at its bank’s reference bank and is moved on only when it is needed: to the current account, or straight into a new deposit. This changes FIFORev plans in which a deposit you hold sits at a bank with a reference bank; all other plans stay as they are.
+- **Fixed:** The dialog during a run grew wider than its box while both methods were compared and on narrow screens: the running time and the progress bar stuck out on the right, and a sideways scroll bar cut off the left edge when used. The content now stays inside the box, and the heading of a comparison is the shorter “Comparing both methods …”.
+
 ## 1.7 · Two calculation methods
 
 *17 December 2026*

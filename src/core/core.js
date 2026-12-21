@@ -403,6 +403,26 @@
     }
     return date;
   }
+  /* The banks a payout passes on settlementDate's route, in order, after the bank it starts from: each reference bank,
+     then the current account's bank (homeId). Without a current account bank the list ends with the last reference bank;
+     an unknown bank gives an empty list. Throws where settlementDate throws (a loop, an unknown reference bank). */
+  function payoutRoute(bankId, bankById, homeId) {
+    var out = [], b = bankById[bankId], seen = new Set();
+    while (b && b.id !== homeId) {
+      if (seen.has(b.id)) throw Error('Reference bank cycle');
+      seen.add(b.id);
+      var dest = b.referenceBankId ? bankById[b.referenceBankId] : bankById[homeId];
+      if (b.referenceBankId && !dest) throw Error('Unknown reference bank');
+      if (dest) out.push(dest.id);
+      b = dest;
+    }
+    return out;
+  }
+  // the current account's bank, where every payout route ends: the one chosen, else the one bank named like a home bank
+  function homeBankId(state) {
+    var namedHomes = (state.banks || []).filter(function (b) { return b && ['home bank', 'hausbank', 'bank0'].indexOf(String(b.name || '').trim().toLowerCase()) >= 0; });
+    return state.giroBankId || (namedHomes.length === 1 ? namedHomes[0].id : null);
+  }
   /* What an existing holding pays at maturity: { final, interest, mode }. `t` is the number of months from the plan's
      first month to the maturity month.
        exact:    the payout entered (maturityValue).
@@ -422,6 +442,16 @@
     if (conv === 'annual') g = 1 + rate * (rem === 0 && L > 0 ? 12 : rem) / 12;
     var pay = Math.round(principal * g * 100) / 100;
     return { final: pay, interest: pay - principal, mode: 'contract' };
+  }
+  /* The dates of the placements of plan month t (t may lie beyond the horizon): they are ordered by the penultimate
+     business day of the month before and placed on the first business day of the month (the value date). An order
+     date before the start date becomes "now": the next business day from the start date, and the value date is not
+     before it. One definition for the solver side (prepare, the first order date) and the page (action list, ladder). */
+  function placementDates(P, t) {
+    var pm = ymOf(P.idx0 + t), prev = ymOf(P.idx0 + t - 1);
+    var out = { order: penultimateBusinessDay(prev.y, prev.m), value: firstBusinessDay(pm.y, pm.m), now: false };
+    if (cmpDate(out.order, P.start) < 0) { out.now = true; out.order = nextBusinessDay(P.start); if (cmpDate(out.order, out.value) > 0) out.value = out.order; }
+    return out;
   }
   function prepare(state, over) {
     over = over || {};
@@ -467,9 +497,7 @@
       P.groupCaps[g] = b.groupCap;
     });
     bankList.forEach(function (b) { if (b.groupId && groupKeys[b.groupId]) P.groupByBank[b.name] = groupKeys[b.groupId]; });
-    // the current account's bank, where every payout route ends: the one chosen, else the one bank named like a home bank
-    var namedHomes = bankList.filter(function (b) { return ['home bank', 'hausbank', 'bank0'].indexOf(String(b.name || '').trim().toLowerCase()) >= 0; });
-    var homeId = state.giroBankId || (namedHomes.length === 1 ? namedHomes[0].id : null);
+    var homeId = homeBankId(state); // where every payout route ends
     function bankName(r) { return bankById[r.bankId] ? bankById[r.bankId].name : String(r.bank || ''); }
     if (P.tax.on) {
       var k = num(state.tax.church) / 100;
@@ -554,12 +582,14 @@
       });
     });
     // existing tranches
+    var firstOrder = placementDates(P, 0).order;
     (state.existing || []).forEach(function (x) {
       var d = parseISO(x.maturity), amt = num(x.amount); if (!d || amt <= 0) return;
       var ti = Math.max(0, ymIdx(d.y, d.m) - idx0);
       var pay = holdingPayout(x, ti);
       if (x.startDate && cmpDate(parseISO(x.startDate), parseISO(state.balanceAsOfDate) || sd) > 0) throw Error('Existing contract opening follows snapshot: ' + x.id);
-      // t: the month the money reaches the current account; contractT: the month the holding matures
+      // t: the month the money reaches the current account; contractT: the month the holding matures; early: it is there
+      // by the first order date of the plan (with a safety lead of 0 months it can pay for month 0's deposits, model.js)
       var release = settlementDate(d, x.bankId, num(x.procDays), bankById, homeId), releaseMonth = Math.max(0, ymIdx(release.y, release.m) - idx0);
       // annual interest with a known opening date: each anniversary before maturity pays a coupon. One that falls on or
       // after the start date but before the first whole month is booked in month 0, like every earlier flow.
@@ -572,7 +602,7 @@
         }
       }
       P.existing.push({ id: x.id, label: String(x.label || ''), type: x.type || 'festgeld', bank: bankName(x), amount: amt, rate: num(x.rate) / 100, t: releaseMonth, date: d,
-        contractT: ti, releaseDate: release, final: pay.final, finalInterest: pay.interest, payoutMode: pay.mode, interim: interim, conv: x.conv || 'simple' });
+        contractT: ti, releaseDate: release, early: cmpDate(release, firstOrder) <= 0, final: pay.final, finalInterest: pay.interest, payoutMode: pay.mode, interim: interim, conv: x.conv || 'simple' });
     });
     // pinned placements
     (state.pins || []).forEach(function (pn) {
@@ -591,8 +621,8 @@
   LP.core = {
     parseISO: parseISO, iso: iso, pad: pad, ymOf: ymOf, ymIdx: ymIdx, dow: dow, daysInMonth: daysInMonth, addDays: addDays, cmpDate: cmpDate,
     easter: easter, holidays: holidays, isBusinessDay: isBusinessDay, nextBusinessDay: nextBusinessDay, prevBusinessDay: prevBusinessDay,
-    firstBusinessDay: firstBusinessDay, penultimateBusinessDay: penultimateBusinessDay,
-    settlementDate: settlementDate, holdingPayout: holdingPayout, checkPlan: checkPlan, SCENARIOS: SCENARIOS, scenariosFor: scenariosFor, prepare: prepare, powi: powi,
+    firstBusinessDay: firstBusinessDay, penultimateBusinessDay: penultimateBusinessDay, placementDates: placementDates,
+    settlementDate: settlementDate, payoutRoute: payoutRoute, homeBankId: homeBankId, holdingPayout: holdingPayout, checkPlan: checkPlan, SCENARIOS: SCENARIOS, scenariosFor: scenariosFor, prepare: prepare, powi: powi,
     syncBanks: syncBanks, bankCatalogue: bankCatalogue, isLegacyRates: isLegacyRates, legacyRatesCatalogue: legacyRatesCatalogue, holdingsJSON: holdingsJSON, importHoldings: importHoldings, importBankCatalogue: importBankCatalogue, bankLimit: bankLimit, capKeysFor: capKeysFor, hasBankCaps: hasBankCaps
   };
 })(typeof self !== 'undefined' ? self : globalThis);

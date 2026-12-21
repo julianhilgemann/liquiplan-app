@@ -407,6 +407,9 @@
       el('p', { class: 'small muted', text: t('f_maxHint') }),
       A.rateOpt(check(t('r_scen'), A.compareRates, function (v) { A.setCompareRates(v); }, 'in-compare-rates')), // shown only when FIFORev takes part (views/fiforev-comparison.js)
       A.rateOpt(el('p', { class: 'small muted', text: t('sc_optionalHint') })),
+      // FIFORev's rounding of new deposits (#20), saved as placementRounding; absent means to the cent
+      A.rateOpt(field({ id: 'in-fre-round', label: t('fre_round'), type: 'select', value: s.placementRounding === 'CEILING' ? 'CEILING' : '', options: [['', t('fre_roundOptCents')], ['CEILING', t('fre_roundOptCeiling')]], set: function (v) { touch(function (st) { if (v) st.placementRounding = v; else delete st.placementRounding; }); } })),
+      A.rateOpt(el('p', { class: 'small muted', text: t('fre_roundHint') })),
       check(A.term('nolimit', t('f_unlimited')), s.unlimited, function (v) { touch(function (st) { st.unlimited = v; }); }, 'in-unlimited'),
       el('p', { class: 'small muted', text: t('f_unlimitedHint') }),
       field({ id: 'in-naive', label: A.term('base', t('f_naive')), value: s.naiveReserve, min: 0, max: 24, step: 1, set: function (v) { touch(function (st) { st.naiveReserve = v; }); } }),

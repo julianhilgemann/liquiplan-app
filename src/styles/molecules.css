@@ -7,7 +7,7 @@
    first row is as tall as a control, so a title stands at the same height with tools beside it and without.
    <div class="head"><h2>…</h2><p class="sub">…</p><div class="tools">…</div></div> */
 .head { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(var(--h-ctl), auto); align-items: center; gap: var(--sp-1) var(--sp-4); }
-.head > .sub { margin: 0; max-width: 88ch; font-size: var(--fs-sm); color: var(--muted); }
+.head > .sub { margin: 0; max-width: 88ch; text-wrap: pretty; font-size: var(--fs-sm); color: var(--muted); }
 .head > .sub:empty { display: none; }
 .tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
 .head > .tools { margin-top: var(--sp-1); }

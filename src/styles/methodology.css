@@ -18,7 +18,7 @@ pre.lp { margin: 0; background: var(--surface-2); border-radius: var(--r-lg); pa
 .term { text-decoration: underline dotted; text-decoration-color: var(--muted); text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: help; }
 .term:hover { text-decoration-color: currentColor; }
 /* the tooltip of a glossary term: the opposite tone, like a toast */
-.tip { position: fixed; z-index: 100; max-width: 300px; background: var(--inverse); color: var(--inverse-ink); padding: var(--sp-2) var(--sp-3); border-radius: var(--r); font-size: var(--fs-sm); line-height: 1.45; pointer-events: none; display: none; box-shadow: var(--shadow-pop); }
+.tip { position: fixed; z-index: 100; max-width: 300px; padding: var(--sp-2) var(--sp-3); border-radius: var(--r); font-size: var(--fs-sm); line-height: 1.45; pointer-events: none; display: none; } /* its tone: dialogs.css */
 /* the self-test: one row per check, its result as a pill */
 .tests { display: grid; font-size: var(--fs-md); }
 .tests:empty { display: none; }

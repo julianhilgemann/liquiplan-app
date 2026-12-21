@@ -2,7 +2,6 @@
 @media (max-width: 720px) {
   /* iOS zooms the page when a focused control has a font size below 16px */
   select, input[type="text"], input[type="number"], input[type="date"], input[type="month"], textarea, .top select, .tbl td.in input { font-size: 16px; }
-  .tbl td.in input { width: 104px; }
 }
 /* touch: controls reach the 44 pt target */
 @media (pointer: coarse) {
@@ -10,7 +9,6 @@
   .btn.sm { min-height: var(--sp-10); }
   .btn.icon, .btn.sm.icon { width: var(--h-ctl-lg); }
   .seg button { min-height: var(--sp-10); }
-  .tbl td.in input { min-height: 36px; }
 }
 /* Reduce Motion: nothing slides */
 @media (prefers-reduced-motion: reduce) {

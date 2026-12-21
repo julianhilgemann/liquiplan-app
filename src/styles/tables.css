@@ -25,6 +25,8 @@ table.tbl { border-collapse: separate; border-spacing: 0; width: 100%; font-size
 .tbl td.in { padding: 0 var(--sp-1); position: relative; }
 .tbl td.in input { width: 78px; min-height: var(--h-ctl-sm); padding: 0 var(--sp-2); text-align: right; color: var(--input); border-color: var(--line-2); font-size: var(--fs-sm); }
 .tbl td.in input:hover { border-color: var(--field-line); }
+@media (max-width: 720px) { .tbl td.in input { width: 104px; } } /* its text is 16px there (responsive.css) */
+@media (pointer: coarse) { .tbl td.in input { min-height: 36px; } }
 .tbl td.in.is-set input { background: var(--override); border-color: var(--warn); padding-left: var(--sp-6); }
 .tbl td.in .rs { position: absolute; left: var(--sp-2); top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: var(--sp-6); height: var(--sp-6); padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink-2); visibility: hidden; }
 .tbl td.in .rs:hover { background: var(--fill-2); }

@@ -300,7 +300,7 @@
     var legendOpt = toggleLegend($('rpLegend'), 'chartReplay', items, S.off);
     var ch = chart('chartReplay'); if (!ch) return;
     if (faded) b.series.forEach(function (se) { if (se.areaStyle) se.areaStyle.opacity = 0.3; });
-    // the shortfall as in the timeline and "Verlauf": a line where the first month that is not covered begins, its name above it, the band behind
+    // the month a step asks about: a line drawn like the shortfall's (V.markShort), its answer above it, the months tinted
     var mark = function (name, x, ink, text, area) {
       return { name: name, type: 'line', symbol: 'none', data: b.none, silent: true, z: 6, markArea: area,
         markLine: { silent: true, symbol: 'none', lineStyle: { color: ink, width: 1.5, type: 'solid' }, data: [{ xAxis: x }],
@@ -311,13 +311,14 @@
       var good = s.ok === true;
       b.series.push(mark('__probe', s.T + 1, A.css(good ? '--good' : '--c-crit'), t(good ? 'rp_t_yes' : 'rp_t_no', { m: mon(s.T) }),
         { silent: true, itemStyle: { color: A.css(good ? '--good-bg' : '--c-crit-band'), opacity: 1 }, data: [[{ xAxis: Math.max(0, T0 + 1) }, { xAxis: s.T + 1 }]] }));
-    } else if (first >= 0) b.series.push(mark('__short', first, A.css('--c-crit'), t('za_gapFrom', { m: mon(first) })));
+    } else V.markShort(b.series, P, sim, S.zoomEnd);
     var opt = balanceOption(b, legendOpt(), S.zoomEnd);
     opt.grid.top = 28; opt.grid.right = 28; // room for the mark's name above the plot and for the last month's label
     if (S.drawn === 'plan') { // keep the reader's zoom from one step to the next
       try { var dz = ch.getOption().dataZoom; if (dz && dz[0] && dz[0].start != null) opt.dataZoom.forEach(function (d) { delete d.startValue; delete d.endValue; d.start = dz[0].start; d.end = dz[0].end; }); } catch (e) { /* default zoom */ }
     }
-    ch.setOption(opt, true); S.drawn = 'plan';
+    V.yearAxis(ch, P, opt, S.zoomEnd);
+    ch.setOption(opt, true); ch.lpZoom(); S.drawn = 'plan'; // the kept zoom decides between years and months
   }
   function drawSearch(s) { // wealth of the best plan so far over the search nodes, against the best case
     var tl = s.trail, bd = bound(s), lt = tl[tl.length - 1], N = Math.max(1, num(s.nodes) || 0, lt.n), c = A.css('--c-opt'), ink = A.css('--ink'), ax = axisStyle(), surface = A.css('--surface');

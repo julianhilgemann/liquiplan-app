@@ -199,7 +199,7 @@
   function setLang(l) { A.lang = l; A.state.lang = l; A.save(); A.renderStatic(); A.renderSide(); A.renderAll(); A.onSolverInfo(); A.wizard.render(); A.replay.render(); A.handbook.render(); syncAside(); }
   function wire() {
     $('btnInputs').onclick = function () { toggleSide(); };
-    $('btnCloseSide').onclick = function () { toggleSide(false); }; $('scrim').onclick = function () { toggleSide(false); };
+    $('btnCloseSide').onclick = function () { toggleSide(false); $('btnInputs').focus(); }; // the focus goes back to what opens it $('scrim').onclick = function () { toggleSide(false); };
     $('selPreset').onchange = function () {
       var id = $('selPreset').value; if (LP.presetIds.indexOf(id) < 0) return;
       var keep = { lang: A.lang, done: A.state.wizDone };

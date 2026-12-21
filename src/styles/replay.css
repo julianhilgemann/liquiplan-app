@@ -36,6 +36,8 @@
 .rp-mk.no::after { transform: rotate(-45deg); }
 .rp-mk.open { border-radius: var(--sp-1); background: var(--fill-2); }
 .rp-mk.cur { border: 1.5px solid var(--ink); border-radius: var(--sp-1); }
+/* on the track it frames a month, so its key is a square: the ring is the start's */
+.key.rp-mk.cur { border-radius: calc(var(--sp-1) / 2); }
 .rp-hz-track { position: relative; height: var(--sp-8); border-bottom: 1px solid var(--axis); }
 .rp-hz-track > .rp-mk { position: absolute; top: 50%; width: 10px; height: 10px; transform: translate(-50%, -50%); }
 .rp-hz-track > .rp-mk:is(.start, .yes) { border-radius: 50%; }

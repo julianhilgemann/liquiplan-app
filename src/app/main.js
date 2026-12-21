@@ -8,14 +8,45 @@
   var modalApply = null, modalName = 'daten.json';
   function openModal(title, hint, text, fileName, onApply) {
     $('modalBankSelect').classList.add('hide'); $('modalTitle').textContent = title; $('modalHint').textContent = hint; $('modalText').value = text; modalApply = onApply; modalName = fileName;
-    $('modalApply').classList.toggle('hide', !onApply); $('modalFile').classList.toggle('hide', !onApply); $('modalFile').value = '';
+    $('modalApply').classList.toggle('hide', !onApply); $('modalFile').classList.toggle('hide', !onApply); $('modalFile').value = ''; modalError('');
     behind(true); $('modal').classList.add('open'); $('modalText').focus();
   }
   A.openJsonModal = openModal;
+  // why the text was not taken, below it; '' takes the message away (on typing, with a new file, on closing)
+  function modalError(msg) { $('modalErr').textContent = msg; $('modalErr').classList.toggle('hide', !msg); if (msg) { $('modalErr').scrollIntoView({ block: 'nearest' }); } }
+  /* Where a text stops being JSON, as "line, character". The browsers' own messages are English and give the place in
+     different ways or not at all, so the text is read once more here: one token at a time, with what may follow it. */
+  function jsonFault(s) {
+    var tok = /[{}\[\],:]|"(?:[^"\\\u0000-\u001f]|\\(?:["\\\/bfnrt]|u[\da-fA-F]{4}))*"|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?|true|false|null/y;
+    var ws = /[ \t\r\n]*/y, open = [], want = 'value', at = 0, m, c, before;
+    for (;;) {
+      ws.lastIndex = at; at += ws.exec(s)[0].length;
+      tok.lastIndex = at; m = tok.exec(s); if (!m) break;
+      c = m[0];
+      if (want === 'value' || want === 'first') { // first: right after "[", where the list may also end
+        if (c === '{') { open.push(c); want = 'name1'; }
+        else if (c === '[') { open.push(c); want = 'first'; }
+        else if (c === ']' && want === 'first') { open.pop(); want = 'next'; }
+        else if (/[}\],:]/.test(c.charAt(0))) break;
+        else want = 'next';
+      } else if (want === 'name' || want === 'name1') {
+        if (c === '}' && want === 'name1') { open.pop(); want = 'next'; }
+        else if (c.charAt(0) === '"') want = 'colon';
+        else break;
+      } else if (want === 'colon') { if (c !== ':') break; want = 'value'; }
+      else if (!open.length) break; // something follows the end
+      else if (c === ',') want = open[open.length - 1] === '{' ? 'name' : 'value';
+      else if (c === (open[open.length - 1] === '{' ? '}' : ']')) open.pop();
+      else break;
+      at += c.length;
+    }
+    before = s.slice(0, at).split(/\r\n|\r|\n/);
+    return { l: before.length, c: before[before.length - 1].length + 1 };
+  }
   function behind(on) { [document.querySelector('.top'), $('wizard'), $('shell')].forEach(function (n) { if (n) n.inert = on; }); } // as the progress dialog does
   function closeModal() {
     if (!$('modal').classList.contains('open')) return;
-    $('modal').classList.remove('open'); behind(false);
+    $('modal').classList.remove('open'); behind(false); modalError('');
     try { $('btnMenu').focus(); } catch (e) { /* ignore */ } // back to where the dialog was opened from
   }
   /* ---------- why an import was refused, in the reader's language ----------
@@ -199,7 +230,8 @@
   function setLang(l) { A.lang = l; A.state.lang = l; A.save(); A.renderStatic(); A.renderSide(); A.renderAll(); A.onSolverInfo(); A.wizard.render(); A.replay.render(); A.handbook.render(); syncAside(); }
   function wire() {
     $('btnInputs').onclick = function () { toggleSide(); };
-    $('btnCloseSide').onclick = function () { toggleSide(false); $('btnInputs').focus(); }; // the focus goes back to what opens it $('scrim').onclick = function () { toggleSide(false); };
+    $('btnCloseSide').onclick = function () { toggleSide(false); $('btnInputs').focus(); }; // the focus goes back to what opens it
+    $('scrim').onclick = function () { toggleSide(false); };
     $('selPreset').onchange = function () {
       var id = $('selPreset').value; if (LP.presetIds.indexOf(id) < 0) return;
       var keep = { lang: A.lang, done: A.state.wizDone };
@@ -256,11 +288,12 @@
     $('modalSave').onclick = function () { A.saveFile(modalName, $('modalText').value, 'application/json'); };
     $('modalApply').onclick = function () {
       var obj;
-      try { obj = JSON.parse($('modalText').value); } catch (e) { A.toast(t('badJson', { e: e.message }), true); return; } // not JSON at all
-      try { if (modalApply(obj) === false) return; } catch (e2) { A.toast(t('imp_refused', { e: explain(e2) }), true); return; } // read, then refused: nothing changed
+      try { obj = JSON.parse($('modalText').value); } catch (e) { modalError(t('badJson', jsonFault($('modalText').value))); return; } // not JSON at all
+      try { if (modalApply(obj) === false) return; } catch (e2) { modalError(t('imp_refused', { e: explain(e2) })); return; } // read, then refused: nothing changed
       closeModal(); A.toast(t('imported'));
     };
-    $('modalFile').onchange = function () { var f = $('modalFile').files[0]; if (!f) return; var rd = new FileReader(); rd.onload = function () { $('modalText').value = String(rd.result || ''); }; rd.readAsText(f); };
+    $('modalText').addEventListener('input', function () { modalError(''); });
+    $('modalFile').onchange = function () { var f = $('modalFile').files[0]; if (!f) return; modalError(''); var rd = new FileReader(); rd.onload = function () { $('modalText').value = String(rd.result || ''); }; rd.readAsText(f); };
     $('wfYear').onclick = function () { A.wf.mode = 'y'; A.wf.idx = 0; A.renderWf(); }; $('wfMonth').onclick = function () { A.wf.mode = 'm'; A.wf.idx = 0; A.renderWf(); };
     $('wfSel').onchange = function () { A.wf.idx = +$('wfSel').value; A.renderWf(); };
     $('wfPrev').onclick = function () { A.wf.idx = Math.max(0, A.wf.idx - 1); A.renderWf(); }; $('wfNext').onclick = function () { A.wf.idx++; A.renderWf(); };

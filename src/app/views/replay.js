@@ -304,13 +304,13 @@
     var mark = function (name, x, ink, text, area) {
       return { name: name, type: 'line', symbol: 'none', data: b.none, silent: true, z: 6, markArea: area,
         markLine: { silent: true, symbol: 'none', lineStyle: { color: ink, width: 1.5, type: 'solid' }, data: [{ xAxis: x }],
-          label: { formatter: text, position: 'end', align: (1 - x / S.zoomEnd) * (ch.getWidth() - 90) > 110 ? 'left' : 'right', distance: V.px('--sp-1'), color: ink, fontFamily: A.css('--font'), fontWeight: 600, fontSize: V.px('--fs-xs') } } };
+          label: { formatter: text, position: 'end', distance: 6, color: ink, fontFamily: A.css('--font'), fontWeight: 600, fontSize: V.px('--fs-xs') } } };
     };
     b.series.forEach(function (se) { if (se.name === shortName && se.markArea) { se.markArea.label.show = false; if (ask) se.markArea.data = []; } });
-    if (ask) { // the path without new deposits, the months asked about tinted
+    if (ask) { // the path without new deposits, the months asked about tinted in a neutral tone: the critical one is the shortfall's
       var good = s.ok === true;
       b.series.push(mark('__probe', s.T + 1, A.css(good ? '--good' : '--c-crit'), t(good ? 'rp_t_yes' : 'rp_t_no', { m: mon(s.T) }),
-        { silent: true, itemStyle: { color: A.css(good ? '--good-bg' : '--c-crit-band'), opacity: 1 }, data: [[{ xAxis: Math.max(0, T0 + 1) }, { xAxis: s.T + 1 }]] }));
+        { silent: true, itemStyle: { color: A.css('--fill'), opacity: 1 }, data: [[{ xAxis: Math.max(0, T0 + 1) }, { xAxis: s.T + 1 }]] }));
     } else V.markShort(b.series, P, sim, S.zoomEnd);
     var opt = balanceOption(b, legendOpt(), S.zoomEnd);
     opt.grid.top = 28; opt.grid.right = 28; // room for the mark's name above the plot and for the last month's label
@@ -318,7 +318,8 @@
       try { var dz = ch.getOption().dataZoom; if (dz && dz[0] && dz[0].start != null) opt.dataZoom.forEach(function (d) { delete d.startValue; delete d.endValue; d.start = dz[0].start; d.end = dz[0].end; }); } catch (e) { /* default zoom */ }
     }
     V.yearAxis(ch, P, opt, S.zoomEnd);
-    ch.setOption(opt, true); ch.lpZoom(); S.drawn = 'plan'; // the kept zoom decides between years and months
+    var axis = ch.lpZoom; ch.lpZoom = function () { axis(); V.fitMark(ch, b.series, ask ? '__probe' : shortName); };
+    ch.setOption(opt, true); ch.lpZoom(); S.drawn = 'plan'; // the kept zoom decides between years and months, and on which side of its line the mark's name stands
   }
   function drawSearch(s) { // wealth of the best plan so far over the search nodes, against the best case
     var tl = s.trail, bd = bound(s), lt = tl[tl.length - 1], N = Math.max(1, num(s.nodes) || 0, lt.n), c = A.css('--c-opt'), ink = A.css('--ink'), ax = axisStyle(), surface = A.css('--surface');

@@ -1,14 +1,19 @@
+/* ---------- charts: the box a chart is drawn in and the legends that switch its series (keys and rows: molecules.css) ---------- */
 .chart { width: 100%; height: 400px; }
 .chart.sm { height: 320px; }
 @media (max-width: 720px) { .chart { height: 320px; } .chart.sm { height: 290px; } }
-/* legends whose entries switch a series on and off: each entry a pill button */
-#chartLegend, #strLegend { gap: 2px; margin-left: calc(-1 * var(--sp-2)); }
-.legend .lg { display: inline-flex; align-items: center; gap: var(--sp-2); border: 0; background: transparent; padding: 0 var(--sp-2); min-height: var(--h-ctl-sm); border-radius: var(--r-pill); font-size: var(--fs-sm); color: var(--ink-2); }
-.legend .lg i { margin: 0; }
-.legend .lg:hover { background: var(--fill); }
+.legend:empty { display: none; }
+/* a legend whose entries switch a series on and off: each entry a pill button. Its padding takes the place of the row's
+   gap, so the names stand where they stand in a legend without buttons */
+.legend:has(> .lg) { column-gap: 0; margin: 0 calc(-1 * var(--sp-2)); }
+.legend .lg, .legend .lg-all { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: var(--sp-6); padding: 0 var(--sp-2); border: 0; border-radius: var(--r-pill); background: transparent; color: inherit; }
+.legend .lg:hover, .legend .lg-all:hover { background: var(--fill); }
 .legend .lg[aria-pressed="false"] { color: var(--muted); }
 .legend .lg[aria-pressed="false"] span { text-decoration: line-through; text-decoration-color: var(--muted); }
-.legend .lg[aria-pressed="false"] i:not(.ln) { background: transparent !important; box-shadow: inset 0 0 0 1.5px var(--muted); }
-.legend .lg[aria-pressed="false"] i.ln { border-top-color: var(--muted) !important; }
-.legend .lg-all { border: 0; background: transparent; color: var(--link); font-size: var(--fs-sm); padding: 0 var(--sp-2); min-height: var(--h-ctl-sm); border-radius: var(--r-pill); }
-.legend .lg-all:hover { background: var(--fill); }
+.legend .lg[aria-pressed="false"] .key:not(.ln) { background: transparent !important; box-shadow: inset 0 0 0 1.5px var(--muted); }
+.legend .lg[aria-pressed="false"] .key.ln { border-top-color: var(--muted) !important; }
+.legend .lg-all { color: var(--link); }
+@media (pointer: coarse) { .legend .lg, .legend .lg-all { min-height: var(--h-ctl); } }
+/* a key in a chart's tooltip: a hairline ring, so the lightest series still shows on the tooltip's ground */
+.tip-k { margin-right: var(--sp-2); vertical-align: -1px; box-shadow: inset 0 0 0 1px var(--line); }
+.tip-k.ln { vertical-align: middle; box-shadow: none; }

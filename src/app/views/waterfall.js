@@ -18,7 +18,8 @@
   function renderWf() {
     var v = A.view, sel = $('wfSel'), leg = $('wfLegend'); sel.innerHTML = ''; leg.innerHTML = ''; $('wfSum').textContent = '';
     $('wfYear').setAttribute('aria-pressed', wf.mode === 'y'); $('wfMonth').setAttribute('aria-pressed', wf.mode === 'm');
-    [['wf_up', '--c-up'], ['wf_down', '--c-down'], ['wf_tot', '--c-tot']].forEach(function (c) { leg.appendChild(el('span', null, el('i', { style: 'background:' + A.css(c[1]) }), t(c[0]))); });
+    $('wfPrev').setAttribute('aria-label', t('w_back')); $('wfNext').setAttribute('aria-label', t('w_next')); sel.setAttribute('aria-label', t(wf.mode === 'm' ? 'perMonth' : 'perYear'));
+    [['wf_up', '--c-up'], ['wf_down', '--c-down'], ['wf_tot', '--c-tot']].forEach(function (c) { leg.appendChild(el('span', null, el('i', { class: 'key', style: 'background:' + A.css(c[1]) }), t(c[0]))); });
     if (!v) { var c0 = chart('chartWf'); if (c0) c0.clear(); return; }
     var ps = wfPeriods(); wf.idx = Math.max(0, Math.min(ps.length - 1, wf.idx));
     ps.forEach(function (p, i) { sel.appendChild(el('option', { value: i, text: p.label })); }); sel.value = String(wf.idx);
@@ -49,7 +50,7 @@
     function textWidth(s) { return measure ? measure.measureText(s).width : s.length * 7; }
     function lab(r) { return r.kind === 'tot' ? A.eur(r.raw) : (r.zero ? '–' : (r.raw < 0 ? '−' : '+') + A.eur(Math.abs(r.raw))); }
     ch.setOption({
-      animation: false, grid: { left: 8, right: 28, top: 4, bottom: 4, containLabel: true },
+      animation: false, grid: { left: 0, right: 28, top: 0, bottom: 0, containLabel: true },
       yAxis: Object.assign({ type: 'category', inverse: true, data: rows.map(function (r) { return r.name; }) }, ax, { axisLine: { show: false }, splitLine: { show: false },
         axisLabel: Object.assign({}, ax.axisLabel, { color: ink2, fontSize: fs, lineHeight: 15 }, narrow ? { width: 84, overflow: 'break' } : { width: 150, overflow: 'truncate' }) }),
       xAxis: Object.assign({ type: 'value', boundaryGap: [neg ? '18%' : 0, '18%'], splitNumber: narrow ? 2 : 5 }, ax, { axisLine: { show: false }, axisLabel: Object.assign({}, ax.axisLabel, { formatter: compact, hideOverlap: true }) }),

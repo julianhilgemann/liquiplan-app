@@ -11,26 +11,26 @@
     $('strLiq').setAttribute('aria-pressed', strat.mode === 'liq'); $('strTot').setAttribute('aria-pressed', strat.mode === 'tot');
     $('strLiq').onclick = function () { strat.mode = 'liq'; renderStrat(); }; $('strTot').onclick = function () { strat.mode = 'tot'; renderStrat(); };
     var items = STRATS.map(function (s) { return { key: s[0], name: V.planLabel(s[1]), color: A.css(s[2]), mark: 'line' }; });
-    if (strat.mode === 'liq') items.push({ key: 'floor', name: t('seriesFloor'), color: A.css('--ink'), mark: 'dash' });
+    if (v && strat.mode === 'liq' && v.P.floor.some(function (f) { return f > 0; })) items.push({ key: 'floor', name: t('seriesFloor'), color: A.css('--ink'), mark: 'dash' });
     var legendOpt = toggleLegend($('strLegend'), 'chartStrat', items, stratOff);
+    if (!v) $('strLegend').innerHTML = '';
     var P = v && v.P, sims = v ? { opt: v.sim, tg: v.base.tg, nv: v.base.naive } : null, desc = {};
     if (P) { // what the naive plan buys today: the highest rate above overnight money, longer term on ties (as in the simulator)
       var best = null; P.products.forEach(function (pr) { if (!best || pr.rate[0] > best.rate[0] + 1e-12 || (Math.abs(pr.rate[0] - best.rate[0]) <= 1e-12 && pr.term > best.term)) best = pr; });
       desc.opt = v.engine === 'fifo' ? t('fre_strat') : t('str_opt_d'); desc.tg = t('str_tg_d', { r: A.pct(P.rTG[0] * 100) });
       desc.nv = t('str_nv_d', { n: P.naiveReserve, p: best && best.rate[0] > P.rTG[0] ? (V.depName(best.bank, best.label) ? V.depName(best.bank, best.label) + ', ' : '') + best.term + ' ' + t('months_short') + ', ' + A.pct(best.rate[0] * 100) : t('str_nv_none') });
       if (v.engine === 'fifo') { desc.tg += ' ' + t('fre_monthlyRef'); desc.nv += ' ' + t('fre_monthlyRef'); } // the comparison plans stay monthly beside FIFORev's dated plan
-      if (LP.core.hasBankCaps(P)) desc.nv += ' ' + t('bim_naiveUnconstrained');
     }
+    $('strCaps').textContent = P && LP.core.hasBankCaps(P) ? t('bim_naiveUnconstrained') : ''; // one line below the title, about the naive plan's column
     STRATS.forEach(function (s) {
       var sm = sims && sims[s[0]], T = sm ? sm.Tstar : null, H = P ? P.H : 0;
       var big = !sm ? '–' : T < 0 ? t('k_months', { n: 0 }) : (T >= H - 1 ? '≥ ' : '') + V.monthsText(T + 1);
       var reach = !sm ? '' : T < 0 ? t('k_none') : t('str_reach') + ' ' + (T >= H - 1 ? '≥ ' : '') + mLabel(P, T, true);
       box.appendChild(el('div', { class: 'strat' },
-        el('div', { class: 'strat-h' }, el('i', { style: 'border-top-color:' + A.css(s[2]) }), el('span', { text: V.planLabel(s[1]) })),
-        el('div', { class: 'strat-big', text: big }),
-        el('div', { class: 'strat-sub', text: reach || ' ' }),
-        el('div', { class: 'strat-k' }, el('span', { text: t('str_int') }), el('strong', { text: sm ? A.eur(sm.interestToT) : '–' })),
-        el('p', { class: 'strat-d', text: desc[s[0]] || t(s[3], { r: '…', n: A.state.naiveReserve, p: '…' }) })));
+        el('div', { class: 'fig' }, el('span', { class: 'lab' }, el('i', { class: 'key ln', style: 'border-top-color:' + A.css(s[2]) }), el('span', { text: V.planLabel(s[1]) })),
+          el('span', { class: 'val', text: big }), el('span', { class: 'sub', text: reach || '\u00a0' })),
+        el('ul', { class: 'kvs' }, el('li', { class: 'kv' }, el('span', { class: 'k', text: t('str_int') }), el('span', { class: 'v', text: sm ? A.eur(sm.interestToT) : '–' }))),
+        el('p', { class: 'small muted', text: desc[s[0]] || t(s[3], { r: '…', n: A.state.naiveReserve, p: '…' }) })));
     });
     var ch = chart('chartStrat'); if (!ch) return;
     if (!v) { ch.clear(); return; }
@@ -45,18 +45,19 @@
     STRATS.forEach(function (s) { last = Math.max(last, sims[s[0]].Tstar); });
     var zoomEnd = last >= 0 && last < H - 13 ? last + 13 : H, top = 0, low = 0;
     STRATS.forEach(function (s) { data[s[0]].forEach(function (y) { if (y > top) top = y; if (y < low) low = y; }); });
-    var step = top > 50000 ? 10000 : 5000, yMin = low < -0.5 * top ? -Math.ceil(0.5 * top / step) * step : null;
+    // a plan that runs far into the red would press the rest flat: the axis ends at half the top value below zero, on a value line
+    var cut = low < -0.5 * top, step = cut ? V.niceStep(1.5 * top / 5) : null, yMin = cut ? -Math.ceil(0.5 * top / step) * step : null;
     var series = STRATS.map(function (s, si) {
       var c = A.css(s[2]), fs = sims[s[0]].firstShort;
       return { name: V.planLabel(s[1]), type: 'line', symbol: 'none', data: data[s[0]], z: 4 - si, lineStyle: { width: 2, color: c, cap: 'round', join: 'round' }, itemStyle: { color: c }, emphasis: { disabled: true },
         markPoint: fs >= 0 ? { silent: true, symbol: 'circle', symbolSize: 10, itemStyle: { color: c, borderColor: ring, borderWidth: 2 }, label: { show: false }, data: [{ coord: [fs + 1, data[s[0]][fs + 1]] }] } : undefined };
     });
-    if (!tot) series.push({ name: t('seriesFloor'), type: 'line', symbol: 'none', data: floor, step: 'end', lineStyle: { width: 1.5, type: [5, 4], color: A.css('--ink') }, itemStyle: { color: A.css('--ink') }, z: 5 });
-    ch.setOption({
-      animation: false, legend: legendOpt(), grid: { left: 6, right: 28, top: 14, bottom: 52, containLabel: true },
+    if (!tot) series.push({ name: t('seriesFloor'), type: 'line', symbol: 'none', data: floor, step: 'end', lineStyle: V.floorLine(), itemStyle: { color: A.css('--ink') }, z: 5 });
+    var opt = {
+      animation: false, legend: legendOpt(), grid: { left: 0, right: 8, top: 28, bottom: 46, containLabel: true },
       xAxis: Object.assign({ type: 'category', boundaryGap: false, data: x }, ax, { splitLine: { show: false } }),
-      yAxis: Object.assign({ type: 'value', min: yMin, name: t(tot ? 'str_axis_tot' : 'str_axis_liq'), nameLocation: 'end', nameTextStyle: { color: A.css('--muted'), fontFamily: A.css('--font'), fontSize: V.px('--fs-xs'), align: 'left' } }, ax, { axisLine: { show: false }, axisLabel: Object.assign({}, ax.axisLabel, { formatter: compact }) }),
-      tooltip: Object.assign({ trigger: 'axis', axisPointer: { type: 'line', lineStyle: { color: A.css('--muted'), width: 1 } }, formatter: function (ps) {
+      yAxis: Object.assign({ type: 'value', min: yMin, max: cut ? function (x) { return Math.ceil(x.max / step) * step; } : null, interval: step, name: t(tot ? 'str_axis_tot' : 'str_axis_liq'), nameLocation: 'end', nameTextStyle: { color: A.css('--muted'), fontFamily: A.css('--font'), fontSize: V.px('--fs-xs'), align: 'left' } }, ax, { axisLine: { show: false }, axisLabel: Object.assign({}, ax.axisLabel, { formatter: compact }) }),
+      tooltip: Object.assign({ trigger: 'axis', axisPointer: { type: 'line', lineStyle: { color: A.css('--muted'), width: 1, type: 'solid' } }, formatter: function (ps) {
         var idx = ps[0].dataIndex, tt = idx - 1, html = '<strong>' + esc(x[idx]) + '</strong>';
         STRATS.forEach(function (s) { if (stratOff[s[0]]) return; var sm = sims[s[0]], bad = tt >= 0 && !sm.ok[tt];
           html += '<br>' + sw(A.css(s[2]), true) +'<span style="color:' + A.css('--ink-2') + '">' + esc(V.planLabel(s[1])) + (bad ? ' · ' + esc(t('shortfall')) : '') + '</span><strong style="float:right;margin-left:16px">' + A.eur(data[s[0]][idx]) + '</strong>'; });
@@ -65,7 +66,9 @@
       } }, tipStyle()),
       dataZoom: [{ type: 'inside', startValue: 0, endValue: zoomEnd }, V.zoomSlider(zoomEnd)],
       series: series
-    }, true);
+    };
+    V.yearAxis(ch, P, opt, zoomEnd);
+    ch.setOption(opt, true);
   }
 
   V.renderStrat = renderStrat;

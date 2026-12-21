@@ -68,6 +68,7 @@
     measureCtx.font = (weight || 400) + ' ' + px + 'px ' + (A.css('--font') || 'sans-serif');
     return measureCtx.measureText(s).width;
   }
+  var ARROW = 20; // an arrow (8 px) and the space that sets the next word apart from it
   function arrows(s) { return s.split(/([▲▼])/).map(function (p) { return p.trim(); }).filter(Boolean); } // a label's words and arrows, in order
   function r1(x) { return Math.round(x * 10) / 10; }
   function clamp(x, lo, hi) { return Math.max(lo, Math.min(hi, x)); }
@@ -119,8 +120,8 @@
     // band 3: flows, on a square-root scale: one large month (the first placement, a large maturity) leaves the ordinary
     // months readable and is still clearly the largest; the band's label says so, the readout carries the amounts
     // The name of the scale follows the label, or takes a row of its own where it would run across the shortfall's line
-    var flowW = arrows(t('za_bandFlow')).reduce(function (n, s) { return n + (s === '▲' || s === '▼' ? 13 : textW(s, fs, 600) + 5); }, 0), gx = m.first >= 0 && m.first < M ? X(m.first) : -1;
-    var noteBelow = gx >= 0 && gx < flowW + textW('· ' + t('za_sqrt'), fs) + 4;
+    var flowW = arrows(t('za_bandFlow')).reduce(function (n, s) { return n + (s === '▲' || s === '▼' ? ARROW : textW(s, fs, 600) + 5); }, 0), gx = m.first >= 0 && m.first < M ? X(m.first) : -1;
+    var noteBelow = gx >= 0 && gx < flowW + textW(t('za_sqrt'), fs) + 4;
     var t3 = b2 + (noteBelow ? 48 : 34), h3 = clamp(Math.round(W * 0.12), 64, 112), b3 = t3 + h3, Ht = b3 + 28;
     var fh = flowScale(m, h3), base3 = r1(t3 + fh.up);
 
@@ -180,10 +181,10 @@
     lab.forEach(function (l, k) {
       var x = 0, y = r1(l[1]);
       arrows(l[0]).forEach(function (s) {
-        if (s === '▲' || s === '▼') { out.push(s === '▲' ? '<path class="za-up" d="M' + r1(x) + ' ' + (y - 1) + 'h8l-4 -7Z"/>' : '<path class="za-dn" d="M' + r1(x) + ' ' + (y - 8) + 'h8l-4 7Z"/>'); x += 13; return; }
+        if (s === '▲' || s === '▼') { out.push(s === '▲' ? '<path class="za-up" d="M' + r1(x) + ' ' + (y - 1) + 'h8l-4 -7Z"/>' : '<path class="za-dn" d="M' + r1(x) + ' ' + (y - 8) + 'h8l-4 7Z"/>'); x += ARROW; return; }
         out.push('<text class="za-band-l za-halo" x="' + r1(x) + '" y="' + y + '">' + esc(s) + '</text>'); x += textW(s, fs, 600) + 5;
       });
-      if (k === 2 && fh.note) out.push('<text class="za-halo" x="' + (noteBelow ? 0 : r1(x)) + '" y="' + (noteBelow ? r1(y + 14) : y) + '">' + (noteBelow ? '' : '· ') + esc(fh.note) + '</text>');
+      if (k === 2 && fh.note) out.push('<text class="za-halo" x="' + (noteBelow ? 0 : r1(x)) + '" y="' + (noteBelow ? r1(y + 14) : y) + '">' + esc(fh.note) + '</text>');
     });
     if (gx >= 0) {
       var gl = t('za_gapFrom', { m: A.monthLabel(P.months[m.first], true) }), glw = textW(gl, fs, 600), bandW = textW(lab[0][0], fs, 600);
@@ -256,7 +257,7 @@
       '<span class="sub">' + esc(t('za_split', { a: A.eur(liq), b: A.eur(lock) })) + '</span><span class="sub za-r-state' + (s.bad ? ' bad' : '') + '">' + esc(s.text) + '</span></div>' +
       (pinned ? '<button type="button" class="btn sm" id="zaUnpin" aria-label="' + esc(t('za_unpin')) + '">' + esc(t('za_pinned')) + '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>' : '') + '</div>' +
       '<div class="za-r-more"><ul class="kvs">' + rows + '</ul>' +
-      '<div class="za-r-flows"><p class="group-l">' + esc([i >= 0 ? t('za_inMonth', { m: A.monthLabel(m.P.months[i], true) }) : t('za_month'), runText].join(' · ')) + '</p>' +
+      '<div class="za-r-flows"><p class="group-l"><span>' + esc(i >= 0 ? t('za_inMonth', { m: A.monthLabel(m.P.months[i], true) }) : t('za_month')) + '</span> <span>' + esc(runText) + '</span></p>' +
       '<ul class="kvs">' + flows + '</ul></div></div>';
   }
   /* The slider's name, value and value text. Its value text names the month and nothing else; with no month chosen it says

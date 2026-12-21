@@ -32,7 +32,8 @@
 //      that reconciles; an example it refuses yields no result, a refusal box with the reasons in German and English, and
 //      a badge that shows no failure;
 //  10. the comparison ("both") on the demo: both results arrive, the picker switches without a new calculation, the
-//      details panel shows the months of each single run and FIFORev's own count, and both plans equal their single runs;
+//      details panel is open by itself and shows the months of each single run and FIFORev's own count, and both plans
+//      equal their single runs;
 //  11. runs that end otherwise, in a page of their own: a cancel (button and Escape) for each method, with and without an
 //      earlier result, shows no error and puts the badge back; inputs prepare() refuses end every method's run with the
 //      holding named in German and English, the earlier result kept, and the next press calculating; an out-of-date
@@ -43,7 +44,8 @@
 //      analysis with a FIFORev result, with FIFORev's refusal box and with the comparison's details panel open (German
 //      and English), and in the toolbar while comparing at 1280 px in both languages; the toolbar is one row from 1360
 //      to 1920 px, for one method and for two, in both languages; no gap between the handbook's pinned title and search
-//      while a chapter scrolls;
+//      while a chapter scrolls; a click on an entry of the pinned section navigation brings that section's title into view
+//      below it;
 //  13. the in-app self-test passes every line;
 //  14. README links into the code such as [`name()`](src/app/x.js#L42) point at a line that contains the name;
 //  15. CHANGELOG.md and the README's "What's new" are what scripts/changelog.mjs writes from the app's changelog.
@@ -357,6 +359,25 @@ async function inBrowser(name) {
     // ----- layout of the analysis, the wizard and the step-by-step view (with a result on screen) -----
     section(tag('Layout'));
     await widths('the analysis');
+    // the section navigation stays in view: after a click on each entry the section's title stands below it, the entry is
+    // marked and in view in its row, and the row is as wide as the cards
+    const covered = [];
+    for (const [w, h] of [[360, 740], [768, 900], [1360, 768], [1440, 900]]) {
+      await page.setViewportSize({ width: w, height: h }); await settle(300);
+      const n = await page.evaluate(() => document.querySelectorAll('#nav button').length);
+      for (let i = 0; i < n; i++) {
+        await page.evaluate(() => window.scrollTo(0, 0)); await page.locator('#nav button').nth(i).click();
+        let y = -1; for (let k = 0; k < 40; k++) { await settle(100); const now = await page.evaluate(() => window.scrollY); if (now === y) break; y = now; } // until the page has stopped scrolling
+        const r = await page.evaluate((i) => {
+          const b = document.querySelectorAll('#nav button')[i], row = b.parentElement.getBoundingClientRect(), q = b.getBoundingClientRect(), s = document.querySelectorAll('#main > section[id^="sec-"]')[i], t = s.querySelector('h2').getBoundingClientRect();
+          return { name: b.textContent, title: t.top >= row.bottom && t.bottom <= window.innerHeight, pinned: row.top >= 0 && row.top < 100, marked: b.hasAttribute('aria-current'), inRow: q.left >= row.left - 1 && q.right <= row.right + 1, wide: Math.abs(row.width - s.getBoundingClientRect().width) < 1 };
+        }, i);
+        const miss = ['title', 'pinned', 'marked', 'inRow', 'wide'].filter((k) => !r[k]);
+        if (miss.length) covered.push(`${w}px, ${r.name}: not ${miss.join(', ')}`);
+      }
+    }
+    await page.evaluate(() => window.scrollTo(0, 0)); await page.setViewportSize({ width: 1280, height: 900 }); await settle(200);
+    check(!covered.length, tag('the section navigation stays in view and covers no section title after a click, at 360, 768, 1360 and 1440 px'), covered.join('; '));
     await page.click('#btnWizard'); await settle(300);
     await widths('the wizard');
     await page.click('#btnWizard'); await settle(400);
@@ -443,6 +464,8 @@ async function inBrowser(name) {
       });
       const t0 = await table();
       check(t0.options.join() === 'milp,fifo' && t0.status && t0.status.every((s) => s === t0.done), tag('both results arrived: the picker offers both, the details panel says completed twice'), `picker ${t0.options.join()}, status ${t0.status}`);
+      // the details are open by themselves; folded by hand they stay folded while the picker switches the result
+      const unfolded = await page.evaluate(() => { const d = document.getElementById('freResults'), was = d.open; d.open = false; return was; });
       // the picker switches the result on screen without a new calculation
       const sw = await page.evaluate(() => { window.__milpView = LP.app.view; return { engine: LP.app.view.engine || 'milp', runId: LP.app.runId }; });
       await page.selectOption('#freView', 'fifo'); await settle(300);
@@ -453,6 +476,7 @@ async function inBrowser(name) {
       const sw3 = await page.evaluate(() => ({ same: LP.app.view === window.__milpView, runId: LP.app.runId, busy: LP.app.busy }));
       check(sw.engine === 'milp' && sw2.engine === 'fifo' && sw3.same && sw.runId === sw2.runId && sw2.runId === sw3.runId && !sw2.busy && !sw2.sheet && !sw3.busy,
         tag('the picker switches between the two results without a new calculation'), JSON.stringify({ sw, sw2, sw3 }));
+      check(unfolded && await page.evaluate(() => !document.getElementById('freResults').open), tag('the details of the comparison are open by themselves, and stay folded once folded by hand while the result is switched'), `open after the run: ${unfolded}`);
       // the details panel: the months of each single run, FIFORev's own count
       await page.evaluate(() => { document.getElementById('freResults').open = true; }); await settle(150);
       const months = await page.evaluate((x) => { const A = LP.app; return { milp: A.t('k_months', { n: x.milp }), fifo: A.t('k_months', { n: x.fifo }), own: A.t('k_months', { n: x.own }) }; },

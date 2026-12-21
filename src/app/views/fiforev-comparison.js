@@ -68,7 +68,7 @@
  const UNITS={'funding targets':'targets',requirements:'requirements','contract groups':'groups','ledger days':'days'};
  function fifoProgressText(p){
    const label=t('fre_stg_'+(STAGES[p.stage]||'calc')),unit=UNITS[p.unit];
-   return label+(unit&&p.processed!=null&&p.total!=null?' · '+tn('fre_unit_'+unit,p.total,{a:A.n0(p.processed),b:A.n0(p.total)}):'');
+   return label+(unit&&p.processed!=null&&p.total!=null?', '+tn('fre_unit_'+unit,p.total,{a:A.n0(p.processed),b:A.n0(p.total)}):'');
  }
  function slotDetail(s){
    const d=s.detail;if(!d)return '';
@@ -140,7 +140,7 @@
    $('freViewControl').classList.toggle('hide',!active||good.length<2);$('freViewTitle').classList.toggle('hide',!active||good.length<2);
    panel.classList.toggle('hide',!active);$('freCard').classList.toggle('hide',!active&&line.classList.contains('hide')); // one card: the result on screen, its details inside
    if(!active)return;
-   if(!good.length)panel.open=true; // failures stay visible; the details of a result are folded by default
+   if(!good.length)panel.open=true; // failures stay visible; the details of one result are folded, a comparison's open (finish)
    picker.replaceChildren();
    for(const s of good)picker.append(el('option',{value:s.kind,text:engineName(s.kind)}));picker.value=c.selected||good[0]?.kind||'';picker.disabled=!good.length;
    $('freDisclaimer').textContent=t('fre_differs')+' '+t('fre_sameRule');
@@ -210,7 +210,7 @@
  const wanted=c=>A.compareRates||c.forceRates;
  async function optionalRates(c,selected){
    c.phase='rates';const jobs=[];for(const s of selected||c.slots.filter(s=>s.view))for(const sc of C.scenariosFor(c.state))if(sc!==c.state.rateScenario&&(!s.view.scen[sc]||s.view.scen[sc].fail))jobs.push({s,sc});
-   for(let i=0;i<jobs.length;i++){if(c!==current||c.stop||!wanted(c))break;const {s,sc}=jobs[i];c.rateLabel=engineName(s.kind)+' · '+t('sc_'+sc)+' ('+(i+1)+'/'+jobs.length+')';c.ratePct=100*i/jobs.length;A.activeRateScenario=sc;report(c);
+   for(let i=0;i<jobs.length;i++){if(c!==current||c.stop||!wanted(c))break;const {s,sc}=jobs[i];c.rateLabel=engineName(s.kind)+', '+t('sc_'+sc)+' ('+(i+1)+'/'+jobs.length+')';c.ratePct=100*i/jobs.length;A.activeRateScenario=sc;report(c);
      let j;try{j=rateJob=makeJob(s.kind,c.state,sc,p=>{if(c===current){c.ratePct=100*(i+(s.kind==='fifo'?(p.percent||0):stages[p.stage]||0)/100)/jobs.length;report(c);}});const r=await j.promise;if(c!==current||!wanted(c)||c.stop)break;const v=makeView(s,r,c.state,sc);s.view.scen[sc]=summary(v);}catch(e){if(c===current&&wanted(c)&&!c.stop)s.view.scen[sc]={fail:true,error:true};}finally{if(rateJob===j)rateJob=null;}
    }
    A.activeRateScenario=null;
@@ -223,6 +223,8 @@
    try{
      const failed=c.slots.filter(s=>s.status==='failed');
      if(c.slots.some(s=>s.view)){
+       if(!c.shown&&c.slots.filter(s=>s.view).length>1)$('freResults').open=true; // both results are there: the comparison itself; folded by hand it stays so until the next run
+       c.shown=true; // the rate scenarios calculated later (compareRemainingRates) end here too
        if(A.replay.pending()===c.id){const m=c.slots.find(s=>s.kind==='milp'&&s.view);if(m)c.selected=null,select(m);} // step by step belongs to the optimiser's plan
        if(!c.selected)select(c.slots.find(s=>s.view));A.renderAll();V.badgeDone(A.view.ms);
        if(c.cancelled)A.toast(t('r_aborted'));

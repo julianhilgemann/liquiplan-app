@@ -9,9 +9,16 @@
 /* its head stays while the groups scroll; one short button, so title and button share the row on a phone too */
 .side-head { position: sticky; top: 0; z-index: 2; grid-template-columns: minmax(0, 1fr) auto; padding: var(--sp-3) var(--sp-2) var(--sp-3) var(--inset); background: var(--surface); }
 .side-head > .tools { grid-column: 2; grid-row: 1; margin-top: 0; }
-.main { display: grid; gap: var(--stack); min-width: 0; }
-.main > section { scroll-margin-top: var(--sp-4); }
-@media (min-width: 1360px) { .main > section { scroll-margin-top: calc(var(--top-h) + var(--sp-4)); } }
+/* a column, not a grid: a pinned grid item stays inside its own row, and the navigation is pinned over all that follow */
+.main { display: flex; flex-direction: column; gap: var(--stack); min-width: 0; }
+/* what is scrolled to, and what Tab reaches, stops clear of what is pinned (--pin, organisms.css). It is the page's
+   scroll padding, because a browser counts a control's own scroll margin only in scrollIntoView, not when Tab moves the
+   focus. Only while the results are shown: the page modes have their own pinned parts. While the focus is in the pinned
+   navigation itself the sections carry that distance instead, or each Tab from entry to entry would move the page.
+   A section keeps the distance it has from the navigation in the page */
+.main > section { scroll-margin-top: calc(var(--nav-focus, 0px) + var(--sp-2)); }
+html:has(#app:not(.hb, .rp, .wiz) .main:not(.is-empty)) { scroll-padding-top: var(--pin); }
+html:has(#app:not(.hb, .rp, .wiz) #nav :focus) { --nav-focus: var(--pin); scroll-padding-top: 0; }
 .scrim { display: none; }
 @media (max-width: 1100px) {
   .shell { grid-template-columns: minmax(0, 1fr); padding: var(--sp-4); }

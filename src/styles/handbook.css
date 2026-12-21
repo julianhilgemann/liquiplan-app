@@ -4,7 +4,7 @@
    Pinned blocks overlap by up to a pixel and never just touch: a height that is a fraction of a pixel would otherwise
    leave a slit and the scrolling chapter shows through. So --hb-top is one pixel less than the toolbar (its 1px border
    is thinner than a pixel at a fractional zoom) and --hb-head-h is rounded down. --hb-measure is the width of its text. */
-#handbook { --hb-top: 0px; --hb-head: 0px; --hb-bar: 56px; --hb-measure: calc(36 * var(--fs-read)); }
+#handbook { --hb-top: 0px; --hb-head: 0px; --hb-bar: 56px; --hb-measure: calc(35 * var(--fs-read)); }
 @media (min-width: 1360px) { #handbook { --hb-top: calc(var(--top-h) - 1px); } }
 @media (pointer: coarse) { #handbook { --hb-bar: 60px; } }
 .hb .shell, .hb #wizard, .hb #replay { display: none !important; }
@@ -111,8 +111,9 @@
 .hb-hit:hover { background: var(--fill); }
 .hb-hit[aria-selected="true"] { background: var(--fill-2); }
 .hb-hit-path { font-size: var(--fs-xs); color: var(--muted); }
+.hb-hit[aria-selected="true"] > .hb-hit-path { color: var(--ink-2); } /* as .step's .meta on this fill */
 .hb-hit-t { font-size: var(--fs-read); font-weight: 600; line-height: 1.35; }
-.hb-hit-x { max-width: 88ch; line-height: 1.5; color: var(--ink-2); }
+.hb-hit-x { max-width: var(--measure); line-height: 1.5; color: var(--ink-2); }
 #hbNone p { margin: 0; color: var(--ink-2); }
 #hbNone a { color: var(--link); }
 

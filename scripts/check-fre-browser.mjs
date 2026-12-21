@@ -17,7 +17,7 @@ export async function freBrowserSmoke(){
    check(mode+' no result in modal',!$('runSheet').textContent.includes('Shared monthly audit')&&$('freResults').classList.contains('hide'));
    await promise;
    const txt=$('frePanels').textContent;check(mode+' both worker results displayed in main UI',txt.includes(t('fre_rowMonths'))&&txt.includes(t('fre_rowOwn'))&&done()===2&&txt.includes(t('fre_nameFifo'))&&txt.includes(t('fre_nameMilp')));
-   check(mode+' details collapsed, selected engine identified',!$('freResults').open&&$('freResultIdentity').classList.contains('hide')&&$('freView').value==='milp'&&!$('freViewControl').classList.contains('hide'));
+   check(mode+' details open by themselves, selected engine identified',$('freResults').open&&$('freResultIdentity').classList.contains('hide')&&$('freView').value==='milp'&&!$('freViewControl').classList.contains('hide'));
    check(mode+' sheet closed and selected main views',!V.RS.open&&!!A.view&&!$('freResults').classList.contains('hide')&&A.view.sim.Tstar===5);
    const rows=[...$('frePanels').querySelectorAll('tbody tr')];const metrics=rows.slice(1,4).map(x=>x.textContent);if(mode==='sequential')seqResult=metrics;else parResult=metrics;
    $('freView').value='fifo';$('freView').dispatchEvent(new Event('change'));
@@ -47,7 +47,7 @@ export async function freBrowserSmoke(){
  const [doneRow,activeRow]=$('runSteps').querySelectorAll('li');check('worker completion checks first engine immediately',doneRow.classList.contains('done')&&doneRow.querySelector('.mark').getAnimations().length===0&&doneRow.textContent.includes(t('fre_st_calculated'))&&activeRow.classList.contains('now'));
  V.RS.engines.phase='output';V.RS.engines.slots[0].status='projecting';V.RS.engines.slots[1].status='calculated';V.paintRun();check('comparison checks stay visible throughout output preparation',[...$('runSteps').querySelectorAll('li')].every(x=>x.classList.contains('done')&&x.querySelector('.mark').getAnimations().length===0)&&$('runStep').textContent===t('fre_runPrepare')&&!$('runStep').classList.contains('compact-status'));V.runClose();
  const p={stage:'Constructing weekly FIFORev deposit ladder',processed:112,total:121,unit:'funding targets',target:'2036-03-01',cashAttempts:28};
- check('concise English progress',V.fifoProgressText(p)==='Building the deposit ladder · 112 of 121 payments');$('langDe').click();check('concise German progress',V.fifoProgressText(p)==='Festgeld-Leiter aufbauen · 112 von 121 Zahlungen');$('langEn').click();
+ check('concise English progress',V.fifoProgressText(p)==='Building the deposit ladder, 112 of 121 payments');$('langDe').click();check('concise German progress',V.fifoProgressText(p)==='Festgeld-Leiter aufbauen, 112 von 121 Zahlungen');$('langEn').click();
  let run=A.run();await run;check('FIFORev alone populates main views',A.view.engine==='fifo'&&done()===1&&!V.RS.open);check('single engine compact result and no duplicate export',!$('freResults').open&&$('freViewControl').classList.contains('hide')&&$('freResultIdentity').textContent===t('fre_shown',{e:t('fre_nameFifo')})&&!document.getElementById('freDownload')&&$('menuExport').contains($('btnDlResultJson')));
  let captured;const save=A.saveFile;A.saveFile=(n,d)=>{captured=JSON.parse(d);};$('btnDlResultJson').click();A.saveFile=save;
  check('JSON exports prepared output rather than internal calculation',captured?.results[0].output.sim.fifo===true&&captured.results[0].output.actions.length===A.buildActions(A.view).length&&!('internal'in captured.results[0]));

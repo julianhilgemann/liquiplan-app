@@ -22,8 +22,9 @@
   .acts-tbl tr { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: var(--sp-1) var(--sp-2); padding: var(--sp-3) 0; border-bottom: 1px solid var(--line); }
   .acts-tbl tbody tr:last-child { border-bottom: 0; }
   .acts-tbl tr > td, .acts-tbl tr > td:first-child { position: static; height: auto; padding: 0; border: 0; white-space: normal; text-align: left; background: none; color: var(--ink-2); }
-  .acts-tbl tr > td.p { grid-area: 1 / 1 / 2 / 4; font-size: var(--fs-md); font-weight: 500; color: var(--ink); }
-  .acts-tbl tr > td.amt { grid-area: 1 / 4; font-size: var(--fs-md); text-align: right; white-space: nowrap; color: var(--ink); }
+  .acts-tbl tr > :is(td.p, td.amt) { font-size: var(--fs-md); }
+  .acts-tbl tr > td.p { grid-area: 1 / 1 / 2 / 4; font-weight: 500; color: var(--ink); }
+  .acts-tbl tr > td.amt { grid-area: 1 / 4; text-align: right; white-space: nowrap; color: var(--ink); }
   .acts-tbl tr > td.end { grid-column: 4; text-align: right; white-space: nowrap; }
   .acts-tbl tr > td.nil { display: none; }
   .acts-tbl:not(.fifo) td.end::before { content: "→ "; }
@@ -31,9 +32,13 @@
   .acts-tbl.fifo td.to::before { content: "→ "; }
   .acts-tbl.fifo tr:not(.grp) > td:first-child { grid-column: 1; }
   .acts-tbl.fifo td.end::before { content: attr(data-l) " "; color: var(--muted); }
-  .acts-tbl tr.grp { grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; padding: 0; } /* its cells keep the table's space above */
-  .acts-tbl tr.grp > td:first-child { color: var(--ink); }
-  .acts-tbl tr.grp > td + td { text-align: right; }
+  /* the date on one line; the sums beside it one step smaller, and they wrap when they are long. Its cells hold the space around it, so that a date without a sum has it too */
+  .acts-tbl tr.grp { grid-template-columns: auto minmax(0, 1fr); align-items: baseline; padding: 0; }
+  .acts-tbl .grp-when { white-space: nowrap; }
+  .acts-tbl tr.grp > td:empty { display: none; } /* no sum: an empty cell would move the date off its line */
+  .acts-tbl tr.grp > td:first-child { padding: var(--sp-6) 0 var(--sp-2); color: var(--ink); }
+  .acts-tbl thead + tbody > tr.grp > td:first-child { padding-top: var(--sp-3); }
+  .acts-tbl tr.grp > td + td { font-size: var(--fs-xs); text-align: right; }
 }
 
 /* ---------- the comparison of both methods (views/fiforev-comparison.js; markup in sections/overview.html) ---------- */
@@ -41,9 +46,10 @@
 .fre-result-details > p, #frePanels { margin: var(--stack) 0 0; }
 #frePanels { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--stack); }
 #frePanels p { margin: 0; }
+#freDisclaimer, #frePanels p, #freRefusal p, #freNote p { max-width: var(--measure); }
 .fre-cmp tbody > tr > * { vertical-align: top; padding-top: var(--sp-2); padding-bottom: var(--sp-2); }
 .fre-cmp td { white-space: normal; min-width: 8.5rem; }
 .fre-cmp tbody th { min-width: 7.5rem; }
 @media (max-width: 720px) { .fre-cmp { table-layout: fixed; } .fre-cmp td, .fre-cmp tbody th { min-width: 0; overflow-wrap: anywhere; } .fre-cmp th:first-child { width: 40%; } } /* both methods in view */
-#frePanels ul, #freRefusal ul { display: grid; gap: var(--sp-1); margin: var(--sp-2) 0 0; padding-left: var(--sp-5); max-width: 88ch; font-size: var(--fs-sm); text-align: left; }
+#frePanels ul, #freRefusal ul { display: grid; gap: var(--sp-1); margin: var(--sp-2) 0 0; padding-left: var(--sp-5); max-width: var(--measure); font-size: var(--fs-sm); text-align: left; }
 #freRefusal p, #freNote p { margin: var(--sp-1) 0 0; }

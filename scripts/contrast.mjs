@@ -43,6 +43,8 @@ const PAIRS = [
   ['--ink', ['--surface', '--fill'], TEXT, 'a neutral button on a tile'],
   ['--ink', ['--bg', '--fill'], TEXT, 'a neutral button on the page'],
   ['--ink', ['--surface', '--fill-3'], TEXT, 'a neutral button pressed'],
+  ['--muted', [...CARD, '--fill'], TEXT, 'the date in a step of a menu, hover (.step > .meta)'],
+  ['--ink-2', [...CARD, '--fill-2'], TEXT, 'the date in the current step (.step[aria-current] > .meta), the path of the selected search result'],
   ['--ink', ['--surface', '--fill'], DISABLED, 'a disabled button (3:1: legible, visibly off)', { opacity: '--o-disabled' }],
   ['--ink', ['--bg', '--fill'], DISABLED, 'a disabled button on the page', { opacity: '--o-disabled' }],
   ['--field-line', '--surface', MARK, 'the outline of a field'],

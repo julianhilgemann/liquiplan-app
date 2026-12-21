@@ -99,7 +99,7 @@ a.btn, a.btn:hover { text-decoration: none; }
 /* pill tabs: a row of options in one pill (the section navigation, the years of the ladder); B's tabs */
 .nav, .yrs { display: flex; gap: 2px; padding: var(--sp-1); background: var(--fill); border-radius: var(--r-pill); overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .nav::-webkit-scrollbar, .yrs::-webkit-scrollbar { display: none; }
-.nav { justify-self: start; max-width: 100%; }
+.nav { max-width: 100%; }
 .nav button, .yrs button { flex: none; border: 0; background: transparent; border-radius: var(--r-pill); padding: 0 var(--sp-4); min-height: var(--h-ctl); white-space: nowrap; font-size: var(--fs-md); font-weight: 500; color: var(--ink-2); }
 .nav button:hover, .yrs button:hover:not([aria-pressed="true"]) { background: var(--fill); color: var(--ink); }
 .nav button:active, .yrs button:active:not([aria-pressed="true"]) { background: var(--fill-2); }

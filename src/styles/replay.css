@@ -24,7 +24,7 @@
 .rp-empty #rpBack { visibility: hidden; }
 
 /* 1 · the answer below the question */
-.rp-answer { margin: 0; max-width: 72ch; font-size: var(--fs-read); line-height: 1.55; }
+.rp-answer { margin: 0; max-width: var(--measure); font-size: var(--fs-read); line-height: 1.55; }
 .rp-answer .pill { margin-right: var(--sp-2); vertical-align: 1px; }
 
 /* 2 · the horizon strip: what is known about the months so far. The same marks stand in the legend (.key.rp-mk) and on the track */

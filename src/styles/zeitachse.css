@@ -57,6 +57,7 @@
 .za-r-key { position: relative; }
 .za-r-state.bad { color: var(--crit); font-weight: 600; }
 .za-r-flows { display: grid; gap: var(--sp-2); }
+.za-r-flows > .group-l { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--sp-3); } /* the month over the names, its number of deposits over the amounts */
 /* the held month's button stands in the figure's row; its height never moves the readout */
 #zaUnpin { --row: calc(1.45 * var(--fs-md) + var(--sp-1) + var(--h-ctl-sm) / 2); position: absolute; right: 0; top: var(--row); transform: translateY(-50%); }
 #zaUnpin svg { width: 14px; height: 14px; margin-right: calc(-1 * var(--sp-1)); }
@@ -67,12 +68,12 @@
   .za-r-more { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: var(--stack); }
 }
 /* above the bands stands only the key; it keeps its height from month to month, so the bands never move under the finger, and
-   it stays at the top of the window while the section is in view, so a finger dragging on the lower bands still sees it.
+   it stays below what is pinned (--pin, organisms.css) while the section is in view, so a finger dragging on the lower bands still sees it.
    The series and the flows follow below the bands */
 @container za (max-width: 859.98px) {
   .za-grid { gap: var(--stack); }
   .za-read { display: contents; }
-  .za-r-key { order: -1; position: sticky; top: 0; z-index: 3; margin: calc(-1 * var(--sp-2)) 0; padding: var(--sp-2) 0; background: var(--ground, var(--bg)); }
+  .za-r-key { order: -1; position: sticky; top: var(--pin); z-index: 3; margin: calc(-1 * var(--sp-2)) 0; padding: var(--sp-2) 0; background: var(--ground, var(--bg)); }
   #zaUnpin { top: calc(var(--row) + var(--sp-2)); }
   .za-r-more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--stack) var(--sp-8); align-items: start; }
 }
@@ -80,5 +81,3 @@
   .za-r-more { grid-template-columns: minmax(0, 1fr); }
   .za-read.gap .za-r-state { min-height: calc(2 * 1.45 * var(--fs-sm)); } /* room for the two lines of a month not covered */
 }
-/* where the toolbar is pinned (toolbar.css), the readout's key stays below it */
-@media (min-width: 1360px) { @container za (max-width: 859.98px) { .za-r-key { top: var(--top-h); } } }

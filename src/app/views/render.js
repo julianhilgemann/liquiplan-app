@@ -14,6 +14,10 @@
 
   var SECTIONS = ['zeit', 'chart', 'strat', 'ladder', 'waterfall', 'actions', 'scen', 'grid', 'method', 'test']; // in the page's order
 
+  // the row of pills stands in the bar that is pinned (.nav-bar, organisms.css): the row's ends fade, the bar's ground must not
+  $('nav').className = 'nav-bar';
+  var row = $('nav').appendChild(el('div', { class: 'nav' })); V.edgeCue(row);
+
   A.fillSelects = function () {
     var sp = $('selPreset'), ss = $('selScenario'); sp.innerHTML = ''; ss.innerHTML = '';
     LP.presetIds.forEach(function (id) { sp.appendChild(el('option', { value: id, text: t('p_' + id) })); });
@@ -31,9 +35,9 @@
     $('themeSwitch').setAttribute('aria-label', t('th_dark')); $('themeSwitch').title = t('th_dark');
     $('btnInputs').setAttribute('aria-label', t('inputs')); $('btnInputs').title = t('inputs');
     A.fillSelects();
-    var nav = $('nav'); nav.innerHTML = '';
+    row.innerHTML = '';
     SECTIONS.forEach(function (k) {
-      nav.appendChild(el('button', { type: 'button', text: t('nav_' + k), onclick: function () { $('sec-' + k).scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); } }));
+      row.appendChild(el('button', { type: 'button', text: t('nav_' + k), onclick: function () { $('sec-' + k).scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); } }));
     });
     watchSections();
     $('methodBody').innerHTML = LP.i18n.method[A.lang].map(function (p) { return p.replace(/\{(\w+)\}/g, function (m, k) { return LP.i18n.gloss[k] ? A.term(k) : m; }); }).join('');
@@ -44,9 +48,9 @@
   function markSection() {
     var cur = null, foot = $('appFoot').getBoundingClientRect(), end = foot.height > 0 && foot.bottom <= window.innerHeight + 1;
     SECTIONS.forEach(function (k) { var s = $('sec-' + k), r = s.getBoundingClientRect(); if (r.height > 0 && (end || r.top <= window.innerHeight / 3 + 1)) cur = k; });
-    Array.prototype.forEach.call($('nav').children, function (b, i) {
+    Array.prototype.forEach.call(row.children, function (b, i) {
       if (SECTIONS[i] !== cur) b.removeAttribute('aria-current');
-      else if (!b.hasAttribute('aria-current')) { b.setAttribute('aria-current', 'true'); var n = $('nav'); n.scrollLeft = b.offsetLeft - n.offsetLeft - (n.clientWidth - b.offsetWidth) / 2; } // in view where the row is wider than the page
+      else if (!b.hasAttribute('aria-current')) { b.setAttribute('aria-current', 'true'); row.scrollLeft = b.offsetLeft - row.offsetLeft - (row.clientWidth - b.offsetWidth) / 2; } // in view where the row is wider than the page
     });
   }
   function watchSections() {

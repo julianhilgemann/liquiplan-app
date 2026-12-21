@@ -1,46 +1,29 @@
-details.grp { border-bottom: 1px solid var(--line); }
-details.grp:last-child { border-bottom: 0; }
-details.grp > summary { list-style: none; cursor: pointer; padding: var(--sp-3) var(--sp-4); font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: var(--sp-2); min-height: var(--h-ctl-lg); }
-details.grp > summary::-webkit-details-marker { display: none; }
-details.grp > summary::after { content: ""; flex: none; width: 7px; height: 7px; margin-right: 4px; border-right: 1.6px solid var(--muted); border-bottom: 1.6px solid var(--muted); transform: rotate(-45deg); }
-details.grp[open] > summary::after { transform: rotate(45deg); margin-top: -4px; }
-details.grp > summary:hover { background: var(--surface-2); }
-.grp-body { padding: 2px var(--sp-4) var(--sp-4); display: grid; gap: var(--sp-3); }
+/* ---------- the inputs: fields and how they stand together (the drawer, and the bank editor in the wizard) ---------- */
+/* a stack of fields: one distance between two fields, in a group, an entry and a fold alike */
+.fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); min-width: 0; }
+.fields p { margin: 0; }
+.fields > .btn { justify-self: start; }
 .f { display: grid; gap: var(--sp-1); min-width: 0; }
 .f > span { font-size: var(--fs-sm); font-weight: 500; color: var(--ink-2); }
 .f input, .f select { width: 100%; min-width: 0; color: var(--input); }
-.f2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); align-items: end; }
-.f3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--sp-2); align-items: end; }
-/* a field with its hint right below it (a holding's contract fold): the two columns start at the top */
-.f2.f2-hints { align-items: start; }
-.f-hinted { display: grid; gap: var(--sp-1); align-content: start; min-width: 0; }
-.f-hinted > p { margin: 0; }
-.rows { display: grid; gap: var(--sp-2); }
-/* an entry (a bank, a payment): lifted once more on the drawer */
-.rowcard { border-radius: var(--r-lg); padding: var(--sp-3); display: grid; gap: var(--sp-2); background: var(--surface-2); }
-.rowcard .f2, .rowcard .f3 { gap: var(--sp-2); }
-.rowcard-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: var(--fs-sm); font-weight: 600; }
-.rowcard-head > span:last-child { display: inline-flex; align-items: center; gap: 2px; }
-.rowcard-head .chk { font-weight: 500; margin-right: var(--sp-1); }
-/* narrowest phones: entry cards fit the drawer (actions move below the title, paired fields stack, long labels hyphenate) */
-@media (max-width: 360px) { .rowcard-head { flex-wrap: wrap; } .rowcard-head > span:last-child { margin-left: auto; } .rowcard .f2 { grid-template-columns: minmax(0, 1fr); } .f > span { overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; } }
-
-/* Shared bank/product editor, used in both wizard and input drawer. */
-.bim-editor { display: grid; gap: var(--sp-2); min-width: 0; }
-.bim-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.bim-editor .bim-fold { border: 1px solid var(--line); border-radius: var(--r-lg); min-width: 0; }
-.bim-editor .bim-fold > summary { padding: var(--sp-2) var(--sp-3); }
-.bim-editor .bim-fold > summary > span { min-width: 0; overflow-wrap: anywhere; }
-.bim-editor .bim-fold .grp-body { padding: 6px var(--sp-3) var(--sp-3); min-width: 0; }
-.bim-editor .f2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.bim-editor .bim-fold .bim-fold { background: var(--surface-2); }
-@media (max-width: 360px) { .bim-editor .f2 { grid-template-columns: minmax(0, 1fr); } }
+.f2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); align-items: end; }
+/* a field, or a pair, with its hint right below it */
+.f-hinted { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-1); align-content: start; min-width: 0; }
 /* a refused entry: the message right below the field, which keeps its previous value (inputs are flagged in controls.css) */
 .f-err, .f > span.f-err { font-size: var(--fs-sm); font-weight: 400; line-height: 1.4; color: var(--crit); -webkit-hyphens: manual; hyphens: manual; }
-/* the closed sub-fold of a bank (transfer route, protection group) and of a holding (contract and payout) */
-.bim-editor .bim-fold.bim-more { border-style: dashed; background: transparent; }
-.bim-editor .bim-fold.bim-more > summary, .rowcard details.grp-sub > summary { font-weight: 500; font-size: var(--fs-sm); color: var(--ink-2); min-height: var(--sp-10); }
-.rowcard details.grp-sub, .rowcard details.grp-sub:last-child { border: 1px dashed var(--line-2); border-radius: var(--r-sm); min-width: 0; }
-.rowcard details.grp-sub > summary { padding: var(--sp-2) var(--sp-3); }
-.rowcard details.grp-sub > summary:hover { background: transparent; }
-.rowcard details.grp-sub > .grp-body { padding: 2px var(--sp-3) var(--sp-3); gap: var(--sp-2); }
+
+/* the drawer's groups: rows under hairlines, the fields of an open one below its row */
+#sideBody > .disclosure { padding: 0 var(--inset); border-top: 1px solid var(--line); }
+#sideBody > .disclosure > .fields { padding-bottom: var(--stack); }
+/* a fold inside a group or an entry */
+.fields .disclosure:not(.row) > .fields { padding-top: var(--sp-2); }
+
+/* an entry (a holding, a payment, a bank): an .inset; its actions end on the text edge */
+.inset > .head > .tools { gap: 0; margin-inline: calc(-1 * var(--sp-3)); }
+/* a bank is an entry that folds: its row is the inset's top, its products are folds under hairlines */
+.inset.disclosure { padding-block: 0; }
+.inset.disclosure > .fields { padding-bottom: var(--sp-4); }
+.inset.disclosure > summary > span, .fields .disclosure > summary > span { min-width: 0; overflow-wrap: anywhere; }
+.bim-editor .disclosure .disclosure { padding-top: var(--sp-2); border-top: 1px solid var(--line); }
+/* narrowest phones: paired fields in an entry stack, long labels hyphenate */
+@media (max-width: 360px) { .inset .f2 { grid-template-columns: minmax(0, 1fr); } .f > span { overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; } }

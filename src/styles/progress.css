@@ -1,40 +1,23 @@
-/* ---------- progress dialog while optimising ---------- */
-.run-sheet { position: fixed; inset: 0; z-index: 125; display: flex; align-items: center; justify-content: center; padding: var(--sp-4); background: var(--scrim); -webkit-backdrop-filter: blur(8px) saturate(120%); backdrop-filter: blur(8px) saturate(120%); }
-@media (prefers-reduced-transparency: reduce) { .run-sheet { -webkit-backdrop-filter: none; backdrop-filter: none; } }
-/* a dialog, as .modal-in */
-.run-in { width: min(440px, 100%); max-height: calc(100vh - var(--sp-8)); overflow: auto; background: var(--surface); border-radius: var(--r-lg); padding: var(--sp-5) var(--sp-5) var(--sp-4); display: grid; gap: var(--sp-3); box-shadow: var(--shadow-pop); outline: 0; }
-.run-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); }
-.run-head h2 { font-size: var(--fs-lg); }
-.run-time { flex: none; font-size: var(--fs-sm); color: var(--muted); }
-/* the bar: neutral, --ink on --fill, with a moving sheen while the search runs (the main-action colour stays Optimieren's) */
-.run-bar { height: var(--sp-2); border-radius: var(--r-pill); background: var(--fill); overflow: hidden; }
+/* ---------- progress dialog while optimising: a .sheet.sm on the scrim (.run-sheet, dialogs.css) ---------- */
+/* the bar with the time beside it: neutral, --ink on --fill, with a moving sheen while the search runs (the main-action
+   colour stays Optimieren's) */
+.run-row { display: flex; align-items: center; gap: var(--sp-3); }
+.run-bar { flex: 1; height: var(--sp-2); border-radius: var(--r-pill); background: var(--fill); overflow: hidden; }
 .run-bar i { display: block; height: 100%; width: 0; border-radius: inherit; --sheen: color-mix(in srgb, var(--ink) 45%, var(--surface)); background: linear-gradient(90deg, var(--ink) 0%, var(--ink) 35%, var(--sheen) 50%, var(--ink) 65%, var(--ink) 100%); background-size: 220% 100%; animation: runSheen 1.6s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .run-bar i { animation: none; background: var(--ink); } }
 @keyframes runSheen { from { background-position: 110% 0; } to { background-position: -110% 0; } }
-.run-now { margin: 0; font-size: var(--fs-md); font-weight: 500; min-height: 1.45em; }
-.run-steps { list-style: none; margin: 0; padding: var(--sp-3) 0 0; border-top: 1px solid var(--line); display: grid; gap: 1px; }
-.run-steps li { display: grid; grid-template-columns: 18px minmax(0, 1fr); column-gap: var(--sp-3); align-items: center; padding: var(--sp-1) 0; font-size: var(--fs-sm); color: var(--muted); }
+.run-time { flex: none; min-width: 4ch; text-align: right; }
+/* the engine rows name the step themselves: the line under the title stays for screen readers only */
+.head > .compact-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* the solver's stages, or one row per method: done, running, to do */
+.run-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
+.run-steps li { display: grid; grid-template-columns: var(--sp-4) minmax(0, 1fr); column-gap: var(--sp-3); align-items: center; padding: var(--sp-1) 0; font-size: var(--fs-sm); color: var(--muted); }
 .run-steps li.done { color: var(--ink-2); }
 .run-steps li.now { color: var(--ink); font-weight: 600; }
-.run-steps .ic { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--line-2); display: grid; place-items: center; box-sizing: border-box; }
-.run-steps li.done .ic { background: var(--good); border-color: var(--good); }
-.run-steps li.done .ic::after { content: ""; width: 4px; height: 8px; margin-top: -2px; border: solid var(--surface); border-width: 0 2px 2px 0; transform: rotate(45deg); }
-.run-steps li.now .ic { border: 2px solid var(--fill-2); border-top-color: var(--ink); animation: runSpin 0.8s linear infinite; }
+.run-steps .mark:not(.ok) { border: 2px solid var(--fill-2); }
+.run-steps li.now .mark { border-top-color: var(--ink); animation: runSpin 0.8s linear infinite; }
 @keyframes runSpin { to { transform: rotate(360deg); } }
 .run-sub { grid-column: 2; font-size: var(--fs-xs); font-weight: 400; color: var(--ink-2); }
-.run-best { margin: 0; padding: var(--sp-2) var(--sp-3); border-radius: var(--r); background: var(--fill); font-size: var(--fs-sm); color: var(--ink-2); }
-.run-compare { border-top: 1px solid var(--line); padding-top: var(--sp-3); }
-.run-compare p { margin: var(--sp-1) 0 0 var(--sp-6); }
-.run-foot { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: var(--sp-2); margin-top: 2px; }
-.run-head h2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-@media (max-width: 720px) {
-  .run-sheet { align-items: flex-end; padding: 0; }
-  .run-in { width: 100%; max-height: 92vh; border-radius: var(--r-xl) var(--r-xl) 0 0; padding: var(--sp-5) var(--sp-4) calc(var(--sp-4) + env(safe-area-inset-bottom)); }
-  .run-foot .btn { flex: 1; min-height: var(--h-ctl-lg); }
-}
-
-/* Engine rows use the existing progress sheet, never a results dialog. */
-.run-steps li>.btn{grid-column:2/-1;justify-self:start;margin:0 0 5px;}
-
-/* A status heading repeated by the engine row need not take vertical space. */
-.run-now.compact-status { position:absolute; width:1px; height:1px; min-height:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.run-steps li > .btn { grid-column: 2; justify-self: start; margin: var(--sp-1) 0; }
+.run-compare { display: grid; gap: var(--sp-1); border-top: 1px solid var(--line); padding-top: var(--stack); }
+.run-compare > p { padding-left: var(--sp-6); } /* under the words of the checkbox */

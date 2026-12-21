@@ -41,7 +41,7 @@
       if (k === 'scen' && RS.scenN === 0) return; // only when there are other rate scenarios to compare
       if ((k === 'cap' && !RS.limit) || (k === 'more' && !RS.more)) return;
       var st = i < RS.step ? 'done' : (i === RS.step ? 'now' : 'todo'), sub = k === 'scen' || k === 'cap' || k === 'more';
-      list.appendChild(el('li', { class: st, 'aria-current': st === 'now' ? 'step' : null }, el('span', { class: 'ic', 'aria-hidden': 'true' }),
+      list.appendChild(el('li', { class: st, 'aria-current': st === 'now' ? 'step' : null }, el('span', { class: st === 'done' ? 'mark ok' : 'mark', 'aria-hidden': 'true' }),
         el('span', { text: stepText(k) }), sub ? el('span', { class: 'run-sub', text: subText(k, st === 'now') }) : null)); // the sub-line keeps its space
     });
     var cur = STEPS[Math.min(RS.step, STEPS.length - 1)], keep = RS.keep && RS.phase === 'main' && cur === 'more', b = RS.best;
@@ -94,10 +94,10 @@
       var r=engineRows.get(s.kind);
       if(!r){
         var name=document.createTextNode(''), clock=el('span',{id:'runElapsed-'+s.kind}), detail=el('span',{class:'run-sub'});
-        var row=el('li',{},el('span',{class:'ic','aria-hidden':'true'}),el('span',{},name,clock),detail);
-        r={row:row,name:name,clock:clock,detail:detail,stop:null};engineRows.set(s.kind,r);list.appendChild(row);
+        var mark=el('span',{class:'mark','aria-hidden':'true'}), row=el('li',{},mark,el('span',{},name,clock),detail);
+        r={row:row,mark:mark,name:name,clock:clock,detail:detail,stop:null};engineRows.set(s.kind,r);list.appendChild(row);
       }
-      if(r.row.className!==st)r.row.className=st;
+      if(r.row.className!==st){r.row.className=st;r.mark.classList.toggle('ok',done);}
       if(active)r.row.setAttribute('aria-current','step');else r.row.removeAttribute('aria-current');
       var single=c.slots.length===1;
       var timed=!single&&s.status!=='queued'&&s.status!=='refused'&&s.status!=='skipped'; // a method that has not run shows no time

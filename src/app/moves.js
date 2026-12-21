@@ -12,6 +12,10 @@
      remains   what stays liquid once the deposits of an order date are paid: the pool at the end of the month before
                (month 0: the opening balance and the payouts there by the first order date) less those deposits. The
                plan leaves it in the pool at the overnight rate until the next order.
+     income    in place of `remains` when the deposits cost more than that pool held: `amount` is the difference, which
+               the plan pays from money it counts in the deposits' own month (`month`, its income `inflow` and the
+               one-offs of that month by name), by the month and not by the day. With a safety lead of 1 or more the
+               model has no order rule, so a month's income can pay deposits valued on its first business day.
 
    Groups. Every month with new deposits is one group, under its order date: the payouts that reach the current account
    after the previous order date and by this one (so they are there when the money is sent), then per bank the
@@ -19,7 +23,7 @@
    of its own under its arrival date.
 
    routes(state) takes what the rows need from the inputs (banks and routes, the current account's and the overnight
-   money's bank, each product's and holding's bank); the view keeps it from the run, so a later edit of the inputs does
+   money's bank, each product's and holding's bank, the one-off inflows by name); the view keeps it from the run, so a later edit of the inputs does
    not change the rows of a plan on screen. derive(P, sim, routes) returns { groups: [{ date, kind: 'order'|'arrival',
    t, now, rows }] } with ISO dates; audit(P, sim, moves) lists what in those rows does not fit the plan's own figures. */
 (function (root) {
@@ -34,8 +38,11 @@
     });
     (state.products || []).forEach(function (p) { if (p && p.id != null) products[p.id] = { bankId: p.bankId || null, procDays: +p.procDays || 0 }; });
     (state.existing || []).forEach(function (x) { if (x && x.id != null) existing[x.id] = { bankId: x.bankId || null }; });
+    // one-off inflows with their labels, so that a row can name the income of a month (prepare keeps only the sums)
+    var oneoffs = (state.oneoffs || []).filter(function (o) { return o && C.parseISO(o.date) && +o.amount > 0; })
+      .map(function (o) { return { label: String(o.label || ''), date: o.date, amount: +o.amount }; });
     var home = C.homeBankId(state);
-    return { banks: banks, homeId: home && banks[home] ? home : null, tgBankId: state.tgBankId && banks[state.tgBankId] ? state.tgBankId : null, products: products, existing: existing };
+    return { banks: banks, homeId: home && banks[home] ? home : null, tgBankId: state.tgBankId && banks[state.tgBankId] ? state.tgBankId : null, products: products, existing: existing, oneoffs: oneoffs };
   }
 
   function derive(P, sim, R) {
@@ -104,8 +111,16 @@
       });
       // what stays liquid: the pool before these deposits, less them
       var before = g.t > 0 ? sim.s[g.t - 1] : P.s0 + g.pays.reduce(function (s, p) { return s + p.amount; }, 0);
-      g.rows.push({ type: 'remains', t: g.t, amount: before - placed, before: before, placed: placed, floor: P.floor[g.t > 0 ? g.t - 1 : 0], rate: P.rTG[g.t], from: { pool: true, giro: pools.giro, tg: pools.tg },
-        asOf: g.t > 0 ? iso(lastDay(C.ymOf(P.idx0 + g.t - 1))) : g.date });
+      var common = { t: g.t, before: before, placed: placed, floor: P.floor[g.t > 0 ? g.t - 1 : 0], from: { pool: true, giro: pools.giro, tg: pools.tg } };
+      if (before - placed >= -CENT) g.rows.push(Object.assign({ type: 'remains', amount: before - placed, rate: P.rTG[g.t], asOf: g.t > 0 ? iso(lastDay(C.ymOf(P.idx0 + g.t - 1))) : g.date }, common));
+      else {
+        // the deposits cost more than the pool held before them: the plan pays the rest from money it counts in the deposits'
+        // own month, by the month and not by the day (with a safety lead of 1 or more there is no order rule, model.js).
+        // The month's income and its one-offs by name; which part of it pays is not said, because the plan does not say.
+        var ym = C.ymOf(P.idx0 + g.t);
+        g.rows.push(Object.assign({ type: 'income', amount: placed - before, month: C.iso(ym.y, ym.m, 1), inflow: P.inflow[g.t],
+          oneoffs: (R.oneoffs || []).filter(function (o) { var d = C.parseISO(o.date); return Math.max(0, C.ymIdx(d.y, d.m) - P.idx0) === g.t; }) }, common));
+      }
       delete g.places;
     });
     groups.forEach(function (g) { delete g.pays; });
@@ -125,7 +140,8 @@
        early      a payout listed under an order date it arrives after;
        month      a payout whose arrival lies in another month than the one the simulator counts it in;
        value      a deposit's order or value date that is not core.js placementDates';
-       negative   less than nothing remains after an order date;
+       income     the deposits of an order date need money the plan counts only in their own month (the `income` row);
+       negative   a `remains` row below zero (derive writes an `income` row instead, so this flags a broken derivation);
        buffer     with a safety lead of 0: what remains is below the buffer of the month before (pins excluded, as in the
                   order rule of model.js);
        late       with a safety lead of 0: the deposits of a month need money the simulator counts at the end of the month
@@ -148,8 +164,10 @@
           var a = C.parseISO(r.arrival), m = Math.max(0, C.ymIdx(a.y, a.m) - P.idx0);
           if (m !== r.t) out.push({ code: 'month', arrival: r.arrival, counted: r.t, month: m, amount: r.amount, bank: r.bank });
         }
-        if (r.type === 'remains') {
-          if (r.amount < -CENT) out.push({ code: 'negative', t: r.t, amount: r.amount });
+        if (r.type === 'income') out.push({ code: 'income', t: r.t, order: g.date, amount: r.amount, inflow: r.inflow });
+        if (r.type === 'remains' || r.type === 'income') {
+          if (r.type === 'remains' && r.amount < -CENT) out.push({ code: 'negative', t: r.t, amount: r.amount });
+          r = Object.assign({}, r, { amount: r.before - r.placed });
           var pins = 0; g.rows.forEach(function (x) { if (x.type === 'place' && x.pinned) pins += x.amount; });
           if (P.lead === 0 && r.amount + pins < r.floor - CENT) out.push({ code: 'buffer', t: r.t, amount: r.amount, floor: r.floor });
           if (P.lead === 0 && r.t > 0) {

@@ -17,7 +17,8 @@
 
   /* The action list of either method, in reading order: { type, when, sort, text, amount, rate, … }. `type` is one of
      FIFORev's kinds (place, mat, transfer, top-up, withdrawal, closure, remains); the optimiser's plan uses place, mat,
-     transfer and remains (milpActions). The page groups consecutive rows with the same `when`. */
+     transfer and remains, and `income` with a neutral tag where the deposits of a month need that month's own income
+     (milpActions). The page groups consecutive rows with the same `when`. */
   function buildActions(v) {
     if (v.engine === 'fifo') return v.plannedActions.map(function (r) { // FIFORev: dated instructions; from/to keep the engine's own words for the JSON export
       var d = C.parseISO(r[0]), type = r[1] === 'placement' ? 'place' : r[1] === 'maturity' ? 'mat' : r[1] === 'top up funds' ? 'top-up' : r[1], meta = r[7] || {};
@@ -60,6 +61,11 @@
         } else if (r.type === 'remains') {
           Object.assign(row, { from: pool, to: t('mv_stay'), dates: [t('mv_dRemains')], asOf: r.asOf });
           row.text = sentence('remains', A.eur2(r.amount), row.from, row.to);
+        } else if (r.type === 'income') { // the deposits cost more than the pool held before them (moves.js)
+          var m = A.monthLabel(C.parseISO(r.month), true);
+          Object.assign(row, { from: t('mv_incomeFrom', { m: m }), to: t('mv_incomeTo'), month: r.month, inflow: r.inflow, oneoffs: r.oneoffs,
+            dates: r.oneoffs.map(function (o) { return t('mv_incomeOne', { l: o.label || t('g_one'), a: A.eur2(o.amount), d: day(o.date) }); }).concat([t('mv_incomeDate')]),
+            text: t('mv_incomeText', { a: A.eur2(r.amount), m: m }) });
         }
         out.push(row);
       });
@@ -93,9 +99,9 @@
       body.appendChild(el('tr', { class: 'grp' }, el('td', { colspan: cols.length }, el('span', { class: 'grp-when', text: gr.when }), el('span', { class: 'grp-sum', text: sum }))));
       gr.items.forEach(function (a) {
         // whole euros for the optimiser's deposits and the transfers that pay them; cents for payouts and what remains
-        var cents = fifo || a.type === 'mat' || a.type === 'remains';
+        var cents = fifo || a.type === 'mat' || a.type === 'remains' || a.type === 'income';
         body.appendChild(el('tr', { class: a.type },
-          el('td', { class: 'l', 'data-l': t('c_type') }, el('span', { class: 'tag', text: t('fre_action_' + a.type) }), a.pinned ? el('span', { class: 'tag', text: t('t_pinned') }) : null),
+          el('td', { class: 'l', 'data-l': t('c_type') }, el('span', { class: 'tag', text: t(a.type === 'income' ? 'mv_income' : 'fre_action_' + a.type) }), a.pinned ? el('span', { class: 'tag', text: t('t_pinned') }) : null),
           el('td', { class: 'amt', 'data-l': t('c_amount'), text: cents ? A.eur2(a.amount) : A.eur(a.amount) }),
           el('td', { class: 'l', 'data-l': t('fre_from'), text: fifo ? a.bank : a.from || '–' }),
           el('td', { class: 'l', 'data-l': t('fre_to'), text: fifo ? a.product : a.to || '–' }),

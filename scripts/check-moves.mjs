@@ -139,6 +139,23 @@ test('audit "late": a payout after the order date that the deposits of the next 
   assert.equal(au[0].t, 2); assert.equal(au[0].order, '2027-02-25'); close(au[0].late, 10000, 'late'); close(au[0].amount, 10000 - (sim.s[1] - 10000), 'needed');
 });
 
+/* The other gap (the retirement example, January 2030): with a safety lead of 1 or more the model has no order rule, so a
+   month's income pays deposits valued on its first business day. Instead of a negative remaining balance the group ends
+   with an "income" row: the amount the pool before the deposits did not hold, the month, and its one-offs by name. */
+test('audit "income": deposits that need their own month\'s income get a row that says so, not a negative remainder', () => {
+  const s = state({ giro: 1000, need: 0, lead: 1 });
+  s.existing = []; s.oneoffs = [{ id: 'o1', date: '2027-03-15', amount: 10000, label: 'Erbschaft' }, { id: 'o2', date: '2027-04-15', amount: 500, label: 'Später' }, { id: 'o3', date: '2027-03-20', amount: -200, label: 'Ausgabe' }];
+  C.syncBanks(s);
+  const { P, sim, moves, ver } = run(s, (P) => [{ t: 2, k: k(P, 'p1'), amount: 8000 }]);
+  assert.equal(ver.errors.length, 0, 'the verification accepts the plan: ' + JSON.stringify(ver.errors));
+  const g = moves.groups.find((h) => h.t === 2), last = g.rows.at(-1);
+  deq(g.rows.map((r) => r.type), ['transfer', 'place', 'income']);
+  close(last.amount, 8000 - sim.s[1], 'what the pool at the end of February did not hold');
+  assert.ok(last.amount > 0); assert.equal(last.month, '2027-03-01'); close(last.inflow, 10000, 'the income of March');
+  deq(last.oneoffs, [{ label: 'Erbschaft', date: '2027-03-15', amount: 10000 }], 'the one-off inflows of March, by name');
+  deq(MV.audit(P, sim, moves).map((a) => a.code), ['income']);
+});
+
 test('a pinned deposit keeps its pin, and the order date of a later month is the penultimate business day before it', () => {
   const s = state(); s.pins = [{ id: 'pin1', month: '2027-05-01', productId: 'p2', amount: 2000 }];
   const P = C.prepare(s), placements = basePlan(P), sim = S.run(P, S.withPins(P, placements)), moves = MV.derive(P, sim, MV.routes(s));

@@ -100,7 +100,7 @@
     err_routeCycle: 'The reference banks lead in a circle: the money would never reach the current account.', err_routeUnknown: 'A bank refers to a reference bank that no longer exists.', err_groupCaps: 'The banks of one protection group have different limits for the group.',
     err_credit: 'The interest credit interval of the overnight money is not valid.', err_bank: 'A deposit or an account refers to a bank that no longer exists.', err_other: 'The calculation stopped with an unexpected error (technical message: {m}).',
     err_fix: 'Once the inputs are corrected, “Optimise” calculates again.', err_kept: 'The result calculated last stays on screen; once the inputs are corrected, “Optimise” calculates again.',
-    fre_busyFifo: 'FIFORev calculating …', fre_busyBoth: 'Comparing …', fre_runTitleFifo: 'FIFORev is calculating the deposit ladder …', fre_runTitleBoth: 'Both methods are calculating the deposit ladder …', fre_st_skipped: 'Skipped',
+    fre_busyFifo: 'FIFORev calculating …', fre_busyBoth: 'Comparing …', fre_runTitleFifo: 'FIFORev is calculating the deposit ladder …', fre_runTitleBoth: 'Comparing both methods …', fre_st_skipped: 'Skipped',
     fre_scT: 'T* FIFORev', fre_scenHint: 'Rate scenarios are illustrative. FIFORev calculates and verifies each row on its own.',
     fre_rpMethod: 'Step by step is available for the optimiser’s plans. The method “FIFORev” produces none; choose “{m}” or “{b}” for it.',
     fre_rpSwitch: 'Step by step is available for the optimiser’s plans, not for a plan from FIFORev. “{v}” switches to the optimiser’s result.',

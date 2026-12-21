@@ -102,7 +102,7 @@
     err_routeCycle: 'Die Referenzbanken führen im Kreis: Das Geld käme nie auf dem Girokonto an.', err_routeUnknown: 'Eine Bank verweist auf eine Referenzbank, die es nicht mehr gibt.', err_groupCaps: 'Die Banken einer Sicherungsgruppe haben verschiedene Grenzen für die Gruppe.',
     err_credit: 'Das Zinsintervall des Tagesgelds ist ungültig.', err_bank: 'Eine Anlage oder ein Konto verweist auf eine Bank, die es nicht mehr gibt.', err_other: 'Die Berechnung ist mit einem unerwarteten Fehler abgebrochen (technische Meldung: {m}).',
     err_fix: 'Nach einer Korrektur der Eingaben rechnet „Optimieren“ neu.', err_kept: 'Das zuletzt berechnete Ergebnis bleibt angezeigt; nach einer Korrektur der Eingaben rechnet „Optimieren“ neu.',
-    fre_busyFifo: 'FIFORev rechnet …', fre_busyBoth: 'Vergleiche …', fre_runTitleFifo: 'FIFORev berechnet die Festgeld-Leiter …', fre_runTitleBoth: 'Beide Verfahren berechnen die Festgeld-Leiter …', fre_st_skipped: 'Übersprungen',
+    fre_busyFifo: 'FIFORev rechnet …', fre_busyBoth: 'Vergleiche …', fre_runTitleFifo: 'FIFORev berechnet die Festgeld-Leiter …', fre_runTitleBoth: 'Vergleiche beide Verfahren …', fre_st_skipped: 'Übersprungen',
     fre_scT: 'T* FIFORev', fre_scenHint: 'Zinsszenarien sind Beispielwerte. Jede Zeile wird von FIFORev eigenständig berechnet und geprüft.',
     fre_rpMethod: 'Den Rechenweg gibt es für Pläne der Optimierung. Mit dem Verfahren „FIFORev“ entsteht keiner; dafür „{m}“ oder „{b}“ wählen.',
     fre_rpSwitch: 'Den Rechenweg gibt es für Pläne der Optimierung, nicht für einen Plan von FIFORev. Unter „{v}“ lässt sich auf das Ergebnis der Optimierung umschalten.',

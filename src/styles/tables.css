@@ -34,5 +34,3 @@ table.tbl { border-collapse: separate; border-spacing: 0; width: 100%; font-size
 @media (max-width: 720px) { #scenTable td:first-child { white-space: normal; min-width: 116px; } }
 /* a table's note reads from the left edge and stays in view while a narrow table scrolls sideways */
 .tbl > caption { position: sticky; left: 0; padding: 0 0 var(--sp-2); text-align: left; max-width: calc(100vw - 2 * (var(--sp-4) + var(--inset))); } /* no wider than the card on a phone */
-/* there is more to the right (views/grid.js sets .more while that is so): the edge fades */
-.frame.more { -webkit-mask-image: linear-gradient(to left, transparent, currentColor var(--sp-10)); mask-image: linear-gradient(to left, transparent, currentColor var(--sp-10)); }

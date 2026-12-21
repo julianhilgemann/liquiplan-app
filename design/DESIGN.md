@@ -42,7 +42,7 @@ The whole vocabulary. When two places do the same job they use the same part.
 | `.head` | the top of a card, a page, a sheet | title; `.sub`, one line about it, always **below** the title; `.tools` in the title's row at the right (on a phone below) |
 | `.fig` (`.sm`, `.hero`) | one figure | `.lab`, `.val`, `.sub`, always in this order |
 | `.figs` | several figures in a row | `.fig.sm` in equal columns |
-| `.kvs` > `.kv` (`.lg`, `.plain`) | rows of a name and a value | `.key`?, `.k` with an optional `<small>`, `.v`; hairline above each row |
+| `.kvs` > `.kv` (`.lg`, `.plain`, `.wrap`) | rows of a name and a value | `.key`?, `.k` with an optional `<small>`, `.v`; hairline above each row |
 | `.legend`, `.key` (`.ln`, `.dash`) | which colour is which | a round key for areas and bars, a stroke for lines, everywhere |
 | `.pager` | back, what is shown, on | round icon buttons with a `.chev` |
 | `.steps` > `.step`, `.mark` | a list of chapters or steps | `.no`, `.tt`, `.meta` or `.mark` |
@@ -53,10 +53,12 @@ The whole vocabulary. When two places do the same job they use the same part.
 | --- | --- | --- |
 | `.card` (`.list`) | one section, one chapter, one menu | `--inset` on all sides, `--stack` between its parts |
 | `.tile` (`.hero`, `.inverse`, `.bad`) | one answer of the overview | `.fig` at the top, `.foot` (a small chart) at the bottom; tiles in a row have one height |
-| `.frame` (`.tall`) | what scrolls on its own inside a card: table, ladder, action list | no outline: hairlines between rows; on a phone the page scrolls, not the frame |
+| `.frame` (`.tall`) | what scrolls on its own inside a card: table, ladder, action list | no outline: hairlines between rows; `.more` fades the right edge while there is more to scroll |
 | `.inset` | content grouped inside a card or the drawer: an entry, a deposit's details, a table of contents | a quiet ground, no outline; never nested |
 | `.page` | a full-page mode | `.page-head`, `.page-grid` with `.page-menu` and `.page-main`, `.page-foot`; one width, one menu width |
 | `.sheet` (`.sm`) | a dialog | `.head`, content, `.sheet-foot` |
+
+A table is `.tbl` in a `.frame`: rows of 36 px, amounts in the last column, a dash for zero (`.nil`), a group row (`tr.grp`) as a bold line with space above.
 
 Selected looks one way: a raised thumb in a row of pills (segments, years, navigation), a fill in a list. Nothing changes weight or size when it is selected in a row of pills.
 

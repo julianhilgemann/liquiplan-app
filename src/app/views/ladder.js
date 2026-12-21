@@ -177,7 +177,7 @@
   function trancheDetail(tr) {
     var v = A.view, P = v.P, d = trancheDates(P, tr), tot = trancheTotals(tr);
     function kv(k, val) { return el('li', { class: 'kv' }, el('span', { class: 'k', text: k }), el('span', { class: 'v', text: val })); }
-    function kvs(rows) { return el('ul', { class: 'kvs plain' }, rows); }
+    function kvs(rows) { return el('ul', { class: 'kvs plain wrap' }, rows); }
     // what it is, its dates, what it pays
     var what = [kv(t('d_product'), trancheProduct(P, tr) + (tr.pinned ? ' (' + t('d_pinned') + ')' : '')), kv(t('d_bank'), tr.bank || '–'), kv(t('d_amount'), A.money(tr.amount)), kv(t('d_rate'), A.pct(tr.rate * 100))], when = [];
     if (tr.kind !== 'existing') { when.push(kv(t('d_order'), d.now ? t('a_now', { d: A.dateStr(d.order, true) }) : A.dateStr(d.order, true))); when.push(kv(t('d_placed'), A.dateStr(d.value, true))); }

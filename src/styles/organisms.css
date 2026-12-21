@@ -39,7 +39,8 @@ details.card { display: block; }
    hairlines reach from edge to edge of the card's content, and .tall, which cuts its content off, ends in a hairline */
 .frame { min-width: 0; overflow: auto; background: var(--ground, var(--surface)); }
 .frame.tall { max-height: 560px; border-bottom: 1px solid var(--line); }
-@media (max-width: 720px) { .frame.tall { max-height: none; } } /* on a phone the page scrolls, not a box in it */
+/* .more: there is more to the right; the edge fades until the end is reached (V.scrollCue in views/grid.js sets it) */
+.frame.more { -webkit-mask-image: linear-gradient(to left, transparent, currentColor var(--sp-10)); mask-image: linear-gradient(to left, transparent, currentColor var(--sp-10)); }
 
 /* inset: content grouped inside a card or the drawer: one entry of a list, the details of a deposit, a table of contents */
 .inset { min-width: 0; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-lg); background: var(--surface-2); }

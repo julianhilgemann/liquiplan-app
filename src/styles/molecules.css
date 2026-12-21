@@ -39,6 +39,9 @@
 .kv > .k { flex: 1; min-width: 0; color: var(--ink-2); overflow-wrap: anywhere; }
 .kv > .k > small { display: block; font-size: var(--fs-xs); font-weight: 400; color: var(--muted); }
 .kv > .v { font-weight: 600; color: var(--ink); white-space: nowrap; }
+/* .kvs.wrap: values that are words (a product's name) and may take two lines */
+.kvs.wrap > .kv > .k { flex: none; }
+.kvs.wrap > .kv > .v { flex: 1; min-width: 0; white-space: normal; overflow-wrap: anywhere; text-align: right; }
 .kv.zero > .v { font-weight: 400; color: var(--muted); }
 .kvs.lg > .kv { min-height: var(--h-ctl-lg); padding: var(--sp-2) 0; font-size: var(--fs-md); }
 .kvs.lg > .kv > .k { font-weight: 500; color: var(--ink); }

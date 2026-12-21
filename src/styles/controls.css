@@ -24,7 +24,9 @@ textarea { width: 100%; min-height: 110px; font: var(--fs-sm)/1.5 var(--mono); }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); min-height: var(--h-ctl); padding: 0 var(--sp-4); border: 0; border-radius: var(--r-pill); background: var(--fill); color: var(--ink); font-size: var(--fs-md); font-weight: 500; white-space: nowrap; transition: background-color 0.12s ease-out; }
 .btn:hover:not([disabled]) { background: var(--fill-2); }
 .btn:active:not([disabled]) { background: var(--fill-3); }
-.btn[disabled] { opacity: var(--o-disabled); cursor: default; }
+.btn[disabled], .btn[aria-disabled="true"] { opacity: var(--o-disabled); cursor: default; }
+/* aria-disabled: still reachable, because its title says why it does nothing */
+.btn[aria-disabled="true"]:hover, .btn[aria-disabled="true"]:active { background: var(--fill); }
 /* a link that looks like a button is one: underlined is only a link in running text */
 a.btn, a.btn:hover { text-decoration: none; }
 /* the strongest neutral button: one per group (Weiter, Übernehmen) */
@@ -62,10 +64,9 @@ a.btn, a.btn:hover { text-decoration: none; }
 .btn.icon svg { width: 18px; height: 18px; flex: none; }
 .btn.sm { min-height: var(--h-ctl-sm); padding: 0 var(--sp-3); font-size: var(--fs-sm); }
 .btn.sm.icon { width: var(--h-ctl-sm); padding: 0; }
-/* where there is room for B's large pill: the way forward and back in a page mode, the empty state's actions
-   (.es-acts .btn until its markup carries the class) */
-.btn.lg, .es-acts .btn { min-height: var(--h-ctl-lg); padding: 0 var(--sp-6); }
-.btn.lg.cta, .es-acts .btn.cta { padding-left: var(--sp-5); }
+/* where there is room for B's large pill: the way forward and back in a page mode, the empty state's actions */
+.btn.lg { min-height: var(--h-ctl-lg); padding: 0 var(--sp-6); }
+.btn.lg.cta { padding-left: var(--sp-5); }
 
 /* a chevron: one mark for every arrow in the app (a pager, a menu, a row that opens). Points right; .l left, .d down, .u up */
 .chev { display: inline-block; flex: none; width: 7px; height: 7px; border: solid currentColor; border-width: 0 1.6px 1.6px 0; transform: translateX(-1px) rotate(-45deg); }

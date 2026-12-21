@@ -15,7 +15,6 @@ pre.lp { margin: 0; background: var(--surface-2); border-radius: var(--r-lg); pa
 #methodBody > h3 { break-after: avoid; }
 #methodBody > :last-child, #methodBody li:last-child { margin-bottom: 0; }
 #methodBody li { break-inside: avoid; }
-a.btn { text-decoration: none; } /* underlined is only a link in running text (belongs with .btn in controls.css) */
 .term { text-decoration: underline dotted; text-decoration-color: var(--muted); text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: help; }
 .term:hover { text-decoration-color: currentColor; }
 /* the tooltip of a glossary term: the opposite tone, like a toast */

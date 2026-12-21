@@ -8,6 +8,10 @@ table.tbl { border-collapse: separate; border-spacing: 0; width: 100%; font-size
 .tbl tbody tr:last-child td { border-bottom: 0; }
 .tbl th:first-child, .tbl td:first-child { text-align: left; position: sticky; left: 0; background: var(--surface); z-index: 1; }
 .tbl th:first-child { z-index: 2; background: var(--surface-2); }
+/* the pinned header stays above the body while it scrolls under it: the body's first cells are pinned too (z-index 1)
+   and come later in the page, so at the same level they would be drawn over every header cell but the first */
+.tbl thead th { z-index: 2; }
+.tbl thead th:first-child { z-index: 3; }
 .tbl tr.short td { background: var(--crit-bg); }
 .tbl tr.tstar td { border-bottom: 2px solid var(--accent); }
 .tbl td.in { padding: 3px 5px; position: relative; }

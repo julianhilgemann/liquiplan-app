@@ -31,7 +31,7 @@
 //      here, not by the app. After every one of these plans, the action list: in the table as drawn, each deposit is
 //      preceded in its group by transfers to its bank that add up to at least its amount, the rows fit the plan's
 //      dates (LP.moves.audit), no remaining balance is negative (a month whose deposits need its own income has a row
-//      that says so instead), and the tile shows the first deposit; what the audit says about the model is a note;
+//      that says so instead), and the tile shows the first transfer; what the audit says about the model is a note;
 //   8. the search without a time limit: one run that ends by itself with the plan of the usual budgets, and one that is
 //      ended by hand and must keep a verified plan;
 //   9. FIFORev (#freEngine "fifo"): every example it accepts is planned with it and must equal its entry under "fifo" in
@@ -296,28 +296,31 @@ async function inBrowser(name) {
        group by transfers to its bank that add up to at least its amount, and the rows fit the plan's dates (the audit's
        codes unpaid, early, value, month); no remaining balance is below zero, and every month whose deposits need that
        month's own income (audit "income", issue 18's follow-up) has its row "From income" with a positive
-       amount instead. What the audit finds about the model itself (income, buffer, late) is a note. */
+       amount instead, after the group's payouts and before its first transfer. The tile "Next step" names the first
+       transfer. What the audit finds about the model itself (income, buffer, late) is a note. */
     const actionList = async (key) => {
       await page.evaluate(() => { const c = document.getElementById('actShowMat'); if (!c.checked) { c.checked = true; LP.app.renderActions(); } });
       const r = await page.evaluate(() => {
         const v = LP.app.view, M = LP.moves.derive(v.P, v.sim, v.routes), audit = LP.moves.audit(v.P, v.sim, M), num = (s) => +s.replace(/[^\d,-]/g, '').replace(',', '.');
-        const problems = []; let sent = {}, places = 0, rows = 0, income = 0;
+        const problems = []; let sent = {}, places = 0, rows = 0, income = 0, moved = false;
         for (const tr of document.querySelectorAll('#acts .acts-tbl tbody tr')) {
-          if (tr.classList.contains('grp')) { sent = {}; continue; }
+          if (tr.classList.contains('grp')) { sent = {}; moved = false; continue; }
           rows++; const td = tr.children, type = tr.className, to = td[3].textContent.replace(/ \(.*$/, ''), amount = num(td[1].textContent);
           if (type === 'transfer') sent[to] = (sent[to] || 0) + amount;
           if (type === 'remains' && amount < 0) problems.push(`a remaining balance of ${td[1].textContent}`);
-          if (type === 'income') { income++; if (!(amount > 0)) problems.push(`income row with ${td[1].textContent}`); }
+          if (type === 'income') { income++; if (!(amount > 0)) problems.push(`income row with ${td[1].textContent}`); if (moved) problems.push(`income row with ${td[1].textContent} after a transfer`); }
+          if (type === 'transfer' || type === 'place') moved = true;
+          if (type === 'mat' && moved) problems.push(`a payout of ${td[1].textContent} after a transfer`);
           if (type === 'place') { places++; const bank = td[2].textContent; sent[bank] = (sent[bank] || 0) - amount; if (!(sent[bank] >= -0.005)) problems.push(`${td[1].textContent} at ${bank} without a transfer before it`); }
         }
-        const first = LP.app.buildActions(v).find((a) => a.type === 'place'), tile = [...document.querySelectorAll('#kpis .kpi')].map((k) => k.textContent).find((s) => first && s.includes(first.text));
+        const first = LP.app.buildActions(v).find((a) => a.type === 'transfer'), tile = [...document.querySelectorAll('#kpis .kpi')].map((k) => k.textContent).find((s) => first && s.includes(first.text));
         const expected = audit.filter((a) => a.code === 'income').length;
         if (income !== expected) problems.push(`${income} rows paid from the month's income, the audit counts ${expected}`);
         return { problems, places, rows, deposits: v.sim.tranches.filter((t) => t.kind === 'new').length, audit, tile: !first || !!tile };
       });
       const hard = r.audit.filter((a) => ['unpaid', 'early', 'value', 'month', 'negative'].includes(a.code));
-      check(!r.problems.length && !hard.length && r.places === r.deposits && r.tile, tag(`${key}: the action list puts transfers that pay for them before all ${r.places} deposits (${r.rows} rows), its dates fit the plan, the tile shows the first deposit`),
-        r.problems.concat(hard.map((a) => JSON.stringify(a))).slice(0, 4).join('; ') + (r.places !== r.deposits ? `; ${r.places} deposit rows for ${r.deposits} deposits` : '') + (r.tile ? '' : '; the tile does not show the first deposit'));
+      check(!r.problems.length && !hard.length && r.places === r.deposits && r.tile, tag(`${key}: the action list puts transfers that pay for them before all ${r.places} deposits (${r.rows} rows), its dates fit the plan, the tile shows the first transfer`),
+        r.problems.concat(hard.map((a) => JSON.stringify(a))).slice(0, 4).join('; ') + (r.places !== r.deposits ? `; ${r.places} deposit rows for ${r.deposits} deposits` : '') + (r.tile ? '' : '; the tile does not show the first transfer'));
       const soft = r.audit.filter((a) => !hard.includes(a));
       if (soft.length) note(tag(`${key}: the plan's own figures, by the action list's rules: ${soft.map((a) => JSON.stringify(a)).slice(0, 3).join('; ')}${soft.length > 3 ? ` and ${soft.length - 3} more` : ''}`));
     };

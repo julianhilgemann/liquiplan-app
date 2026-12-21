@@ -77,7 +77,7 @@
   function newsCh(d) {
     if (!d) return null;
     return { id: 'news', kind: 'news', title: d.t, lead: d.l || '', sections: (LP.changelog || []).map(function (r) {
-      var items = (r.items || []).map(function (it) { return '<li><span class="hb-kind ' + esc(it.kind) + '">' + esc(t('hb_k_' + it.kind)) + '</span> ' + esc(pick(it)) + '</li>'; }).join('');
+      var items = (r.items || []).map(function (it) { return '<li><span class="pill hb-kind ' + esc(it.kind) + '">' + esc(t('hb_k_' + it.kind)) + '</span> ' + esc(pick(it)) + '</li>'; }).join('');
       return { id: 'news-' + String(r.version).replace(/[^0-9a-z]+/gi, '-'), title: r.version + ' · ' + pick(r.title), html: '<p class="hb-date">' + esc(t('hb_version', { v: r.version })) + ' · ' + esc(dateStr(r.date, true)) + '</p><ul class="hb-log">' + items + '</ul>' };
     }) };
   }
@@ -199,12 +199,12 @@
     var box = $('hbSteps'), list = chapters(), grp = null, ol = null;
     box.innerHTML = '';
     list.forEach(function (c) {
-      if (c.group !== grp) { grp = c.group; ol = el('ol', { class: 'wiz-steps' }); box.appendChild(el('li', { class: 'hb-g' }, el('span', { class: 'rp-grp hb-grp', id: 'hbG-' + grp, text: t('hb_g_' + grp) }), ol)); ol.setAttribute('aria-labelledby', 'hbG-' + grp); }
-      ol.appendChild(el('li', null, el('a', { class: 'wiz-item hb-item', href: '#handbuch/' + c.id, 'aria-current': c.id === S.cur ? 'page' : null },
+      if (c.group !== grp) { grp = c.group; ol = el('ol', { class: 'steps' }); box.appendChild(el('li', null, el('p', { class: 'group-l', id: 'hbG-' + grp, text: t('hb_g_' + grp) }), ol)); ol.setAttribute('aria-labelledby', 'hbG-' + grp); }
+      ol.appendChild(el('li', null, el('a', { class: 'step', href: '#handbuch/' + c.id, 'aria-current': c.id === S.cur ? 'page' : null },
         el('span', { class: 'no', text: String(c.no) }), el('span', { class: 'tt', text: c.title }), el('span', { class: 'chev', 'aria-hidden': 'true' }))));
     });
     var r = LP.changelog && LP.changelog[0], ver = $('hbVer'); ver.innerHTML = '';
-    if (r) ver.appendChild(el('a', { href: '#handbuch/news' }, t('hb_version', { v: r.version }) + ' · ' + dateStr(r.date)));
+    if (r) ver.appendChild(el('a', { class: 'btn sm ghost', href: '#handbuch/news' }, t('hb_version', { v: r.version }) + ' · ' + dateStr(r.date)));
   }
   function heading(c, s, tag) {
     return el(tag || 'h3', { id: s.id + '-h', tabindex: '-1' }, el('a', { class: 'hb-self', href: '#handbuch/' + c.id + '/' + s.id }, el('span', { text: s.title }), s.alt ? el('span', { class: 'hb-alt', lang: 'de', text: s.alt }) : null, el('span', { class: 'hb-hash', 'aria-hidden': 'true', text: '#' })));
@@ -221,7 +221,7 @@
     $('hbKicker').textContent = t('hb_g_' + c.group) + ' · ' + t('hb_ch', { n: c.no, N: list.length });
     S.ready = null;
     // the chapter's own table of contents, for the longer text and theory chapters
-    var toc = (c.kind === 'text' || c.kind === 'extra') && c.toc !== false && c.sections.length >= 4 ? el('nav', { class: 'hb-toc', 'aria-label': t('hb_toc') }, el('p', { class: 'hb-toc-h', 'aria-hidden': 'true', text: t('hb_toc') }),
+    var toc = (c.kind === 'text' || c.kind === 'extra') && c.toc !== false && c.sections.length >= 4 ? el('nav', { class: 'inset hb-toc', 'aria-label': t('hb_toc') }, el('p', { class: 'group-l', 'aria-hidden': 'true', text: t('hb_toc') }),
       el('ul', null, c.sections.map(function (s) { return el('li', null, el('a', { href: '#handbuch/' + c.id + '/' + s.id, text: s.title })); }))) : null;
     if (c.kind === 'extra') {
       if (toc) body.appendChild(toc);
@@ -239,12 +239,12 @@
     }
     var pg = $('hbPager'), prev = list[i - 1], next = list[i + 1];
     pg.innerHTML = ''; pg.setAttribute('aria-label', t('hb_pager'));
-    function link(x, cls, k) {
-      var arrow = function (s) { return el('span', { 'aria-hidden': 'true', text: s }); };
-      return el('a', { class: 'hb-pg ' + cls, href: '#handbuch/' + x.id }, el('span', { class: 'k' }, cls === 'prev' ? arrow('‹ ') : null, t(k), cls === 'next' ? arrow(' ›') : null), el('span', { class: 'tt', text: x.title }));
+    function link(x, fwd) { // the chapter's name in the button; what the button does is in its chevron and, for a screen reader, in words
+      var arrow = el('i', { class: 'chev' + (fwd ? '' : ' l'), 'aria-hidden': 'true' });
+      return el('a', { class: 'btn lg' + (fwd ? ' primary' : ''), href: '#handbuch/' + x.id }, fwd ? null : arrow, el('span', null, el('span', { class: 'sr', text: t(fwd ? 'hb_next' : 'hb_prev') + ': ' }), x.title), fwd ? arrow : null);
     }
-    if (prev) pg.appendChild(link(prev, 'prev', 'hb_prev'));
-    if (next) pg.appendChild(link(next, 'next', 'hb_next'));
+    if (prev) pg.appendChild(link(prev, false));
+    if (next) pg.appendChild(link(next, true));
     S.cur = c.id; S.last = c.id; S.drawn = A.lang + ':' + c.id + ':' + HB.extra.length;
   }
   function paint() { // what is visible: phone list or chapter, search results or chapter
@@ -254,7 +254,7 @@
     $('hbRes').classList.toggle('hide', !res);
     $('hbArt').classList.toggle('hide', res); $('hbPager').classList.toggle('hide', res);
     $('hbQ').setAttribute('aria-expanded', res && S.hits.length ? 'true' : 'false');
-    Array.prototype.forEach.call(document.querySelectorAll('#hbSteps .hb-item'), function (a) { if (a.getAttribute('href') === '#handbuch/' + S.cur) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    Array.prototype.forEach.call(document.querySelectorAll('#hbSteps .step'), function (a) { if (a.getAttribute('href') === '#handbuch/' + S.cur) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   }
   function labels() { // texts that renderStatic does not set: placeholders, names, the toolbar button
     var q = $('hbQ');
@@ -290,7 +290,7 @@
     none.classList.toggle('hide', !!n); ol.classList.toggle('hide', !n);
     if (!n) {
       none.innerHTML = '';
-      none.appendChild(el('p', { class: 'hb-none-h', text: t('hb_none', { q: tq }) }));
+      none.appendChild(el('div', { class: 'head' }, el('h2', { text: t('hb_none', { q: tq }) })));
       none.appendChild(el('p', null, t('hb_noneHint') + ' ', el('a', { href: '#handbuch/glossary', text: byId('glossary') ? byId('glossary').title : '' }), ' · ', el('a', { href: '#handbuch/faq', text: byId('faq') ? byId('faq').title : '' })));
     }
     paint();
@@ -427,12 +427,12 @@
     var n = anchor && document.getElementById(anchor), keep = function () { var m = document.getElementById(anchor); if (m) window.scrollBy(0, m.getBoundingClientRect().top - top); };
     if (n) { keep(); laid(keep); } else window.scrollTo(0, y);
   }
-  function barBottom() { var b = document.querySelector('.hb-bar'); return b ? b.getBoundingClientRect().bottom : 0; }
-  /* The title block is pinned above the search (handbook.css). The search, the chapter menu and the place a link scrolls
-     to sit below it, so they need its height: --hb-head-h, measured whenever the block changes size (the handbook opens,
-     the language changes, the lead wraps in a narrower window). The height is a fraction of a pixel (the lead's line is
-     20.25px) and is rounded down: the search then overlaps the block by that fraction. Rounded up (offsetHeight does that
-     from .5 on) it left a slit between the two, and the chapter showed through while it scrolled. */
+  function barBottom() { return Math.max(document.querySelector('.hb-bar').getBoundingClientRect().bottom, document.querySelector('.hb-head').getBoundingClientRect().bottom); } // the lower edge of what is pinned
+  /* The title block is pinned with the search in its row (handbook.css). The chapter menu and the place a link scrolls to
+     sit below it, so they need its height: --hb-head-h, measured whenever the block changes size (the handbook opens, the
+     language changes, the lead wraps in a narrower window). The height can be a fraction of a pixel and is rounded down:
+     what is pinned below then overlaps the block by that fraction. Rounded up (offsetHeight does that from .5 on) it left
+     a slit, and the chapter showed through while it scrolled. */
   function headHeight() { var h = document.querySelector('.hb-head'), px = h ? Math.floor(h.getBoundingClientRect().height) : 0; if (px) $('handbook').style.setProperty('--hb-head-h', px + 'px'); }
   try { new ResizeObserver(headHeight).observe(document.querySelector('.hb-head')); } catch (e) { window.addEventListener('resize', headHeight); }
 

@@ -106,7 +106,7 @@
   function markOf(s) { // the mark in the list: yes, no, or a neutral dash (a tie-break that changed nothing is no failure)
     if (s.kind === 'verify') return ['ok', t('rp_checked')];
     if (s.ok === true) return ['ok', t('rp_yes')];
-    if (s.ok === false) return s.kind === 'tie' ? ['dash', t('rp_same')] : ['no', s.kind === 'milp' && s.status === 'unknown' ? t('rp_notFound') : t('rp_no')];
+    if (s.ok === false) return s.kind === 'tie' ? ['dash', t('rp_same')] : ['bad', s.kind === 'milp' && s.status === 'unknown' ? t('rp_notFound') : t('rp_no')];
     if (s.kind === 'ask') return ['dash', t('rp_noAnswer')];
     if (s.kind === 'cap') return ['dash', t('rp_notFound')];
     return null;
@@ -218,12 +218,12 @@
   function renderMenu() {
     var ol = $('rpSteps'), grp = null; ol.innerHTML = '';
     S.steps.forEach(function (s, i) {
-      if (s.group !== grp) { grp = s.group; ol.appendChild(el('li', { class: 'rp-grp', text: t('rp_g_' + grp) })); }
+      if (s.group !== grp) { grp = s.group; ol.appendChild(el('li', { class: 'group-l', text: t('rp_g_' + grp) })); }
       var mk = markOf(s);
-      ol.appendChild(el('li', null, el('button', { type: 'button', class: 'wiz-item rp-item', id: 'rpStep' + i, 'aria-current': i === S.i ? 'step' : null, onclick: function () { S.menu = false; go(i, true); } },
+      ol.appendChild(el('li', null, el('button', { type: 'button', class: 'step', id: 'rpStep' + i, 'aria-current': i === S.i ? 'step' : null, onclick: function () { S.menu = false; go(i, true); } },
         el('span', { class: 'no', text: String(i + 1) }), el('span', { class: 'tt', text: t('rp_l_' + s.kind) }),
-        el('span', { class: 'mo', text: s.T == null ? '' : mon(s.T) }),
-        mk ? el('span', { class: 'meta ' + mk[0], title: mk[1] }, el('span', { class: 'sr', text: mk[1] })) : el('span', { class: 'meta' }),
+        el('span', { class: 'meta' }, el('span', { text: s.T == null ? '' : mon(s.T) }),
+          mk ? el('span', { class: 'mark ' + mk[0], title: mk[1] }, el('span', { class: 'sr', text: mk[1] })) : el('span', { class: 'mark' })), // without a mark: its place, so the months line up
         el('span', { class: 'chev', 'aria-hidden': 'true' }))));
     });
   }
@@ -234,26 +234,25 @@
   }
   function renderQ(s) {
     var box = $('rpQ'), x = qa(s); box.innerHTML = '';
-    box.appendChild(el('div', { class: 'rp-kicker', text: t('rp_pos', { n: s.i + 1, N: S.steps.length }) + ' · ' + t('rp_g_' + s.group) }));
-    box.appendChild(el('h3', { text: x.q }));
+    box.appendChild(el('div', { class: 'head' }, el('h2', { text: x.q }), el('p', { class: 'sub', text: t('rp_pos', { n: s.i + 1, N: S.steps.length }) + ' · ' + t('rp_g_' + s.group) })));
     box.appendChild(el('p', { class: 'rp-answer' }, x.pill ? el('span', { class: 'pill ' + x.pill.cls, text: x.pill.text }) : null, el('span', { html: x.a })));
   }
   function renderStrip(s) {
     var box = $('rpHz'), P = S.view.P, H = P.H, T0 = S.steps[0].T, lo = S.lo, hi = S.hi, n = hi - lo + 1, hz = horizon(s.known, T0);
     var at = function (m) { return ((m - lo + 0.5) / n * 100).toFixed(3) + '%'; };
     box.innerHTML = '';
-    var leg = el('div', { class: 'rp-hz-leg' });
+    var leg = el('div', { class: 'legend' });
     [['start', 'rp_z_start'], ['yes', 'rp_z_yes'], ['no', 'rp_z_no'], ['open', 'rp_z_open'], ['cur', 'rp_z_cur']].forEach(function (k) {
-      leg.appendChild(el('span', null, el('i', { class: k[0] === 'open' ? 'rp-sw-open' : k[0] === 'cur' ? 'rp-sw-cur' : 'rp-mk ' + k[0], 'aria-hidden': 'true' }), t(k[1])));
+      leg.appendChild(el('span', null, el('i', { class: 'key rp-mk ' + k[0], 'aria-hidden': 'true' }), t(k[1])));
     });
     var track = el('div', { class: 'rp-hz-track', 'aria-hidden': 'true' });
     var o0 = Math.max(lo, hz.reach + 1), o1 = Math.min(hi, (hz.notFrom != null ? hz.notFrom : hi + 1) - 1);
-    if (o1 >= o0) track.appendChild(el('span', { class: 'rp-open', style: 'left:' + ((o0 - lo) / n * 100).toFixed(3) + '%;width:' + ((o1 - o0 + 1) / n * 100).toFixed(3) + '%' }));
-    if (s.T != null && s.T >= lo && s.T <= hi) track.appendChild(el('span', { class: 'rp-cur', style: 'left:' + at(s.T) + ';--w:' + (100 / n).toFixed(3) + '%' }));
+    if (o1 >= o0) track.appendChild(el('span', { class: 'rp-mk open', style: 'left:' + ((o0 - lo) / n * 100).toFixed(3) + '%;width:' + ((o1 - o0 + 1) / n * 100).toFixed(3) + '%' }));
+    if (s.T != null && s.T >= lo && s.T <= hi) track.appendChild(el('span', { class: 'rp-mk cur', style: 'left:' + at(s.T) + ';--w:' + (100 / n).toFixed(3) + '%' }));
     if (T0 >= lo && T0 <= hi) track.appendChild(el('span', { class: 'rp-mk start', style: 'left:' + at(T0) }));
     Object.keys(s.known).forEach(function (k) { var m = +k; if (m >= lo && m <= hi) track.appendChild(el('span', { class: 'rp-mk ' + s.known[k], style: 'left:' + at(m) })); });
     // month axis: labels as dense as the width allows, on calendar steps (every month, 2, 3, 6 months, years)
-    var ax = el('div', { class: 'rp-hz-ax', 'aria-hidden': 'true' }), wpx = Math.max(0, box.clientWidth - 90), maxL = Math.max(2, Math.floor(wpx / 80));
+    var ax = el('div', { class: 'rp-hz-ax', 'aria-hidden': 'true' }), wpx = Math.max(0, box.clientWidth - 48), maxL = Math.max(2, Math.floor(wpx / 80));
     var tickAt = function (m, k) { if (m < 0) return k === 1; var ym = P.months[m]; return k < 12 ? (ym.m - 1) % k === 0 : ym.m === 1 && ym.y % (k / 12) === 0; };
     var STEPS = [1, 2, 3, 6, 12, 24, 60, 120], stp = 120, j, m;
     for (j = 0; j < STEPS.length; j++) { var c = 0; for (m = lo; m <= hi; m++) if (tickAt(m, STEPS[j])) c++; if (c <= maxL) { stp = STEPS[j]; break; } }
@@ -269,9 +268,9 @@
     } else if (hz.reach >= H - 1) txt = t('rp_z_all', { a: mon(hz.reach, true) });
     else if (hz.reach < 0) txt = t('rp_z_noneYet');
     else txt = t('rp_z_yesOnly', { a: mon(hz.reach, true) });
-    box.appendChild(el('div', { class: 'rp-hz-head' }, el('h3', { text: t('rp_z_label') }), leg));
-    box.appendChild(el('div', { class: 'rp-hz-body' }, track, ax));
-    box.appendChild(el('p', { class: 'rp-hz-text', text: txt }));
+    box.appendChild(el('div', { class: 'head' }, el('h2', { text: t('rp_z_label') }), el('p', { class: 'sub', text: txt })));
+    box.appendChild(leg);
+    box.appendChild(el('div', null, track, ax));
   }
   function canSearch(s) { return s.kind === 'milp' && s.ok === true && Array.isArray(s.trail) && s.trail.length >= 3 && num(s.obj) != null; }
   function renderVisual(s) {
@@ -291,23 +290,30 @@
     $('rpVisTitle').textContent = t(s.kind === 'probe' ? 'rp_v_start' : faded ? 'rp_v_last' : TITLE[s.kind] || 'rp_v_plan');
     $('rpCap').textContent = cap; $('rpVis').classList.toggle('faded', faded);
     $('chartReplay').setAttribute('aria-label', t('chartTitle'));
-    var items = balanceItems(); if (s.kind === 'probe') items = items.filter(function (it) { return it.key !== 'short'; });
+    var sim = simOf(src), b = balances(P, sim, S.off, 'chartReplay'), shortName = t('shortfall'), ask = s.kind === 'probe' && s.T != null, first = ask ? -1 : sim.firstShort;
+    // the legend lists what the chart shows: a kind of deposit the plan does not hold, or a shortfall it does not have, is left out
+    var items = balanceItems(sim).filter(function (it) {
+      if (it.key === 'floor') return true;
+      if (it.key === 'short') return first >= 0;
+      return b.series.some(function (se) { return se.name === it.name && se.data.some(function (x) { return x > 0; }); });
+    });
     var legendOpt = toggleLegend($('rpLegend'), 'chartReplay', items, S.off);
     var ch = chart('chartReplay'); if (!ch) return;
-    var b = balances(P, simOf(src), S.off, 'chartReplay'), shortName = t('shortfall');
     if (faded) b.series.forEach(function (se) { if (se.areaStyle) se.areaStyle.opacity = 0.3; });
-    if (s.kind === 'probe' && s.T != null) { // the path without new deposits, the months asked about tinted
-      b.series.forEach(function (se) { if (se.name === shortName && se.markArea) { se.markArea.data = []; se.markArea.label.show = false; } });
-      var good = s.ok === true, c = A.css(good ? '--good' : '--c-crit'), ink = A.css(good ? '--good' : '--crit');
-      b.series.push({ name: '__probe', type: 'line', symbol: 'none', data: b.none, silent: true, z: 6,
-        markArea: { silent: true, itemStyle: { color: c, opacity: 0.16 }, data: [[{ xAxis: Math.max(0, T0 + 1) }, { xAxis: s.T + 1 }]] },
-        markLine: { silent: true, symbol: 'none', lineStyle: { color: ink, width: 2, type: 'solid' }, label: { formatter: t(good ? 'rp_t_yes' : 'rp_t_no', { m: mon(s.T) }), color: ink, fontWeight: 600, fontSize: 11, position: 'insideEndTop' }, data: [{ xAxis: s.T + 1 }] } });
-    } else if (s.T != null && s.T >= 0) { // the month of the step, styled like the T* line of the main chart
-      var acc = A.css('--accent');
-      b.series.push({ name: '__step', type: 'line', symbol: 'none', data: b.none, silent: true, z: 6,
-        markLine: { silent: true, symbol: 'none', lineStyle: { color: acc, width: 2, type: 'solid' }, label: { formatter: (s.kind === 'verify' ? 'T* ' : '') + mon(s.T), color: acc, fontWeight: 600, fontSize: 11, position: 'insideEndTop' }, data: [{ xAxis: Math.min(H, s.T + 1) }] } });
-    }
+    // the shortfall as in the timeline and "Verlauf": a line where the first month that is not covered begins, its name above it, the band behind
+    var mark = function (name, x, ink, text, area) {
+      return { name: name, type: 'line', symbol: 'none', data: b.none, silent: true, z: 6, markArea: area,
+        markLine: { silent: true, symbol: 'none', lineStyle: { color: ink, width: 1.5, type: 'solid' }, data: [{ xAxis: x }],
+          label: { formatter: text, position: 'end', align: (1 - x / S.zoomEnd) * (ch.getWidth() - 90) > 110 ? 'left' : 'right', distance: V.px('--sp-1'), color: ink, fontFamily: A.css('--font'), fontWeight: 600, fontSize: V.px('--fs-xs') } } };
+    };
+    b.series.forEach(function (se) { if (se.name === shortName && se.markArea) { se.markArea.label.show = false; if (ask) se.markArea.data = []; } });
+    if (ask) { // the path without new deposits, the months asked about tinted
+      var good = s.ok === true;
+      b.series.push(mark('__probe', s.T + 1, A.css(good ? '--good' : '--c-crit'), t(good ? 'rp_t_yes' : 'rp_t_no', { m: mon(s.T) }),
+        { silent: true, itemStyle: { color: A.css(good ? '--good-bg' : '--c-crit-band'), opacity: 1 }, data: [[{ xAxis: Math.max(0, T0 + 1) }, { xAxis: s.T + 1 }]] }));
+    } else if (first >= 0) b.series.push(mark('__short', first, A.css('--c-crit'), t('za_gapFrom', { m: mon(first) })));
     var opt = balanceOption(b, legendOpt(), S.zoomEnd);
+    opt.grid.top = 28; opt.grid.right = 28; // room for the mark's name above the plot and for the last month's label
     if (S.drawn === 'plan') { // keep the reader's zoom from one step to the next
       try { var dz = ch.getOption().dataZoom; if (dz && dz[0] && dz[0].start != null) opt.dataZoom.forEach(function (d) { delete d.startValue; delete d.endValue; d.start = dz[0].start; d.end = dz[0].end; }); } catch (e) { /* default zoom */ }
     }
@@ -318,8 +324,8 @@
     $('rpVisTitle').textContent = t('rp_v_search'); $('rpCap').textContent = t('rp_v_searchCap'); $('rpVis').classList.remove('faded');
     $('chartReplay').setAttribute('aria-label', t('rp_v_search'));
     var lg = $('rpLegend'); lg.innerHTML = '';
-    lg.appendChild(el('span', { class: 'lg-s' }, el('i', { class: 'ln', style: 'border-top-color:' + c }), el('span', { text: t('rp_s_best') })));
-    if (bd != null) lg.appendChild(el('span', { class: 'lg-s' }, el('i', { class: 'ln dash', style: 'border-top-color:' + ink }), el('span', { text: t('rp_s_bound') })));
+    lg.appendChild(el('span', null, el('i', { class: 'key ln', style: 'border-top-color:' + c }), t('rp_s_best')));
+    if (bd != null) lg.appendChild(el('span', null, el('i', { class: 'key ln dash', style: 'border-top-color:' + ink }), t('rp_s_bound')));
     var ch = chart('chartReplay'); if (!ch) return;
     var data = tl.map(function (p) { return { value: [Math.max(1, p.n), p.v] }; });
     if (N > data[data.length - 1].value[0]) data.push({ value: [N, lt.v], symbol: 'none' });
@@ -329,11 +335,11 @@
       var gap = Math.max(0, bd - lt.v);
       series.push({ name: t('rp_s_bound'), type: 'line', data: [[1, bd], [N, bd]], symbol: 'none', silent: true, z: 3, lineStyle: { opacity: 0 }, tooltip: { show: false },
         markArea: gap >= 0.005 ? { silent: true, itemStyle: { color: c, opacity: 0.08 }, data: [[{ yAxis: lt.v }, { yAxis: bd }]] } : undefined,
-        markLine: { silent: true, symbol: 'none', lineStyle: { color: ink, width: 1.5, type: 'dashed' }, label: { position: 'insideEndTop', color: A.css('--ink-2'), fontSize: 11, fontWeight: 600, formatter: gap >= (cents(bd) ? 0.005 : 0.5) ? t('rp_s_gap', { g: money(gap, bd) }) : t('rp_s_atBound') }, data: [{ yAxis: bd }] } });
+        markLine: { silent: true, symbol: 'none', lineStyle: { color: ink, width: 1.5, type: 'dashed' }, label: { position: 'insideEndTop', color: A.css('--ink-2'), fontFamily: A.css('--font'), fontSize: V.px('--fs-xs'), fontWeight: 600, formatter: gap >= (cents(bd) ? 0.005 : 0.5) ? t('rp_s_gap', { g: money(gap, bd) }) : t('rp_s_atBound') }, data: [{ yAxis: bd }] } });
     }
     ch.setOption({
-      animation: false, grid: { left: 6, right: 18, top: 22, bottom: 34, containLabel: true },
-      xAxis: Object.assign({ type: 'log', logBase: 10, min: 1, max: N, name: t('rp_s_axis'), nameLocation: 'middle', nameGap: 28, nameTextStyle: { color: A.css('--muted'), fontSize: 11 } }, ax,
+      animation: false, grid: { left: 6, right: 28, top: 22, bottom: 34, containLabel: true },
+      xAxis: Object.assign({ type: 'log', logBase: 10, min: 1, max: N, name: t('rp_s_axis'), nameLocation: 'middle', nameGap: 28, nameTextStyle: { color: A.css('--muted'), fontFamily: A.css('--font'), fontSize: V.px('--fs-xs') } }, ax,
         { splitLine: { show: false }, axisLabel: Object.assign({}, ax.axisLabel, { formatter: function (x) { return A.n0(x); } }) }),
       yAxis: Object.assign({ type: 'value', scale: true }, ax, { axisLine: { show: false }, axisLabel: Object.assign({}, ax.axisLabel, { formatter: compact }) }),
       tooltip: Object.assign({ trigger: 'item', formatter: function (p) { var i = p.dataIndex; if (p.seriesIndex !== 0 || i >= tl.length) return ''; return esc(t('rp_s_tip', { n: A.n0(tl[i].n), v: money(tl[i].v, bd != null ? bd : tl[i].v) })); } }, tipStyle()),
@@ -408,8 +414,8 @@
         f.push([A.term('tstar', t('k_interest')), E(s.sim.interestToT)]);
         break;
     }
-    box.innerHTML = '';
-    f.forEach(function (x) { box.appendChild(el('div', { class: 'rp-fig' }, el('div', { class: 'lab', html: x[0] }), el('div', { class: 'val', text: x[1] }), x[2] ? el('div', { class: 'sub', text: x[2] }) : null)); });
+    box.innerHTML = ''; box.classList.toggle('hide', !f.length);
+    f.forEach(function (x) { box.appendChild(el('div', { class: 'fig sm' }, el('span', { class: 'lab', html: x[0] }), el('span', { class: 'val', text: x[1] }), x[2] ? el('span', { class: 'sub', text: x[2] }) : null)); });
   }
   function solverName(n) { return /^Eingebettet/.test(n || '') ? t('rp_emb') : (n || '–'); }
   function statusWord(kind, sk, st) {
@@ -429,15 +435,15 @@
   function renderHood(s) {
     var box = $('rpHood'), sv = Array.isArray(s.solves) ? s.solves.filter(Boolean) : [];
     box.innerHTML = ''; box.classList.remove('hide');
-    box.appendChild(el('h3', { text: t('rp_h_title') }));
-    if (s.kind === 'start' || s.kind === 'verify') { box.appendChild(el('p', { text: t('rp_h_sim') })); return; }
-    if (!sv.length) { if (s.kind === 'back') box.appendChild(el('p', { text: t('rp_h_back') })); else box.classList.add('hide'); return; }
+    box.appendChild(el('div', { class: 'head' }, el('h2', { text: t('rp_h_title') }), el('p', { class: 'sub', text: sv.length ? t('rp_h_explain') : s.kind === 'back' ? t('rp_h_back') : t('rp_h_sim') })));
+    if (s.kind === 'start' || s.kind === 'verify') return;
+    if (!sv.length) { box.classList.toggle('hide', s.kind !== 'back'); return; }
     // one block per kind of call (LP, search, yes/no question); repeated calls of one kind (bank caps added on demand) show the last
     var groups = [];
     sv.forEach(function (c) { var g = groups[groups.length - 1]; if (g && g.kind === c.kind && g.solver === c.solver) { g.n++; g.last = c; } else groups.push({ kind: c.kind, solver: c.solver, n: 1, last: c }); });
     groups.forEach(function (g) {
-      var c = g.last, dl = el('dl', { class: 'rp-dl' }), row = function (k, v) { dl.appendChild(el('dt', { text: k })); dl.appendChild(el('dd', { text: v })); };
-      if (groups.length > 1) box.appendChild(el('h4', { text: t('rp_k_' + c.kind) || c.kind }));
+      var c = g.last, dl = el('dl', { class: 'kvs rp-facts' }), row = function (k, v) { dl.appendChild(el('div', { class: 'kv' }, el('dt', { class: 'k', text: k }), el('dd', { class: 'v', text: v }))); };
+      if (groups.length > 1) box.appendChild(el('h3', { text: t('rp_k_' + c.kind) || c.kind }));
       row(t('rp_h_solver'), solverName(c.solver) + (groups.length > 1 ? '' : ' · ' + t('rp_k_' + c.kind)));
       if (num(c.rows) != null && num(c.cols) != null) row(t('rp_h_sizeL'), t('rp_h_sizeV', { r: A.n0(c.rows), c: A.n0(c.cols) }));
       var mr = mixText(c.mixR, 'r'), mc = mixText(c.mixC, 'c');
@@ -450,7 +456,6 @@
       if (g.n > 1) row(t('rp_h_calls'), t(s.limit && s.kind === 'milp' ? 'rp_h_callsLimit' : 'rp_h_callsSub', { n: A.n0(g.n) }));
       box.appendChild(dl);
     });
-    box.appendChild(el('p', { class: 'rp-expl', text: t('rp_h_explain') }));
   }
   function renderFoot() {
     var n = S.steps ? S.steps.length : 0, last = !n || S.i >= n - 1;

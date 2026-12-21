@@ -67,16 +67,16 @@
     return el('div', { class: 'q' + (sub ? ' sub' : '') }, el('div', { class: 'ql' }, el('span', { class: 'qn', text: no }), lab, hint ? el('span', { class: 'qh', text: hint }) : null), control);
   }
   function rows(key, fields, titleOf, addLabel) {
-    var s = A.state, list = s[LIST[key]], box = el('div');
-    if (!list.length) box.appendChild(el('p', { class: 'small muted wiz-norows', text: t('w_noRows') }));
+    var s = A.state, list = s[LIST[key]], box = el('div', { class: 'q-entries' });
+    if (!list.length) box.appendChild(el('p', { class: 'small muted', text: t('w_noRows') }));
     list.forEach(function (r, i) {
-      var card = el('div', { class: 'wrow' }, el('div', { class: 'wrow-head' }, el('span', { text: titleOf(r, i) || (t('w_row') + ' ' + (i + 1)) }), el('div', { class: 'wrow-acts' },
+      var card = el('div', { class: 'inset' }, el('div', { class: 'head' }, el('h3', { text: titleOf(r, i) || (t('w_row') + ' ' + (i + 1)) }), el('div', { class: 'tools' },
         el('button', { class: 'btn sm ghost', type: 'button', text: t('w_dup'), onclick: function () { change(function (st) { var c = JSON.parse(JSON.stringify(r)); c.id = newId(String(r.id || 'r').charAt(0)); st[LIST[key]].splice(i + 1, 0, c); }, true); } }),
         el('button', { class: 'btn sm ghost danger', type: 'button', text: t('w_del'), onclick: function () { change(function (st) { st[LIST[key]].splice(i, 1); }, true); } }))));
       fields(r, i).forEach(function (n) { card.appendChild(n); });
       box.appendChild(card);
     });
-    box.appendChild(el('div', { class: 'wiz-add' },
+    box.appendChild(el('div', { class: 'q-acts' },
       el('button', { class: 'btn sm', type: 'button', text: addLabel, onclick: function () { change(function (st) { st[LIST[key]].push(blank(key)); }, true); } }),
       el('button', { class: 'btn sm ghost danger', type: 'button', text: t('w_clear'), disabled: !list.length, onclick: function () { change(function (st) { st[LIST[key]] = []; }, true); } })));
     return box;
@@ -100,7 +100,7 @@
     payout.setAttribute('inputmode', 'decimal'); payout.setAttribute('data-bad', 'fre_badPayout'); // refused text: drawer.js quotes it below the field
     var proc = A.daysInput({ id: 'wq08c' + i, value: r.procDays, zeroBlank: true, get: function () { return r.procDays; }, set: function (v) { change(function () { r.procDays = v; }); } });
     proc.placeholder = '3';
-    var d = el('details', { class: 'wiz-more', open: open }, el('summary', { text: t('fre_holdMore') }),
+    var d = el('details', { class: 'disclosure q-more', open: open }, el('summary', { text: t('fre_holdMore') }),
       q('', t('fre_opening'), opening, t('fre_openingHint')),
       q('', t('f_conv'), selIn(r.conv || 'simple', ['simple', 'annual', 'compound', 'quarterly'].map(function (v) { return [v, t('conv_' + v)]; }), function (v) { change(function () { r.conv = v; }); }, { id: 'wfreConv' + i })),
       q('', t('fre_payout'), payout, t('fre_payoutHint')),
@@ -206,15 +206,17 @@
     steps.innerHTML = '';
     for (i = 0; i < CH.length; i++) (function (k) {
       var meta = stepMeta(k);
-      steps.appendChild(el('li', null, el('button', { type: 'button', class: 'wiz-item', id: 'wizStep' + k, 'aria-current': k === W.step && !(W.menu && narrow()) ? 'step' : null, onclick: function () { W.menu = false; W.go(k); } },
+      steps.appendChild(el('li', null, el('button', { type: 'button', class: 'step', id: 'wizStep' + k, 'aria-current': k === W.step ? 'step' : null, onclick: function () { W.menu = false; W.go(k); } },
         el('span', { class: 'no', text: k < 6 ? String(k + 1) : '{ }' }), el('span', { class: 'tt', text: t(TITLES[k]) }),
-        meta === 'ok' ? el('span', { class: 'meta ok', title: t('w_doneShort') }, el('span', { class: 'sr', text: t('w_doneShort') })) : el('span', { class: 'meta', text: meta }),
+        meta === 'ok' ? el('span', { class: 'mark ok', title: t('w_doneShort') }, el('span', { class: 'sr', text: t('w_doneShort') })) : el('span', { class: 'meta', text: meta }),
         el('span', { class: 'chev', 'aria-hidden': 'true' }))));
     })(i);
-    body.className = 'card wiz-body'; body.innerHTML = '';
-    body.appendChild(el('h3', { text: (W.step < 6 ? (W.step + 1) + ' · ' : '') + t(TITLES[W.step]) }));
-    if (W.step < 6) body.appendChild(el('div', { class: 'wiz-kind', text: W.step < 2 ? t('w_req') : t('w_opt') }));
-    CH[W.step](s, body);
+    var form = el('div', { class: 'q-list' });
+    body.innerHTML = '';
+    body.appendChild(el('div', { class: 'head' }, el('h2', { text: t(TITLES[W.step]) }),
+      el('p', { class: 'sub', text: t('hb_ch', { n: W.step + 1, N: CH.length }) + ' · ' + t(W.step < 2 ? 'w_req' : 'w_opt') })));
+    body.appendChild(form);
+    CH[W.step](s, form);
     $('wizBack').disabled = W.step === 0;
     $('wizNext').textContent = W.step >= 5 ? t('w_finish') : t('w_next');
   };

@@ -12,7 +12,8 @@
 //   2. in Node: de.js and en.js have the same keys, and no file in src/app/views/ writes words of its own as
 //      tr('…', '…') or A.lang === 'de' ? '…' : '…' (a choice of locale such as 'de-DE' : 'en-GB' is fine);
 //   3. in Node, side by side, one line each with its count: the bank input model, the FIFORev adapter, FIFORev's
-//      reference cases, the financial checks of both methods, FIFORev's output projection and its full 120-month demo;
+//      reference cases, the financial checks of both methods, FIFORev's output projection and its full 120-month demo,
+//      and the money moves of the optimiser's action list (check-moves.mjs);
 //   4. in the browser: the page loads from file:// without errors; the bank input, bank editor and import suites;
 //   5. FIFORev's three browser suites (engine integration, rate comparison, the full demo through its worker), each in a
 //      page of its own with the network blocked, as scripts/check-fre.mjs runs them: they swap the charts for stand-ins
@@ -27,7 +28,9 @@
 //      equal to its baseline entry, and the payout lands in May; and once with a safety lead of 0 months (LEAD0):
 //      verified, equal to its baseline entry, and every month's deposits are paid from the closing cash of the month
 //      before above its buffer (month 0: the opening balance and the payouts dated by the first order date), counted
-//      here, not by the app;
+//      here, not by the app. After every one of these plans, the action list: in the table as drawn, each deposit is
+//      preceded in its group by transfers to its bank that add up to at least its amount, the rows fit the plan's
+//      dates (LP.moves.audit), and the tile shows the first deposit; what the audit says about the model is a note;
 //   8. the search without a time limit: one run that ends by itself with the plan of the usual budgets, and one that is
 //      ended by hand and must keep a verified plan;
 //   9. FIFORev (#freEngine "fifo"): every example it accepts is planned with it and must equal its entry under "fifo" in
@@ -119,7 +122,7 @@ section('Translations');
 section('Node suites');
 {
   const SUITES = [['bank input model', 'check-bank-model.mjs'], ['FIFORev adapter', 'check-fiforev-adapter.mjs'], ['FIFORev reference cases', 'check-fiforev.mjs'],
-    ['financial checks of both methods','check-fre-financial.mjs'], ['FIFORev output projection', 'check-fre-output.mjs'], ['FIFORev full demo and work budgets', 'check-fiforev-performance.mjs']];
+    ['financial checks of both methods','check-fre-financial.mjs'], ['FIFORev output projection', 'check-fre-output.mjs'], ['FIFORev full demo and work budgets', 'check-fiforev-performance.mjs'], ['money moves of the action list', 'check-moves.mjs']];
   const results = await Promise.all(SUITES.map(([, file]) => runNode(file)));
   SUITES.forEach(([label, file], i) => {
     const r = results[i], lines = r.out.split('\n'), n = lines.filter((l) => /^ok\b/.test(l)).length, skipped = lines.filter((l) => /^skip\b/.test(l)).length;
@@ -288,6 +291,29 @@ async function inBrowser(name) {
     const presets = await page.evaluate(() => ['g'].concat(LP.presetIds));
     const loadLegacyG = async () => { await page.evaluate(() => LP.app.applyState(LP.presets.g())); await settle(200); };
     await page.click('#emptyExample'); await settle(300);
+    /* The optimiser's action list (issue 18, src/app/moves.js): in the table as drawn, every deposit is preceded in its
+       group by transfers to its bank that add up to at least its amount, and the rows fit the plan's dates (the audit's
+       codes unpaid, early, value, month). What the audit finds about the model itself (negative, buffer, late) is a note. */
+    const actionList = async (key) => {
+      await page.evaluate(() => { const c = document.getElementById('actShowMat'); if (!c.checked) { c.checked = true; LP.app.renderActions(); } });
+      const r = await page.evaluate(() => {
+        const v = LP.app.view, M = LP.moves.derive(v.P, v.sim, v.routes), audit = LP.moves.audit(v.P, v.sim, M), num = (s) => +s.replace(/[^\d,-]/g, '').replace(',', '.');
+        const problems = []; let sent = {}, places = 0, rows = 0;
+        for (const tr of document.querySelectorAll('#acts .acts-tbl tbody tr')) {
+          if (tr.classList.contains('grp')) { sent = {}; continue; }
+          rows++; const td = tr.children, type = tr.className, to = td[3].textContent.replace(/ \(.*$/, ''), amount = num(td[1].textContent);
+          if (type === 'transfer') sent[to] = (sent[to] || 0) + amount;
+          if (type === 'place') { places++; const bank = td[2].textContent; sent[bank] = (sent[bank] || 0) - amount; if (!(sent[bank] >= -0.005)) problems.push(`${td[1].textContent} at ${bank} without a transfer before it`); }
+        }
+        const first = LP.app.buildActions(v).find((a) => a.type === 'place'), tile = [...document.querySelectorAll('#kpis .kpi')].map((k) => k.textContent).find((s) => first && s.includes(first.text));
+        return { problems, places, rows, deposits: v.sim.tranches.filter((t) => t.kind === 'new').length, audit, tile: !first || !!tile };
+      });
+      const hard = r.audit.filter((a) => ['unpaid', 'early', 'value', 'month'].includes(a.code));
+      check(!r.problems.length && !hard.length && r.places === r.deposits && r.tile, tag(`${key}: the action list puts transfers that pay for them before all ${r.places} deposits (${r.rows} rows), its dates fit the plan, the tile shows the first deposit`),
+        r.problems.concat(hard.map((a) => JSON.stringify(a))).slice(0, 4).join('; ') + (r.places !== r.deposits ? `; ${r.places} deposit rows for ${r.deposits} deposits` : '') + (r.tile ? '' : '; the tile does not show the first deposit'));
+      const soft = r.audit.filter((a) => !hard.includes(a));
+      if (soft.length) note(tag(`${key}: the plan's own figures, by the action list's rules: ${soft.map((a) => JSON.stringify(a)).slice(0, 3).join('; ')}${soft.length > 3 ? ` and ${soft.length - 3} more` : ''}`));
+    };
     // optimises what is loaded and checks the plan; `limit`: the highest number of new deposits it may hold
     const plan = async (id, key, limit) => {
       await page.click('#btnOptimize');
@@ -300,6 +326,7 @@ async function inBrowser(name) {
       });
       check(r.verified, tag(`${key} (${r.scenario}): the plan passes the verification, T* ${r.Tstar}, ${r.placements} placements, ${r.solver}`));
       if (limit != null) check(r.placements <= limit && (!r.free || r.Tstar <= r.free.T), tag(`${key}: at most ${limit} new deposits, and no later month than the plan without the limit` + (r.free ? ` (${r.free.n} deposits, T* ${r.free.T})` : '')), `${r.placements} deposits, T* ${r.Tstar}`);
+      await actionList(key);
       if (r.solver !== 'HiGHS') { note(tag(`${key}: solved by ${r.solver}, not HiGHS; baseline comparison skipped`)); return; }
       const entry = { rateScenario: r.scenario, Tstar: r.Tstar, T: r.T, placements: r.placements, digest: r.digest }, prev = fresh.presets[key];
       if (prev && JSON.stringify(prev) !== JSON.stringify(entry)) check(false, tag(`${key}: the same plan in every browser of this run`), `before ${JSON.stringify(prev)}, now ${JSON.stringify(entry)}`);

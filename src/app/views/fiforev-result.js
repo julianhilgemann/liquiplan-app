@@ -164,7 +164,8 @@
    if(kind==='fifo')return project(state,scenario,raw,ms);
    if(kind!=='milp'||!raw.ver?.ok)throw Error('MILP verification failed: '+(raw.ver?.errors||[]).map(x=>x.code).join(', '));
    const {P,res,sim,base}=raw,scen={};scen[scenario]={T:sim.Tstar,Ttg:base.tg.Tstar,Tnv:base.naive.Tstar,interest:sim.interestToT,H:P.H};
-   return {engine:'milp',P,res,sim,base,scen,ms,audit:SIM.monthlyAudit(P,'milp',sim)};
+   // routes: the banks and routes of the run's inputs, from which the action list derives its money moves (moves.js)
+   return {engine:'milp',P,res,sim,base,scen,ms,audit:SIM.monthlyAudit(P,'milp',sim),routes:LP.moves?LP.moves.routes(state):null};
  }
  LP.fifoRevResult={project,projectActions}; LP.resultModel={prepare};
 })(typeof self!=='undefined'?self:globalThis);

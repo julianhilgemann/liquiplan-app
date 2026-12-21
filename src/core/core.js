@@ -403,6 +403,26 @@
     }
     return date;
   }
+  /* The banks a payout passes on settlementDate's route, in order, after the bank it starts from: each reference bank,
+     then the current account's bank (homeId). Without a current account bank the list ends with the last reference bank;
+     an unknown bank gives an empty list. Throws where settlementDate throws (a loop, an unknown reference bank). */
+  function payoutRoute(bankId, bankById, homeId) {
+    var out = [], b = bankById[bankId], seen = new Set();
+    while (b && b.id !== homeId) {
+      if (seen.has(b.id)) throw Error('Reference bank cycle');
+      seen.add(b.id);
+      var dest = b.referenceBankId ? bankById[b.referenceBankId] : bankById[homeId];
+      if (b.referenceBankId && !dest) throw Error('Unknown reference bank');
+      if (dest) out.push(dest.id);
+      b = dest;
+    }
+    return out;
+  }
+  // the current account's bank, where every payout route ends: the one chosen, else the one bank named like a home bank
+  function homeBankId(state) {
+    var namedHomes = (state.banks || []).filter(function (b) { return b && ['home bank', 'hausbank', 'bank0'].indexOf(String(b.name || '').trim().toLowerCase()) >= 0; });
+    return state.giroBankId || (namedHomes.length === 1 ? namedHomes[0].id : null);
+  }
   /* What an existing holding pays at maturity: { final, interest, mode }. `t` is the number of months from the plan's
      first month to the maturity month.
        exact:    the payout entered (maturityValue).
@@ -477,9 +497,7 @@
       P.groupCaps[g] = b.groupCap;
     });
     bankList.forEach(function (b) { if (b.groupId && groupKeys[b.groupId]) P.groupByBank[b.name] = groupKeys[b.groupId]; });
-    // the current account's bank, where every payout route ends: the one chosen, else the one bank named like a home bank
-    var namedHomes = bankList.filter(function (b) { return ['home bank', 'hausbank', 'bank0'].indexOf(String(b.name || '').trim().toLowerCase()) >= 0; });
-    var homeId = state.giroBankId || (namedHomes.length === 1 ? namedHomes[0].id : null);
+    var homeId = homeBankId(state); // where every payout route ends
     function bankName(r) { return bankById[r.bankId] ? bankById[r.bankId].name : String(r.bank || ''); }
     if (P.tax.on) {
       var k = num(state.tax.church) / 100;
@@ -604,7 +622,7 @@
     parseISO: parseISO, iso: iso, pad: pad, ymOf: ymOf, ymIdx: ymIdx, dow: dow, daysInMonth: daysInMonth, addDays: addDays, cmpDate: cmpDate,
     easter: easter, holidays: holidays, isBusinessDay: isBusinessDay, nextBusinessDay: nextBusinessDay, prevBusinessDay: prevBusinessDay,
     firstBusinessDay: firstBusinessDay, penultimateBusinessDay: penultimateBusinessDay, placementDates: placementDates,
-    settlementDate: settlementDate, holdingPayout: holdingPayout, checkPlan: checkPlan, SCENARIOS: SCENARIOS, scenariosFor: scenariosFor, prepare: prepare, powi: powi,
+    settlementDate: settlementDate, payoutRoute: payoutRoute, homeBankId: homeBankId, holdingPayout: holdingPayout, checkPlan: checkPlan, SCENARIOS: SCENARIOS, scenariosFor: scenariosFor, prepare: prepare, powi: powi,
     syncBanks: syncBanks, bankCatalogue: bankCatalogue, isLegacyRates: isLegacyRates, legacyRatesCatalogue: legacyRatesCatalogue, holdingsJSON: holdingsJSON, importHoldings: importHoldings, importBankCatalogue: importBankCatalogue, bankLimit: bankLimit, capKeysFor: capKeysFor, hasBankCaps: hasBankCaps
   };
 })(typeof self !== 'undefined' ? self : globalThis);

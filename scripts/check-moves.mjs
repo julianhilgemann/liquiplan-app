@@ -1,0 +1,166 @@
+#!/usr/bin/env node
+// The money moves behind a plan of the optimiser (src/app/moves.js): what the action list shows before each new deposit.
+// Runs in Node on the built page's src-core and src-presets blocks plus sim.js and moves.js; one "ok" line per check.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..'), ctx = vm.createContext({});
+const html = readFileSync(resolve(root, 'dist/index.html'), 'utf8');
+for (const id of ['src-core', 'src-presets']) vm.runInContext(html.match(new RegExp('<script id="' + id + '">([\\s\\S]*?)</script>'))[1], ctx);
+for (const f of ['src/app/sim.js', 'src/app/moves.js']) vm.runInContext(readFileSync(resolve(root, f), 'utf8'), ctx, { filename: f });
+const { core: C, sim: S, moves: MV } = ctx.LP;
+const clone = (x) => JSON.parse(JSON.stringify(x));
+let count = 0;
+function test(name, f) { f(); console.log('ok ' + (++count) + ' ' + name); }
+const deq = (a, b, m) => assert.deepEqual(clone(a), b, m);
+const close = (a, b, what) => assert.ok(Math.abs(a - b) <= 0.005, `${what}: ${a} differs from ${b}`);
+const isoOf = (d) => C.iso(d.y, d.m, d.d);
+
+/* The reporter's shape of issue 18, with neutral names: deposits at Bank A pay out to Bank B (a platform), Bank B to
+   Bank D, which holds the overnight money, and Bank D to the current account at the Hausbank. Bank C pays out
+   directly. Bank A and Bank B take one working day to send money on. */
+function state(over) {
+  const s = clone(ctx.LP.presets.demo());
+  Object.assign(s, { startDate: '2027-01-01', needStart: '2027-02-01', horizon: 14, giro: 50000, tg: 0, tgRate: 1, need: 1000, needIdx: 0, buffer: 0, lead: 0, denom: 100,
+    bankCap: { on: false }, rateScenario: 'current', rateEvents: [], streams: [], oneoffs: [], pins: [], overrides: {}, tax: { on: false }, tgBankId: 'demo-d', giroBankId: 'demo-home' });
+  s.banks.forEach((b) => delete b.cap);
+  Object.assign(s.banks.find((b) => b.id === 'demo-a'), { referenceBankId: 'demo-b', outgoingDays: 1 });
+  Object.assign(s.banks.find((b) => b.id === 'demo-b'), { referenceBankId: 'demo-d', outgoingDays: 1 });
+  s.products = [
+    { id: 'p1', bankId: 'demo-a', label: 'Plus', term: 3, rate: 3, min: 100, max: 50000, conv: 'simple', on: true },
+    { id: 'p2', bankId: 'demo-c', label: '', term: 1, rate: 2, min: 100, max: 50000, conv: 'simple', on: true },
+    { id: 'p3', bankId: 'demo-a', label: 'Kurz', term: 1, rate: 2.5, min: 100, max: 50000, conv: 'simple', on: true }];
+  s.existing = [{ id: 'x1', bankId: 'demo-a', label: 'Alt', type: 'festgeld', amount: 10000, rate: 2, maturity: '2027-02-10', procDays: 1 }];
+  Object.assign(s, over || {});
+  C.syncBanks(s);
+  return s;
+}
+const k = (P, id) => P.products.find((p) => p.id === id).k;
+function run(s, plan) {
+  const P = C.prepare(s), placements = plan(P), sim = S.run(P, S.withPins(P, placements));
+  return { P, placements, sim, moves: MV.derive(P, sim, MV.routes(s)), ver: S.verify(P, { T: 13, integer: true, placements }) };
+}
+const basePlan = (P) => [{ t: 0, k: k(P, 'p1'), amount: 5000 }, { t: 0, k: k(P, 'p2'), amount: 3000 }, { t: 2, k: k(P, 'p1'), amount: 8000 }, { t: 2, k: k(P, 'p3'), amount: 1000 }];
+
+test('core: payoutRoute walks the reference banks to the current account, homeBankId finds it', () => {
+  const s = state(), byId = Object.fromEntries(s.banks.map((b) => [b.id, b]));
+  deq(clone(C.payoutRoute('demo-a', byId, 'demo-home')), ['demo-b', 'demo-d', 'demo-home']);
+  deq(clone(C.payoutRoute('demo-c', byId, 'demo-home')), ['demo-home']);
+  deq(clone(C.payoutRoute('demo-home', byId, 'demo-home')), []);
+  deq(clone(C.payoutRoute('demo-a', byId, null)), ['demo-b', 'demo-d']);
+  assert.equal(C.homeBankId(s), 'demo-home');
+  assert.equal(C.homeBankId(Object.assign(clone(s), { giroBankId: null })), 'demo-home', 'the one bank named Hausbank');
+  byId['demo-d'] = Object.assign({}, byId['demo-d'], { referenceBankId: 'demo-a' });
+  assert.throws(() => C.payoutRoute('demo-a', byId, 'demo-home'), /Reference bank cycle/);
+});
+
+test('the plan is valid for the optimiser\'s own rules, and deriving the rows changes nothing in it', () => {
+  const s = state(), P = C.prepare(s), placements = basePlan(P), sim = S.run(P, S.withPins(P, placements));
+  assert.equal(S.verify(P, { T: 13, integer: true, placements }).errors.length, 0);
+  const before = JSON.stringify([P, sim, s]);
+  MV.audit(P, sim, MV.derive(P, sim, MV.routes(s)));
+  assert.equal(JSON.stringify([P, sim, s]), before);
+});
+
+test('an order date: per bank the transfer, then its deposits; what remains last', () => {
+  const { P, sim, moves } = run(state(), basePlan);
+  const g = moves.groups[0];
+  assert.equal(g.kind, 'order'); assert.equal(g.t, 0); assert.equal(g.now, true); assert.equal(g.date, '2027-01-04'); assert.equal(g.value, '2027-01-04');
+  deq(g.rows.map((r) => r.type + ':' + (r.bank || '') + ':' + r.amount), ['transfer:Bank A:5000', 'place:Bank A:5000', 'transfer:Bank C:3000', 'place:Bank C:3000', 'remains::42000']);
+  const tr = g.rows[0];
+  deq(clone(tr.via), ['Bank B'], 'in through Bank B; Bank D holds the overnight money and is part of the pool');
+  assert.equal(tr.send, '2027-01-04'); assert.equal(tr.by, '2027-01-04');
+  deq(clone(tr.from), { pool: true, giro: 'Hausbank', tg: 'Bank D' });
+  deq(clone(g.rows[2].via), []);
+  const place = g.rows[1];
+  assert.equal(place.order, '2027-01-04'); assert.equal(place.value, '2027-01-04'); assert.equal(place.due, '2027-04-05', '4 April 2027 is a Sunday: the next business day');
+  close(g.rows[4].amount, P.s0 - 8000, 'remains in month 0: the opening balance less the deposits');
+  assert.equal(MV.audit(P, sim, moves).length, 0);
+});
+
+test('a payout: route, arrival on settlementDate\'s day, listed under the first order date on or after it', () => {
+  const { P, sim, moves } = run(state(), basePlan);
+  const x = P.existing[0], all = moves.groups.flatMap((g) => g.rows.map((r) => Object.assign({ group: g.date, kind: g.kind }, r)));
+  const pay = all.find((r) => r.type === 'mat' && r.source === 'existing');
+  // matures Wed 10.02.2027; 1 processing day: Thu 11.02; Bank A sends in 1 working day: Fri 12.02 at Bank B; Bank B in 1: Mon 15.02
+  assert.equal(pay.maturity, '2027-02-10'); assert.equal(pay.arrival, '2027-02-15'); assert.equal(pay.arrival, isoOf(x.releaseDate));
+  deq(clone(pay.route), ['Bank B', 'Bank D', 'Hausbank']);
+  assert.equal(pay.group, '2027-02-25', 'the order date of March: the penultimate business day of February');
+  const g = moves.groups.find((h) => h.date === '2027-02-25');
+  // Bank C's one-month deposit pays out directly on Thu 04.02.2027, before the holding: both are there by 25.02
+  deq(g.rows.map((r) => r.type + ':' + r.bank + ':' + r.arrival), ['mat:Bank C:2027-02-04', 'mat:Bank A:2027-02-15', 'transfer:Bank A:undefined', 'place:Bank A:undefined', 'place:Bank A:undefined', 'remains:undefined:undefined'],
+    'payouts by arrival, then Bank A\'s two deposits after one transfer');
+  close(g.rows[0].amount, 3000 * (1 + 0.02 / 12), 'the payout of the one-month deposit');
+  close(g.rows[2].amount, 9000, 'the transfer to Bank A');
+  close(g.rows.at(-1).amount, sim.s[1] - 9000, 'remains: the end of February less the deposits of March');
+  assert.equal(g.rows.at(-1).asOf, '2027-02-28');
+  // the deposits of March at Bank A pay out in April and June; no order date after them has deposits: groups of their own.
+  // The one-month deposit matures Thu 01.04.2027 and passes Bank A (Fri 02.04) and Bank B (Mon 05.04); the three-month
+  // deposit of January matures Mon 05.04 and arrives Wed 07.04.
+  const own = moves.groups.filter((h) => h.kind === 'arrival');
+  deq(own.map((h) => h.date + ':' + h.rows.map((r) => r.type + ':' + r.bank + ':' + r.maturity).join()), ['2027-04-05:mat:Bank A:2027-04-01', '2027-04-07:mat:Bank A:2027-04-05', '2027-06-03:mat:Bank A:2027-06-01']);
+  assert.ok(moves.groups.indexOf(own[0]) > moves.groups.indexOf(g), 'groups in date order');
+});
+
+test('every deposit is preceded by transfers to its bank that add up to at least its amount (audit "unpaid")', () => {
+  const { P, sim, moves } = run(state(), basePlan);
+  const broken = clone(moves); broken.groups[0].rows.splice(0, 1);
+  deq(MV.audit(P, sim, broken).map((a) => a.code), ['unpaid']);
+});
+
+test('the routes are taken from the inputs of the run: a later edit of the banks does not change the rows', () => {
+  const s = state(), P = C.prepare(s), placements = basePlan(P), sim = S.run(P, S.withPins(P, placements)), R = MV.routes(s);
+  const before = JSON.stringify(MV.derive(P, sim, R));
+  s.banks.find((b) => b.id === 'demo-a').referenceBankId = null; s.banks.find((b) => b.id === 'demo-b').name = 'Other';
+  assert.equal(JSON.stringify(MV.derive(P, sim, R)), before);
+});
+
+test('without a current account bank the route ends with the last reference bank', () => {
+  const s = state({ giroBankId: null }); s.banks.find((b) => b.id === 'demo-home').name = 'Bank Z';
+  const { moves } = run(s, basePlan);
+  const pay = moves.groups.flatMap((g) => g.rows).find((r) => r.type === 'mat' && r.source === 'existing');
+  assert.equal(pay.toHome, false); deq(clone(pay.route), ['Bank B', 'Bank D']); assert.equal(moves.pools.giro, null);
+});
+
+/* A gap in the model (issue 18): with a safety lead of 0 the deposits of a month are paid from the closing cash of the
+   month before, counted to its last day; a payout that reaches the current account after the order date (the
+   penultimate business day) still counts. The verification accepts such a plan; the rows show the payout under the next
+   order date, and the audit names the part of the deposits that depends on it. */
+test('audit "late": a payout after the order date that the deposits of the next month depend on', () => {
+  const s = state({ giro: 1000, need: 0 });
+  s.existing = [{ id: 'x2', bankId: 'demo-c', label: 'Spät', type: 'festgeld', amount: 10000, rate: 0, maturity: '2027-02-26' }];
+  C.syncBanks(s);
+  const { P, sim, moves, ver } = run(s, (P) => [{ t: 2, k: k(P, 'p1'), amount: 10000 }]);
+  assert.equal(ver.errors.length, 0, 'the verification accepts the plan: ' + JSON.stringify(ver.errors));
+  const au = MV.audit(P, sim, moves);
+  deq(au.map((a) => a.code), ['late']);
+  assert.equal(au[0].t, 2); assert.equal(au[0].order, '2027-02-25'); close(au[0].late, 10000, 'late'); close(au[0].amount, 10000 - (sim.s[1] - 10000), 'needed');
+});
+
+test('a pinned deposit keeps its pin, and the order date of a later month is the penultimate business day before it', () => {
+  const s = state(); s.pins = [{ id: 'pin1', month: '2027-05-01', productId: 'p2', amount: 2000 }];
+  const P = C.prepare(s), placements = basePlan(P), sim = S.run(P, S.withPins(P, placements)), moves = MV.derive(P, sim, MV.routes(s));
+  const g = moves.groups.find((h) => h.t === 4);
+  assert.equal(g.date, '2027-04-29'); assert.equal(g.value, '2027-05-03');
+  deq(g.rows.filter((r) => r.type === 'place').map((r) => [r.pinned, r.pinId, r.amount]), [[true, 'pin1', 2000]]);
+  assert.equal(MV.audit(P, sim, moves).length, 0);
+});
+
+test('every built-in example with a deposit in each of its first six months, at its own safety lead and at 0: rows add up and fit the plan\'s dates', () => {
+  for (const id of ctx.LP.presetIds.concat(['g'])) {
+    for (const lead of [null, 0]) {
+      const s = clone(ctx.LP.presets[id]()); if (lead != null) s.lead = lead;
+      const P = C.prepare(s);
+      // one deposit of the first product in each of the first months, where the plan has the money; an audit of the rows only
+      const placements = [];
+      for (let t = 0; t < Math.min(P.H, 6); t++) if (P.products.length) placements.push({ t, k: 0, amount: Math.max(P.products[0].min, P.denom) });
+      const sim = S.run(P, S.withPins(P, placements)), moves = MV.derive(P, sim, MV.routes(s));
+      const rows = moves.groups.flatMap((g) => g.rows);
+      assert.equal(rows.filter((r) => r.type === 'place').length, sim.tranches.filter((t) => t.kind === 'new').length, id + ': every deposit once');
+      const codes = MV.audit(P, sim, moves).map((a) => a.code).filter((c) => c === 'unpaid' || c === 'early' || c === 'value' || c === 'month');
+      deq(codes, [], id + ' lead ' + P.lead + ': ' + codes.join(', '));
+    }
+  }
+});

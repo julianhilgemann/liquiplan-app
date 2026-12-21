@@ -142,6 +142,8 @@
     a_standing: 'Every month by the penultimate business day: transfer next month\'s need from overnight money to the current account (takes T+1). Next date: {d}, amount {a}.',
     a_place: '{a} overnight money → {L}-month deposit ({b}, {r}), matures {d}', a_until: 'By {d}', a_now: 'Now ({d})', a_mature: '{p} matures: {a} → overnight money', a_matEx: '{l} ({b}) matures: {a} → overnight money', a_none: 'No new placements in the plan.',
     t_place: 'Placement', t_mature: 'Maturity', t_pinned: 'pinned',
+    mv_c_dates: 'Dates', mv_pool: '{g} / {o}', mv_stay: 'stays liquid (overnight rate)', mv_place: '{a} → {L}-month deposit at {b} ({r}), matures {d}',
+    mv_dDue: 'matures {d}', mv_dArrive: 'arrives {d}', mv_dSend: 'leaves {d}', mv_dBy: 'there by {d}', mv_dValue: 'value date {d}', mv_dRemains: 'until the next order',
     sc_optionalHint: 'Only when FIFORev takes part: every further rate scenario is another run per method. With the optimiser alone the scenarios are always compared.', sc_notCalculated: 'Not calculated', sc_stop: 'Stop comparison', sc_stopped: 'Rate comparison stopped; primary plan retained.', sc_error: 'Calculation failed', sc_workerRequired: 'Not calculated – background worker unavailable',
     sc_col: 'Scenario', sc_T: 'T* optimised', sc_Ttg: 'All overnight', sc_Tnv: 'Naive', sc_int: 'Interest until T*', sc_gTG: 'Gain vs. overnight', sc_gNv: 'Gain vs. naive', sc_run: 'calculating …', sc_fail: 'verification failed',
     leg_opt: 'Optimised', leg_tg: 'All in overnight money', leg_naive: 'Naive rate maximiser', monthsAxis: 'Months until the first shortfall',

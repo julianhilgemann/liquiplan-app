@@ -16,6 +16,9 @@
 .acts-tbl tr.transfer .tag:first-child { background: var(--chip-transfer); color: var(--chip-transfer-ink); }
 .acts-tbl tr.top-up .tag:first-child { background: var(--chip-top-up); color: var(--chip-top-up-ink); }
 .acts-tbl tr.closure .tag:first-child { background: var(--chip-closure); color: var(--chip-closure-ink); }
+/* the optimiser's list (views/actions.js): accounts wrap, each date of a row on a line of its own */
+.acts-milp td.l { white-space: normal; }
+.acts-milp td.dates span { display: block; }
 .acts-tbl .action-detail { font-weight: normal; font-size: 11px; margin-top: 3px; white-space: normal; }
 .fre-result-line { justify-content: space-between; margin-bottom: 10px; }
 .fre-result-details { margin-bottom: 12px; }

@@ -15,7 +15,7 @@
       <label id="freModeLabel" class="hide"><span>Ausführung</span><select id="freMode"><option value="sequential">Nacheinander</option><option value="concurrent">Gleichzeitig</option></select></label>
       <button class="btn cta" id="btnOptimize" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.25 8a5.25 5.25 0 1 1-1.54-3.71" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M12.6 1.9v2.9H9.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Optimieren</span></button>
       <button class="btn" id="btnReplay" type="button" aria-label="Rechenweg" title="Rechenweg"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.75 13.75h3.5v-3.5h3.5v-3.5h3.5v-3.5h2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Rechenweg</span></button>
-      <span class="badge ok" id="solverBadge"><span class="dot"></span><span id="solverText">Geprüft · 2,8 s</span></span>
+      <span class="badge ok" id="solverBadge"><span class="dot"></span><span id="solverText">Geprüft, 2,8 s</span></span>
       <button class="btn" id="btnHandbook" type="button" aria-label="Handbuch" title="Handbuch"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 4.2C6.6 3.1 4.6 2.7 2 2.85v9.4c2.6-.15 4.6.25 6 1.35 1.4-1.1 3.4-1.5 6-1.35v-9.4C11.4 2.7 9.4 3.1 8 4.2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 4.2v9.4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Handbuch</span></button>
       <div class="seg" role="group" aria-label="Sprache / Language"><button type="button" id="langDe" aria-pressed="true">DE</button><button type="button" id="langEn" aria-pressed="false">EN</button></div>
       <div class="menu" id="menuExport">
@@ -42,7 +42,7 @@
       <label id="freModeLabel" class="hide"><span>Ausführung</span><select id="freMode"><option value="sequential">Nacheinander</option><option value="concurrent">Gleichzeitig</option></select></label>
       <button class="btn cta" id="btnOptimize" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.25 8a5.25 5.25 0 1 1-1.54-3.71" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M12.6 1.9v2.9H9.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Optimieren</span></button>
       <button class="btn" id="btnReplay" type="button" aria-label="Rechenweg" title="Rechenweg"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.75 13.75h3.5v-3.5h3.5v-3.5h3.5v-3.5h2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Analyse</span></button>
-      <span class="badge ok" id="solverBadge"><span class="dot"></span><span id="solverText">Geprüft · 2,8 s</span></span>
+      <span class="badge ok" id="solverBadge"><span class="dot"></span><span id="solverText">Geprüft, 2,8 s</span></span>
       <button class="btn" id="btnHandbook" type="button" aria-label="Handbuch" title="Handbuch"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 4.2C6.6 3.1 4.6 2.7 2 2.85v9.4c2.6-.15 4.6.25 6 1.35 1.4-1.1 3.4-1.5 6-1.35v-9.4C11.4 2.7 9.4 3.1 8 4.2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 4.2v9.4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Handbuch</span></button>
       <div class="seg" role="group" aria-label="Sprache / Language"><button type="button" id="langDe" aria-pressed="true">DE</button><button type="button" id="langEn" aria-pressed="false">EN</button></div>
       <div class="menu" id="menuExport">
@@ -56,12 +56,12 @@
 </div></div>
 
 <h3>The foot of the analysis (.app-foot)</h3>
-<footer class="app-foot"><a href="#g-70-menu" class="is-hover">Version 1.7 · 17. Dez. 2026</a><span aria-hidden="true">·</span><a href="#g-70-menu">Handbuch</a></footer>
+<footer class="app-foot"><a href="#g-70-menu" class="is-hover">Version 1.7 17. Dez. 2026</a><a href="#g-70-menu">Handbuch</a></footer>
 
 <h3>.badge: the status in its four states</h3>
 <div class="gx-row">
   <div class="gx-item" data-label="idle"><span class="badge"><span class="dot"></span><span>Noch nicht berechnet</span></span></div>
-  <div class="gx-item" data-label="ok"><span class="badge ok"><span class="dot"></span><span>Geprüft · 2,8 s</span></span></div>
+  <div class="gx-item" data-label="ok"><span class="badge ok"><span class="dot"></span><span>Geprüft, 2,8 s</span></span></div>
   <div class="gx-item" data-label="busy"><span class="badge busy"><span class="dot"></span><span>Optimiere …</span></span></div>
   <div class="gx-item" data-label="err"><span class="badge err"><span class="dot"></span><span>Fehler</span></span></div>
 </div>

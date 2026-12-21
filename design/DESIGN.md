@@ -57,18 +57,19 @@ The whole vocabulary. When two places do the same job they use the same part.
 | `.inset` | content grouped inside a card or the drawer: an entry, a deposit's details, a table of contents | a quiet ground, no outline; never nested |
 | `.page` | a full-page mode | `.page-head`, `.page-grid` with `.page-menu` and `.page-main`, `.page-foot` (`.stay` keeps back and next in view); one width, one menu width |
 | `.sheet` (`.sm`) | a dialog | `.head`, content, `.sheet-foot` |
+| `.nav-bar` > `.nav` | the way through the sections of the analysis | stays in view under the toolbar on an opaque ground with a short fade; a jump, or Tab, stops below it (`--pin`); in a window lower than 500 px it scrolls away |
 
 A table is `.tbl` in a `.frame`: rows of 36 px, amounts in the last column, a dash for zero (`.nil`), a group row (`tr.grp`) as a bold line with space above.
 
 Whatever scrolls and is cut off fades at that edge: `.more` right, `.more-l` left, `.more-b` below. It is one fade, on frames, the navigation, the years, the drawer and a page's menu.
 
-The toolbar has its title and controls on one line in every mode from 1360 px; the title gives way only while two methods are compared below 1440 px.
+The toolbar has its title and controls on one line in every mode from 1360 px; the title gives way only while two methods are compared below 1440 px. On a phone it is two rows: title, inputs and menu, then *Optimieren* and the status. Everything else is in the menu, one control per row with its name before it; choosing a page closes it, a select or a switch leaves it open.
 
-Deleting an entry is `.btn.ghost.danger`. A dialog reports its own errors in a `.note.err` under the field they concern, not in a toast.
+Removing an entry is `.btn.ghost.danger`, and the word is *Entfernen* / *Remove*, never *Löschen*. A dialog reports its own errors in a `.note.err` under the field they concern, not in a toast.
 
 Selected looks one way: a raised thumb in a row of pills (segments, years, navigation), a fill in a list. Nothing changes weight or size when it is selected.
 
-Text has a reading measure: a paragraph runs 62 to 85 characters, however wide its card is (the methodology sets two columns where there is room). Lists, tables, charts and figures use the full width.
+Text has a reading measure (`--measure`; the handbook has its own for its larger text): a paragraph, and the line under a title, runs 62 to 85 characters, however wide its card is (the methodology sets two columns where there is room). No line of text ends on a single word where the browser can prevent it. Lists, tables, charts and figures use the full width.
 
 A search field stands in the title's row, as `.tools` of its `.head`.
 
@@ -77,6 +78,14 @@ Three rules keep them together:
 1. **Distance belongs to the organism.** Two values lay out the page: `--inset` inside an organism and `--stack` between its parts. A molecule or a view element has no outer margin.
 2. **Tone is set once.** A tile in another colour redefines `--ink`, `--ink-2`, `--muted`, `--line`, `--link` and `--focus` for itself; the molecules on it follow. No part has a variant for a ground.
 3. **A view's stylesheet draws only what exists nowhere else.** A label, a figure, a row, a header or a box in a view's stylesheet is a part in the wrong place.
+
+## Wording
+
+A reader understands every label without knowing the method.
+
+- **T\* is a term of the handbook.** The app says *Gesichert bis Juni 2030* / *Secured until* for the last covered month, *Engpass ab Juli 2030* / *Shortfall from* for the first one that is not, and *Zinsen bis zum Engpass*.
+- **Units are written out where a figure is read:** *44 Monate* on the overview. *Festgeld 6 M* stays, because it is a product's short name, repeated in tables and legends.
+- **No middle dot between two pieces of text,** and no other sign in its place (a bullet, a bar, a slash). A name is one name (*Bank B Premium*), a term follows a comma (*Festgeld 6 M, Flex*), two facts are a sentence or two elements with space between them. The dot is the multiplication sign in formulas. `scripts/design-lint.mjs` checks it.
 
 ## Tokens
 
@@ -101,6 +110,7 @@ Names are an interface: stylesheets, charts and the gallery read them. Changing 
 | Chips | `--chip-<kind>`, `--chip-<kind>-ink` | the kinds of action in a list |
 | Shape | `--r-sm`, `--r`, `--r-lg`, `--r-xl`, `--r-pill` | field, popover and small card, card, tile, control |
 | Space | `--inset`, `--stack`; `--sp-1` … `--sp-10` | the two distances of the page (see Parts); the 4 px grid they and everything inside a part are taken from |
+| Layout (`organisms.css`, `shell.css`) | `--measure`; `--pin-top`, `--nav-h`, `--pin` | the width of running text; where the pinned navigation starts, its height, and where what is pinned below it starts |
 | Type | `--fs-xs`, `-sm`, `-md`, `-read`, `-lg`, `-xl`, `-2xl`, `--fs-hero`; `--font`, `--mono` | label, small, body, long text and lists tapped on a phone, title, figure, large figure, headline figure |
 | Controls | `--h-ctl-sm`, `--h-ctl`, `--h-ctl-lg` | control heights; `-lg` is the touch size |
 | Depth | `--shadow-pop`, `--shadow-thumb`, `--o-disabled` | a popover, a raised thumb; tiles carry no shadow; the opacity of a disabled control |
@@ -135,7 +145,7 @@ The system font stack (`--font`), as the live app has it. Figures are proportion
   - The flows band uses a square-root scale and its label says so; the readout carries the exact amounts.
   - A rung is at least 12 px long and starts at its true start.
   - The cursor has two states: under the pointer (a line and a dot), and held by a click, a tap or a key (heads at both ends of the line and a pill in the readout; a second click, Escape or the pill releases it).
-  - Below a section width of 860 px the top of the readout (month, total, available against bound, covered or not) stays at the top of the window while a finger drags.
+  - Below a section width of 860 px the top of the readout (month, total, available against bound, covered or not) stays in view below the navigation while a finger drags.
 
 ## Decisions
 
@@ -149,16 +159,17 @@ The system font stack (`--font`), as the live app has it. Figures are proportion
 | 2026-12-19 | After the independent look: quiet tiles before a result; one colour per plan in every view; neutral waterfall flows; neutral progress bar; `.disclosure`, `.btn.on-inverse`, `.btn.lg` as shared components. |
 | 2026-12-19 | The timeline draws its three bands as one SVG on one scale; its readout is the legend; its layout follows the width of its section, not of the window. |
 | 2026-12-21 | Molecules and organisms are the layer views are built from (`molecules.css`, `organisms.css`); `cards.css` went into them. The polish pass used the playbooks of the `impeccable` skill (critique, layout, extract, polish). |
+| 2026-12-22 | From the owner's answers: the section navigation stays in view; the details of a comparison open by themselves, those of a single result stay folded; the phone toolbar has a menu; the example's note stands below the tiles on a phone; *Entfernen* instead of *Löschen*; T\* only in the handbook; months written out on the overview; no middle dot as a separator (see Wording). |
 
 ## Open
 
 For the owner to decide:
 
 - **Brand hue.** Green in dark and blue in light (as built, and what the colour worker recommends: on black the green button is the one saturated accent and a blue one would blend with the blue chart; in light a green headline tile reads like a status colour), or one hue in both themes. The tokens allow either.
-- **Navigation and the toolbar.** The mockups show three views (Überblick, Leiter, Cashflow) and two controls (Eingaben, Optimieren); the app has ten sections in one row of pill tabs and a full toolbar. Controls stay at 32 px because the German toolbar has about 5 px to spare in its one row at 1360 px; mockup B's 44 px pills need 150 to 200 px more, so fewer controls in the row. Which sections become primary and which controls move into a menu or the inputs panel is open.
+- **Navigation and the toolbar.** The mockups show three views (Überblick, Leiter, Cashflow) and two controls (Eingaben, Optimieren); the app has ten sections in one row of pill tabs and a full toolbar. Controls stay at 32 px because the German toolbar has about 5 px to spare in its one row at 1360 px; mockup B's 44 px pills need 150 to 200 px more, so fewer controls in the row. On a phone the controls are in a menu; which sections become primary, and whether the wide toolbar gives controls away too, is open.
 - **The timeline and *Verlauf*.** The timeline shows everything *Verlauf* shows except zooming and switching series on and off. Replace it, or keep both.
 - **The timeline's readout without a selected month:** the start of the plan (as built), the last covered month, or the first month of the shortfall.
-- **Overview tiles:** on a phone "Als Nächstes" comes second, after the headline tile (mockup B has it last); the tiles keep the label "Zinsen bis T*" where B says "Zinsen bis zum Engpass"; the interest bars are per calendar year, so the first and last are partial; the cost of a limit on new deposits is behind the disclosure.
+- **Overview tiles:** on a phone "Als Nächstes" comes second, after the headline tile (mockup B has it last); the interest bars are per calendar year, so the first and last are partial; the cost of a limit on new deposits is behind the disclosure.
 
 Not done yet:
 

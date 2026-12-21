@@ -121,7 +121,7 @@
 .app-foot { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--sp-1) var(--sp-3); padding: var(--sp-1) 0; font-size: var(--fs-sm); color: var(--muted); }
 .app-foot a { color: var(--muted); text-decoration: none; }
 .app-foot a:hover { color: var(--link); text-decoration: underline; }
-.app-foot a:empty, .app-foot a:empty + span { display: none; }
+.app-foot a:empty { display: none; }
 
 @media (pointer: coarse) {
   .hb-toc li { padding: var(--sp-2) 0; }

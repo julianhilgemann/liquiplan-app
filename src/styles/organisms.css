@@ -1,0 +1,74 @@
+/* ---------- organisms: the larger pieces a page is laid out with (design/DESIGN.md, "Parts") ----------
+   An organism owns three things: its ground, its inset (--inset) and the distance between what stands in it (--stack).
+   What stands in it has no outer margin of its own. A view arranges organisms and adds nothing to them. */
+
+/* the two distances of the page: --inset inside an organism, --stack between the parts in it and between organisms */
+:root { --inset: var(--sp-6); --stack: var(--sp-4); }
+@media (max-width: 720px) { :root { --inset: var(--sp-4); } }
+
+/* card: one result section, a chapter, a list in a page mode.
+   Light: a white tile without an outline (--card-bg). Dark: no ground, the content stands on black with a hairline
+   (--card-sep) across the width of the content above it. Padding, radius and positions are the same in both themes.
+   --ground is the opaque ground behind the card's content, for what has to cover the content scrolling under it (a sticky
+   table header, a label over the ladder): the card's own ground in light, the page's in dark. */
+.card {
+  --ground: linear-gradient(var(--card-bg), var(--card-bg)) var(--bg);
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--stack); align-content: start; min-width: 0;
+  padding: var(--inset);
+  background: var(--card-bg) linear-gradient(var(--card-sep), var(--card-sep)) center top / calc(100% - 2 * var(--inset)) 1px no-repeat;
+  border: 1px solid var(--card-line); border-radius: var(--r-xl);
+}
+details.card { display: block; }
+/* a card that holds a list of rows with their own padding (a menu, search results) */
+.card.list { padding: var(--sp-2); background-size: calc(100% - 2 * var(--sp-5)) 1px; }
+
+/* tile: one answer of the overview. Same ground and radius as a card, the inset one step tighter; its last part (a small
+   chart) stands at its foot, so tiles in a row end on one line */
+.tile { position: relative; display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; padding: var(--sp-5); border-radius: var(--r-xl); background: var(--card-bg); color: var(--ink); }
+.tile > * { min-width: 0; }
+.tile > .foot { margin-top: auto; }
+.tile::before { content: ""; position: absolute; top: 0; left: var(--sp-5); right: var(--sp-5); border-top: 1px solid var(--card-sep); }
+/* tone: a tile in another tone sets the text and line colours once; every molecule on it follows. At most one of each on a
+   screen, and only with a result */
+.tile.hero { background: var(--hero-bg); --ink: var(--hero-ink); --ink-2: var(--hero-muted); --muted: var(--hero-muted); --line: var(--hero-line); --link: var(--hero-ink); }
+.tile.inverse { background: var(--inverse); --ink: var(--inverse-ink); --ink-2: var(--inverse-muted); --muted: var(--inverse-muted); --line: var(--inverse-line); --link: var(--inverse-ink); }
+.tile.bad { background: var(--crit-bg); --ink: var(--crit); }
+.tile.hero::before, .tile.inverse::before, .tile.bad::before { content: none; }
+
+/* frame: a bordered box inside a card for what scrolls on its own: a table, the ladder, the action list. The one place a
+   hairline goes around something; frames are not nested */
+.frame { min-width: 0; overflow: auto; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--ground, var(--surface)); }
+.frame.tall { max-height: 560px; }
+
+/* page: a full-page mode (wizard, step-by-step view, handbook): its head, a menu of steps beside the content, back and
+   next at the foot. On a phone menu and content take turns (.show-menu).
+   <section class="page"><div class="head page-head">…</div><div class="page-grid"><nav class="card list page-menu">…</nav><div class="page-main">…<div class="page-foot">…</div></div></div></section> */
+.page { max-width: 1160px; margin: 0 auto; padding: var(--sp-6) var(--sp-5) var(--sp-10); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); }
+.page-head > h2 { font-size: var(--fs-xl); letter-spacing: -0.02em; }
+.page-head > .sub { font-size: var(--fs-md); }
+.page-grid { display: grid; grid-template-columns: 288px minmax(0, 1fr); gap: var(--sp-5); align-items: start; }
+.page-menu { position: sticky; top: var(--sp-4); max-height: calc(100vh - var(--sp-8)); overflow: auto; overscroll-behavior: contain; }
+@media (min-width: 1360px) { .page-menu { top: calc(var(--top-h) + var(--sp-5)); max-height: calc(100vh - var(--top-h) - var(--sp-10)); } }
+.page-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--stack); min-width: 0; }
+.page-foot { display: flex; justify-content: space-between; gap: var(--sp-2); }
+.page-foot > .btn { min-width: 112px; }
+.page-back { display: none; align-items: center; gap: var(--sp-2); justify-self: start; min-height: var(--h-ctl-lg); padding: 0; border: 0; background: transparent; color: var(--link); font-size: var(--fs-read); text-decoration: none; }
+@media (min-width: 721px) and (max-width: 1023px) { .page-grid { grid-template-columns: 232px minmax(0, 1fr); gap: var(--sp-4); } }
+@media (max-width: 720px) {
+  .page { padding: var(--sp-4) var(--sp-4) var(--sp-8); gap: var(--sp-3); }
+  .page-grid { grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
+  .page.show-menu .page-main, .page:not(.show-menu) .page-menu, .page:not(.show-menu) .page-head { display: none; }
+  .page-menu { position: static; max-height: none; overflow: visible; }
+  .page-back { display: inline-flex; }
+  .page-foot > .btn { flex: 1; min-width: 0; }
+}
+
+/* sheet: a dialog over the scrim: head, content, actions at the right; on a phone it comes up from the bottom edge */
+.sheet { width: min(640px, 100%); max-height: calc(100vh - var(--sp-8)); overflow: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--stack); padding: var(--inset); border-radius: var(--r-xl); background: var(--surface); box-shadow: var(--shadow-pop); outline: 0; }
+.sheet.sm { width: min(440px, 100%); }
+.sheet p { margin: 0; }
+.sheet-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-2); }
+@media (max-width: 720px) {
+  .sheet, .sheet.sm { width: 100%; max-height: 92vh; border-radius: var(--r-xl) var(--r-xl) 0 0; padding-bottom: calc(var(--inset) + env(safe-area-inset-bottom)); }
+  .sheet-foot > .btn { flex: 1; min-height: var(--h-ctl-lg); }
+}

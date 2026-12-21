@@ -9,7 +9,7 @@
 // It is a ratchet. design/lint-baseline.json records, per file and rule, how many literals the file has; a file fails
 // only when it has more than that. The lines printed for such a file are the literals that are not in the file as
 // committed (git HEAD), or all of them when that cannot tell. A file with fewer than its baseline is noted (not a
-// failure), and --update lowers the number. The last line is the total, "colour literals outside tokens.css: N in M files".
+// failure), and --update lowers the number. The last lines are the totals, one per rule, "colour literals outside tokens.css: N in M files".
 //
 // Rules (one entry each in RULES below; a rule is added there and nowhere else):
 //   colour  a colour written as a literal: hex, rgb()/rgba()/hsl()/hsla()/hwb()/lab()/lch()/oklab()/oklch()/color(),
@@ -20,6 +20,10 @@
 //           "stroke:", "border…:", "box-shadow:" and the like inside a string (inline styles), and any rgb()/hsl() in a
 //           string. Exempt: src/styles/tokens.css (where the values live), src/app/xlsx.js and src/app/ladder-xlsx.js
 //           (spreadsheet colours are ARGB strings for ExcelJS, not CSS).
+//   size    a type size, a radius, a margin, a padding or a gap written in px (above 2px, which is optical) in a stylesheet
+//           other than tokens.css: it takes a step of the scale (--fs-…, --r-…, --sp-…, --inset, --stack).
+//   type    font-size or font set in a view's stylesheet: text belongs to a part (molecules.css, organisms.css, controls.css).
+//           Some views draw text that exists nowhere else, so this one only ever goes down; it is not expected to reach 0.
 //
 // Paths may be absolute or relative and may lie in another git worktree of this repository: each file's repository
 // root is the nearest folder above it that holds build.mjs, and that root's baseline is used. A file outside
@@ -157,6 +161,15 @@ function lineIndex(text) {
   return (off) => { let lo = 0, hi = starts.length - 1; while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (starts[mid] <= off) lo = mid; else hi = mid - 1; } return lo + 1; };
 }
 
+// ---------- CSS: declarations with their line, for the rules about sizes and parts ----------
+const SIZED = /^(?:font-size|border-radius|border-(?:top|bottom)-(?:left|right)-radius|(?:margin|padding)(?:-(?:top|right|bottom|left))?|(?:row-|column-)?gap)$/;
+const PARTS = ['tokens', 'base', 'controls', 'molecules', 'organisms'].map((f) => `src/styles/${f}.css`); // where a part is defined
+function cssDecls(text) {
+  const clean = text.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' ')), lineAt = lineIndex(clean), out = [];
+  for (const m of clean.matchAll(/(?<=[{;]\s*)([a-z-]+)\s*:\s*([^;{}]+)(?=[;}])/g)) out.push({ prop: m[1], value: m[2], line: lineAt(m.index) });
+  return out;
+}
+
 // ---------- the rules: add a rule here ----------
 // applies(rel): whether the rule looks at the file (rel: path from the repository root, with /);
 // find(text, rel): [{ line, value, where }], one per literal; total: the words of the summary line
@@ -164,7 +177,12 @@ const RULES = [
   { id: 'colour', label: 'colour literal', total: 'colour literals outside tokens.css',
     applies: (rel) => !EXEMPT.colour.includes(rel) && (rel.startsWith('src/styles/') && rel.endsWith('.css') || rel.startsWith('src/app/') && rel.endsWith('.js')),
     find: (text, rel) => rel.endsWith('.css') ? cssColours(text) : jsColours(text) },
-  // { id: 'radius', label: 'radius literal', total: 'radii outside tokens.css', applies: …, find: … },
+  { id: 'size', label: 'size literal', total: 'type sizes, radii and distances off the scale',
+    applies: (rel) => rel.startsWith('src/styles/') && rel.endsWith('.css') && rel !== 'src/styles/tokens.css',
+    find: (text) => cssDecls(text).flatMap((d) => SIZED.test(d.prop) ? [...d.value.matchAll(/(?<![\w.-])-?(\d*\.?\d+)px/g)].filter((m) => +m[1] > 2).map((m) => ({ line: d.line, value: m[0], where: `in ${d.prop}` })) : []) },
+  { id: 'type', label: 'type set in a view', total: 'type set in a view instead of a part',
+    applies: (rel) => rel.startsWith('src/styles/') && rel.endsWith('.css') && !PARTS.includes(rel),
+    find: (text) => cssDecls(text).filter((d) => d.prop === 'font-size' || d.prop === 'font').map((d) => ({ line: d.line, value: d.value.trim(), where: `in ${d.prop}` })) },
 ];
 
 // ==================================================================================================================
@@ -233,7 +251,7 @@ for (const [root, files] of byRoot) {
         if (n > b) {
           const all = lists[rel][r.id], fresh = newSince(root, rel, r, all);
           for (const f of (fresh.length ? fresh : all)) {
-            console.log(`${show(root, rel)}:${f.line}: ${r.id}: ${r.label} ${f.value} ${f.where} (the file has ${n}, its baseline ${b}; use a token from src/styles/tokens.css)`);
+            console.log(`${show(root, rel)}:${f.line}: ${r.id}: ${r.label} ${f.value} ${f.where} (the file has ${n}, its baseline ${b}; ${r.id === 'type' ? 'use a part, see Parts in design/DESIGN.md' : 'use a token from src/styles/tokens.css'})`);
             findings++;
           }
         } else if (n < b) console.log(`note: ${show(root, rel)}: ${n} ${r.label}s, baseline ${b}: lower it with node scripts/design-lint.mjs --update`);

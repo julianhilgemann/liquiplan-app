@@ -8,20 +8,21 @@
 <title>Liquiditätsplaner – Festgeld-Leiter mit Überlebenshorizont</title>
 <!--# Before the first paint: apply the saved light/dark choice, so the page never flashes the other theme. -->
 <script id="src-theme">try { var lpTheme = window.localStorage.getItem('liquiditaetsplaner:theme'); if (lpTheme === 'light' || lpTheme === 'dark') document.documentElement.setAttribute('data-theme', lpTheme); } catch (e) { /* storage unavailable: follow the system */ }</script>
-<!--# Styles, in cascade order: the design system first (tokens, base, controls), then one file per part -->
+<!--# Styles, in cascade order: the design system first (tokens, base, controls, molecules, organisms), then one file per part -->
 <!--# of the page, and the overrides for narrow and touch screens last. Keep the order when adding a file. -->
 <style id="css"><!-- @include styles/tokens.css -->
 
 <!-- @include styles/base.css -->
 
 <!-- @include styles/controls.css -->
+<!-- @include styles/molecules.css -->
+<!-- @include styles/organisms.css -->
 
 <!-- @include styles/toolbar.css -->
 
 <!-- @include styles/shell.css -->
 <!-- @include styles/inputs.css -->
 
-<!-- @include styles/cards.css -->
 <!-- @include styles/kpis.css -->
 <!-- @include styles/notes.css -->
 <!-- @include styles/charts.css -->

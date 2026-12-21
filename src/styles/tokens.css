@@ -141,8 +141,8 @@
   --r-xl: 22px; --r-lg: 16px; --r: 12px; --r-sm: 8px; --r-pill: 999px; --radius: var(--r-lg);
   /* spacing steps (4 px grid) */
   --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px; --sp-8: 32px; --sp-10: 40px;
-  /* type steps: label, small, body, title, figure, large figure, headline figure */
-  --fs-xs: 11.5px; --fs-sm: 12.5px; --fs-md: 14px; --fs-lg: 17px; --fs-xl: 24px; --fs-2xl: 36px; --fs-hero: clamp(36px, 4.4vw, 52px);
+  /* type steps: label, small, body, reading (the handbook, a list tapped on a phone), title, figure, large figure, headline figure */
+  --fs-xs: 11.5px; --fs-sm: 12.5px; --fs-md: 14px; --fs-read: 15px; --fs-lg: 17px; --fs-xl: 24px; --fs-2xl: 36px; --fs-hero: clamp(36px, 4.4vw, 52px);
   /* control heights: small, default, touch */
   --h-ctl-sm: 28px; --h-ctl: 32px; --h-ctl-lg: 44px;
   --top-h: 68px;

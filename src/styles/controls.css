@@ -65,6 +65,12 @@ textarea { width: 100%; min-height: 110px; font: var(--fs-sm)/1.5 var(--mono); }
 .btn.lg, .es-acts .btn { min-height: var(--h-ctl-lg); padding: 0 var(--sp-6); }
 .btn.lg.cta, .es-acts .btn.cta { padding-left: var(--sp-5); }
 
+/* a chevron: one mark for every arrow in the app (a pager, a menu, a row that opens). Points right; .l left, .d down, .u up */
+.chev { display: inline-block; flex: none; width: 7px; height: 7px; border: solid currentColor; border-width: 0 1.6px 1.6px 0; transform: translateX(-1px) rotate(-45deg); }
+.chev.l { transform: translateX(1px) rotate(135deg); }
+.chev.d { transform: translateY(-1px) rotate(45deg); }
+.chev.u { transform: translateY(1px) rotate(-135deg); }
+
 /* a disclosure (<details class="disclosure"><summary>…</summary>…</details>): the label with a chevron before it that turns
    down when open, the hand on hover, the app's focus ring around a pill. The summary takes the colour of its context. */
 .disclosure > summary { list-style: none; display: inline-flex; align-items: center; gap: var(--sp-2); min-height: var(--h-ctl-sm); padding-right: var(--sp-2); border-radius: var(--r-pill); cursor: pointer; font-weight: 500; -webkit-user-select: none; user-select: none; }

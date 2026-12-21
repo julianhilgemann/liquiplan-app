@@ -21,14 +21,47 @@ What each mockup got wrong, to be avoided:
 
 ## Layers
 
-A change is made at the lowest layer that can carry it.
+A view is put together from finished parts. A change is made at the lowest layer that can carry it, and a view that needs something new gets it by adding to a part, never by drawing its own.
 
-1. **Tokens** (`src/styles/tokens.css`): every colour, radius, spacing step, type step, control height and shadow. The only file where such a value is a number. A colour is written once with both themes side by side, `--x: var(--if-light, <light>) var(--if-dark, <dark>)`; the theme blocks set only those two switches. `node scripts/contrast.mjs` computes every listed pair of text and ground in light, dark and both with Increase Contrast.
-2. **Components** (`src/styles/*.css`, one file per part of the page): classes that read tokens. A component has one definition; a view that needs a variation gets a modifier class on the component, defined beside it.
-3. **Views** (`src/markup/`, `src/app/views/`): markup that uses component classes. A view's own stylesheet holds layout (grid, order, breakpoints), and reads tokens for any value it needs.
-4. **Charts** (ECharts options in `src/app/views/`): read tokens with `A.css('--token')` when they draw, and are redrawn on a theme change.
+| Layer | File | Holds |
+| --- | --- | --- |
+| Tokens | `src/styles/tokens.css` | every colour, radius, spacing, type size, control height and shadow; the only place such a value is a number |
+| Atoms | `base.css`, `controls.css` | one thing: a button, a field, a segmented control, a disclosure, a chevron, a pill |
+| Molecules | `molecules.css` | a few atoms doing one job, used in every view (table below) |
+| Organisms | `organisms.css` | the larger pieces a page is laid out with: ground, inset and the distance between what stands in them |
+| Views | the other stylesheets, `src/markup/`, `src/app/views/` | which organisms and molecules stand where, and the drawing that exists only there (the ladder's bars, the month dots, the timeline) |
 
-The gallery (`node scripts/gallery.mjs`, then `dist/gallery.html`) shows layers 1 and 2 as the code has them. A component exists when it has a specimen there.
+A colour is written once with both themes side by side, `--x: var(--if-light, <light>) var(--if-dark, <dark>)`. `node scripts/contrast.mjs` computes every listed pair of text and ground. Charts are ECharts options and SVG that read tokens with `A.css('--token')` when they draw. The gallery (`node scripts/gallery.mjs`, then `dist/gallery.html`) shows atoms, molecules and organisms as the code has them; a part exists when it has a specimen there.
+
+## Parts
+
+The whole vocabulary. When two places do the same job they use the same part.
+
+| Molecule | Job | Anatomy |
+| --- | --- | --- |
+| `.head` | the top of a card, a page, a sheet | title; `.sub`, one line about it, always **below** the title; `.tools` in the title's row at the right (on a phone below) |
+| `.fig` (`.sm`, `.hero`) | one figure | `.lab`, `.val`, `.sub`, always in this order |
+| `.figs` | several figures in a row | `.fig.sm` in equal columns |
+| `.kvs` > `.kv` (`.lg`, `.plain`) | rows of a name and a value | `.key`?, `.k` with an optional `<small>`, `.v`; hairline above each row |
+| `.legend`, `.key` (`.ln`, `.dash`) | which colour is which | a round key for areas and bars, a stroke for lines, everywhere |
+| `.pager` | back, what is shown, on | round icon buttons with a `.chev` |
+| `.steps` > `.step`, `.mark` | a list of chapters or steps | `.no`, `.tt`, `.meta` or `.mark` |
+| `.group-l` | the small line above a group of rows | text |
+| `.note` (`.warn`, `.err`) | a message that needs notice | text on a fill; an explanation that is always there is a `.sub`, not a note |
+
+| Organism | Job | Rule |
+| --- | --- | --- |
+| `.card` (`.list`) | one section, one chapter, one menu | `--inset` on all sides, `--stack` between its parts |
+| `.tile` (`.hero`, `.inverse`, `.bad`) | one answer of the overview | `.fig` at the top, `.foot` (a small chart) at the bottom; tiles in a row have one height |
+| `.frame` (`.tall`) | what scrolls on its own inside a card: table, ladder, action list | the only box with an outline; never nested, never around text |
+| `.page` | a full-page mode | `.page-head`, `.page-grid` with `.page-menu` and `.page-main`, `.page-foot`; one width, one menu width |
+| `.sheet` (`.sm`) | a dialog | `.head`, content, `.sheet-foot` |
+
+Three rules keep them together:
+
+1. **Distance belongs to the organism.** Two values lay out the page: `--inset` inside an organism and `--stack` between its parts. A molecule or a view element has no outer margin.
+2. **Tone is set once.** A tile in another colour redefines `--ink`, `--ink-2`, `--muted` and `--line` for itself; the molecules on it follow. No part has a variant for a ground.
+3. **A view's stylesheet draws only what exists nowhere else.** A label, a figure, a row, a header or a box in a view's stylesheet is a part in the wrong place.
 
 ## Tokens
 
@@ -52,8 +85,8 @@ Names are an interface: stylesheets, charts and the gallery read them. Changing 
 | Chart marks | `--c-opt`, `--c-tg`, `--c-naive`; `--c-crit`, `--c-crit-band`; `--c-up`, `--c-down`, `--c-tot`; `--grid`, `--axis` | the three plans (optimised, everything in call money, naive), one colour each in every view; the shortfall and its band; waterfall rise, fall and total in neutral greys; grid and axis |
 | Chips | `--chip-<kind>`, `--chip-<kind>-ink` | the kinds of action in a list |
 | Shape | `--r-sm`, `--r`, `--r-lg`, `--r-xl`, `--r-pill` | field, popover and small card, card, tile, control |
-| Space | `--sp-1` … `--sp-10` | the 4 px grid; gaps and paddings take a step |
-| Type | `--fs-xs` … `--fs-2xl`, `--fs-hero`; `--font`, `--mono` | label, small, body, title, figure, large figure, headline figure |
+| Space | `--inset`, `--stack`; `--sp-1` … `--sp-10` | the two distances of the page (see Parts); the 4 px grid they and everything inside a part are taken from |
+| Type | `--fs-xs`, `-sm`, `-md`, `-read`, `-lg`, `-xl`, `-2xl`, `--fs-hero`; `--font`, `--mono` | label, small, body, long text and lists tapped on a phone, title, figure, large figure, headline figure |
 | Controls | `--h-ctl-sm`, `--h-ctl`, `--h-ctl-lg` | control heights; `-lg` is the touch size |
 | Depth | `--shadow-pop`, `--shadow-thumb`, `--o-disabled` | a popover, a raised thumb; tiles carry no shadow; the opacity of a disabled control |
 
@@ -89,10 +122,6 @@ The system font stack (`--font`), as the live app has it. Figures are proportion
   - The cursor has two states: under the pointer (a line and a dot), and held by a click, a tap or a key (heads at both ends of the line and a pill in the readout; a second click, Escape or the pill releases it).
   - Below a section width of 860 px the top of the readout (month, total, available against bound, covered or not) stays at the top of the window while a finger drags.
 
-## Components
-
-The inventory is the gallery. A new component brings: its class in the stylesheet of its part of the page, a specimen in `design/gallery/`, both themes, the states it has (default, hover, focus, pressed, disabled, invalid).
-
 ## Decisions
 
 | Date | Decision |
@@ -104,6 +133,7 @@ The inventory is the gallery. A new component brings: its class in the styleshee
 | 2026-12-19 | Chart palette: jade for liquid money, a cobalt ramp for new deposits, stone for existing holdings; validated for lightness steps and colour-vision deficiencies (worst touching pair ΔE 16 in light, 15.5 in dark). Known limits: the palest deposit step is 1.27:1 against white and the darkest 2.2:1 against black, so both rely on their neighbours and the legend. |
 | 2026-12-19 | After the independent look: quiet tiles before a result; one colour per plan in every view; neutral waterfall flows; neutral progress bar; `.disclosure`, `.btn.on-inverse`, `.btn.lg` as shared components. |
 | 2026-12-19 | The timeline draws its three bands as one SVG on one scale; its readout is the legend; its layout follows the width of its section, not of the window. |
+| 2026-12-21 | Molecules and organisms are the layer views are built from (`molecules.css`, `organisms.css`); `cards.css` went into them. The polish pass used the playbooks of the `impeccable` skill (critique, layout, extract, polish). |
 
 ## Open
 
@@ -120,4 +150,3 @@ Not done yet:
 - The ladder spreadsheet (`src/app/ladder-xlsx.js`) still uses the old chart palette.
 - The changelog, the handbook and the README wait until the design is settled (the check prints 10 README link warnings until then).
 - The redesign has been checked in Chromium only; Firefox and WebKit, a real phone and a real screen reader are open.
-- The page modes (wizard, step-by-step view, handbook) have no gallery specimens of their own; the screenshot views show them in place.

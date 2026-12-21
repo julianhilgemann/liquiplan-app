@@ -2,7 +2,7 @@
 .yrs { flex: 0 1 auto; min-width: 0; } /* the years: pill tabs (controls.css) between the pager's arrows */
 .yv-head { display: grid; grid-template-columns: repeat(12, 1fr); padding: var(--sp-1) 0; border-bottom: 1px solid var(--line-2); font-size: var(--fs-xs); color: var(--ink-2); text-align: center; }
 .yv-head span.off { color: var(--muted); opacity: 0.6; }
-.yv-head span.ts { color: var(--accent); font-weight: 700; box-shadow: inset 0 -2px 0 var(--accent); }
+.yv-head span.gap { color: var(--crit); font-weight: 600; } /* the first month not covered */
 .yv-row { display: block; width: 100%; padding: var(--sp-2) 0 var(--sp-1); position: relative; z-index: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; text-align: left; }
 /* hover and open: a wash that reaches past the text into the frame's margin */
 .yv-row::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(-1 * var(--sp-2)); border-radius: var(--r-sm); }
@@ -15,6 +15,8 @@
 .yv-bar { position: absolute; top: var(--sp-1); height: var(--sp-3); border-radius: var(--r-pill); min-width: var(--sp-3); }
 .yv-bar.cut-l { border-top-left-radius: 0; border-bottom-left-radius: 0; } /* a square end: it goes on in the year before or after */
 .yv-bar.cut-r { border-top-right-radius: 0; border-bottom-right-radius: 0; }
-.yv-t { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px solid var(--accent); }
+/* the shortfall, as V.markShort (views/shared.js) draws it in the charts */
+.yv-t { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px solid var(--c-crit); }
 .yv-rows > .inset { margin: var(--sp-2) 0 var(--sp-4); }
 .yv-sum { margin: 0; padding: var(--sp-3) 0 0; }
+.yv-sum strong { color: var(--crit); font-weight: 600; white-space: nowrap; }

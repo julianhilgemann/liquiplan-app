@@ -63,7 +63,7 @@
     return el('div', { class: 'tile ov-fig ' + cls }, figure('', title, val, subs), viz ? el('div', { class: 'foot' }, viz) : null);
   }
 
-  // interest per calendar year up to T*, as bars; the largest carries its amount
+  // interest per calendar year up to the last secured month, as bars; the largest carries its amount
   function interestBars(v) {
     var P = v.P, s = v.sim, T = s.Tstar, ys = [], cur = null, i;
     if (T < 0 || !s.intTG || !s.intFG) return null;
@@ -75,7 +75,7 @@
     var max = 0, best = 0; ys.forEach(function (x, k) { if (x.v > max) { max = x.v; best = k; } });
     if (!(max > 0)) return null;
     var few = ys.length <= 6, last = ys.length - 1;
-    var box = el('div', { class: 'ov-bars', role: 'img', 'aria-label': t('ov_intYears') + ': ' + ys.map(function (x) { return x.y + ' ' + A.eur(x.v); }).join('; ') });
+    var box = el('div', { class: 'ov-bars', role: 'img', 'aria-label': t(T >= P.H - 1 ? 'ov_intYearsAll' : 'ov_intYears') + ': ' + ys.map(function (x) { return x.y + ' ' + A.eur(x.v); }).join('; ') });
     ys.forEach(function (x, k) {
       var edge = k === 0 && last > 0 ? ' first' : k === last && last > 0 ? ' last' : '';
       box.appendChild(el('div', { class: 'ov-yc' + edge, title: x.y + ': ' + A.eur(x.v) },
@@ -225,8 +225,8 @@
     if (!fifo) { h.appendChild(el('button', { type: 'button', class: 'rp-link', 'aria-controls': 'replay', text: t('rp_see'), onclick: function () { A.replay.open(); } })); A.replay.sync(); } // the step-by-step view of this result
     add(nextTile(v));
     // the total counts overnight money and deposits; the line below says how much the deposits earn (the ladder spreadsheet holds only those)
-    add(fig('k-int', esc(t('k_interest')), esc(A.eur(v.sim.interestToT)), [esc(t('k_interestDep', { d: A.eur(v.sim.interestDepToT) })), esc(t('k_interestSub', { t: A.eur(v.sim.taxToT) }))], interestBars(v)));
-    add(fig('k-lock', esc(t('k_locked')), esc(A.pct(100 * v.sim.lockShareAvg, 0)), [esc(t('k_lockedSub', { p: A.pct(100 * v.sim.lockSharePeak, 0).replace(' ', '\u00a0') }))], lockMeter(100 * v.sim.lockShareAvg, 100 * v.sim.lockSharePeak)));
+    add(fig('k-int', esc(V.interestLabel(T, H)), esc(A.eur(v.sim.interestToT)), [esc(t('k_interestDep', { d: A.eur(v.sim.interestDepToT) })), esc(t('k_interestSub', { t: A.eur(v.sim.taxToT) }))], interestBars(v)));
+    add(fig('k-lock', esc(t('k_locked')), esc(A.pct(100 * v.sim.lockShareAvg, 0)), [esc(t(T >= H - 1 ? 'k_lockedSubAll' : 'k_lockedSub', { p: A.pct(100 * v.sim.lockSharePeak, 0).replace(' ', '\u00a0') }))], lockMeter(100 * v.sim.lockShareAvg, 100 * v.sim.lockSharePeak)));
     add(fig('k-gain', A.term('base', t('k_gain')), el('div', { class: 'figs ov-duo' }, figure('', '', sg(g1) + ' M', [esc(t('k_gainTG'))]), figure('', '', sg(g2) + ' M', [esc(t('k_gainNaive'))])),
       [fifo ? esc(t('fre_gainNote')) : ''], // FIFORev plans by date, the comparison plans by month
       runs(P, [[V.planLabel('leg_opt'), T + 1, 'opt'], [t('leg_tg'), v.base.tg.Tstar + 1, 'tg'], [t('leg_naive'), v.base.naive.Tstar + 1, 'nv']])));

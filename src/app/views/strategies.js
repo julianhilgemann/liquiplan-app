@@ -29,7 +29,7 @@
       box.appendChild(el('div', { class: 'strat' },
         el('div', { class: 'fig' }, el('span', { class: 'lab' }, el('i', { class: 'key ln', style: 'border-top-color:' + A.css(s[2]) }), el('span', { text: V.planLabel(s[1]) })),
           el('span', { class: 'val', text: big }), el('span', { class: 'sub', text: reach || '\u00a0' })),
-        el('ul', { class: 'kvs' }, el('li', { class: 'kv' }, el('span', { class: 'k', text: t('str_int') }), el('span', { class: 'v', text: sm ? A.eur(sm.interestToT) : '–' }))),
+        el('ul', { class: 'kvs' }, el('li', { class: 'kv' }, el('span', { class: 'k', text: sm ? V.interestLabel(T, H) : t('k_interest') }), el('span', { class: 'v', text: sm ? A.eur(sm.interestToT) : '–' }))),
         el('p', { class: 'small muted', text: desc[s[0]] || t(s[3], { r: '…', n: A.state.naiveReserve, p: '…' }) })));
     });
     var ch = chart('chartStrat'); if (!ch) return;

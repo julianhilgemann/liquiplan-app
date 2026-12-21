@@ -413,7 +413,7 @@
         f.push([L('rp_f_reach'), s.T < 0 ? t('k_none') : (s.T >= H - 1 ? '≥ ' : '') + mon(s.T)]);
         if (num(v.res.wealth) != null) f.push([L('rp_f_wealth'), money(v.res.wealth)]);
         f.push([L('rp_f_newDep'), A.n0(termOf(v.res.placements).n)]);
-        f.push([A.term('tstar', t('k_interest')), E(s.sim.interestToT)]);
+        f.push([A.term('tstar', V.interestLabel(s.T, H)), E(s.sim.interestToT)]);
         break;
     }
     box.innerHTML = ''; box.classList.toggle('hide', !f.length);

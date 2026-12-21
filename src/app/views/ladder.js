@@ -88,22 +88,23 @@
     if (!trs.length) { $('ladPager').classList.add('hide'); g.appendChild(el('div', { class: 'empty', text: P.products.length ? t('a_none') : t('noProducts') })); return; }
     if (lad.mode === 'year') ladderYear(P, sim, trs, g); else ladderAll(P, sim, trs, g);
   }
+  function gapText(P, i) { return t('za_gapFrom', { m: mLabel(P, i, true) }); } // the shortfall's name, the same in every view
   var pen = null;
   function textW(s, weight) { // the width of a line of the ladder's small type
     if (!pen) pen = document.createElement('canvas').getContext('2d');
     pen.font = weight + ' ' + A.css('--fs-xs') + ' ' + A.css('--font'); return pen.measureText(s.replace(/\d/g, '0')).width; // tabular figures: every digit as wide as a zero
   }
-  // the planned span on one time axis: from the start to the last maturity or T* + 1, not the whole horizon
+  // the planned span on one time axis: from the start to the last maturity or the first month not covered, not the whole horizon
   function ladderAll(P, sim, trs, g) {
-    var H = P.H, end = 0;
+    var H = P.H, end = 0, gap = sim.firstShort; // the first month not covered; -1 without a shortfall
     trs.forEach(function (tr) { end = Math.max(end, Math.min(H, tr.due)); });
-    if (sim.Tstar >= 0 && sim.Tstar < H - 1) end = Math.max(end, sim.Tstar + 2);
+    if (gap >= 0) end = Math.max(end, gap + 1);
     var M = Math.min(H, Math.max(12, end + 1)); // months shown
     var wrapW = Math.max(640, g.clientWidth || 800), ppm = Math.max(7, wrapW / M), W = Math.floor(ppm * M);
     g.style.width = W + 'px';
-    var axis = el('div', { class: 'g-axis' }), xT = (sim.Tstar >= 0 && sim.Tstar < H - 1) ? (sim.Tstar + 1) * ppm : -1;
-    // the T* flag stands right of its line, or left of it near the end; an axis label that it, the line or the edge would cut is left out
-    var flag = 'T* ' + mLabel(P, sim.Tstar), flagW = xT >= 0 ? textW(flag, 600) + 12 : 0, flip = xT + flagW > W;
+    var axis = el('div', { class: 'g-axis' }), xT = gap >= 0 ? gap * ppm : -1;
+    // the shortfall as V.markShort draws it in a chart: its name stands right of the line, or left of it near the end; an axis label that it, the line or the edge would cut is left out
+    var flag = gap >= 0 ? gapText(P, gap) : '', flagW = xT >= 0 ? textW(flag, 600) + 12 : 0, flip = xT + flagW > W;
     var clash = function (x, s, w) { var e = x + textW(s, w) + 8; return e > W || (xT >= 0 && e > (flip ? xT - flagW : xT) && x < (flip ? xT : xT + flagW)); }, qOK = ppm * 3 >= 34;
     var mfmt = new Intl.DateTimeFormat(A.lang === 'de' ? 'de-DE' : 'en-GB', { month: 'short', timeZone: 'UTC' });
     for (var i = 0; i < M; i++) {
@@ -131,7 +132,7 @@
         onclick: function () { lad.open = ri; Array.prototype.forEach.call(g.querySelectorAll('.g-bar.sel'), function (n) { n.classList.remove('sel'); }); bar.classList.add('sel'); var box = $('trancheDetail'); box.innerHTML = ''; box.appendChild(trancheDetail(tr)); } }, label);
       lanes[li].appendChild(bar);
     });
-    if (sim.Tstar >= 0 && sim.Tstar < H - 1) g.appendChild(el('div', { class: 'g-line', style: 'left:' + ((sim.Tstar + 1) * ppm) + 'px' }, el('span', { class: flip ? 'flip' : null, text: flag })));
+    if (gap >= 0) g.appendChild(el('div', { class: 'g-line', style: 'left:' + xT + 'px' }, el('span', { class: flip ? 'flip' : null, text: flag })));
     if (lad.open != null && trs[lad.open]) $('trancheDetail').appendChild(trancheDetail(trs[lad.open]));
   }
   // the selected year stands in the middle of its row, clear of both faded edges; at either end the row stops there
@@ -145,9 +146,9 @@
   if (window.ResizeObserver) new ResizeObserver(showYear).observe($('ladYears')); // drawn while hidden, or the window turned
   // one calendar year per page, twelve month columns, every tranche with a readable caption (no hover needed)
   function ladderYear(P, sim, trs, g) {
-    var H = P.H, y0 = P.months[0].y, lastM = 0;
+    var H = P.H, y0 = P.months[0].y, lastM = 0, gap = sim.firstShort; // the first month not covered; -1 without a shortfall
     trs.forEach(function (tr) { lastM = Math.max(lastM, Math.min(H - 1, tr.due)); });
-    var yLast = P.months[Math.floor(Math.min(H - 1, Math.max(lastM, sim.Tstar >= 0 ? sim.Tstar : 0)))].y, years = [], y;
+    var yLast = P.months[Math.floor(Math.min(H - 1, Math.max(lastM, gap, sim.Tstar, 0)))].y, years = [], y;
     for (y = y0; y <= yLast; y++) years.push(y);
     if (lad.year == null || years.indexOf(lad.year) < 0) lad.year = years[0];
     var box = $('ladYears');
@@ -159,8 +160,8 @@
     // month index of January of the selected year (may lie before the plan start)
     var j0 = C.ymIdx(lad.year, 1) - P.idx0, head = el('div', { class: 'yv-head' }), m;
     var fmt = new Intl.DateTimeFormat(A.lang === 'de' ? 'de-DE' : 'en-GB', { month: 'short', timeZone: 'UTC' });
-    var tsIn = sim.Tstar >= 0 && sim.Tstar < H - 1 && sim.Tstar >= j0 && sim.Tstar < j0 + 12, tsPos = tsIn ? (sim.Tstar + 1 - j0) / 12 * 100 : -1;
-    for (m = 0; m < 12; m++) head.appendChild(el('span', { class: (j0 + m < 0 || j0 + m >= H) ? 'off' : (tsIn && j0 + m === sim.Tstar ? 'ts' : ''), text: fmt.format(new Date(Date.UTC(lad.year, m, 1))).replace('.', '').slice(0, 3) }));
+    var gapIn = gap >= 0 && gap >= j0 && gap < j0 + 12, gapPos = gapIn ? (gap - j0) / 12 * 100 : -1;
+    for (m = 0; m < 12; m++) head.appendChild(el('span', { class: (j0 + m < 0 || j0 + m >= H) ? 'off' : (gapIn && j0 + m === gap ? 'gap' : ''), text: fmt.format(new Date(Date.UTC(lad.year, m, 1))).replace('.', '').slice(0, 3) }));
     g.appendChild(head);
     var rowsBox = el('div', { class: 'yv-rows' }), nAct = 0, placed = 0, matured = 0;
     trs.forEach(function (tr, ri) {
@@ -174,13 +175,13 @@
         el('span', { class: 'yv-side', text: (trancheBank(P, tr, false) ? trancheBank(P, tr, false) + ' · ' : '') + (tr.exactDates ? (tr.exactDates.value||t('start'))+' → '+tr.exactDates.due : mLabel(P, tr.start) + ' → ' + (tr.due < H ? mLabel(P, tr.due) : '> ' + mLabel(P, H - 1))) + (tr.pinned ? ' · ' + t('d_pinned') : '') }));
       var bar = el('span', { class: 'yv-bar' + (before ? ' cut-l' : '') + (after ? ' cut-r' : '') + (tr.pinned ? ' pin' : ''), style: 'left:' + ((a0 - j0) / 12 * 100) + '%;width:' + ((a1 - a0) / 12 * 100) + '%;background:var(--c-' + b + ')' });
       var row = el('button', { type: 'button', class: 'yv-row' + (lad.open === ri ? ' sel' : ''), 'aria-expanded': lad.open === ri ? 'true' : 'false', 'aria-label': trancheTitle(P, tr),
-        onclick: function () { lad.open = lad.open === ri ? null : ri; renderLadder(); } }, cap, el('span', { class: 'yv-track' }, bar, tsIn ? el('i', { class: 'yv-t', style: 'left:' + tsPos + '%' }) : null));
+        onclick: function () { lad.open = lad.open === ri ? null : ri; renderLadder(); } }, cap, el('span', { class: 'yv-track' }, bar, gapIn ? el('i', { class: 'yv-t', style: 'left:' + gapPos + '%' }) : null));
       rowsBox.appendChild(row);
       if (lad.open === ri) rowsBox.appendChild(trancheDetail(tr));
     });
     if (!nAct) rowsBox.appendChild(el('div', { class: 'empty', text: t('l_none') }));
     g.appendChild(rowsBox);
-    g.appendChild(el('p', { class: 'yv-sum small muted', text: t(nAct === 1 ? 'l_sum1' : 'l_sum', { y: lad.year, n: nAct, a: A.eur(placed), b: A.eur(matured) }) + (tsIn ? ' · ' + t('l_ts', { m: mLabel(P, sim.Tstar) }) : '') }));
+    g.appendChild(el('p', { class: 'yv-sum small muted' }, t(nAct === 1 ? 'l_sum1' : 'l_sum', { y: lad.year, n: nAct, a: A.eur(placed), b: A.eur(matured) }), gapIn ? ' · ' : null, gapIn ? el('strong', { text: gapText(P, gap) }) : null));
   }
   function trancheTitle(P, tr) { var b = trancheBank(P, tr, false); return trancheName(P, tr) + (b ? ' · ' + b : '') + ' · ' + A.money(tr.amount) + ' · ' + A.pct(tr.rate * 100) + ' · ' + (tr.exactDates ? (tr.exactDates.value||t('start'))+' → '+tr.exactDates.due : mLabel(P, tr.start) + ' → ' + (tr.due < P.H ? mLabel(P, tr.due) : '> ' + mLabel(P, P.H - 1))); }
   function trancheDetail(tr) {

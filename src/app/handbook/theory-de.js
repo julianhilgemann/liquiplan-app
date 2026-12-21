@@ -82,7 +82,7 @@ $$D \sum_{(\tau, k) \in O_{bt}} n_{\tau k} \;\le\; \max(0,\ G_b - F_{b t})$$
       'th-lex': { title: 'Ein Ziel nach dem anderen', sections: [
         ['th-lex-order', 'Vier Ziele, streng nacheinander', R`<p>Der Planer verfolgt vier Ziele in fester Reihenfolge ({lexi|lexikographisch}):</p>
 <ol>
-<li>den {tstar} so spät wie möglich,</li>
+<li>den {tstar|Überlebenshorizont T*} so spät wie möglich,</li>
 <li>bei diesem $T^*$ das Vermögen in $T^*$ so groß wie möglich,</li>
 <li>bei gleichem Vermögen das Geld so kurz wie möglich binden,</li>
 <li>berichten, wie viel im Monat $T^*+1$ mindestens fehlt.</li>

@@ -93,8 +93,8 @@
     v(w1, 'A1', T('Liquiditätsplaner – Festgeld-Leiter mit Überlebenshorizont', 'Liquidity planner – deposit ladder with survival horizon'), null, { bold: true, size: 16 });
     var Tlab = sim.Tstar < 0 ? T('sofortiger Engpass', 'immediate shortfall') : (sim.Tstar >= H - 1 ? '≥ ' : '') + P.months[sim.Tstar].key;
     var cover = [
-      [T('Zweck', 'Purpose'), T('Liquiditätsplan einer Privatperson. Hauptziel ist der Überlebenshorizont T*: der letzte Monat, bis zu dem jeder Monatsbedarf ohne Engpass gedeckt ist. Zinsen sind nachrangig.', 'Liquidity plan for a private person. The primary objective is the survival horizon T*: the last month up to which every monthly need is covered. Interest is secondary.')],
-      [T('Ergebnis des Web-Optimierers', 'Result of the web optimiser'), T('Liquidität gesichert bis ', 'Liquidity secured until ') + Tlab + ' (' + (sim.Tstar + 1) + T(' Monate). Solver: ', ' months). Solver: ') + (ctx.res.solver || '') + T('. Zinsen bis T*: ', '. Interest until T*: ') + Math.round(sim.interestToT) + ' €.' + (P.trancheCap && P.trancheCap.on ? T(' Höchstens ' + P.trancheCap.max + ' neue Anlagen.', ' At most ' + P.trancheCap.max + ' new deposits.') : '')],
+      [T('Zweck', 'Purpose'), T('Liquiditätsplan einer Privatperson. Hauptziel ist, dass die Liquidität möglichst lange gesichert ist: „Gesichert bis“ nennt den letzten Monat, bis zu dem jeder Monatsbedarf ohne Engpass gedeckt ist. Zinsen sind nachrangig.', 'Liquidity plan for a private person. The primary objective is to keep liquidity secured for as long as possible: “secured until” is the last month up to which every monthly need is covered. Interest is secondary.')],
+      [T('Ergebnis des Web-Optimierers', 'Result of the web optimiser'), T('Liquidität gesichert bis ', 'Liquidity secured until ') + Tlab + ' (' + (sim.Tstar + 1) + T(' Monate). Solver: ', ' months). Solver: ') + (ctx.res.solver || '') + (sim.Tstar >= H - 1 ? T('. Zinsen bis Planende: ', '. Interest until plan end: ') : T('. Zinsen bis zum Engpass: ', '. Interest until shortfall: ')) + Math.round(sim.interestToT) + ' €.' + (P.trancheCap && P.trancheCap.on ? T(' Höchstens ' + P.trancheCap.max + ' neue Anlagen.', ' At most ' + P.trancheCap.max + ' new deposits.') : '')],
       [T('Vergleich', 'Comparison'), T('Alles im Tagesgeld: ', 'All overnight: ') + (ctx.base.tg.Tstar + 1) + T(' Monate; naiv zinsmaximierend: ', ' months; naive rate maximiser: ') + (ctx.base.naive.Tstar + 1) + T(' Monate.', ' months.')],
       [T('Annahmen', 'Assumptions'), T('Monatsraster. Girokonto und Tagesgeld bilden eine Liquiditätsgröße und werden mit dem Tagesgeld-Zins verzinst. Festgeld ist bis zur Fälligkeit gebunden. Abgeltungsteuer wird im Dezember auf die Zinsen über dem Sparerpauschbetrag abgerechnet. Fälligkeiten zählen erst nach dem Sicherheitsvorlauf als verfügbar. Alle Zinssätze sind Beispielwerte.', 'Monthly grid. Current account and overnight money form one liquidity figure and earn the overnight rate. Deposits are locked until maturity. Tax is settled in December on interest above the allowance. Maturities only count as available after the safety lead. All rates are illustrative.')],
       [T('So wird gerechnet', 'How it calculates'), T('Inputs → CashFlows (Monatsströme) → Ladder (Tranchen) → Liquidity (Monatswasserfall, Engpass-Flag, KPI „Erster Engpass“) → Gap (Liquiditätsablaufbilanz) → Charts. Alle Werte sind Formeln; beim Öffnen wird neu berechnet.', 'Inputs → CashFlows (monthly flows) → Ladder (tranches) → Liquidity (monthly waterfall, shortfall flag, KPI “first shortfall”) → Gap (liquidity gap analysis) → Charts. All values are formulas; the file recalculates on open.')],
@@ -208,8 +208,8 @@
     // ===== 4 Ladder =====
     var w4 = wb.addWorksheet('Ladder', { views: [{ state: 'frozen', xSplit: 2, ySplit: R0 - 1 }] });
     v(w4, 'A1', T('Tranchen (Festgeld-Leiter)', 'Tranches (deposit ladder)'), null, { bold: true, size: 14 });
-    v(w4, 'A2', T('Beträge in Spalte G sind editierbar; alles rechnet neu. Konvention: E = einfach, J = jährliche Auszahlung, Z = thesaurierend. Bis Zeile ' + LE + ' können Tranchen ergänzt werden (Formeln nach unten kopieren).', 'Amounts in column G are editable; everything recalculates. Convention: E = simple, J = annual payout, Z = compounding. Tranches can be added down to row ' + LE + ' (copy the formulas down).'));
-    head(w4, R0 - 1, ['Nr', T('Art', 'Type'), T('Produkt-ID', 'Product ID'), 'Bank', T('Anlage-Index', 'Placement index'), T('Anlagedatum', 'Placement date'), T('Betrag (Eingabe)', 'Amount (input)'), T('Betrag wirksam', 'Amount in force'), T('Laufzeit (M)', 'Term (m)'), T('Basiszins', 'Base rate'), T('Szenario-Δ', 'Scenario Δ'), T('Zins wirksam', 'Rate in force'), T('Konv.', 'Conv.'), T('Fälligkeits-Index', 'Maturity index'), T('Fälligkeit', 'Maturity'), T('Auszahlung bei Fälligkeit', 'Payout at maturity'), T('Zinsen gesamt', 'Total interest'), T('Effektivzins p. a.', 'Effective yield p.a.'), T('Neuanlage (1/0)', 'New money (1/0)'), T('Schlusszins (steuerpfl.)', 'Final interest (taxable)'), T('Wert in T* inkl. Zinsen', 'Value at T* incl. interest')],
+    v(w4, 'A2', T('Beträge in Spalte G sind editierbar; alles rechnet neu. Konvention: E = einfach, J = jährliche Auszahlung, Z = thesaurierend. Bis Zeile ' + LE + ' können Tranchen ergänzt werden (Formeln nach unten kopieren). „Endwert“ ist der Wert im letzten gesicherten Monat.', 'Amounts in column G are editable; everything recalculates. Convention: E = simple, J = annual payout, Z = compounding. Tranches can be added down to row ' + LE + ' (copy the formulas down). “Final value” is the value in the last secured month.'));
+    head(w4, R0 - 1, ['Nr', T('Art', 'Type'), T('Produkt-ID', 'Product ID'), 'Bank', T('Anlage-Index', 'Placement index'), T('Anlagedatum', 'Placement date'), T('Betrag (Eingabe)', 'Amount (input)'), T('Betrag wirksam', 'Amount in force'), T('Laufzeit (M)', 'Term (m)'), T('Basiszins', 'Base rate'), T('Szenario-Δ', 'Scenario Δ'), T('Zins wirksam', 'Rate in force'), T('Konv.', 'Conv.'), T('Fälligkeits-Index', 'Maturity index'), T('Fälligkeit', 'Maturity'), T('Auszahlung bei Fälligkeit', 'Payout at maturity'), T('Zinsen gesamt', 'Total interest'), T('Effektivzins p. a.', 'Effective yield p.a.'), T('Neuanlage (1/0)', 'New money (1/0)'), T('Schlusszins (steuerpfl.)', 'Final interest (taxable)'), T('Endwert inkl. Zinsen', 'Final value incl. interest')],
       [5, 9, 11, 14, 9, 12, 14, 14, 9, 10, 10, 10, 7, 10, 12, 15, 13, 11, 10, 14, 15]);
     var SR0 = 9; // first table row on the Solver sheet
     rows.forEach(function (rw, i) {
@@ -239,7 +239,7 @@
     v(w5, 'A1', T('Liquiditäts-Wasserfall je Monat', 'Monthly liquidity waterfall'), null, { bold: true, size: 14 });
     v(w5, 'D1', T('Erster Engpass', 'First shortfall'), null, BOLD);
     f(w5, 'F1', 'IFERROR(INDEX($B$' + R0 + ':$B$' + LR + ',MATCH(1,$R$' + R0 + ':$R$' + LR + ',0)),"' + T('kein Engpass', 'no shortfall') + '")', m.firstShort >= 0 ? monthDate(m.firstShort) : T('kein Engpass', 'no shortfall'), 'mm/yyyy', BOLD).names = ['Erster_Engpass'];
-    v(w5, 'D2', T('Reichweite T* (Monate)', 'Runway T* (months)'), null, BOLD); f(w5, 'F2', 'IFERROR(MATCH(1,$R$' + R0 + ':$R$' + LR + ',0)-1,Horizont)', m.firstShort >= 0 ? m.firstShort : H, INT, BOLD).names = ['Reichweite'];
+    v(w5, 'D2', T('Gesicherte Monate', 'Secured months'), null, BOLD); f(w5, 'F2', 'IFERROR(MATCH(1,$R$' + R0 + ':$R$' + LR + ',0)-1,Horizont)', m.firstShort >= 0 ? m.firstShort : H, INT, BOLD).names = ['Reichweite'];
     var wam = 0, wsum = 0; m.lad.forEach(function (a) { wam += a.H * a.I; wsum += a.H; });
     v(w5, 'H1', T('Gewichtete Laufzeit (M)', 'Weighted avg. maturity (m)'), null, BOLD); f(w5, 'K1', 'IF(SUM(' + lr('H') + ')=0,0,SUMPRODUCT(' + lr('H') + ',' + lr('I') + ')/SUM(' + lr('H') + '))', wsum ? wam / wsum : 0, '0.0', BOLD);
     v(w5, 'H2', T('Max. gebundenes Kapital', 'Max. locked capital'), null, BOLD); f(w5, 'K2', 'MAX($S$' + R0 + ':$S$' + LR + ')', Math.max.apply(null, m.S), EUR, BOLD);
@@ -289,18 +289,19 @@
     page(w6, true);
 
     // ===== 7 Scenarios =====
-    var w7 = wb.addWorksheet('Scenarios');
+    var w7 = wb.addWorksheet('Scenarios'), done = LP.core.scenariosFor(st).map(function (sc) { return (ctx.scen || {})[sc]; }).filter(function (s) { return s && !s.fail && s.T != null; });
+    var never = done.length > 0 && done.every(function (s) { return s.T >= H - 1; }); // no scenario runs short within the horizon
     v(w7, 'A1', T('Szenarien (Werte aus dem Web-Optimierer)', 'Scenarios (values from the web optimiser)'), null, { bold: true, size: 14 });
-    head(w7, 3, [T('Zinsszenario', 'Rate scenario'), T('T* optimiert (Monate)', 'T* optimised (months)'), T('Alles im Tagesgeld (Monate)', 'All overnight (months)'), T('Naiv (Monate)', 'Naive (months)'), T('Zinsen bis T*', 'Interest until T*'), T('Gewinn ggü. Tagesgeld (M)', 'Gain vs. overnight (m)'), T('Gewinn ggü. naiv (M)', 'Gain vs. naive (m)')], [34, 16, 18, 14, 16, 18, 16]);
+    head(w7, 3, [T('Zinsszenario', 'Rate scenario'), T('Optimiert (Monate)', 'Optimised (months)'), T('Alles im Tagesgeld (Monate)', 'All overnight (months)'), T('Naiv (Monate)', 'Naive (months)'), never ? T('Zinsen bis Planende', 'Interest until plan end') : T('Zinsen bis zum Engpass', 'Interest until shortfall'), T('Gewinn ggü. Tagesgeld (M)', 'Gain vs. overnight (m)'), T('Gewinn ggü. naiv (M)', 'Gain vs. naive (m)')], [34, 16, 18, 14, 16, 18, 16]);
     LP.core.scenariosFor(st).forEach(function (sc, i) {
       var r = 4 + i, s = (ctx.scen || {})[sc]; v(w7, 'A' + r, (ctx.scenNames || {})[sc] || sc);
       if (s && !s.fail) { v(w7, 'B' + r, s.T + 1, INT); v(w7, 'C' + r, s.Ttg + 1, INT); v(w7, 'D' + r, s.Tnv + 1, INT); v(w7, 'E' + r, Math.round(s.interest), EUR); f(w7, 'F' + r, 'B' + r + '-C' + r, s.T - s.Ttg, INT); f(w7, 'G' + r, 'B' + r + '-D' + r, s.T - s.Tnv, INT); }
       else v(w7, 'B' + r, T('nicht berechnet', 'not calculated'));
     });
     v(w7, 'A10', T('Zins-Shift-Sensitivität: derselbe Plan bei parallel verschobenen Zinsen (Simulation im Web)', 'Rate-shift sensitivity: the same plan under parallel rate shifts (simulated in the web app)'), null, BOLD);
-    head(w7, 11, [T('Shift (Prozentpunkte)', 'Shift (percentage points)'), T('Reichweite des Plans (Monate)', 'Runway of the plan (months)'), T('Zinsen bis dahin', 'Interest until then'), T('Liquidität im Monat T*', 'Liquidity in month T*')]);
+    head(w7, 11, [T('Shift (Prozentpunkte)', 'Shift (percentage points)'), T('Reichweite des Plans (Monate)', 'Runway of the plan (months)'), T('Zinsen bis dahin', 'Interest until then'), T('Liquidität am Ende', 'Liquidity at the end')]);
     (ctx.sens || sensitivity(ctx)).forEach(function (s, i) { var r = 12 + i; v(w7, 'A' + r, s.shift / 100, '+0.00%;-0.00%;0.00%'); v(w7, 'B' + r, s.T + 1, INT); v(w7, 'C' + r, Math.round(s.interest), EUR); v(w7, 'D' + r, Math.round(s.liq), EUR); });
-    v(w7, 'A18', T('Zum Nachrechnen im Modell: Inputs!Zins_Shift setzen und Liquidity!F2 ablesen.', 'To replay in the model: set Inputs!Zins_Shift and read Liquidity!F2.'));
+    v(w7, 'A18', T('Zum Nachrechnen im Modell: Inputs!Zins_Shift setzen und Liquidity!F2 ablesen. „Liquidität am Ende“ gilt für den letzten gesicherten Monat des Plans.', 'To replay in the model: set Inputs!Zins_Shift and read Liquidity!F2. “Liquidity at the end” is that of the plan’s last secured month.'));
     page(w7, true);
 
     // ===== 8 Charts =====
@@ -313,11 +314,11 @@
     [8, 12, 16, 22, 3, 12, 18, 3, 90].forEach(function (w, i) { w9.getColumn(i + 1).width = w; });
     var Tst = sim.Tstar, firstNew = -1, lastNew = -1;
     rows.forEach(function (rw, i) { if (rw.art === 'Neu') { if (firstNew < 0) firstNew = i; lastNew = i; } });
-    v(w9, 'A1', T('Neuoptimierung mit dem Excel-Solver (Stufe 2: Vermögen in T* maximieren, T* fest)', 'Re-optimisation with Excel Solver (stage 2: maximise wealth at T*, T* fixed)'), null, { bold: true, size: 14 });
+    v(w9, 'A1', T('Neuoptimierung mit dem Excel-Solver (Stufe 2: Vermögen im letzten gesicherten Monat maximieren; der Monat bleibt fest)', 'Re-optimisation with Excel Solver (stage 2: maximise wealth in the last secured month; the month stays fixed)'), null, { bold: true, size: 14 });
     v(w9, 'A3', T('Solver-Werte aktiv (1/0)', 'Use solver values (1/0)')); var sa = v(w9, 'C3', 0, INT, BLUE); sa.names = ['Solver_Aktiv']; sa.dataValidation = { type: 'list', allowBlank: false, formulae: ['"0,1"'] };
-    v(w9, 'A4', T('Zielzelle: Vermögen in T*', 'Objective: wealth at T*'));
+    v(w9, 'A4', T('Zielzelle: Endvermögen', 'Objective: final wealth'));
     f(w9, 'C4', 'IF(Tstar_Idx<0,0,INDEX(Liquidity!$N$' + R0 + ':$N$' + LR + ',Tstar_Idx+1)+SUM(' + lr('U') + '))', m.wealth, EUR2, BOLD).names = ['Vermoegen_Tstar'];
-    v(w9, 'A5', T('T* (Monats-Index, fest)', 'T* (month index, fixed)')); v(w9, 'C5', Tst, INT, BLUE).names = ['Tstar_Idx'];
+    v(w9, 'A5', T('Gesichert bis (Index)', 'Secured until (index)')); v(w9, 'C5', Tst, INT, BLUE).names = ['Tstar_Idx'];
     head(w9, SR0 - 1, ['Nr', T('Art', 'Type'), T('Betrag (Entscheidungszelle)', 'Amount (decision cell)'), T('Tranche', 'Tranche'), '', T('Monats-Index', 'Month index'), T('Verfügbar − Sockel (≥ 0)', 'Available − buffer (≥ 0)')]);
     rows.forEach(function (rw, i) { var r = SR0 + i; v(w9, 'A' + r, i + 1, INT); v(w9, 'B' + r, rw.art); v(w9, 'C' + r, rw.g, EUR, rw.art === 'Neu' ? BLUE : null); v(w9, 'D' + r, (rw.name || rw.pid || rw.label || '') + ' · ' + rw.i + 'M · ' + P.months[Math.min(H - 1, rw.e)].key); });
     var nCon = Math.max(0, Tst + 1);
@@ -334,7 +335,7 @@
       T('   „Nicht eingeschränkte Variablen als nicht-negativ festlegen“ aktivieren.', '   Tick “Make unconstrained variables non-negative”.'),
       T('   Lösungsmethode: Simplex-LP (bei aktiver Steuer: GRG-Nichtlinear, weil MAX(0;…) einen Knick hat).', '   Solving method: Simplex LP (with tax on: GRG Nonlinear, because MAX(0,…) has a kink).'),
       T('4. Lösen. Optional für die Stückelung: Hilfsspalte Betrag/Stueckelung anlegen und als „int“ einschränken.', '4. Solve. Optional for denominations: add a helper column amount/Stueckelung and constrain it to “int”.'),
-      T('5. Der Excel-Solver erlaubt höchstens 200 Variablenzellen. T* bleibt fest: Die Nebenbedingungen gelten für die Monate 0 … T*.', '5. Excel Solver allows at most 200 variable cells. T* stays fixed: the constraints cover months 0 … T*.'),
+      T('5. Der Excel-Solver erlaubt höchstens 200 Variablenzellen. Der letzte gesicherte Monat (C5) bleibt fest: Die Nebenbedingungen gelten für alle Monate bis dahin.', '5. Excel Solver allows at most 200 variable cells. The last secured month (C5) stays fixed: the constraints cover every month up to it.'),
       T('6. Zurück zu den eigenen Beträgen: C3 wieder auf 0 setzen.', '6. Back to your own amounts: set C3 to 0 again.')
     ];
     steps.forEach(function (s, i) { var c = v(w9, 'I' + (SR0 - 1 + i), s, null, i === 0 ? BOLD : null); c.alignment = { wrapText: true, vertical: 'top' }; });

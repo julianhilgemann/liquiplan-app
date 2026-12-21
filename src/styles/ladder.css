@@ -14,8 +14,9 @@
 .g-bar { position: absolute; top: var(--sp-1); height: 18px; border-radius: var(--r-pill); border: 0; padding: 0 var(--sp-1) 0 var(--sp-2); font-size: var(--fs-xs); font-weight: 500; line-height: 18px; text-align: left; overflow: hidden; white-space: nowrap; }
 .g-bar.pin, .yv-bar.pin { box-shadow: inset 0 0 0 2px var(--ink); }
 .g-bar.sel { outline: 2px solid var(--ink); outline-offset: 1px; }
-.g-line { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px solid var(--accent); z-index: 1; pointer-events: none; }
-.g-line span { position: absolute; top: 0; left: 0; padding: 0 var(--sp-1); font-size: var(--fs-xs); font-weight: 600; line-height: 22px; color: var(--accent); white-space: nowrap; background: var(--ground, var(--surface)); }
+/* the shortfall, as V.markShort (views/shared.js) draws it in the charts: line, name beside its top, the side it stands on */
+.g-line { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px solid var(--c-crit); z-index: 1; pointer-events: none; }
+.g-line span { position: absolute; top: 0; left: 0; padding: 0 var(--sp-1); font-size: var(--fs-xs); font-weight: 600; line-height: 22px; color: var(--crit); white-space: nowrap; background: var(--ground, var(--surface)); }
 .g-line span.flip { left: auto; right: 2px; }
 .g-grid { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px solid var(--line-2); pointer-events: none; }
 .g-grid.q { border-left-color: var(--grid); }

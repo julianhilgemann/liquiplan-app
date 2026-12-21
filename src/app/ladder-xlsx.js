@@ -17,7 +17,7 @@
   var TR = { panel: 3, panelN: 7, head: 9, row0: 10 }; // the tranche sheet: the info panel (rows panel…panelN), the column heads, the first tranche
   var LINES = { existing: ['bop', 'rep', 'eop', 'int'], simple: ['bop', 'pl', 'rep', 'eop', 'int'], annual: ['bop', 'pl', 'rep', 'eop', 'int'], compound: ['bop', 'pl', 'cap', 'rep', 'eop', 'int'] };
   // bar colours of the app's ladder (tokens --c-f1 … --c-f4, --c-ex), the maturity green, and the marks of the sheet
-  // (T* is amber so that it shows on the navy column heads; "after the plan" is not yellow, which marks an input)
+  // (the last secured month is amber so that it shows on the navy column heads; "after the plan" is not yellow, which marks an input)
   var COL = { f1: 'FF86B6EF', f2: 'FF3987E5', f3: 'FF1C5CAB', f4: 'FF0D366B', ex: 'FF6250D6', due: 'FF1BAF7A', eop: 'FFEAF1FB', ts: 'FFFFC000', tsInk: 'FF000000', bad: 'FFF8D7DA', badInk: 'FF9C0006', neg: 'FFC00000', late: 'FFFCE4D6', lateInk: 'FF843C0C' };
   // the look of the sheets: the bands, fills and lines that build() puts on once the content is written
   var LOOK = { navy: 'FF1F3864', section: 'FF2F5597', tint: 'FFD9E1F2', panel: 'FFF2F2F2', input: 'FFFFF2CC' };
@@ -239,12 +239,12 @@
     [5, 10, 26, 10, 10, 10, 13, 9, 14, 13, 14, 10, 14, 44].forEach(function (w, i) { w1.getColumn(i + 1).width = w; });
     put(w1, 1, 1, t('lx_title'), ST.title);
     put(w1, 2, 1, t('lx_what', { m: NM, y: NY }), ST.sub);
-    var panelIn = [[3, 4], [4, 4]]; // the inputs of the info panel: plan start, horizon and, when a month is covered, T*
+    var panelIn = [[3, 4], [4, 4]]; // the inputs of the info panel: plan start, horizon and, when a month is covered, the last secured one
     put(w1, 3, 1, t('lx_start'), ST.labP); put(w1, 3, 4, monthDate(P, 0), ST.monInL);
     put(w1, 4, 1, t('lx_horizon'), ST.labP); put(w1, 4, 4, H, ST.intInL); put(w1, 4, 5, t('lx_months'), ST.lab);
     put(w1, 5, 1, t('lx_last'), ST.labP); fx(w1, 5, 4, 'EDATE(D3,D4-1)', lastMonth, ST.monL);
     put(w1, 6, 1, t('lx_amounts'), ST.labP); put(w1, 6, 4, t('lx_amountsV'), ST.info);
-    put(w1, 7, 1, t('lx_scope'), ST.labP); put(w1, 7, 4, t('lx_scopeV', { k: t('k_interest') }), ST.info); // why the interest here is lower than the app's tile
+    put(w1, 7, 1, t('lx_scope'), ST.labP); put(w1, 7, 4, t('lx_scopeV', { k: LP.views.interestLabel(Tst, H) }), ST.info); // why the interest here is lower than the app's tile
     put(w1, 3, 8, t('lx_ts'), ST.labP);
     if (Tst < 0) put(w1, 3, 10, t('lx_tsNone'), ST.labB);
     else { put(w1, 3, 10, monthDate(P, Math.min(Tst, H - 1)), ST.monInL); panelIn.push([3, 10]); put(w1, 3, 11, Tst >= H - 1 ? t('lx_tsAll') : t('lx_tsN', { n: Tst + 1 }), ST.stat); }

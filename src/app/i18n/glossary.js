@@ -1,10 +1,11 @@
-/* ===== i18n/glossary.js: glossary, each term as [German term, German text, English term, English text] ===== */
+/* ===== i18n/glossary.js: glossary, each term as [German term, German text, English term, English text];
+   a fifth and sixth text, German and English, stand only in the handbook's glossary, not in the tooltip ===== */
 (function (root) {
   'use strict';
   var LP = root.LP;
 
   var GLOSS = {
-    tstar: ['Gesichert bis', 'Der letzte Monat, bis zu dem jeder Monatsbedarf gedeckt ist, ohne dass die Liquidität unter den Sockel fällt.', 'Secured until', 'The last month up to which every monthly need is covered without liquidity dropping below the buffer.'],
+    tstar: ['Gesichert bis', 'Der letzte Monat, bis zu dem jeder Monatsbedarf gedeckt ist, ohne dass die Liquidität unter den Sockel fällt.', 'Secured until', 'The last month up to which every monthly need is covered without liquidity dropping below the buffer.', 'Im Handbuch heißt er auch Überlebenshorizont T*.', 'The handbook also calls it the survival horizon T*.'],
     sockel: ['Sockel', 'Mindestliquidität, die nie angetastet wird. Im Monatsraster kann für einzelne Monate ein anderer Mindestwert gesetzt werden.', 'Buffer', 'Minimum liquidity that is never touched. The monthly grid allows a different minimum for single months.'],
     lead: ['Sicherheitsvorlauf', 'Fälligkeiten zählen erst 0, 1 oder 3 Monate nach dem Monat, in dem ihr Geld ankommt, als verfügbar. So hängt kein Monatsbedarf an einer Auszahlung, die sich verspäten könnte. Auch Wiederanlagen warten diesen Vorlauf ab. Er gilt für die Optimierung; FIFORev rechnet mit den genauen Tagen.', 'Safety lead', 'Maturities only count as available 0, 1 or 3 months after the month in which their money arrives, so no monthly need depends on a payout that might arrive late. Reinvestments wait for the lead as well. It applies to the optimiser; FIFORev works with the exact days.'],
     maxdep: ['Höchstzahl neuer Anlagen', 'Obergrenze für die Zahl der neuen Festgelder im Plan. Wenige Anlagen machen den Plan leichter zu befolgen, können aber Monate oder Zinsen kosten. Fixierte Tranchen zählen mit, bestehende Anlagen nicht.', 'Limit on new deposits', 'Upper limit on the number of new deposits in the plan. Few deposits make the plan easier to follow, but may cost months or interest. Pinned tranches count, existing holdings do not.'],

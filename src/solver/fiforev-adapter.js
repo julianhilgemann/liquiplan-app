@@ -53,7 +53,7 @@
     }
     if(s.bankCap?.on){s.bankCap.cap=num(s.bankCap.cap,'global bank cap');if(s.bankCap.cap<0)throw Error('FIFORev adapter: negative global cap');}
     LP.core.syncBanks(s);
-    const productName=(p,id)=>{const b=s.banks.find(x=>x.id===p.bankId);return [b&&b.name,p.label].filter(Boolean).join(' · ')||id;};
+    const productName=(p,id)=>{const b=s.banks.find(x=>x.id===p.bankId);return [b&&b.name,p.label].filter(Boolean).join(' ')||id;};
     const sourceScenario=s.rateScenario||'current', scenario=options.rateScenario||sourceScenario;
     if(!['current','events','fall2028','rise','inverse'].includes(scenario))throw Error('FIFORev adapter: unknown rate scenario '+scenario);
     if(scenario!==sourceScenario)note('scenario_override','Explicit rate scenario override: '+sourceScenario+' → '+scenario+'. Apply the same override to MILP.',null,{from:sourceScenario,to:scenario});

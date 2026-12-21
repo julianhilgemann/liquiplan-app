@@ -71,14 +71,14 @@
     var keys = Object.keys(G).sort(function (a, b) { return coll.compare(G[a][i], G[b][i]); });
     return { id: 'glossary', kind: 'gloss', title: d.t, lead: d.l || '', sections: keys.map(function (k) {
       var g = G[k], alt = de || g[0].toLowerCase() === g[2].toLowerCase() ? '' : g[0];
-      return { id: 'gl-' + k, title: g[i], alt: alt, html: '<p>' + esc(g[i + 1]) + '</p>' };
+      return { id: 'gl-' + k, title: g[i], alt: alt, html: '<p>' + esc(g[i + 1] + (g[4] ? ' ' + g[de ? 4 : 5] : '')) + '</p>' };
     }) };
   }
   function newsCh(d) {
     if (!d) return null;
     return { id: 'news', kind: 'news', title: d.t, lead: d.l || '', sections: (LP.changelog || []).map(function (r) {
       var items = (r.items || []).map(function (it) { return '<li><span class="pill hb-kind ' + esc(it.kind) + '">' + esc(t('hb_k_' + it.kind)) + '</span> ' + esc(pick(it)) + '</li>'; }).join('');
-      return { id: 'news-' + String(r.version).replace(/[^0-9a-z]+/gi, '-'), title: r.version + ' · ' + pick(r.title), html: '<p class="hb-date">' + esc(t('hb_version', { v: r.version })) + ' · ' + esc(dateStr(r.date, true)) + '</p><ul class="hb-log">' + items + '</ul>' };
+      return { id: 'news-' + String(r.version).replace(/[^0-9a-z]+/gi, '-'), title: r.version + ': ' + pick(r.title), html: '<p class="hb-date">' + esc(dateStr(r.date, true)) + '</p><ul class="hb-log">' + items + '</ul>' };
     }) };
   }
   function extraCh(x) {
@@ -130,7 +130,7 @@
     return out;
   }
   // a section's title (and a glossary term's German name in English), its text, and the chapter it belongs to
-  function entry(c, s, title, alt, text) { return { c: c, s: s, title: title + (alt ? ' · ' + alt : ''), text: text, ft: folds(title), fa: alt ? folds(alt) : null, fx: folds(text), fc: s ? folds(c.title) : null }; }
+  function entry(c, s, title, alt, text) { return { c: c, s: s, title: title + (alt ? ' (' + alt + ')' : ''), text: text, ft: folds(title), fa: alt ? folds(alt) : null, fx: folds(text), fc: s ? folds(c.title) : null }; }
   function terms(q) {
     var seen = {};
     return q.split(/\s+/).map(function (w) { return [fold(w, 0).s, fold(w, 1).s]; }).filter(function (p) { if (!p[0] || seen[p[0]]) return false; seen[p[0]] = 1; return true; });
@@ -204,7 +204,7 @@
         el('span', { class: 'no', text: String(c.no) }), el('span', { class: 'tt', text: c.title }), el('span', { class: 'chev', 'aria-hidden': 'true' }))));
     });
     var r = LP.changelog && LP.changelog[0], ver = $('hbVer'); ver.innerHTML = '';
-    if (r) ver.appendChild(el('a', { class: 'btn sm ghost', href: '#handbuch/news' }, t('hb_version', { v: r.version }) + ' · ' + dateStr(r.date)));
+    if (r) ver.appendChild(el('a', { class: 'btn sm ghost', href: '#handbuch/news' }, t('hb_versionOf', { v: r.version, d: dateStr(r.date) })));
   }
   function heading(c, s, tag) {
     return el(tag || 'h3', { id: s.id + '-h', tabindex: '-1' }, el('a', { class: 'hb-self', href: '#handbuch/' + c.id + '/' + s.id }, el('span', { text: s.title }), s.alt ? el('span', { class: 'hb-alt', lang: 'de', text: s.alt }) : null, el('span', { class: 'hb-hash', 'aria-hidden': 'true', text: '#' })));
@@ -218,7 +218,7 @@
     var body = $('hbBody'), list = chapters(), i = list.indexOf(c);
     body.innerHTML = ''; body.className = 'hb-text hb-' + c.kind;
     $('hbChTitle').textContent = c.title;
-    $('hbKicker').textContent = t('hb_g_' + c.group) + ' · ' + t('hb_ch', { n: c.no, N: list.length });
+    $('hbKicker').textContent = t('hb_ch', { n: c.no, N: list.length });
     S.ready = null;
     // the chapter's own table of contents, for the longer text and theory chapters
     var toc = (c.kind === 'text' || c.kind === 'extra') && c.toc !== false && c.sections.length >= 4 ? el('nav', { class: 'inset hb-toc', 'aria-label': t('hb_toc') }, el('p', { class: 'group-l', 'aria-hidden': 'true', text: t('hb_toc') }),
@@ -291,7 +291,7 @@
     if (!n) {
       none.innerHTML = '';
       none.appendChild(el('div', { class: 'head' }, el('h2', { text: t('hb_none', { q: tq }) })));
-      none.appendChild(el('p', null, t('hb_noneHint') + ' ', el('a', { href: '#handbuch/glossary', text: byId('glossary') ? byId('glossary').title : '' }), ' · ', el('a', { href: '#handbuch/faq', text: byId('faq') ? byId('faq').title : '' })));
+      none.appendChild(el('p', null, t('hb_noneHint') + ' ', el('a', { href: '#handbuch/glossary', text: byId('glossary') ? byId('glossary').title : '' }), ' ' + t('hb_or') + ' ', el('a', { href: '#handbuch/faq', text: byId('faq') ? byId('faq').title : '' })));
     }
     paint();
     if (announce !== false) say(n ? $('hbCount').textContent : t('hb_none', { q: tq }));

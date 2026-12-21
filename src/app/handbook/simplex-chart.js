@@ -199,7 +199,7 @@
     }
     function describe(quiet) {
       var steps = st.run.steps, last = steps.length - 1, q = steps[st.k], c = st.run.c, z = c[0] * q.x[0] + c[1] * q.x[1], p = [], best = -Infinity;
-      var head = (st.k === 0 ? L.start : L.step.replace('{i}', st.k).replace('{n}', last)) + ' · ' + coord(q.x);
+      var head = (st.k === 0 ? L.start : L.step.replace('{i}', st.k).replace('{n}', last)) + ': ' + coord(q.x);
       var why = st.k === 0 ? (last === 0 ? L.startOpt : L.startTxt) : moveText(q) + (st.k === last ? ' ' + L.done : '');
       p.push('<p><strong>' + A.esc(head) + '</strong>' + (st.k === last ? ' <span class="pill ok">' + A.esc(L.optimum) + '</span>' : '') + '</p>', '<p>' + A.esc(L.gain.replace('{z}', eur(z))) + '</p>', '<p>' + A.esc(why) + '</p>');
       if (st.k === last) {

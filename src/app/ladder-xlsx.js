@@ -230,7 +230,7 @@
     var bankOf = function (tr) { // views/shared.js names the deposit: bank and product name (a holding: its label)
       return LP.views.trancheBank(P, tr) || (tr.kind === 'existing' ? t('lx_tyEx') : tr.k >= 0 && P.products[tr.k] ? P.products[tr.k].id : '');
     };
-    var nameOf = function (tr) { return tr.kind === 'existing' ? bankOf(tr) : bankOf(tr) + ' · ' + t('lx_dep', { n: tr.term }); }; // the type stands beside it
+    var nameOf = function (tr) { return tr.kind === 'existing' ? bankOf(tr) : bankOf(tr) + ', ' + t('lx_dep', { n: tr.term }); }; // the type stands beside it
     var trRow = function (i) { return TR.row0 + i; };
     var Tst = sim.Tstar, lastMonth = monthDate(P, H - 1), schedEnd = monthDate(P, M - 1);
 
@@ -275,7 +275,7 @@
       if (tr.kind === 'existing') notes.push(t('lx_nEx'));
       if (tr.pinned) notes.push(t('lx_nPin'));
       if (tr.due > H - 1) notes.push(t('lx_nAfter'));
-      if (notes.length) put(w1, r, 14, notes.join(' · '), ST.note);
+      if (notes.length) put(w1, r, 14, notes.join('; '), ST.note);
     });
     var rLast = trRow(Math.max(1, nT) - 1), rSum = rLast + 1, rAvg = rSum + 1;
     if (!nT) put(w1, TR.row0, 3, t('lx_noTr'), ST.labI);

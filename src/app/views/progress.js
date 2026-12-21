@@ -26,7 +26,7 @@
     if (k === 'scen') return RS.scenName || '\u00a0';
     if (k === 'cap') return RS.capT != null ? t('r_capSub', { m: month(RS.capT) }) : '\u00a0';
     var l = RS.live; if (!l) return '\u00a0';
-    return t('r_more_' + l.part, { m: month(l.T) }) + ' · ' + t('r_round', { n: l.round }) + (l.nodes != null ? ' · ' + t('r_nodes', { n: A.n0(l.nodes) }) : '');
+    return t('r_more_' + l.part, { m: month(l.T) }) + ', ' + t('r_round', { n: l.round }) + (l.nodes != null ? ', ' + t('r_nodes', { n: A.n0(l.nodes) }) : '');
   }
   // Keep the engine rows (and their animated icons) mounted across status snapshots.
   var engineRows = new Map();
@@ -51,7 +51,7 @@
     $('runAbort').textContent = t(RS.phase === 'scen' ? 'sc_stop' : 'r_abort');
     $('runKeep').classList.toggle('hide', !keep);
     $('runBest').classList.toggle('hide', !(keep && b));
-    if (keep && b) $('runBest').textContent = t('r_best', { m: month(b.T), n: b.n }) + (b.wealth != null ? ' · ' + t('r_bestW', { w: Math.abs(b.wealth) < 1000 ? A.eur2(b.wealth) : A.eur(b.wealth) }) : '');
+    if (keep && b) $('runBest').textContent = t('r_best', { m: month(b.T), n: b.n }) + (b.wealth != null ? ', ' + t('r_bestW', { w: Math.abs(b.wealth) < 1000 ? A.eur2(b.wealth) : A.eur(b.wealth) }) : '');
   }
   function runStep(k, p) {
     var i = STEPS.indexOf(k); if (i < 0) return;
@@ -101,7 +101,7 @@
       if(active)r.row.setAttribute('aria-current','step');else r.row.removeAttribute('aria-current');
       var single=c.slots.length===1;
       var timed=!single&&s.status!=='queued'&&s.status!=='refused'&&s.status!=='skipped'; // a method that has not run shows no time
-      var title=V.engineName(s.kind)+(single&&running?'':' · '+label)+(timed?' · ':'');
+      var title=V.engineName(s.kind)+(single&&running?'':': '+label)+(timed?', ':'');
       r.clock.classList.toggle('hide',!timed);
       if(r.name.nodeValue!==title)r.name.nodeValue=title;
       setText(r.detail,(s.status==='completed'||s.status==='calculated'||s.status==='projecting')?'':V.slotDetail(s));

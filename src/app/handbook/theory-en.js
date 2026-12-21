@@ -9,9 +9,9 @@
     mjFail: 'The formulas could not be loaded (MathJax from jsDelivr). They are shown here in TeX notation.',
     eqScroll: 'Formula, scrolls sideways',
     chart: {
-      title: 'Toy model: 12 or 24 months?', sub: 'Amounts in thousand euros · overnight rate 1.5 %',
+      title: 'Toy model: 12 or 24 months?', sub: 'Amounts in thousand euros, overnight rate 1.5 %',
       aria: 'Plane of the amounts a (across) and b (up) with the feasible region, conditions 1 to 4, the contour of the objective and the path of the simplex. Arrow keys: step forward and back.',
-      axA: 'a · 12 months', axB: 'b · 24 months',
+      axA: 'a (12 months)', axB: 'b (24 months)',
       back: 'Back', next: 'Next', play: 'Play', pause: 'Pause', reset: 'Start again',
       cons: ['a + b ≤ 90: the buffer stays today.', 'Month 12: payment Z, the buffer stays.', 'a ≤ 60: limit at bank A', 'b ≤ 60: limit at bank B'], binding: 'binding',
       r12: 'Rate 12 months', r24: 'Rate 24 months', z: 'Payment Z in month 12', grid: 'Show whole steps of €10,000',
@@ -94,7 +94,7 @@ $$\begin{gathered} \min \sum_{\tau, k} D\, n_{\tau k}\, L_k \\ \text{subject to}
 <p>Equally good ladders are common, and the shorter one keeps more money free. With whole steps this stage only searches among the placements (month, product) that the plan from stage 2 already uses, and it keeps its result only if wealth stays within the tolerance.</p>`],
         ['th-lex-slack', 'The month after', R`<p>If $T^*$ ends before the planning horizon does, the fourth stage measures the smallest shortfall $z$ (the {slack|slack}) in month $T^* + 1$:</p>
 $$\begin{gathered} \min z \\ \text{subject to}\ \ u_{T^*+1} + z \ge f_{T^*+1}, \quad z \ge 0 \end{gathered}$$
-<p>The LP gives a lower bound, an integer search a value that a plan with whole steps reaches; the tile shows the larger one as “Shortfall in the following month”. This stage does not change the plan and is free of the conditions of stages 2 and 3: it says how much any plan would at least be missing for one more month.</p>`],
+<p>The LP gives a lower bound, an integer search a value that a plan with whole steps reaches; the tile gives the larger one as the amount short in the first month of the shortfall. This stage does not change the plan and is free of the conditions of stages 2 and 3: it says how much any plan would at least be missing for one more month.</p>`],
         ['th-lex-why', 'Why not a weighted sum', R`<p>A single objective might seem simpler, for instance with a yes/no variable $\delta_t$ for “month $t$ covered”: $\max\ \alpha \sum_t \delta_t + W$. The plan would then hang on the weight $\alpha$. Too small, and a high rate buys off a month of safety without anyone deciding so. Large, and the solver computes with numbers of very different size and loses precision, and which $\alpha$ is enough depends on the inputs. The fixed order needs no weight: “interest never shortens T*” is a property of the method, not a matter of tuning. The price is several programmes instead of one, and the small tolerance $\varepsilon$ between the stages, so that rounding errors in one do not make the next unsolvable.</p>`]
       ] },
       'th-int': { title: 'Whole steps and minimum amounts', sections: [
@@ -136,7 +136,7 @@ $$n_{\tau k} \le M_k \, y_{\tau k}, \qquad \sum_{\tau, k} y_{\tau k} \le N .$$
 <li>The simulator shows that the plan holds, not that it is the best. It is the best in the sense of the stages: on the candidate set and within the search budget. The LP bounds say how far away a better plan could be at most.</li>
 <li>Model and simulator simplify in the same way: current account and overnight money are one pot, tax is settled in December, processing days after maturity count in whole months. The simulator finds calculation errors, not modelling errors.</li>
 <li>Future rates are assumptions. The scenario comparison optimises each rate assumption on its own; the Excel file also recomputes the plan with shifted rates.</li>
-<li>The “shortfall in the following month” is a true lower bound with freely divisible amounts; with whole steps it is the smallest one the search found.</li>
+<li>The amount short in the first month of the shortfall is a true lower bound with freely divisible amounts; with whole steps it is the smallest one the search found.</li>
 </ul>`]
       ] }
     }

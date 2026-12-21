@@ -109,11 +109,11 @@
   function solverNote(res) { return res.solver && !/^FIFORev(?:\s|$)/.test(res.solver) && res.solver !== 'HiGHS' ? '<br>' + esc(t('k_fallback')) : ''; } // the LP solver decides which plan is found
   function gridNote(res) { var g = 0; (res.notes || []).forEach(function (n) { if (n.indexOf('grid_') === 0) g = +n.slice(5); }); return g > 1 ? '<br>' + esc(t('k_grid', { n: g })) : ''; }
 
-  // The name of a deposit, the same in every view and both spreadsheets: "<bank> · <product name>";
+  // The name of a deposit, the same in every view and both spreadsheets: "<bank> <product name>";
   // the bank alone when the product has no name, the product name alone when the bank has none.
   function depName(bank, label) {
     bank = String(bank || '').trim(); label = String(label || '').trim();
-    return bank && label && bank !== label ? bank + ' · ' + label : bank || label;
+    return bank && label && bank !== label ? bank + ' ' + label : bank || label;
   }
   // a tranche of the plan by that rule: a new deposit takes its product's name, a holding its own label;
   // `own === false` leaves the holding's label out where the place already shows it beside the name

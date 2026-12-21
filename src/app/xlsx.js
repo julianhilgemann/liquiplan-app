@@ -320,7 +320,7 @@
     f(w9, 'C4', 'IF(Tstar_Idx<0,0,INDEX(Liquidity!$N$' + R0 + ':$N$' + LR + ',Tstar_Idx+1)+SUM(' + lr('U') + '))', m.wealth, EUR2, BOLD).names = ['Vermoegen_Tstar'];
     v(w9, 'A5', T('Gesichert bis (Index)', 'Secured until (index)')); v(w9, 'C5', Tst, INT, BLUE).names = ['Tstar_Idx'];
     head(w9, SR0 - 1, ['Nr', T('Art', 'Type'), T('Betrag (Entscheidungszelle)', 'Amount (decision cell)'), T('Tranche', 'Tranche'), '', T('Monats-Index', 'Month index'), T('Verfügbar − Sockel (≥ 0)', 'Available − buffer (≥ 0)')]);
-    rows.forEach(function (rw, i) { var r = SR0 + i; v(w9, 'A' + r, i + 1, INT); v(w9, 'B' + r, rw.art); v(w9, 'C' + r, rw.g, EUR, rw.art === 'Neu' ? BLUE : null); v(w9, 'D' + r, (rw.name || rw.pid || rw.label || '') + ' · ' + rw.i + 'M · ' + P.months[Math.min(H - 1, rw.e)].key); });
+    rows.forEach(function (rw, i) { var r = SR0 + i; v(w9, 'A' + r, i + 1, INT); v(w9, 'B' + r, rw.art); v(w9, 'C' + r, rw.g, EUR, rw.art === 'Neu' ? BLUE : null); v(w9, 'D' + r, (rw.name || rw.pid || rw.label || '') + ', ' + rw.i + ' M, ' + P.months[Math.min(H - 1, rw.e)].key); });
     var nCon = Math.max(0, Tst + 1);
     for (n = 0; n < nCon; n++) { var cr = SR0 + n; v(w9, 'F' + cr, n, INT); f(w9, 'G' + cr, 'INDEX(Liquidity!$P$' + R0 + ':$P$' + LR + ',F' + cr + '+1)-INDEX(Liquidity!$Q$' + R0 + ':$Q$' + LR + ',F' + cr + '+1)', m.Pv[n] - P.floor[n], EUR2, GREEN); }
     var eng = P.tax.on ? 1 : 2, adj = firstNew >= 0 ? 'Solver!$C$' + (SR0 + firstNew) + ':$C$' + (SR0 + lastNew) : null, lhs = nCon ? 'Solver!$G$' + SR0 + ':$G$' + (SR0 + nCon - 1) : null;

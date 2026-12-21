@@ -48,8 +48,8 @@
     function tip(ps) {
       var idx = ps[0].dataIndex, tt = idx - 1, html = '<strong>' + esc(x[idx]) + '</strong>', liqSum = 0, lockSum = 0;
       seriesDefs.forEach(function (s, si) { var val = data[s[0]][idx]; if (si < 2) liqSum += val; else if(s[0]!=='transit')lockSum += val; if (val && !off[s[0]]) html += '<br>' + sw(A.css(s[2])) + '<span style="color:' + A.css('--ink-2') + '">' + esc(nameOf(s)) + '</span><strong style="float:right;margin-left:16px">' + A.eur(val) + '</strong>'; });
-      html += '<br><span style="color:' + A.css('--ink-2') + '">' + esc(t('g_liq')) + ': ' + A.eur(liqSum) + ' · ' + esc(t('g_lock')) + ': ' + A.eur(lockSum) + '</span>';
-      if (tt >= 0) html += '<br><span style="color:' + A.css('--ink-2') + '">' + esc(t('seriesFloor')) + ': ' + A.eur(P.floor[tt]) + ' · ' + esc(t('need')) + ': ' + A.eur(P.need[tt] + P.extraNeed[tt]) + '</span>' + (sim.ok[tt] ? '' : '<br><strong style="color:' + A.css('--crit') + '">' + esc(t('shortfall')) + '</strong>');
+      html += '<br><span style="color:' + A.css('--ink-2') + '">' + esc(t('g_liq')) + ': ' + A.eur(liqSum) + '<br>' + esc(t('g_lock')) + ': ' + A.eur(lockSum) + '</span>';
+      if (tt >= 0) html += '<br><span style="color:' + A.css('--ink-2') + '">' + esc(t('seriesFloor')) + ': ' + A.eur(P.floor[tt]) + '<br>' + esc(t('need')) + ': ' + A.eur(P.need[tt] + P.extraNeed[tt]) + '</span>' + (sim.ok[tt] ? '' : '<br><strong style="color:' + A.css('--crit') + '">' + esc(t('shortfall')) + '</strong>');
       return html;
     }
     return { x: x, none: none, series: series, tip: tip };

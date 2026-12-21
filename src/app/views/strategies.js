@@ -60,7 +60,7 @@
       tooltip: Object.assign({ trigger: 'axis', axisPointer: { type: 'line', lineStyle: { color: A.css('--muted'), width: 1, type: 'solid' } }, formatter: function (ps) {
         var idx = ps[0].dataIndex, tt = idx - 1, html = '<strong>' + esc(x[idx]) + '</strong>';
         STRATS.forEach(function (s) { if (stratOff[s[0]]) return; var sm = sims[s[0]], bad = tt >= 0 && !sm.ok[tt];
-          html += '<br>' + sw(A.css(s[2]), true) +'<span style="color:' + A.css('--ink-2') + '">' + esc(V.planLabel(s[1])) + (bad ? ' · ' + esc(t('shortfall')) : '') + '</span><strong style="float:right;margin-left:16px">' + A.eur(data[s[0]][idx]) + '</strong>'; });
+          html += '<br>' + sw(A.css(s[2]), true) +'<span style="color:' + A.css('--ink-2') + '">' + esc(V.planLabel(s[1])) + (bad ? ', ' + esc(t('shortfall')) : '') + '</span><strong style="float:right;margin-left:16px">' + A.eur(data[s[0]][idx]) + '</strong>'; });
         if (!tot && tt >= 0 && !stratOff.floor) html += '<br><span style="color:' + A.css('--ink-2') + '">' + esc(t('seriesFloor')) + ': ' + A.eur(P.floor[tt]) + '</span>';
         return html;
       } }, tipStyle()),

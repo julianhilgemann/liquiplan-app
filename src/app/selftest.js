@@ -8,7 +8,7 @@
     var box = $('tests'), btn = $('btnSelftest'), pass = 0, total = 0;
     box.innerHTML = ''; btn.disabled = true;
     function line(text) { var st = el('span', { class: 'pill warn', text: t('st_run') }), tx = el('span', { text: text }), row = el('div', null, st, tx); box.appendChild(row); return { done: function (ok, txt) { total++; if (ok) pass++; st.className = 'pill ' + (ok ? 'ok' : 'bad'); st.textContent = ok ? t('st_pass') : t('st_fail'); if (txt) tx.textContent = txt; } }; }
-    function lab(P, T) { return T < 0 ? '0 M' : (T + 1) + ' M · ' + A.monthLabel(P.months[Math.min(P.H - 1, T)]); }
+    function lab(P, T) { return LP.views.monthsText(T + 1) + (T < 0 ? '' : ' (' + A.monthLabel(P.months[Math.min(P.H - 1, T)]) + ')'); }
     async function solve(state) { state = A.normalize(JSON.parse(JSON.stringify(state))); return A.solveState(state, null, 0.5); }
     var results = {}, id;
     try {

@@ -26,7 +26,7 @@ export async function bankEditorSmoke() {
     if (A.wizard.open) A.wizard.hide();
     A.applyState(plan()); A.state.wizDone = true;
     A.bankFolds = { drawer: Object.assign(Object.create(null), open || {}) }; A.renderSide();
-    document.querySelectorAll('#sideBody > details.grp').forEach((d) => { d.open = d.id === 'grp-banks' || d.id === 'grp-pins' || d.id === 'grp-tax'; });
+    document.querySelectorAll('#sideBody > details').forEach((d) => { d.open = d.id === 'grp-banks' || d.id === 'grp-pins' || d.id === 'grp-tax'; });
   };
   try {
     $('langEn').click(); window.confirm = () => true;

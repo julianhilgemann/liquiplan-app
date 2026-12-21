@@ -1,12 +1,15 @@
-/* ---------- shell ---------- */
+/* ---------- shell: the inputs drawer beside the results ---------- */
 .shell { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: var(--sp-5); max-width: 1680px; margin: 0 auto; padding: var(--sp-5); align-items: start; }
 .shell.side-off { grid-template-columns: minmax(0, 1fr); }
 .shell.side-off .side { display: none; }
-/* the inputs drawer: a panel that lifts, so it keeps a surface in both themes */
-.side { position: sticky; top: var(--sp-4); max-height: calc(100vh - var(--sp-8)); overflow: auto; background: var(--surface); border: 1px solid var(--card-line); border-radius: var(--r-xl); overscroll-behavior: contain; }
+/* the inputs drawer: a panel that lifts, so it keeps a surface in both themes. It is as narrow as a phone and has the
+   phone's inset; what stands in it is in inputs.css */
+.side { --inset: var(--sp-4); position: sticky; top: var(--sp-4); max-height: calc(100vh - var(--sp-8)); overflow: auto; background: var(--surface); border: 1px solid var(--card-line); border-radius: var(--r-xl); overscroll-behavior: contain; }
 @media (min-width: 1360px) { .side { top: calc(var(--top-h) + var(--sp-5)); max-height: calc(100vh - var(--top-h) - var(--sp-10)); } }
-.side-head { display: flex; align-items: center; justify-content: space-between; padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-4); border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--surface); z-index: 2; }
-.main { display: grid; gap: var(--sp-4); min-width: 0; }
+/* its head stays while the groups scroll; one short button, so title and button share the row on a phone too */
+.side-head { position: sticky; top: 0; z-index: 2; grid-template-columns: minmax(0, 1fr) auto; padding: var(--sp-3) var(--sp-2) var(--sp-3) var(--inset); background: var(--surface); }
+.side-head > .tools { grid-column: 2; grid-row: 1; margin-top: 0; }
+.main { display: grid; gap: var(--stack); min-width: 0; }
 .main > section { scroll-margin-top: var(--sp-4); }
 @media (min-width: 1360px) { .main > section { scroll-margin-top: calc(var(--top-h) + var(--sp-4)); } }
 .scrim { display: none; }
@@ -16,3 +19,4 @@
   .shell.drawer .side { transform: none; visibility: visible; transition: transform 0.22s ease-out, visibility 0s; box-shadow: var(--shadow-pop); }
   .shell.drawer .scrim { display: block; position: fixed; inset: 0; background: var(--scrim); z-index: 45; }
 }
+@media (max-width: 720px) { .shell { padding: var(--sp-3) var(--sp-4); } }

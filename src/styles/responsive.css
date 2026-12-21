@@ -1,48 +1,18 @@
-/* ---------- compact widths ---------- */
+/* ---------- what holds for every control on small and touch screens; what concerns one part stands with that part ---------- */
 @media (max-width: 720px) {
-  .top-in { padding: 10px var(--sp-4) var(--sp-3); gap: 10px; }
-  .top { position: relative; }
-  .brand { width: 100%; min-height: var(--h-ctl-lg); padding-right: 156px; }
-  .top .ctl #btnInputs { position: absolute; top: var(--sp-4); right: 92px; width: var(--h-ctl); }
-  .top .ctl #btnWizard, .top .ctl #btnReplay, .top .ctl #btnHandbook { order: -1; } /* Assistent, Rechenweg and Handbuch share the first row */
-  .top .ctl .theme-switch { position: absolute; top: var(--sp-4); right: var(--sp-4); } /* beside the title */
-  .top .ctl { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--sp-2); width: 100%; align-items: end; } /* six tracks: two controls a row, or three */
-  .top .ctl > * { min-width: 0; grid-column: span 3; }
-  .top .ctl #btnWizard, .top .ctl #btnReplay, .top .ctl #btnHandbook, .wiz .top .ctl > * { grid-column: span 2; }
-  .rp .top .ctl #btnReplay, .hb .top .ctl > *, .hb .top .ctl #btnHandbook, #app.blank:not(.wiz) .top .ctl #btnHandbook { grid-column: span 3; }
-  .top .ctl #btnReplay, .top .ctl #btnHandbook { padding: 0 6px; } .top .ctl #btnReplay svg, .top .ctl #btnHandbook svg { display: none; } /* three in a row: labels only */
-  .top .ctl .btn, .top .ctl .seg, .top .ctl select, .menu, .menu > .btn { width: 100%; }
-  /* primary action and status get full rows near the thumb; nothing else moves */
-  #app:not(.cmp) .top .ctl #freEngineLabel { grid-column: 1 / -1; } /* five controls: the method takes a row, so none stands alone */
-  .top .ctl #btnOptimize { order: 9; grid-column: 1 / -1; }
-  .top .ctl .badge { order: 10; grid-column: 1 / -1; width: auto; height: 20px; }
-  /* blank slate: Handbuch and the language switch share a row */
-  #selPreset, #selScenario { width: 100%; } /* both selects fill their column (the desktop widths differ) */
-  .shell { padding: var(--sp-3) var(--sp-4); }
   /* iOS zooms the page when a focused control has a font size below 16px */
-  select, input[type="text"], input[type="number"], input[type="date"], input[type="month"], textarea { font-size: 16px; }
-  .top select { font-size: 16px; }
-  .tbl td.in input { font-size: 16px; width: 104px; }
+  select, input[type="text"], input[type="number"], input[type="date"], input[type="month"], textarea, .top select, .tbl td.in input { font-size: 16px; }
+  .tbl td.in input { width: 104px; }
 }
 /* touch: controls reach the 44 pt target */
 @media (pointer: coarse) {
-  .btn, .nav button, .yrs button, .wiz-steps button, select, input[type="text"], input[type="number"], input[type="date"], input[type="month"] { min-height: var(--h-ctl-lg); }
+  .btn, .nav button, .yrs button, select, input[type="text"], input[type="number"], input[type="date"], input[type="month"] { min-height: var(--h-ctl-lg); }
   .btn.sm { min-height: var(--sp-10); }
   .btn.icon, .btn.sm.icon { width: var(--h-ctl-lg); }
   .seg button { min-height: var(--sp-10); }
   .tbl td.in input { min-height: 36px; }
-  .menu-pop button { padding: var(--sp-3); min-height: var(--h-ctl-lg); }
-  #modalFile::file-selector-button { min-height: var(--sp-10); }
-  .theme-switch { width: 84px; height: var(--h-ctl-lg); }
-  .top .ctl #btnInputs { top: 10px; right: 112px; width: var(--h-ctl-lg); }
-  .ts-thumb { width: var(--sp-10); height: var(--sp-10); }
-  .theme-switch[aria-checked="true"] .ts-thumb { transform: translateX(40px); }
 }
-/* phone layout: the switch beside the title moves up with the taller controls (on tablets it stays in the row) */
-@media (pointer: coarse) and (max-width: 720px) { .top .ctl .theme-switch { top: 10px; } }
 /* Reduce Motion: nothing slides */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
-
-@media (max-width:720px) { #app.wiz #menuExport, #app.blank #menuExport { grid-column:1 / -1; } .menu-pop { max-width:calc(100vw - 32px); min-width:min(260px,calc(100vw - 32px)); max-height:65vh; overflow-y:auto; } }

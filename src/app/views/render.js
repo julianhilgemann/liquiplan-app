@@ -12,6 +12,8 @@
   var renderScen = V.renderScen; // scenarios.js
   var renderGrid = V.renderGrid; // grid.js
 
+  var SECTIONS = ['zeit', 'chart', 'strat', 'ladder', 'waterfall', 'actions', 'scen', 'grid', 'method', 'test']; // in the page's order
+
   A.fillSelects = function () {
     var sp = $('selPreset'), ss = $('selScenario'); sp.innerHTML = ''; ss.innerHTML = '';
     LP.presetIds.forEach(function (id) { sp.appendChild(el('option', { value: id, text: t('p_' + id) })); });
@@ -30,11 +32,30 @@
     $('btnInputs').setAttribute('aria-label', t('inputs')); $('btnInputs').title = t('inputs');
     A.fillSelects();
     var nav = $('nav'); nav.innerHTML = '';
-    ['zeit', 'chart', 'strat', 'ladder', 'waterfall', 'actions', 'scen', 'grid', 'method', 'test'].forEach(function (k) {
+    SECTIONS.forEach(function (k) {
       nav.appendChild(el('button', { type: 'button', text: t('nav_' + k), onclick: function () { $('sec-' + k).scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); } }));
     });
+    watchSections();
     $('methodBody').innerHTML = LP.i18n.method[A.lang].map(function (p) { return p.replace(/\{(\w+)\}/g, function (m, k) { return LP.i18n.gloss[k] ? A.term(k) : m; }); }).join('');
   };
+  // the navigation names the section in view: the last one whose top has passed a line at a third of the window, or the last of
+  // the page once its foot shows (it is too short to reach the line). Hidden sections (no result yet, a page mode) do not count.
+  var spy = null;
+  function markSection() {
+    var cur = null, foot = $('appFoot').getBoundingClientRect(), end = foot.height > 0 && foot.bottom <= window.innerHeight + 1;
+    SECTIONS.forEach(function (k) { var s = $('sec-' + k), r = s.getBoundingClientRect(); if (r.height > 0 && (end || r.top <= window.innerHeight / 3 + 1)) cur = k; });
+    Array.prototype.forEach.call($('nav').children, function (b, i) {
+      if (SECTIONS[i] !== cur) b.removeAttribute('aria-current');
+      else if (!b.hasAttribute('aria-current')) { b.setAttribute('aria-current', 'true'); var n = $('nav'); n.scrollLeft = b.offsetLeft - n.offsetLeft - (n.clientWidth - b.offsetWidth) / 2; } // in view where the row is wider than the page
+    });
+  }
+  function watchSections() {
+    if (window.IntersectionObserver && !spy) {
+      spy = [new IntersectionObserver(markSection, { rootMargin: '-33.3% 0px -66.6% 0px' }), new IntersectionObserver(markSection, { threshold: 1 })];
+      SECTIONS.forEach(function (k) { spy[0].observe($('sec-' + k)); }); spy[1].observe($('appFoot'));
+    }
+    if (spy) markSection();
+  }
   function renderAll() {
     var empty = !hasData(A.state), ready = !empty && !A.view && !A.lastError, gate = empty || ready;
     $('main').classList.toggle('is-empty', gate); $('emptyState').classList.toggle('hide', !gate); $('emptyState').classList.toggle('ready', ready);

@@ -1,118 +1,85 @@
-/* The overview tiles at the top of the results (views/kpis.js). #kpis is the container; the grid inside (.ov) follows its
-   width, which changes with the inputs drawer: one column of pairs on a phone, two rows of tiles at medium widths, three
-   columns (headline, next step, figures) when there is room. */
+/* The overview at the top of the results (views/kpis.js): five tiles (.tile, organisms.css) with a .fig at the top, and the
+   section navigation below them. Here is only where the tiles stand and the drawing that exists nowhere else: the month
+   dots, the interest bars, the meter and the bars of the three plans. Tone comes from the tile, text from its parts.
+   #kpis is the container; the grid inside (.ov) follows its width, which changes with the inputs drawer: pairs on a phone,
+   two rows of tiles at medium widths, three columns (headline, next step, figures) when there is room. */
 .kpis { container-type: inline-size; min-width: 0; }
-.ov { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); }
-.ov > .hero, .ov > .ov-next, .ov > .k-gain { grid-column: 1 / -1; }
-.ov > .ov-next { align-self: start; } /* as tall as its list (views/kpis.js fills it to the headline tile's height), never stretched */
+.ov { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--stack); }
+.ov > .ov-main, .ov > .ov-next, .ov > .k-gain { grid-column: 1 / -1; }
+.ov > .ov-main:only-child { grid-column: 1 / -1; } /* the last run failed: nothing beside it */
+.ov .tile { --focus: var(--ink); } /* the focus blue would vanish on the brand tile */
 
-/* ---------- a tile ---------- */
-.kpi { position: relative; min-width: 0; display: flex; flex-direction: column; gap: var(--sp-1); padding: var(--sp-5); border-radius: var(--r-xl); background: var(--card-bg); }
-.kpi .lab { font-size: var(--fs-md); font-weight: 600; color: var(--ink); }
-.kpi .val { font-size: var(--fs-xl); font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; font-variant-numeric: tabular-nums; margin-top: var(--sp-1); overflow-wrap: anywhere; }
-.kpi .sub { font-size: var(--fs-sm); color: var(--muted); font-variant-numeric: tabular-nums; }
-.kpi > *, .ov-txt > * { min-width: 0; }
-
-/* ---------- the headline tile: brand ground in light, plain text on black in dark ---------- */
-.kpi.hero { background: var(--hero-bg); color: var(--hero-ink); }
-.kpi.hero .lab { color: var(--hero-ink); font-weight: 500; }
-.kpi.hero .val { font-size: var(--fs-hero); font-weight: 700; letter-spacing: -0.035em; line-height: 1.05; text-wrap: balance; }
-.kpi.hero .sub { color: var(--hero-muted); }
-.kpi.hero .term { text-decoration-color: var(--hero-muted); }
-.ov-line { font-size: var(--fs-md); color: var(--hero-ink); font-variant-numeric: tabular-nums; }
-.kpi.hero.bad { --hero-bg: var(--crit-bg); --hero-ink: var(--crit); --hero-muted: var(--ink-2); }
-.ov > .hero:only-child { grid-column: 1 / -1; }
-.kpi.hero .rp-link { align-self: flex-start; color: var(--hero-ink); text-decoration: underline; text-decoration-color: var(--hero-muted); text-underline-offset: 3px; }
+/* ---------- the headline tile ---------- */
+.ov-main > .rp-link, .ov-main > .disclosure { align-self: flex-start; }
+.ov-main > .rp-link { text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 3px; }
+.ov-main > .disclosure > ul { margin: var(--sp-1) 0 0; padding-left: var(--sp-4); display: grid; gap: var(--sp-1); }
 
 /* one dot per month of the horizon, a row per calendar year */
-.ov-dots { --dot: var(--sp-3); --row: var(--sp-5); display: grid; gap: var(--sp-1); margin-top: var(--sp-4); }
+.ov-hz { display: grid; gap: var(--sp-3); padding-top: var(--sp-1); }
+.ov-dots { --dot: var(--sp-3); --row: var(--sp-5); display: grid; gap: var(--sp-1); }
 .ov-dots.s2, .ov-dots.s3 { --dot: var(--sp-2); --row: var(--sp-3); }
-.ov-dr { display: grid; grid-template-columns: var(--sp-10) repeat(12, minmax(0, 1fr)); align-items: center; min-height: var(--row); }
-.ov-dy { font-size: var(--fs-xs); color: var(--hero-ink); font-variant-numeric: tabular-nums; line-height: 1; }
-.ov-dr .d { justify-self: center; box-sizing: border-box; width: var(--dot); height: var(--dot); border-radius: 50%; border: 1px solid var(--hero-muted); }
-.ov-dr .d.f { background: var(--hero-ink); border-color: var(--hero-ink); }
-.ov-dr .d.x { border: 2px solid var(--hero-ink); }
+.ov-dr { display: grid; grid-template-columns: var(--sp-10) repeat(12, minmax(0, 1fr)); align-items: center; min-height: var(--row); font-size: var(--fs-xs); line-height: 1; }
+.ov-dr .d { justify-self: center; width: var(--dot); height: var(--dot); border-radius: 50%; border: 1px solid var(--muted); }
+.ov-dr .d.f { background: var(--ink); border-color: var(--ink); }
+.ov-dr .d.x { border: 2px solid var(--ink); }
 .ov-dr .d.e { visibility: hidden; }
-.ov-cap { font-size: var(--fs-sm); font-weight: 500; color: var(--hero-ink); margin-top: var(--sp-2); }
 
-/* the notes on a result, one level down: a .disclosure (controls.css) in the tile's colours */
-.ov-notes { font-size: var(--fs-sm); color: var(--hero-muted); margin-top: var(--sp-2); }
-.ov-notes > summary { color: var(--hero-ink); }
-.ov-notes > summary:focus-visible { outline-color: var(--hero-ink); } /* the focus blue would vanish on the brand tile */
-.ov-notes > summary::before { border-color: var(--hero-muted); }
-.ov-notes > ul { margin: var(--sp-1) 0 0; padding-left: var(--sp-4); display: grid; gap: var(--sp-1); }
-
-/* ---------- "Als Nächstes": the tile in the opposite tone ---------- */
-.kpi.ov-next { background: var(--inverse); color: var(--inverse-ink); }
-.ov-next .lab { color: var(--inverse-ink); }
-.ov-next .sub { color: var(--inverse-muted); }
-.ov-nh { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--sp-3); }
-.ov-nd { font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
-.ov-rows { list-style: none; margin: var(--sp-3) 0 0; padding: 0; }
-.ov-row { display: flex; align-items: center; gap: var(--sp-3); min-height: var(--h-ctl-lg); padding: var(--sp-2) 0; border-top: 1px solid var(--inverse-line); }
-.ov-rl { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.ov-rt { font-size: var(--fs-md); font-weight: 500; }
-.ov-rs { font-size: var(--fs-xs); color: var(--inverse-muted); overflow-wrap: anywhere; }
-.ov-ra { font-size: var(--fs-md); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.ov-next .ov-more { padding-top: var(--sp-2); border-top: 1px solid var(--inverse-line); }
-/* its button is .btn.on-inverse (controls.css); here only where it sits */
-.btn.ov-all { margin-top: var(--sp-3); align-self: stretch; min-height: var(--h-ctl-lg); }
+/* ---------- "Als Nächstes" ---------- */
+.ov-when { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--sp-3); }
+.ov-when > .small { font-weight: 400; }
+.ov-next > .btn { min-height: var(--h-ctl-lg); }
 
 /* ---------- the figure tiles ---------- */
-.ov-fig::before { content: ""; position: absolute; top: 0; left: var(--sp-5); right: var(--sp-5); border-top: 1px solid var(--card-sep); }
-.ov-txt { display: flex; flex-direction: column; gap: var(--sp-1); }
-.ov-viz { margin-top: auto; padding-top: var(--sp-4); }
-.ov-duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
+.ov-duo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ov-fig > .foot { padding-top: var(--sp-1); }
 
 /* interest per calendar year */
-.ov-bars { display: flex; align-items: stretch; gap: var(--sp-1); height: calc(2 * var(--sp-10)); }
+.ov-bars { display: flex; align-items: stretch; gap: var(--sp-1); height: calc(2 * var(--sp-10)); font-size: var(--fs-xs); line-height: var(--sp-4); }
 .ov-yc { flex: 1 1 0; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; }
-.ov-yt, .ov-yl { position: relative; width: 100%; height: var(--sp-4); font-size: var(--fs-xs); line-height: var(--sp-4); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ov-yt, .ov-yl { position: relative; width: 100%; height: var(--sp-4); white-space: nowrap; }
 .ov-yt > span, .ov-yl > span { position: absolute; left: 50%; transform: translateX(-50%); }
-.ov-yt { font-weight: 600; color: var(--ink); }
+.ov-yt { font-weight: 600; }
 .ov-yl { color: var(--muted); }
 .ov-yc.first .ov-yt > span { left: 0; transform: none; }
 .ov-yc.last .ov-yt > span { left: auto; right: 0; transform: none; }
 .ov-ya { width: 100%; max-width: var(--sp-5); display: flex; align-items: flex-end; }
 .ov-yb { width: 100%; border-radius: var(--r-pill) var(--r-pill) 0 0; background: var(--c-opt); }
 
-/* locked capital: the average as a bar, the peak as a mark */
-.ov-meter { position: relative; height: var(--sp-3); border-radius: var(--r-pill); background: var(--fill); margin: var(--sp-1) 0; }
+/* locked capital: the average as a bar, the peak as a mark with its value above it, the scale below */
+.ov-meter { display: grid; gap: var(--sp-1); font-size: var(--fs-xs); line-height: var(--sp-4); }
+.ov-mp { font-weight: 600; white-space: nowrap; width: max-content; }
+.ov-mt { position: relative; height: var(--sp-5); border-radius: var(--r-pill); background: var(--fill); }
 .ov-mf { position: absolute; top: 0; bottom: 0; left: 0; border-radius: var(--r-pill); background: var(--c-opt); }
 .ov-mk { position: absolute; top: calc(-1 * var(--sp-1)); bottom: calc(-1 * var(--sp-1)); width: 2px; margin-left: -1px; border-radius: var(--r-pill); background: var(--ink); }
+.ov-ms { display: flex; justify-content: space-between; color: var(--muted); }
 
-/* how far each plan reaches */
-.ov-runs { display: grid; gap: var(--sp-2); }
-.ov-run { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-1) var(--sp-2); align-items: baseline; font-size: var(--fs-sm); }
-.ov-rn { color: var(--ink-2); }
-.ov-rv { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.ov-run.me .ov-rn { color: var(--ink); font-weight: 600; }
-/* each plan in the colour the strategy and scenario charts give it */
-.ov-rb { grid-column: 1 / -1; height: var(--sp-2); min-width: var(--sp-1); border-radius: var(--r-pill); background: var(--c-opt); }
+/* how far each plan reaches: a .kv with a bar under it, in the colour the strategy and scenario charts give the plan; the
+   bar closes the row, so there is no hairline */
+.ov-runs { gap: var(--sp-2); }
+.ov-runs > .kv { flex-wrap: wrap; gap: var(--sp-1) var(--sp-2); min-height: 0; padding: 0; border-top: 0; }
+.ov-rh { flex: 1 0 100%; } /* the horizon: the bar's own line under the row */
+.ov-rb { display: block; height: var(--sp-2); min-width: var(--sp-1); border-radius: var(--r-pill); background: var(--c-opt); }
 .ov-rb.p-tg { background: var(--c-tg); }
 .ov-rb.p-nv { background: var(--c-naive); }
 
-/* ---------- placeholders before a result: every tile quiet ----------
-   The headline tile and "Als Nächstes" take the figure tiles' ground and hairline, their own tones fall back to the
-   neutral ones, and the headline figure is a figure-sized bar; the placeholder bars are .sk (empty-state.css) */
-.kpi.quiet { --hero-bg: var(--card-bg); --hero-ink: var(--ink); --hero-muted: var(--muted); --inverse: var(--card-bg); --inverse-ink: var(--ink); --inverse-muted: var(--muted); }
-.kpi.quiet::before { content: ""; position: absolute; top: 0; left: var(--sp-5); right: var(--sp-5); border-top: 1px solid var(--card-sep); }
-.kpi.quiet.hero .val { font-size: var(--fs-xl); }
-.kpi.quiet.hero .lab, .kpi.quiet.ov-next .lab { color: var(--muted); font-weight: 600; } /* as the figure tiles' labels before a result */
+/* ---------- the example's explanation above the tiles, the navigation below them ---------- */
+.ov-about { margin: 0; padding: 0 var(--sp-5); max-width: 120ch; text-wrap: pretty; } /* on the tiles' text edge */
+#nav { justify-self: stretch; }
+#nav > button { flex: 1 0 auto; }
 
 /* ---------- the grid by the width it has ---------- */
 @container (min-width: 640px) {
   .ov { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .ov > .hero, .ov > .ov-next { grid-column: span 3; }
   .ov > .ov-fig { grid-column: span 2; }
+  .ov > .ov-main, .ov > .ov-next { grid-column: span 3; }
 }
 @container (min-width: 1180px) {
   .ov { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr); }
-  .ov > .hero { grid-column: 1; grid-row: 1 / span 3; }
+  .ov > .ov-main { grid-column: 1; grid-row: 1 / span 3; }
   .ov > .ov-next { grid-column: 2; grid-row: 1 / span 3; }
-  .ov > .ov-fig { grid-column: 3; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; column-gap: var(--sp-5); }
-  .ov-fig .ov-viz { margin-top: 0; padding-top: 0; }
+  .ov > .ov-fig { grid-column: 3; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); column-gap: var(--sp-5); }
+  .ov-fig > .foot { align-self: center; margin-top: 0; padding-top: 0; }
   /* before a result the five placeholders stand in one row, as low as the figure tiles */
   .kpis.skeleton .ov { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .kpis.skeleton .ov > .kpi { grid-column: auto; grid-row: auto; display: flex; align-items: stretch; }
+  .kpis.skeleton .ov > .tile { grid-column: auto; grid-row: auto; display: flex; }
 }

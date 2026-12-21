@@ -557,7 +557,7 @@ async function runEnds(browser, url, tag) {
   const look = () => page.evaluate(() => {
     const A = LP.app, b = document.getElementById('solverBadge'), box = document.getElementById('verifyError');
     return { busy: A.busy, open: LP.views.RS.open, sheet: !document.getElementById('runSheet').classList.contains('hide'), badge: document.getElementById('solverText').textContent, badgeClass: b.className,
-      box: box.classList.contains('hide') ? '' : box.textContent, same: A.view === window.__view, stale: A.stale, engine: A.view ? A.view.engine : null, noPlan: !!document.querySelector('#kpis .kpi.hero.bad') };
+      box: box.classList.contains('hide') ? '' : box.textContent, same: A.view === window.__view, stale: A.stale, engine: A.view ? A.view.engine : null, noPlan: !!document.querySelector('#kpis .tile.bad') };
   });
   try {
     await page.goto(url); await page.waitForFunction(() => !!(window.LP && LP.app && LP.app.wizard), null, { timeout: 30000 });

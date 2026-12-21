@@ -1,19 +1,23 @@
 /* ===== views/kpis.js: the overview tiles at the top of the results =====
-   Three kinds of tile in #kpis: the headline ("Liquidität gesichert bis", with one dot per month of the horizon), the next
-   step in the opposite tone ("Als Nächstes"), and three figure tiles (interest, locked capital, months gained). Every state
-   with a result draws them in place. Before a result (an example loaded, not yet calculated, a run under way, a plan the
-   method refused) the same five tiles stand as quiet placeholders on the card ground: no brand, no opposite tone, no dots.
+   Three kinds of tile (.tile, organisms.css) in #kpis: the headline ("Liquidität gesichert bis", .hero, or .bad without a
+   plan, with one dot per month of the horizon), the next step (.inverse, "Als Nächstes"), and three figure tiles (interest,
+   locked capital, months gained). Each has a .fig at the top. Before a result (an example loaded, not yet calculated, a run
+   under way, a plan the method refused) the same five tiles stand without a tone and without dots.
    The long notes on a result sit in a disclosure (.disclosure, controls.css) on the headline tile. */
 (function () {
   'use strict';
   var LP = window.LP, A = LP.app, V = LP.views, $ = A.$, el = A.el, t = A.t, esc = A.esc;
   var hasData = V.hasData, mLabel = V.mLabel, solverNote = V.solverNote, gridNote = V.gridNote; // shared.js
-  var NEXT_ROWS = 4; // placements "Als Nächstes" lists at least; beside the headline tile, as many as its height has room for
+  var NEXT_ROWS = 4, NEXT_MIN = 2; // placements "Als Nächstes" lists: under the headline tile, and at least beside it (there as many as fit)
   var notesOpen = false; // the notes disclosure stays open across re-renders
 
   function sk(w) { return '<span class="sk" style="width:' + w + '"></span>'; }
   function div(cls, html) { return el('div', { class: cls, html: html }); }
-  function sg(n) { return (n > 0 ? '+' : '') + n; }
+  // one figure (.fig, molecules.css): label, value, and the lines about it
+  function figure(cls, lab, val, subs) {
+    return el('div', { class: 'fig' + cls }, lab ? div('lab', lab) : null, val == null ? null : typeof val === 'string' ? div('val', val) : val, (subs || []).map(function (s) { return s ? div('sub', s) : null; }));
+  }
+  function sg(n) { return n < 0 ? '\u2212' + -n : (n > 0 ? '+' : '') + n; } // a signed number, with the minus sign
   function years(n) { return t('k_years', { y: new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 }).format(n / 12) }); }
   function shortYear(y) { return '’' + String(y).slice(2); }
 
@@ -29,7 +33,7 @@
     });
     var box = el('div', { class: 'ov-dots ' + (rows.length > 20 ? 's3' : rows.length > 12 ? 's2' : 's1'), role: 'img', 'aria-label': label });
     rows.forEach(function (r) {
-      var row = el('div', { class: 'ov-dr' }, el('span', { class: 'ov-dy', text: String(r.y) }));
+      var row = el('div', { class: 'ov-dr' }, el('span', { text: String(r.y) }));
       for (var c = 0; c < 12; c++) row.appendChild(el('i', { class: 'd ' + (r.cells[c] || 'e') }));
       box.appendChild(row);
     });
@@ -38,28 +42,25 @@
 
   // the headline tile; o: { lab, val, line, sub, months, T, covered, notes, see, bad }
   function hero(o) {
-    var n = el('div', { class: 'kpi hero' + (o.bad ? ' bad' : '') }, div('lab', o.lab), div('val', o.val),
-      o.line ? div('ov-line', o.line) : null, o.sub ? div('sub', o.sub) : null);
+    var f = figure(' hero', o.lab, o.val, [o.sub]), n = el('div', { class: 'tile ov-main ' + (o.bad ? 'bad' : 'hero') }, f);
+    if (o.line) f.insertBefore(el('div', { html: o.line }), f.querySelector('.val').nextSibling); // body text in the tile's ink, above the quiet line
     if (o.months) {
       var H = o.months.length;
-      n.appendChild(dots(o.months, o.T, t('ov_dotsAlt', { n: o.covered, h: H })));
-      n.appendChild(div('ov-cap', esc(t('ov_dotsCap', { n: o.covered, h: H }))));
+      n.appendChild(el('div', { class: 'foot ov-hz' }, dots(o.months, o.T, t('ov_dotsAlt', { n: o.covered, h: H })), div('small', esc(t('ov_dotsCap', { n: o.covered, h: H })))));
     }
     if (o.notes && o.notes.length) {
-      var d = el('details', { class: 'disclosure ov-notes', ontoggle: function () { notesOpen = d.open; } },
+      var d = el('details', { class: 'disclosure small', ontoggle: function () { notesOpen = d.open; fitNext(); } },
         el('summary', { text: o.notes.length === 1 ? t('ov_notes1') : t('ov_notes', { n: o.notes.length }) }),
-        el('ul', null, o.notes.map(function (h) { return el('li', { html: h }); })));
+        el('ul', { class: 'muted' }, o.notes.map(function (h) { return el('li', { html: h }); })));
       if (notesOpen) d.open = true;
       n.appendChild(d);
     }
     return n;
   }
 
-  // a figure tile: the text on one side, a small chart on the other (side by side or stacked, as the grid allows)
+  // a figure tile: the figure, and a small chart at its foot (beside it where the grid has three columns)
   function fig(cls, title, val, subs, viz) {
-    return el('div', { class: 'kpi ov-fig ' + cls },
-      el('div', { class: 'ov-txt' }, div('lab', title), val, (subs || []).map(function (s) { return s ? div('sub', s) : null; })),
-      viz ? el('div', { class: 'ov-viz' }, viz) : null);
+    return el('div', { class: 'tile ov-fig ' + cls }, figure('', title, val, subs), viz ? el('div', { class: 'foot' }, viz) : null);
   }
 
   // interest per calendar year up to T*, as bars; the largest carries its amount
@@ -85,41 +86,41 @@
     return box;
   }
 
-  // the share locked in deposits: the average as a bar, the peak as a mark
+  // the share locked in deposits, on a scale from 0 to 100 %: the average as a bar, the peak as a mark with its value
   function lockMeter(avg, peak) {
+    var at = function (x) { return Math.max(0, Math.min(100, x)).toFixed(1) + '%'; };
     return el('div', { class: 'ov-meter', 'aria-hidden': 'true' },
-      el('i', { class: 'ov-mf', style: 'width:' + Math.max(0, Math.min(100, avg)).toFixed(1) + '%' }),
-      el('i', { class: 'ov-mk', style: 'left:' + Math.max(0, Math.min(100, peak)).toFixed(1) + '%' }));
+      el('span', { class: 'ov-mp', style: 'margin-left:' + at(peak) + ';transform:translateX(-' + at(peak) + ')', text: A.pct(peak, 0) }), // at 100 % it ends at the mark, at 0 % it starts there
+      el('div', { class: 'ov-mt' }, el('i', { class: 'ov-mf', style: 'width:' + at(avg) }), el('i', { class: 'ov-mk', style: 'left:' + at(peak) })),
+      el('div', { class: 'ov-ms' }, el('span', { text: A.pct(0, 0) }), el('span', { text: A.pct(100, 0) })));
   }
 
   // how far each of the three plans reaches, as bars on the horizon, each in its plan's colour as the strategy charts draw
   // it; r[2] names the plan: opt, tg or nv
   function runs(P, list) {
-    return el('div', { class: 'ov-runs' }, list.map(function (r) {
+    return el('ul', { class: 'kvs plain ov-runs' }, list.map(function (r) {
       var n = Math.max(0, r[1]);
-      return el('div', { class: 'ov-run' + (r[2] === 'opt' ? ' me' : '') }, el('span', { class: 'ov-rn', text: r[0] }), el('span', { class: 'ov-rv', text: V.monthsText(n) }),
-        el('i', { class: 'ov-rb p-' + r[2], 'aria-hidden': 'true', style: 'width:' + (100 * Math.min(n, P.H) / P.H).toFixed(1) + '%' }));
+      return el('li', { class: 'kv' }, el('span', { class: 'k', text: r[0] }), el('span', { class: 'v', text: V.monthsText(n) }),
+        el('span', { class: 'ov-rh', 'aria-hidden': 'true' }, el('i', { class: 'ov-rb p-' + r[2], style: 'width:' + (100 * Math.min(n, P.H) / P.H).toFixed(1) + '%' })));
     }));
   }
 
   // "Als Nächstes": the first date with something to do, its sum, its placements, how many follow, the way to the list.
   // box._rows(n) lists the first n placements of that date; fitNext() picks n by the room beside the headline tile
   function nextTile(v) {
-    var fifo = v.engine === 'fifo', box = el('div', { class: 'kpi ov-next' });
+    var fifo = v.engine === 'fifo', box = el('div', { class: 'tile inverse ov-next' });
     var list = V.buildActions(v).filter(function (a) {
       return fifo ? ['place', 'transfer', 'withdrawal', 'top-up', 'closure'].indexOf(a.type) >= 0 && ['automatic-interest', 'external-payment'].indexOf(a.role) < 0 : a.type === 'place';
     });
-    box.appendChild(el('div', { class: 'ov-nh' }, div('lab', esc(t('ov_next'))), list.length ? el('span', { class: 'ov-nd', text: list[0].when }) : null));
     if (!list.length) { // nothing to place (FIFORev: no instruction at all): say so, and offer no way to an empty list
-      box.appendChild(div('val', esc(t(fifo ? 'ov_noneFifo' : 'ov_none'))));
-      box.appendChild(div('sub', esc(t(fifo ? 'ov_noneFifoSub' : 'ov_noneSub'))));
+      box.appendChild(figure('', esc(t('ov_next')), esc(t(fifo ? 'ov_noneFifo' : 'ov_none')), [esc(t(fifo ? 'ov_noneFifoSub' : 'ov_noneSub'))]));
       return box;
     }
     var group = list.filter(function (a) { return a.when === list[0].when; }), sum = 0, k = group.length, later = list.slice(k);
     group.forEach(function (a) { sum += +a.amount || 0; });
-    box.appendChild(el('div', { class: 'val', text: fifo ? A.eur2(sum) : A.eur(sum) }));
-    box.appendChild(el('div', { class: 'sub', text: fifo ? t(k === 1 ? 'ov_nextFifo1' : 'ov_nextFifo', { n: k }) : t(k === 1 ? 'ov_nextSum1' : 'ov_nextSum', { n: k }) }));
-    var ul = box.appendChild(el('ul', { class: 'ov-rows' })), more = box.appendChild(div('sub ov-more', ''));
+    var f = box.appendChild(figure('', esc(t('ov_next')), esc(fifo ? A.eur2(sum) : A.eur(sum)), [esc(fifo ? t(k === 1 ? 'ov_nextFifo1' : 'ov_nextFifo', { n: k }) : t(k === 1 ? 'ov_nextSum1' : 'ov_nextSum', { n: k }))]));
+    f.firstChild.classList.add('ov-when'); f.firstChild.innerHTML = '<span>' + esc(t('ov_next')) + '</span><span class="small">' + esc(list[0].when) + '</span>'; // the date in the label's row
+    var ul = box.appendChild(el('ul', { class: 'kvs lg' })), more = box.appendChild(div('small muted', ''));
     function row(a) {
       var title, sub;
       if (fifo) { // from where to where; within one bank the bank is named once, by V.depName's rule: "Bank B → Premium · 36 M"
@@ -132,8 +133,7 @@
         title = cut < 0 ? p : p.slice(0, cut);
         sub = [V.depName(a.bank, cut < 0 ? '' : p.slice(cut + 3)), a.rate ? A.pct(a.rate * 100) : '', a.pinned ? t('t_pinned') : ''].filter(Boolean).join(' · ');
       }
-      return el('li', { class: 'ov-row' }, el('span', { class: 'ov-rl' }, el('span', { class: 'ov-rt', text: title }), sub ? el('span', { class: 'ov-rs', text: sub }) : null),
-        el('span', { class: 'ov-ra', text: fifo ? A.eur2(a.amount) : A.eur(a.amount) }));
+      return el('li', { class: 'kv' }, el('span', { class: 'k' }, title, sub ? el('small', { text: sub }) : null), el('span', { class: 'v', text: fifo ? A.eur2(a.amount) : A.eur(a.amount) }));
     }
     box._max = k;
     box._rows = function (n) {
@@ -145,25 +145,27 @@
       more.textContent = parts.join(' '); more.classList.toggle('hide', !parts.length);
     };
     box._rows(NEXT_ROWS);
-    box.appendChild(el('button', { type: 'button', class: 'btn on-inverse ov-all', 'aria-controls': 'sec-actions', text: t('ov_all'), onclick: function () {
+    box.appendChild(el('button', { type: 'button', class: 'btn on-inverse foot', 'aria-controls': 'sec-actions', text: t('ov_all'), onclick: function () {
       var s = $('sec-actions'); if (s) s.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     } }));
     return box;
   }
 
-  // "Als Nächstes" beside the headline tile lists as many placements as the headline tile's height has room for, and ends where
-  // its list ends (kpis.css: it does not stretch); under the headline tile (narrow widths) it lists NEXT_ROWS. A new width can
-  // move the tiles, so the observer fits again when the width of #kpis changes.
+  // "Als Nächstes" beside the headline tile lists as many placements as the row's height has room for; its button stands at the
+  // foot (.foot), so both tiles end on one line. Under the headline tile (narrow widths) it lists NEXT_ROWS. A new width can move
+  // the tiles, so the observer fits again when the width of #kpis changes.
   var fitWidth = -1, fitObs = null;
   function fitNext() {
-    var box = $('kpis'), h = box.querySelector('.ov > .hero'), n = box.querySelector('.ov > .ov-next');
+    var box = $('kpis'), h = box.querySelector('.ov > .ov-main'), n = box.querySelector('.ov > .ov-next');
     fitWidth = box.clientWidth;
     if (!fitObs && window.ResizeObserver) { fitObs = new ResizeObserver(function () { if (box.clientWidth !== fitWidth) fitNext(); }); fitObs.observe(box); }
     if (!h || !n || !n._rows) return;
-    n._rows(NEXT_ROWS);
-    var room = h.offsetHeight;
-    if (!room || n.offsetTop >= h.offsetTop + room) return; // hidden, or under the headline tile
-    for (var k = NEXT_ROWS + 1; k <= n._max; k++) { n._rows(k); if (n.offsetHeight > room) { n._rows(k - 1); break; } }
+    n._rows(NEXT_MIN);
+    var room = h.offsetHeight; // the row as high as the headline tile, or as the figures beside it, need
+    if (!room || n.offsetTop >= h.offsetTop + room) { n._rows(NEXT_ROWS); return; } // hidden, or under the headline tile
+    n.style.alignSelf = 'start'; // measured at its own height
+    for (var k = NEXT_MIN + 1; k <= n._max; k++) { n._rows(k); if (n.offsetHeight > room) { n._rows(k - 1); break; } }
+    n.style.alignSelf = '';
   }
 
   // the notes on a result: the limit on new deposits, a search without a time limit, the LP bound, the grid, the fallback solver
@@ -196,11 +198,11 @@
     var safe = A.term('tstar', t('k_safe'));
     if (!hasData(A.state) || (!v && !A.lastError)) { // before a result (also while the first run is under way): the tiles that will appear, quiet, without numbers
       box.classList.add('skeleton');
-      add(el('div', { class: 'kpi hero quiet' }, div('lab', esc(t('k_safe'))), div('val', sk('11rem')), div('ov-line', sk('16rem')), div('sub', sk('12rem'))));
-      add(el('div', { class: 'kpi ov-next quiet' }, div('lab', esc(t('ov_next'))), div('val', sk('7rem')), div('sub', sk('10rem')), div('sub', sk('14rem'))));
-      add(fig('k-int', esc(t('k_interest')), div('val', sk('6rem')), [sk('8rem')]));
-      add(fig('k-lock', esc(t('k_locked')), div('val', sk('4rem')), [sk('7rem')]));
-      add(fig('k-gain', esc(t('k_gain')), div('val', sk('5rem')), [sk('8rem')]));
+      add(fig('ov-main', esc(t('k_safe')), sk('11rem'), [sk('16rem'), sk('12rem')]));
+      add(fig('ov-next', esc(t('ov_next')), sk('7rem'), [sk('10rem'), sk('14rem')]));
+      add(fig('k-int', esc(t('k_interest')), sk('6rem'), [sk('8rem')]));
+      add(fig('k-lock', esc(t('k_locked')), sk('4rem'), [sk('7rem')]));
+      add(fig('k-gain', esc(t('k_gain')), sk('5rem'), [sk('8rem')]));
       return;
     }
     box.classList.remove('skeleton');
@@ -223,11 +225,9 @@
     if (!fifo) { h.appendChild(el('button', { type: 'button', class: 'rp-link', 'aria-controls': 'replay', text: t('rp_see'), onclick: function () { A.replay.open(); } })); A.replay.sync(); } // the step-by-step view of this result
     add(nextTile(v));
     // the total counts overnight money and deposits; the line below says how much the deposits earn (the ladder spreadsheet holds only those)
-    add(fig('k-int', esc(t('k_interest')), div('val', esc(A.eur(v.sim.interestToT))), [esc(t('k_interestDep', { d: A.eur(v.sim.interestDepToT) })), esc(t('k_interestSub', { t: A.eur(v.sim.taxToT) }))], interestBars(v)));
-    add(fig('k-lock', esc(t('k_locked')), div('val', esc(A.pct(100 * v.sim.lockShareAvg, 0))), [esc(t('k_lockedSub', { p: A.pct(100 * v.sim.lockSharePeak, 0).replace(' ', '\u00a0') }))], lockMeter(100 * v.sim.lockShareAvg, 100 * v.sim.lockSharePeak)));
-    add(fig('k-gain', A.term('base', t('k_gain')), el('div', { class: 'ov-duo' },
-      el('div', null, el('div', { class: 'val', text: sg(g1) + ' M' }), el('div', { class: 'sub', text: t('k_gainTG') })),
-      el('div', null, el('div', { class: 'val', text: sg(g2) + ' M' }), el('div', { class: 'sub', text: t('k_gainNaive') }))),
+    add(fig('k-int', esc(t('k_interest')), esc(A.eur(v.sim.interestToT)), [esc(t('k_interestDep', { d: A.eur(v.sim.interestDepToT) })), esc(t('k_interestSub', { t: A.eur(v.sim.taxToT) }))], interestBars(v)));
+    add(fig('k-lock', esc(t('k_locked')), esc(A.pct(100 * v.sim.lockShareAvg, 0)), [esc(t('k_lockedSub', { p: A.pct(100 * v.sim.lockSharePeak, 0).replace(' ', '\u00a0') }))], lockMeter(100 * v.sim.lockShareAvg, 100 * v.sim.lockSharePeak)));
+    add(fig('k-gain', A.term('base', t('k_gain')), el('div', { class: 'figs ov-duo' }, figure('', '', sg(g1) + ' M', [esc(t('k_gainTG'))]), figure('', '', sg(g2) + ' M', [esc(t('k_gainNaive'))])),
       [fifo ? esc(t('fre_gainNote')) : ''], // FIFORev plans by date, the comparison plans by month
       runs(P, [[V.planLabel('leg_opt'), T + 1, 'opt'], [t('leg_tg'), v.base.tg.Tstar + 1, 'tg'], [t('leg_naive'), v.base.naive.Tstar + 1, 'nv']])));
     fitNext();

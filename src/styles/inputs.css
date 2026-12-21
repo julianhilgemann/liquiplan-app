@@ -22,7 +22,6 @@
 .inset > .head > .tools { gap: 0; margin-inline: calc(-1 * var(--sp-3)); }
 /* a bank is an entry that folds: its row is the inset's top, its products are folds under hairlines */
 .inset.disclosure { padding-block: 0; }
-.inset.disclosure > summary { padding-block: var(--sp-2); }
 .inset.disclosure > .fields { padding-bottom: var(--sp-4); }
 .inset.disclosure > summary > span, .fields .disclosure > summary > span { min-width: 0; overflow-wrap: anywhere; }
 .bim-editor .disclosure .disclosure { padding-top: var(--sp-2); border-top: 1px solid var(--line); }

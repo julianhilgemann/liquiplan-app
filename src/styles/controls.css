@@ -82,7 +82,7 @@ a.btn, a.btn:hover { text-decoration: none; }
 .disclosure > summary:hover::before { border-color: var(--ink); }
 .disclosure > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 /* .row: the summary is a whole row, its label at the left and the chevron at the right (the groups of the inputs drawer) */
-.disclosure.row > summary { display: flex; justify-content: space-between; min-height: var(--h-ctl-lg); padding: 0; border-radius: var(--r-sm); font-weight: 600; }
+.disclosure.row > summary { display: flex; justify-content: space-between; min-height: var(--h-ctl-lg); padding: var(--sp-2) 0; border-radius: var(--r-sm); font-weight: 600; }
 .disclosure.row > summary::before { order: 2; margin: 0 var(--sp-1); }
 @media (pointer: coarse) { .disclosure > summary { min-height: var(--h-ctl-lg); } }
 @media (prefers-reduced-motion: reduce) { .disclosure > summary::before { transition: none; } }

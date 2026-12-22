@@ -31,7 +31,8 @@
     document.documentElement.lang = A.lang;
     Array.prototype.forEach.call(document.querySelectorAll('[data-i18n]'), function (n) { n.textContent = t(n.getAttribute('data-i18n')); });
     $('langDe').setAttribute('aria-pressed', A.lang === 'de'); $('langEn').setAttribute('aria-pressed', A.lang === 'en');
-    $('themeSwitch').setAttribute('aria-label', t('th_dark')); $('themeSwitch').title = t('th_dark');
+    $('themeSwitch').setAttribute('aria-label', t('th_group'));
+    [['themeLight', 'th_light'], ['themeDark', 'th_dark']].forEach(function (x) { $(x[0]).setAttribute('aria-label', t(x[1])); $(x[0]).title = t(x[1]); });
     $('btnInputs').setAttribute('aria-label', t('inputs')); $('btnInputs').title = t('inputs');
     A.fillSelects();
     row.innerHTML = '';

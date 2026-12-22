@@ -2,7 +2,7 @@
 .wiz .shell { display: none; }
 /* in the wizard the toolbar keeps only what the wizard needs: the way back, the handbook, language, appearance, Export / Import
    (#btnHandbook is excluded here, not only shown in handbook.css: two ids in this selector outrank that rule) */
-.wiz .top .ctl > :not(#btnWizard):not(#btnHandbook):not(.seg):not(.theme-switch):not(#menuExport), .wiz #btnInputs { display: none !important; }
+.wiz .top :is(.ctl, .dock-menu) > :not(#btnWizard):not(#btnHandbook):not(.seg):not(#menuExport), .wiz #btnInputs { display: none !important; }
 /* the questions of a chapter: one per row under a hairline, its text at the left, its field at the right. --q-field is the
    width of the field column; a question that belongs to the one above indents its text only, and an entry takes its own
    inset off the column, so all fields of a chapter start on one line */
@@ -16,6 +16,7 @@
 .q .qh { grid-column: 2; font-size: var(--fs-sm); color: var(--muted); line-height: 1.4; }
 .q input, .q select { width: 100%; min-width: 0; color: var(--input); }
 .q :is(input, select, button) { scroll-margin-block: var(--top-h) calc(2 * var(--sp-10) + var(--sp-4)); } /* a field reached by keyboard stops clear of the toolbar and of back and next */
+@media (max-width: 720px) { .q :is(input, select, button) { scroll-margin-bottom: var(--sp-6); } } /* the page's own scroll padding does most of it */
 .q .seg { justify-self: start; }
 .q .seg button { min-width: 64px; }
 /* under the field: a refused entry's message, and which bank counts as the current-account bank while none is chosen */

@@ -9,8 +9,8 @@
 @media (pointer: coarse) { #handbook { --hb-bar: 60px; } }
 .hb .shell, .hb #wizard, .hb #replay { display: none !important; }
 /* in the handbook the toolbar keeps the way back, language and appearance; in the wizard the handbook stays reachable */
-.hb .top .ctl > :not(#btnHandbook):not(.seg):not(.theme-switch), .hb #btnInputs { display: none !important; }
-#app.hb .top .ctl > #btnHandbook, #app.wiz .top .ctl > #btnHandbook { display: inline-flex !important; }
+.hb .top :is(.ctl, .dock-menu) > :not(#btnHandbook):not(.seg), .hb #btnInputs { display: none !important; }
+#app:is(.hb, .wiz) .top :is(.ctl, .dock-menu) > #btnHandbook { display: inline-flex !important; }
 .hb #btnHandbook svg { display: none; }
 #btnHandbook svg { width: 15px; height: 15px; flex: none; }
 /* the label needs room: an icon only where the one-row toolbar is full (measured: with both labels German needs 1588px) */

@@ -47,7 +47,7 @@
   function closeModal() {
     if (!$('modal').classList.contains('open')) return;
     $('modal').classList.remove('open'); behind(false); modalError('');
-    try { $('btnMenu').focus(); } catch (e) { /* ignore */ } // back to where the dialog was opened from
+    try { ($('btnMenu').offsetParent ? $('btnMenu') : $('btnTools')).focus(); } catch (e) { /* ignore */ } // back to where the dialog was opened from (on a phone the menu around that button is closed)
   }
   /* ---------- why an import was refused, in the reader's language ----------
      The core throws errors with an English message, a `code` and `info` (names, not ids); the app's own refusals
@@ -229,50 +229,69 @@
   }
   function setLang(l) { A.lang = l; A.state.lang = l; A.save(); A.renderStatic(); A.renderSide(); A.renderAll(); A.onSolverInfo(); A.wizard.render(); A.replay.render(); A.handbook.render(); syncAside(); }
   /* ---------- the toolbar on a phone (up to 720 px, toolbar.css) ----------
-     Closed it is two rows: title, inputs and menu; Optimieren and the status. Everything else is in the menu, which the
-     class .open on the toolbar shows. So that Tab and a screen reader meet the controls in the order they are seen in, the
-     same elements are put into that order there, and back into the order of the markup on a wider window; the example's
-     note goes with them (above the tiles, on a phone below them). Ids, texts and events stay with the elements. */
-  var phone = window.matchMedia('(max-width: 720px)');
+     The title, Optimieren with the status on it and, in a page mode, the way back stay at the top; the inputs and the menu
+     are the dock's two round buttons at the bottom right, and everything else is in that menu. So that Tab and a screen
+     reader meet the controls in the order they are seen in, the same elements are put there, and back into the order of the
+     markup on a wider window; the example's note goes with them (above the tiles, on a phone below them). Ids, texts and
+     events stay with the elements. */
+  var phone = window.matchMedia('(max-width: 720px)'), dock = document.querySelector('.top > .dock');
+  function pageMode() { return ['hb', 'rp', 'wiz'].filter(function (c) { return $('app').classList.contains(c); })[0] || ''; }
   function toolsOpen(on, back) { // back: the focus returns to the button
-    var b = $('btnTools'), bar = document.querySelector('.top'), first;
-    bar.classList.toggle('open', on); b.setAttribute('aria-expanded', on ? 'true' : 'false');
+    var b = $('btnTools'), list = $('toolsMenu'), first;
+    dock.classList.toggle('open', on); b.setAttribute('aria-expanded', on ? 'true' : 'false');
     if (on) {
-      first = Array.prototype.filter.call(bar.querySelectorAll('.ctl button, .ctl select'), function (n) { return n.id !== 'btnOptimize' && !n.disabled && n.offsetParent && getComputedStyle(n).position !== 'absolute'; })[0]; // absolute: the way back of a page mode, always there
+      list.scrollTop = 0;
+      first = Array.prototype.filter.call(list.querySelectorAll('button, select'), function (n) { return !n.disabled && n.offsetParent; })[0];
       if (first) first.focus({ preventScroll: true });
     } else if (back) b.focus({ preventScroll: true });
   }
   function wireTools() {
-    var bar = document.querySelector('.top'), ctl = bar.querySelector('.ctl'), wide = Array.prototype.slice.call(ctl.children);
-    var narrow = [$('btnOptimize'), $('solverBadge'), $('btnWizard'), $('btnReplay'), $('btnHandbook')].concat(wide.filter(function (n) { return n.tagName === 'LABEL'; }), $('langSeg'), $('themeSwitch'), $('menuExport'));
+    var bar = document.querySelector('.top'), ctl = bar.querySelector('.ctl'), list = $('toolsMenu'), wide = Array.prototype.slice.call(ctl.children);
+    var narrow = [$('btnWizard'), $('btnReplay'), $('btnHandbook')].concat(wide.filter(function (n) { return n.tagName === 'LABEL'; }), $('langSeg'), $('themeSwitch'), $('menuExport'));
+    var ways = { hb: $('btnHandbook'), rp: $('btnReplay'), wiz: $('btnWizard') }; // the button that opened a page mode leads back
     function place() {
-      var f = document.activeElement;
+      var f = document.activeElement, back = ways[pageMode()];
       toolsOpen(false);
-      (phone.matches ? narrow : wide).forEach(function (n) { ctl.appendChild(n); });
-      if (phone.matches) { bar.querySelector('.top-in').insertBefore($('btnInputs'), $('btnTools')); $('main').insertBefore($('presetNote'), $('nav')); }
-      else $('main').insertBefore($('presetNote'), $('staleNote').nextSibling);
+      if (phone.matches) {
+        ctl.append($('btnOptimize'), $('solverBadge')); if (back) ctl.append(back);
+        narrow.forEach(function (n) { if (n !== back) list.append(n); });
+        dock.insertBefore($('btnInputs'), $('btnTools')); $('main').insertBefore($('presetNote'), $('nav'));
+      } else {
+        wide.forEach(function (n) { ctl.append(n); });
+        $('main').insertBefore($('presetNote'), $('staleNote').nextSibling);
+      }
       if (f && f !== document.activeElement && bar.contains(f)) f.focus({ preventScroll: true }); // an element that is moved loses it
     }
     if (phone.matches) place();
     phone.addEventListener('change', place);
-    $('btnTools').onclick = function () { toolsOpen(!bar.classList.contains('open'), true); };
-    // choosing a page, the inputs or Optimieren closes the menu; a select, the language and the appearance leave it open,
-    // and so does a page that is not available (the button says why)
+    LP.views.edgeCue(list);
+    $('btnTools').onclick = function () { toolsOpen(!dock.classList.contains('open'), true); };
+    // choosing a page, the inputs, Optimieren or an export closes the menu, and so does a tap beside it (on the dimmed page,
+    // which belongs to the dock); a select, the language and the appearance leave it open, and so does a page that is not
+    // available (the button says why)
     bar.addEventListener('click', function (e) {
-      var b = e.target.closest('#btnWizard, #btnReplay, #btnHandbook, #btnInputs, #btnOptimize');
-      if (b && b.getAttribute('aria-disabled') !== 'true') toolsOpen(false);
+      var b = e.target.closest('#btnWizard, #btnReplay, #btnHandbook, #btnInputs, #btnOptimize, .menu-pop button');
+      if (e.target === dock) toolsOpen(false, true);
+      else if (b && b.getAttribute('aria-disabled') !== 'true') toolsOpen(false);
     });
+    // Tab past its end closes it: the focus never goes on under the dimmed page
+    dock.addEventListener('focusout', function (e) { if (dock.classList.contains('open') && e.relatedTarget && !dock.contains(e.relatedTarget)) toolsOpen(false); });
+    // Export / Import unfolds at the menu's end: its entries come into view
+    $('btnMenu').addEventListener('click', function () { if (phone.matches && $('menuExport').classList.contains('open')) list.scrollTop += $('menuExport').getBoundingClientRect().top - list.getBoundingClientRect().top - parseFloat(getComputedStyle(list).paddingTop); });
     document.addEventListener('keydown', function (e) { // Escape closes the innermost: a dialog, Export / Import, then the menu, then what the page does with it
-      if (e.key !== 'Escape' || !bar.classList.contains('open') || bar.inert || $('menuExport').classList.contains('open')) return;
-      e.stopPropagation(); toolsOpen(false, true);
+      if (e.key !== 'Escape' || !dock.classList.contains('open') || bar.inert) return;
+      e.stopPropagation();
+      if ($('menuExport').classList.contains('open')) { $('btnMenu').click(); $('btnMenu').focus(); } else toolsOpen(false, true);
     }, true);
-    // leaving a page mode, the button that opened it is in the closed menu and cannot take the focus: the menu's button does
-    var app = $('app'), was = '';
-    function mode() { return ['hb', 'rp', 'wiz'].filter(function (c) { return app.classList.contains(c); })[0] || ''; }
+    // entering or leaving a page mode moves the way back between the menu and the top. Left, that button is in the closed menu
+    // and cannot take the focus: the menu's button does
+    var was = pageMode();
     new MutationObserver(function () {
-      var now = mode(), left = was && was !== now, a = document.activeElement; was = now;
-      if (left && phone.matches && (!a || a === document.body || !a.offsetParent)) $('btnTools').focus({ preventScroll: true });
-    }).observe(app, { attributes: true, attributeFilter: ['class'] });
+      var now = pageMode(), left = was && was !== now, a; if (now === was) return;
+      was = now; if (!phone.matches) return;
+      place(); a = document.activeElement;
+      if (left && (!a || a === document.body || !a.offsetParent)) $('btnTools').focus({ preventScroll: true });
+    }).observe($('app'), { attributes: true, attributeFilter: ['class'] });
   }
   function wire() {
     $('btnInputs').onclick = function () { toggleSide(); };
@@ -296,13 +315,14 @@
     var THEME = 'liquiditaetsplaner:theme';
     var sysDark = window.matchMedia('(prefers-color-scheme: dark)');
     function isDark() { var a = document.documentElement.getAttribute('data-theme'); return a ? a === 'dark' : sysDark.matches; }
-    function syncTheme() { $('themeSwitch').setAttribute('aria-checked', isDark() ? 'true' : 'false'); }
-    $('themeSwitch').onclick = function () { // two states; matching the system again means "follow the system" from then on
-      var next = isDark() ? 'light' : 'dark', sys = sysDark.matches ? 'dark' : 'light';
+    function syncTheme() { $('themeLight').setAttribute('aria-pressed', isDark() ? 'false' : 'true'); $('themeDark').setAttribute('aria-pressed', isDark() ? 'true' : 'false'); }
+    function setTheme(next) { // choosing what the system shows means "follow the system" from then on
+      var sys = sysDark.matches ? 'dark' : 'light';
       if (next === sys) document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', next);
       try { if (next === sys) window.localStorage.removeItem(THEME); else window.localStorage.setItem(THEME, next); } catch (e) { /* not remembered */ }
       syncTheme(); // the charts re-read their colours through the data-theme observer below
-    };
+    }
+    $('themeLight').onclick = function () { setTheme('light'); }; $('themeDark').onclick = function () { setTheme('dark'); };
     try { sysDark.addEventListener('change', syncTheme); } catch (e) { /* ignore */ }
     syncTheme();
     var menu = $('menuExport');

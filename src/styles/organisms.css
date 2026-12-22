@@ -22,6 +22,16 @@
 @media (pointer: coarse) { :root { --nav-row: calc(var(--h-ctl-lg) + 2 * var(--sp-1)); } }
 @media (max-height: 499.98px) { :root { --nav-h: 0px; } } /* a phone held sideways: the navigation scrolls away */
 
+/* the bottom of a phone's window: --dock-b is the distance of the dock's round buttons (toolbar.css) from the edge, --dock-w
+   the width a bar at the bottom leaves free for them (one button in a page mode, two in the analysis), --end how far up what
+   is fixed there reaches: the buttons alone, or the bar that says the results are out of date. A page ends clear of it, and
+   what Tab reaches stops above it */
+:root { --dock-b: calc(var(--sp-4) + env(safe-area-inset-bottom)); --dock-w: calc(var(--h-ctl-lg) + var(--sp-2)); }
+@media (max-width: 720px) {
+  :root { --end: calc(var(--dock-b) + var(--h-ctl-lg)); scroll-padding-bottom: calc(var(--end) + var(--sp-2)); }
+  :root:has(#app:not(.wiz, .rp, .hb) .stale-note:not(.hide)) { --end: calc(var(--dock-b) + var(--h-ctl-lg) + var(--sp-5) + 2 * 1.45 * var(--fs-md)); }
+}
+
 /* nav-bar: the section navigation (.nav, controls.css) with the ground it needs while pinned. It takes in the space around
    the row, so it is pinned exactly where it stands and nothing shifts; the ground is the page's, invisible until something
    scrolls under it, a little wider than the cards, and ends in a fade (as .page-foot.stay does). The ground is not on .nav
@@ -104,15 +114,17 @@ details.card { display: block; }
 .page-back { display: none; align-items: center; gap: var(--sp-2); justify-self: start; min-height: var(--h-ctl-lg); padding: 0; border: 0; background: transparent; color: var(--link); font-size: var(--fs-read); text-decoration: none; }
 @media (min-width: 721px) and (max-width: 1023px) { .page-grid { grid-template-columns: 232px minmax(0, 1fr); gap: var(--sp-4); } }
 @media (max-width: 720px) {
-  .page { padding: var(--sp-4) var(--sp-4) var(--sp-8); gap: var(--sp-3); }
+  .page { padding: var(--sp-4) var(--sp-4) calc(var(--end) + var(--sp-4)); gap: var(--sp-3); }
   .page-grid { grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
   .page.show-menu .page-main, .page:not(.show-menu) .page-menu, .page:not(.show-menu) .page-head { display: none; }
   .page-menu { position: static; max-height: none; overflow: visible; }
   .page-back { display: inline-flex; }
   .page-foot > .btn { flex: 1; min-width: 0; }
-  /* at the thumb: a bar across the window, translucent like the toolbar */
-  .page:not(.show-menu):has(.page-foot.stay) { padding-bottom: 0; }
-  .page-foot.stay { margin: 0 calc(-1 * var(--sp-4)); padding: var(--sp-3) var(--sp-4) calc(var(--sp-3) + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--line); }
+  .page-foot.stay > .btn { flex: 1 1 0; min-width: max-content; padding: 0 var(--sp-2); } /* equal, unless a label needs more (the last step's way back) */
+  /* at the thumb: a bar across the window, translucent like the toolbar, with the dock's menu button at its right end. It is
+     fixed, so it stands there on a short page too */
+  .page:not(.show-menu):has(.page-foot.stay) { padding-bottom: calc(var(--end) + var(--sp-3) + var(--sp-4)); }
+  .page-foot.stay { position: fixed; left: 0; right: 0; padding: var(--sp-3) calc(var(--sp-4) + var(--dock-w)) var(--dock-b) var(--sp-4); background: var(--surface); border-top: 1px solid var(--line); }
   .page-foot.stay::before { content: none; }
 }
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {

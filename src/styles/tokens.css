@@ -55,17 +55,23 @@
   /* a calculation is due: the dot on Optimieren (amber, apart from the main action's colour in both themes) */
   --attention:     var(--if-light, #c46a00) var(--if-dark, #ffb340);
 
-  /* brand and the one main action (Optimieren): blue in light, green in dark. -ink is the text on it, --brand-text the
-     brand colour as text on a surface */
-  --brand:         var(--if-light, #2f5bea) var(--if-dark, #00d47e);
-  --brand-ink:     var(--if-light, #ffffff) var(--if-dark, #00210f);
-  --brand-muted:   var(--if-light, rgba(255, 255, 255, 0.9)) var(--if-dark, rgba(0, 33, 15, 0.78));
-  --brand-text:    var(--if-light, #2450d8) var(--if-dark, #00d47e);
-  --brand-soft:    var(--if-light, rgba(47, 91, 234, 0.1)) var(--if-dark, rgba(0, 212, 126, 0.14));
-  --cta:           var(--if-light, #2f5bea) var(--if-dark, #00d47e);
-  --cta-hover:     var(--if-light, #2450d8) var(--if-dark, #1fe08f);
-  --cta-active:    var(--if-light, #1c43c0) var(--if-dark, #00b96d);
-  --cta-ink:       var(--if-light, #ffffff) var(--if-dark, #00210f);
+  /* brand and the one main action (Optimieren): one blue in both themes. On black the main action is a step brighter, so
+     that it stands out from the page and stays apart from the paler blues of the charts and the cyan of links and focus.
+     -ink is the text on it, --brand-text the brand colour as text on a surface */
+  --brand:         #2f5bea;
+  --brand-ink:     #ffffff;
+  --brand-muted:   rgba(255, 255, 255, 0.9);
+  --brand-text:    var(--if-light, #2450d8) var(--if-dark, #7d9bff);
+  --brand-soft:    var(--if-light, rgba(47, 91, 234, 0.1)) var(--if-dark, rgba(60, 104, 251, 0.22));
+  --cta:           var(--if-light, #2f5bea) var(--if-dark, #3c68fb);
+  --cta-hover:     var(--if-light, #2450d8) var(--if-dark, #2f5bea);
+  --cta-active:    var(--if-light, #1c43c0) var(--if-dark, #2450d8);
+  --cta-ink:       #ffffff;
+  /* the lamp on Optimieren (the status on a phone): a small light on the ground --cta-ink, so it has one value in both themes */
+  --lamp-ok:       #12923a;
+  --lamp-due:      #d97706;
+  --lamp-err:      #d3322f;
+  --lamp-idle:     #86868b;
 
   /* the headline tile ("Liquidität gesichert bis"): a brand tile in light, plain text on black in dark; the tile in the
      opposite tone ("Als Nächstes") */

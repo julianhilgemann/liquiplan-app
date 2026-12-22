@@ -3,7 +3,7 @@
 pre.lp { margin: 0; background: var(--surface-2); border-radius: var(--r-lg); padding: var(--sp-3) var(--sp-4); font: var(--fs-sm)/1.55 var(--mono); max-width: 100%; white-space: pre-wrap; overflow-wrap: break-word; }
 pre.lp > span { display: block; padding-left: 2ch; text-indent: -2ch; }
 pre.lp > .in { padding-left: 4ch; }
-.term { text-decoration: underline dotted; text-decoration-color: var(--muted); text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: help; }
+.term { text-decoration: underline dotted; text-decoration-color: color-mix(in srgb, var(--muted) 50%, transparent); text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: help; }
 .term:hover { text-decoration-color: currentColor; }
 /* the tooltip of a glossary term: the opposite tone, like a toast */
 .tip { position: fixed; z-index: 100; max-width: 300px; padding: var(--sp-2) var(--sp-3); border-radius: var(--r); font-size: var(--fs-sm); line-height: 1.45; pointer-events: none; display: none; } /* its tone: dialogs.css */

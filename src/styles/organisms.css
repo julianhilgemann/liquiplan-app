@@ -39,9 +39,9 @@
    <nav class="nav-bar"><div class="nav">…</div></nav> */
 .nav-bar { position: sticky; top: var(--pin-top); z-index: 20; min-width: 0; margin: calc(-1 * var(--sp-2)) calc(-1 * var(--sp-2)) calc(-1 * var(--sp-4)); padding: var(--sp-2) var(--sp-2) var(--sp-4); background: linear-gradient(to top, transparent, var(--bg) var(--sp-2)); pointer-events: none; }
 .nav-bar > .nav { pointer-events: auto; }
-/* a wide pill: every entry gives itself the same part of what is left over (six sections beside the overview) */
-.nav-bar > .nav > button, .nav-more > button { flex: 1 0 auto; }
-.nav-bar > .nav > .nav-more { flex: 6 1 auto; }
+/* as wide as its words, at the left edge; the sections beside the overview scroll where the page is narrower */
+.nav-bar > .nav { width: max-content; }
+.nav-bar > .nav > .nav-more { flex: 0 1 auto; }
 @media (max-height: 499.98px) { .nav-bar { position: static; } } /* .to-top (shell.css) leads to the overview there */
 
 /* card: one result section, a chapter, a list in a page mode.

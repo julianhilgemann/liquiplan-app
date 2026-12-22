@@ -372,7 +372,7 @@ async function inBrowser(name) {
     section(tag('Layout'));
     await widths('the analysis');
     // the section navigation stays in view: after a click on each section's entry the section's title stands below it, the entry
-    // is marked, alone, and in view in its row, and the pill is as wide as the cards. From each section the first entry, the
+    // is marked, alone, and in view in its row, and the pill starts at the cards' left edge, never wider than they. From each section the first entry, the
     // overview, is whole at the pill's left end and nothing lies over it; from the last one it leads to the top and is marked
     const covered = [], away = [];
     const stopped = async () => { let y = -1; for (let k = 0; k < 40; k++) { await settle(100); const now = await page.evaluate(() => window.scrollY); if (now === y) break; y = now; } return y; }; // until the page has stopped scrolling
@@ -385,10 +385,10 @@ async function inBrowser(name) {
         await page.evaluate(() => window.scrollTo(0, 0)); await page.locator('#nav button').nth(i).click(); await stopped();
         const r = await page.evaluate((i) => {
           const all = document.querySelectorAll('#nav button'), b = all[i], o = all[0].getBoundingClientRect(), pill = document.querySelector('#nav .nav').getBoundingClientRect(), row = b.parentElement.getBoundingClientRect(), q = b.getBoundingClientRect(), s = document.querySelectorAll('#main > section[id^="sec-"]')[i - 1], t = s.querySelector('h2').getBoundingClientRect();
-          return { name: b.textContent, title: t.top >= pill.bottom && t.bottom <= window.innerHeight, pinned: pill.top >= 0 && pill.top < 100, marked: b.hasAttribute('aria-current') && document.querySelectorAll('#nav [aria-current]').length === 1, inRow: q.left >= row.left - 1 && q.right <= row.right + 1, wide: Math.abs(pill.width - s.getBoundingClientRect().width) < 1,
+          return { name: b.textContent, title: t.top >= pill.bottom && t.bottom <= window.innerHeight, pinned: pill.top >= 0 && pill.top < 100, marked: b.hasAttribute('aria-current') && document.querySelectorAll('#nav [aria-current]').length === 1, inRow: q.left >= row.left - 1 && q.right <= row.right + 1, placed: ((c, m) => Math.abs(pill.left - c.left) < 1 && pill.right <= c.right + 1 && (m.scrollWidth <= m.clientWidth + 1 || Math.abs(pill.right - c.right) < 1))(s.getBoundingClientRect(), b.parentElement), // at the section's left edge, as wide as its words or, where they do not fit, as the section
             overview: o.left >= pill.left && o.right <= row.left + 1 && [0.05, 0.5, 0.95].every((k) => document.elementFromPoint(o.left + o.width * k, o.top + o.height / 2) === all[0]) };
         }, i);
-        const miss = ['title', 'pinned', 'marked', 'inRow', 'wide', 'overview'].filter((k) => !r[k]);
+        const miss = ['title', 'pinned', 'marked', 'inRow', 'placed', 'overview'].filter((k) => !r[k]);
         if (miss.length) covered.push(`${w}px, ${r.name}: not ${miss.join(', ')}`);
       }
       const from = await page.evaluate(() => window.scrollY); await page.locator('#nav button').first().click(); const to = await stopped();
@@ -636,7 +636,7 @@ async function inBrowser(name) {
           await page.selectOption('#freEngine', e); await settle(100);
           for (const w of [1360, 1440, 1599, 1600, 1680, 1920]) {
             await page.setViewportSize({ width: w, height: 900 }); await settle(120);
-            const g = await page.evaluate(() => { const ys = Array.from(document.querySelectorAll('#modes, .top .ctl > *, .top .sets > *')).filter((n) => n.offsetParent).map((n) => Math.round(n.getBoundingClientRect().bottom)); return { lines: new Set(ys).size, h: Math.round(document.querySelector('.top').getBoundingClientRect().height) }; });
+            const g = await page.evaluate(() => { const ys = Array.from(document.querySelectorAll('#modes, .top .ctl > *, .top .sets > *')).filter((n) => n.offsetParent).map((n) => { const r = n.getBoundingClientRect(); return Math.round((r.top + r.bottom) / 2); }); return { lines: new Set(ys).size, h: Math.round(document.querySelector('.top').getBoundingClientRect().height) }; });
             if (g.lines > 1) rows.push(`${l}, ${e}, ${w} px: the controls stand on ${g.lines} lines (toolbar ${g.h} px high)`);
           }
         }
@@ -652,9 +652,9 @@ async function inBrowser(name) {
           for (const w of [721, 768, 900, 1100, 1280, 1359]) {
             await page.setViewportSize({ width: w, height: 900 }); await settle(350); // the charts follow the window 150 ms later
             const g = await page.evaluate(() => {
-              const ends = (s) => new Set(Array.from(document.querySelectorAll(s)).filter((n) => n.offsetParent).map((n) => Math.round(n.getBoundingClientRect().bottom)));
+              const lines = (s) => new Set(Array.from(document.querySelectorAll(s)).filter((n) => n.offsetParent).map((n) => { const r = n.getBoundingClientRect(); return Math.round((r.top + r.bottom) / 2); }));
               const r = (s) => document.querySelector(s).getBoundingClientRect(), first = [r('.top .brand'), r('#modes'), r('.top .sets')];
-              return { one: new Set(first.map((x) => Math.round(x.bottom))).size === 1 && first.every((x) => x.width > 0), own: ends('.top .ctl > *').size, below: r('.top .ctl').top >= first[1].bottom, over: document.documentElement.scrollWidth - window.innerWidth };
+              return { one: new Set(first.map((x) => Math.round(x.bottom))).size === 1 && first.every((x) => x.width > 0), own: lines('.top .ctl > *').size, below: r('.top .ctl').top >= first[1].bottom, over: document.documentElement.scrollWidth - window.innerWidth };
             });
             if (!g.one || g.own !== 1 || !g.below || g.over > 0) tall.push(`${l}, ${e}, ${w} px: ${JSON.stringify(g)}`);
           }

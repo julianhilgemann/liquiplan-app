@@ -14,6 +14,7 @@ input[type="date"], input[type="month"] { padding-top: 2px; padding-bottom: 2px;
 input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--crit); background-color: var(--crit-bg); } /* a number that could not be read: the last valid value stays in force */
 select:hover:not(:disabled), input[type="text"]:hover:not(:disabled), input[type="number"]:hover:not(:disabled), input[type="date"]:hover:not(:disabled), input[type="month"]:hover:not(:disabled), textarea:hover:not(:disabled) { border-color: var(--ink-2); }
 select:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--ring); outline-offset: 0; border-color: var(--focus); }
+input:is([type="checkbox"], [type="range"]):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; } /* without a border the pale ring alone would not be seen */
 select:disabled, input:disabled, textarea:disabled { background-color: var(--fill); border-color: var(--line-2); color: var(--muted); cursor: default; }
 input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 input[type="checkbox"] { width: var(--sp-4); height: var(--sp-4); margin: 0; accent-color: var(--accent); flex: none; }
@@ -55,11 +56,13 @@ a.btn, a.btn:hover { text-decoration: none; }
 .btn.on-inverse:focus-visible, .stale-note .btn.cta:focus-visible { outline-color: var(--inverse-ink); }
 @media (max-width: 720px) { .stale-note .btn.cta { font-size: var(--fs-md); } } /* there it is as large as the dock's buttons beside it */
 .btn.on-inverse[disabled] { opacity: var(--o-disabled); }
-/* a quiet action written as a link */
+/* a quiet action written as a link; under the pointer its text is the ink, the red one keeps its colour on its own tint */
 .btn.ghost { background: transparent; color: var(--link); }
-.btn.ghost:hover:not([disabled]) { background: var(--fill); }
-.btn.ghost:active:not([disabled]) { background: var(--fill-2); }
+.btn.ghost:hover:not([disabled]) { background: var(--fill); color: var(--ink); }
+.btn.ghost:active:not([disabled]) { background: var(--fill-2); color: var(--ink); }
 .btn.ghost.danger { color: var(--crit); }
+.btn.ghost.danger:is(:hover, :active):not([disabled], .armed) { background: var(--crit-bg); color: var(--crit); }
+.btn.ghost.danger:active:not([disabled], .armed) { box-shadow: inset 0 0 0 1px currentColor; }
 .btn.ghost.danger.armed, .btn.ghost.danger.armed:hover { background: var(--crit); color: var(--crit-ink); }
 /* a button with only an icon: a circle */
 .btn.icon { width: var(--h-ctl); padding: 0; }

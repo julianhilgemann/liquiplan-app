@@ -14,13 +14,13 @@
       axA: 'a (12 months)', axB: 'b (24 months)',
       back: 'Back', next: 'Next', play: 'Play', pause: 'Pause', reset: 'Start again',
       cons: ['a + b ≤ 90: the minimum liquidity stays today.', 'Month 12: payment Z, the minimum liquidity stays.', 'a ≤ 60: limit at bank A', 'b ≤ 60: limit at bank B'], binding: 'binding',
-      r12: 'Rate 12 months', r24: 'Rate 24 months', z: 'Payment Z in month 12', grid: 'Show whole steps of 10,000 €',
+      r12: 'Rate 12 months', r24: 'Rate 24 months', z: 'Payment Z in month 12', grid: 'Show whole steps of 10.000 €',
       hint: 'Condition 2 can also be dragged by the round handle on the right. In the picture, the arrow keys step forward and back.',
       corner: 'a = {a}; b = {b}', start: 'Start', step: 'Step {i} of {n}', optimum: 'Optimum', gain: 'Gain over overnight money: {z}',
-      startTxt: 'Everything stays in overnight money. The simplex checks which deposit gains most per 1,000 € and raises it.',
+      startTxt: 'Everything stays in overnight money. The simplex checks which deposit gains most per 1.000 € and raises it.',
       startOpt: 'No deposit beats overnight money here: the start is already optimal.',
       vars: ['The 12-month deposit a', 'The 24-month deposit b'], slack: 'The distance to condition {i}', up: 'rises', down: 'falls', away: 'grows',
-      move: '{v} {verb} ({g} more gain per 1,000 €) until {w}.', hits: 'condition {i} binds', zero: ['a = 0 is reached', 'b = 0 is reached'],
+      move: '{v} {verb} ({g} more gain per 1.000 €) until {w}.', hits: 'condition {i} binds', zero: ['a = 0 is reached', 'b = 0 is reached'],
       done: 'No neighbouring corner is better: this is the optimum.',
       check: 'Cross-check: all {n} corners computed, none is better.', checkBad: 'Cross-check: another corner would be better. That should not happen.',
       gridTxt: 'Whole steps: best grid point {p} with {z}, {d} below the theoretical limit of {lp}.', gridSame: 'Whole steps: the best corner is itself a grid point ({z}).'
@@ -28,7 +28,7 @@
     chapters: {
       'th-lp': { title: 'Linear programming in one picture', sections: [
         ['th-lp-idea', 'What “Optimising …” means', R`<p>While the app shows “Optimising …”, it solves a series of <strong>linear programmes</strong> (LPs). An LP has three parts: <em>unknowns</em> (how much goes into which deposit, in which month), an <em>objective</em> (wealth at the end) and <em>conditions</em> (no month below the {sockel|minimum liquidity}, no bank above its cap). Linear means that each unknown enters with a fixed factor: twice the deposit earns twice the interest.</p>
-<p>The app's model has hundreds to thousands of unknowns; the idea already shows with two. A toy case: 100,000 € sit in {tg|overnight money} (1,5 % a year, interest at the end of each year). On offer are a 12-month deposit (amount $a$) and a 24-month deposit (amount $b$), at two banks that each take at most 60,000 €. A payment $Z$ is due in month 12, and 10,000 € should always remain as minimum liquidity. How much goes into which deposit?</p>`],
+<p>The app's model has hundreds to thousands of unknowns; the idea already shows with two. A toy case: 100.000 € sit in {tg|overnight money} (1,5 % a year, interest at the end of each year). On offer are a 12-month deposit (amount $a$) and a 24-month deposit (amount $b$), at two banks that each take at most 60.000 €. A payment $Z$ is due in month 12, and 10.000 € should always remain as minimum liquidity. How much goes into which deposit?</p>`],
         ['th-lp-model', 'The small model', R`<p>All amounts in thousand euros; $g = 0{,}015$ is the overnight rate. The objective is the gain $z$ in wealth at month 24 over “everything stays in overnight money”:</p>
 $$\max\; z = c_{12}\,a + c_{24}\,b$$
 $$c_{12} = (r_{12} - g)(1 + g)$$

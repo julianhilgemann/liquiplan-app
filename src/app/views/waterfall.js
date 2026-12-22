@@ -44,8 +44,22 @@
     ['in', 'out', 'move', 'tot'].forEach(function (k) { if (k !== 'move' || moves) leg.appendChild(el('span', null, el('i', { class: 'key wf-' + k }), t(KIND[k]))); });
     if (top) leg.appendChild(el('span', { text: t('wf_shades', { a: A.eur(top / 10), b: A.eur(top) }) }));
   }
+  var GAP = 8, drawnW = 0; // px between a bar and its amount; the width the chart was last drawn at
+  /* The value axis: from zero (or the lowest total below it) to the first round value past the highest, in the number of
+     steps that leaves the least of the plot empty. Values from 10.000 are written in thousands, so no step ends between two. */
+  function wfAxis(rows, narrow) {
+    var lo = 0, hi = 0, best = null;
+    rows.forEach(function (r) { lo = Math.min(lo, r.lo); hi = Math.max(hi, r.hi); });
+    if (hi - lo < 1) hi = lo + 1;
+    (narrow ? [2, 3] : [4, 5]).forEach(function (n) {
+      var s = V.niceStep((hi - lo) / n); if (s % 1000 && Math.max(hi, -lo) >= 10000) s *= 2;
+      var a = { step: s, min: Math.floor(lo / s) * s, max: Math.ceil(hi / s) * s };
+      if (!best || a.max - a.min < best.max - best.min) best = a;
+    });
+    return best;
+  }
   // horizontal waterfall: one row per step, each bar floats from the running total before to the one after,
-  // a hairline connects it to the next step, the signed amount sits at the end the money moves to
+  // a hairline carries the total on to the next step, the signed amount stands to the right of its bar
   function renderWf() {
     var v = A.view, sel = $('wfSel'), leg = $('wfLegend'); sel.innerHTML = ''; leg.innerHTML = ''; $('wfSum').textContent = '';
     $('wfYear').setAttribute('aria-pressed', wf.mode === 'y'); $('wfMonth').setAttribute('aria-pressed', wf.mode === 'm');
@@ -74,25 +88,30 @@
     if (host.style.height !== hNew) { host.style.height = hNew; if (charts.chartWf) charts.chartWf.resize(); }
     var ch = chart('chartWf'); if (!ch) return;
     var ax = axisStyle(), fam = A.css('--font'), fs = V.px('--fs-sm'), ink = A.css('--ink'), ink2 = A.css('--ink-2'), lineC = A.css('--axis');
-    var narrow = window.matchMedia('(max-width: 720px)').matches, neg = rows.some(function (r) { return r.lo < 0; });
+    var narrow = window.matchMedia('(max-width: 720px)').matches, nameW = narrow ? 84 : 150, x = wfAxis(rows, narrow);
     var measure = document.createElement('canvas').getContext('2d'); measure.font = '600 ' + fs + 'px ' + fam;
     function textWidth(s) { return measure ? measure.measureText(s).width : s.length * 7; }
     function lab(r) { return r.kind === 'tot' ? A.eur(r.raw) : (r.zero ? '–' : (r.raw < 0 ? '−' : '+') + A.eur(Math.abs(r.raw))); }
+    /* The room right of the plot: as much as the amount that reaches furthest needs beside its bar, so that the bars have
+       the rest of the width; at least half the last axis value, which stands centred under its line. */
+    var names = Math.min(nameW, Math.max.apply(null, rows.map(function (r) { return textWidth(r.name); }))) + 8, room = Math.max(40, host.clientWidth - names), right = 24;
+    rows.forEach(function (r) { var f = (x.max - r.hi) / (x.max - x.min); if (f < 1) right = Math.max(right, (GAP + textWidth(lab(r)) - f * room) / (1 - f)); });
+    drawnW = host.clientWidth;
     ch.setOption({
-      animation: false, grid: { left: 0, right: 28, top: 0, bottom: 0, containLabel: true },
+      animation: false, grid: { left: 0, right: Math.ceil(Math.min(right, room / 2)), top: 0, bottom: 0, containLabel: true },
       yAxis: Object.assign({ type: 'category', inverse: true, data: rows.map(function (r) { return r.name; }) }, ax, { axisLine: { show: false }, splitLine: { show: false },
-        axisLabel: Object.assign({}, ax.axisLabel, { color: ink2, fontSize: fs, lineHeight: 15 }, narrow ? { width: 84, overflow: 'break' } : { width: 150, overflow: 'truncate' }) }),
-      xAxis: Object.assign({ type: 'value', boundaryGap: [neg ? '18%' : 0, narrow ? '30%' : '18%'] /* room for the amount beside the bar that reaches furthest */, splitNumber: narrow ? 2 : 5 }, ax, { axisLine: { show: false }, axisLabel: Object.assign({}, ax.axisLabel, { formatter: compact, hideOverlap: true }) }),
+        axisLabel: Object.assign({}, ax.axisLabel, { color: ink2, fontSize: fs, lineHeight: 15 }, { width: nameW, overflow: narrow ? 'break' : 'truncate' }) }),
+      xAxis: Object.assign({ type: 'value', min: x.min, max: x.max, interval: x.step }, ax, { axisLine: { show: false }, axisLabel: Object.assign({}, ax.axisLabel, { formatter: compact, hideOverlap: true }) }),
       tooltip: Object.assign({ trigger: 'item', formatter: function (q) { var r = rows[q.dataIndex]; return '<strong>' + esc(lab(r)) + '</strong><br><span style="color:' + ink2 + '">' + esc(r.name) + ', ' + esc(p.label) + (r.zero || r.kind === 'tot' ? '' : '<br><i class="key" style="background:' + r.fill + '"></i> ' + esc(t(KIND[r.flow]))) + '</span>'; } }, tipStyle()),
       series: [{
         type: 'custom', encode: { x: [0, 1], y: 2 }, data: rows.map(function (r, k) { return [r.lo, r.hi, k]; }),
         renderItem: function (params, api) {
-          var k = params.dataIndex, r = rows[k], a = api.coord([r.lo, k]), b = api.coord([r.hi, k]), h = Math.min(18, Math.max(10, api.size([0, 1])[1] * 0.5)), left = r.kind === 'down';
-          if (left && a[0] - 8 - textWidth(lab(r)) < params.coordSys.x) left = false; // no room left of the bar (phones): the amount goes to its right, clear of the row's name
-          var w = r.zero ? 0 : Math.max(2, b[0] - a[0]); // a floating bar: both ends are data ends, so both are round; a short bar stays a bar, not a dot
-          var kids = [{ type: 'rect', shape: { x: a[0], y: a[1] - h / 2, width: w, height: h, r: Math.min(h / 2, w / 4) }, style: { fill: r.fill } },
-            { type: 'text', silent: true, x: left ? a[0] - 8 : b[0] + 8, y: a[1], style: { text: lab(r), fill: r.kind === 'tot' ? ink : ink2, font: (r.kind === 'tot' ? '600 ' : '') + fs + 'px ' + fam, align: left ? 'right' : 'left', verticalAlign: 'middle' } }];
-          if (k < rows.length - 1) { var c1 = api.coord([r.end, k]), c2 = api.coord([r.end, k + 1]); kids.push({ type: 'line', silent: true, shape: { x1: c1[0], y1: c1[1] + h / 2, x2: c2[0], y2: c2[1] - h / 2 }, style: { stroke: lineC, lineWidth: 1 } }); }
+          var k = params.dataIndex, r = rows[k], a = api.coord([r.lo, k]), b = api.coord([r.hi, k]), h = 20;
+          var w = r.zero ? 0 : Math.max(3, b[0] - a[0]); // a floating bar: both ends are data ends, so both are round, every bar with the same corner
+          var kids = [{ type: 'rect', shape: { x: a[0], y: a[1] - h / 2, width: w, height: h, r: Math.min(5, w / 2) }, style: { fill: r.fill } },
+            { type: 'text', silent: true, x: a[0] + w + GAP, y: a[1], style: { text: lab(r), fill: r.kind === 'tot' ? ink : ink2, font: (r.kind === 'tot' ? '600 ' : '') + fs + 'px ' + fam, align: 'left', verticalAlign: 'middle' } }];
+          // from row to row under the bars, so the line meets them and runs through a row without one
+          if (k < rows.length - 1) { var c1 = api.coord([r.end, k]), c2 = api.coord([r.end, k + 1]); kids.unshift({ type: 'line', silent: true, shape: { x1: c1[0], y1: c1[1], x2: c2[0], y2: c2[1] }, style: { stroke: lineC, lineWidth: 1 } }); }
           return { type: 'group', children: kids };
         }
       }]
@@ -107,6 +126,8 @@
     renderWf();
   };
   A.renderWf = renderWf; A.wf = wf;
+  // the axis, the room for the amounts and the names' wrapping follow the width, so another width is another drawing
+  if (window.ResizeObserver) new ResizeObserver(function () { var ch = charts.chartWf, w = $('chartWf').clientWidth; if (A.view && ch && w > 0 && w !== drawnW) { ch.resize(); renderWf(); } }).observe($('chartWf'));
 
   V.renderWf = renderWf;
 })();

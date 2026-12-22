@@ -118,17 +118,18 @@
   --c-tot:         var(--if-light, #1d1d1f) var(--if-dark, #f5f5f7);
   /* the waterfall's bars by kind, each in three shades: -1 a small amount, -3 a large one. Income a green beside liquid
      money's jade, expenses a brick red of the shortfall's family with less glare, moves between the owner's own accounts
-     the deposits' cobalt. Stronger is darker on white and brighter on black; every shade has 3:1 on its ground. The steps
+     the deposits' cobalt. Stronger is darker on white and brighter on black, short of maroon, black-green and the navy of
+     the longest deposits; every shade has 3:1 on its ground. The steps
      of green and red are set against each other, so that any two stay apart for colour-vision deficiencies as well */
-  --c-in-1:        var(--if-light, #09a37e) var(--if-dark, #036c54);
-  --c-in-2:        var(--if-light, #037157) var(--if-dark, #3ab995);
-  --c-in-3:        var(--if-light, #044736) var(--if-dark, #39dfb2);
-  --c-out-1:       var(--if-light, #e5695b) var(--if-dark, #a4392e);
-  --c-out-2:       var(--if-light, #ba372b) var(--if-dark, #d5695b);
-  --c-out-3:       var(--if-light, #890303) var(--if-dark, #ff7e6d);
+  --c-in-1:        var(--if-light, #09a37e) var(--if-dark, #038c70);
+  --c-in-2:        var(--if-light, #09715d) var(--if-dark, #2bbe9b);
+  --c-in-3:        var(--if-light, #095143) var(--if-dark, #39dfb2);
+  --c-out-1:       var(--if-light, #e5695b) var(--if-dark, #a43429);
+  --c-out-2:       var(--if-light, #cc3622) var(--if-dark, #ca5749);
+  --c-out-3:       var(--if-light, #a20906) var(--if-dark, #ff8675);
   --c-move-1:      var(--if-light, #688ee0) var(--if-dark, #3b5ca2);
-  --c-move-2:      var(--if-light, #335ec3) var(--if-dark, #5882dd);
-  --c-move-3:      var(--if-light, #103492) var(--if-dark, #85acfe);
+  --c-move-2:      var(--if-light, #456dd0) var(--if-dark, #5882dd);
+  --c-move-3:      var(--if-light, #2a4fb0) var(--if-dark, #85acfe);
   /* hairline grid and axis */
   --grid:          var(--if-light, #ececf0) var(--if-dark, #232326);
   --axis:          var(--if-light, #d1d1d6) var(--if-dark, #3a3a3c);

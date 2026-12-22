@@ -1,5 +1,5 @@
 /* ===== views/zeitachse.js: the timeline (Zeitachse). Three bands on one month axis, drawn as one SVG so that every band
-   uses the same x positions: month-end balances stacked by kind with the minimum liquidity and the shortfall, the ladder
+   uses the same x positions: month-end balances stacked by kind, a step per month, with the minimum liquidity and the shortfall, the ladder
    with one rung per deposit, and per month the money coming back (up) and newly placed (down) on a square-root scale. One
    cursor runs through all three (pointer, touch, arrow keys; a click, a tap or a key holds its month); the readout beside
    or above the bands tells what that month holds. ===== */
@@ -81,6 +81,7 @@
   // a triangle at the end y of the cursor's line, pointing along it (down at the top, dir 1; up at the bottom, dir -1)
   function pinHead(y, dir) { return 'M-5 ' + r1(y - 6 * dir) + 'h10L0 ' + r1(y) + 'Z'; }
   var RUNG_MIN = 12; // px: the shortest rung drawn
+  var ONE_ROW = 40; // up to this many deposits each has a row of its own, as in the ladder (views/ladder.js); more are packed
   /* The flows band's scale: the height of a bar grows with the square root of its amount. The largest month in either
      direction fills its side of the band; a month of a quarter of that amount is half as tall, one of a hundredth a tenth.
      h(x) is the height of a bar of x, up the room above the base line, note the label the band carries. */
@@ -107,15 +108,16 @@
     var t1 = 24, h1 = clamp(Math.round(W * 0.3), 150, 250), b1 = t1 + h1;
     var Y = function (val) { return b1 - h1 * val / top; };
     // band 2: the ladder. A rung starts at its true start and is at least RUNG_MIN px long, so a deposit that is back within
-    // days (holdings due at the start) is still seen; lanes are packed at the drawn lengths, a lane is free again after its rung
-    var laneEnd = [], spans = m.rungs.map(function (r) {
-      var x0 = X(r.a) + 1, w = Math.max(RUNG_MIN, X(r.z) - X(r.a) - 2), li = 0;
+    // days (holdings due at the start) is still seen; up to ONE_ROW deposits stand one below the other in the order of their start;
+    // more are packed at the drawn lengths, a lane is free again after its rung
+    var laneEnd = [], pack = m.rungs.length > ONE_ROW, spans = m.rungs.map(function (r) {
+      var x0 = X(r.a) + 1, w = Math.max(RUNG_MIN, X(r.z) - X(r.a) - 2), li = pack ? 0 : laneEnd.length;
       while (li < laneEnd.length && laneEnd[li] > x0 - 1 + 1e-6) li++;
       laneEnd[li] = x0 + w;
       return { x0: x0, w: w, lane: li };
     });
-    // rows of 3 to 10 px, the band at most 120 px (narrow) or 176 px high, taller only past 3 px a row
-    var nl = laneEnd.length, pitch = nl ? clamp(Math.floor((narrow ? 120 : 176) / nl), 3, 10) : 0, rh = pitch >= 6 ? pitch - 2 : pitch - 1;
+    // rows of 3 to 10 px, the band at most 140 px (narrow) or 200 px high, taller only past 3 px a row
+    var nl = laneEnd.length, pitch = nl ? clamp(Math.floor((narrow ? 140 : 200) / nl), 3, 10) : 0, rh = pitch >= 6 ? pitch - 2 : pitch - 1;
     var t2 = b1 + 34, h2 = nl ? nl * pitch : 24, b2 = t2 + h2;
     // band 3: flows, on a square-root scale: one large month (the first placement, a large maturity) leaves the ordinary
     // months readable and is still clearly the largest; the band's label says so, the readout carries the amounts
@@ -133,17 +135,25 @@
     out.push('<path class="za-grid-l" d="' + grid + '"/>');
     // shortfall: the months not covered, through all bands
     m.gaps.forEach(function (g) { out.push('<rect class="za-gap" x="' + r1(X(g[0])) + '" y="' + (t1 - 8) + '" width="' + r1(X(g[1]) - X(g[0])) + '" height="' + (b3 - t1 + 12) + '"/>'); });
-    // band 1: stacked areas, bottom to top in the fixed order of the series
-    var cum = []; for (j = 0; j <= M; j++) cum.push(0);
+    /* band 1: stacked areas, bottom to top in the fixed order of the series. A month is a step, the slot from its first to its
+       last day at the height of its month-end balance, so an area ends where its rung ends and nothing slopes; the balance
+       at the start has no slot, the readout states it. Between two areas runs a hairline of the ground, only where the
+       lower one is thick enough to stay seen beside it, and finer where a month is narrow (a phone, a long plan). */
+    var cum = [], edges = []; for (j = 0; j <= M; j++) cum.push(0);
     m.keys.forEach(function (key) {
-      var any = false, upP = '', dnP = '';
-      for (j = 0; j <= M; j++) if (d[key][j] > 0.5) { any = true; break; }
+      var any = false, on = false, upP = '', dnP = '', edge = '';
+      for (j = 1; j <= M; j++) if (d[key][j] > 0.5) { any = true; break; }
       if (!any) return;
       var lo = cum.slice();
-      for (j = 0; j <= M; j++) { cum[j] += Math.max(0, d[key][j]); upP += (j ? 'L' : 'M') + r1(X(j)) + ' ' + r1(Y(cum[j])); }
-      for (j = M; j >= 0; j--) dnP += 'L' + r1(X(j)) + ' ' + r1(Y(lo[j]));
-      out.push('<path class="za-area za-k-' + key + '" d="' + upP + dnP + 'Z"/>');
+      for (j = 1; j <= M; j++) {
+        cum[j] += Math.max(0, d[key][j]);
+        var y1 = r1(Y(cum[j])); upP += (j > 1 ? 'V' : 'M' + r1(X(0)) + ' ') + y1 + 'H' + r1(X(j));
+        if (Y(lo[j]) - Y(cum[j]) >= 2) { edge += (on ? 'V' : 'M' + r1(X(j - 1)) + ' ') + y1 + 'H' + r1(X(j)); on = true; } else on = false;
+      }
+      for (j = M; j >= 1; j--) dnP += 'V' + r1(Y(lo[j])) + 'H' + r1(X(j - 1));
+      out.push('<path class="za-area za-k-' + key + '" d="' + upP + dnP + 'Z"/>'); edges.push('<path class="za-edge' + (slot < 6 ? ' fine' : '') + '" d="' + edge + '"/>');
     });
+    out.push(edges.join(''));
     out.push('<path class="za-base" d="M' + padX + ' ' + r1(b1) + 'H' + R + '"/>');
     // the minimum liquidity, month by month
     var fl = '', anyFloor = false;
@@ -171,8 +181,9 @@
 
     // the shortfall's line and the cursor go below the labels: the labels' halo keeps them readable where a line crosses
     if (gx >= 0) out.push('<rect class="za-gap-line" x="' + r1(gx - 0.75) + '" y="' + (t1 - 8) + '" width="1.5" height="' + (b3 - t1 + 12) + '"/>');
-    // the cursor: a line through the bands and a dot on the total; a pinned month adds a head at each end of the line
-    out.push('<g class="za-cur" id="zaCur"><rect class="za-cur-line" x="-0.75" y="' + (t1 - 8) + '" width="1.5" height="' + (b3 - t1 + 12) + '"/>' +
+    // the cursor: a line through each band, open between them where the bands' labels stand, and a dot on the total; a pinned
+    // month adds a head at the top and at the bottom
+    out.push('<g class="za-cur" id="zaCur">' + [[t1 - 8, b1], [t2 - 4, b2], [t3, b3 + 4]].map(function (c) { return '<rect class="za-cur-line" x="-0.75" y="' + r1(c[0]) + '" width="1.5" height="' + r1(c[1] - c[0]) + '"/>'; }).join('') +
       '<path class="za-cur-pin" d="' + pinHead(t1 - 8, 1) + pinHead(b3 + 4, -1) + '"/><circle class="za-cur-dot" id="zaCurDot" cx="0" cy="0" r="4.5"/></g>');
     // band labels, then the shortfall's label beside its line where it does not meet them
     var lab = [[t('za_bandBal'), 14], [t('za_bandLad'), t2 - 10], [t('za_bandFlow'), t3 - (noteBelow ? 24 : 10)]];

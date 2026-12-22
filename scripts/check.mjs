@@ -44,7 +44,9 @@
 //  12. no sideways overflow at 360, 768 and 1440 px in the analysis, the wizard, the step-by-step view, the handbook, the
 //      analysis with a FIFORev result, with FIFORev's refusal box and with the comparison's details panel open (German
 //      and English), and in the toolbar while comparing at 1280 px in both languages; the toolbar is one row from 1360
-//      to 1920 px, for one method and for two, in both languages; on a phone Optimieren is as wide as the page with the status
+//      to 1920 px, for one method and for two, in both languages; over all steps of the demo the step-by-step view keeps the
+//      place and height of its parts, the chart's plot and value axis and the scroll position (1440 and 390 px, both
+//      languages); on a phone Optimieren is as wide as the page with the status
 //      as a lamp on it, and the inputs and a menu are two round buttons that stay at the window's bottom right; the menu
 //      opens from the keyboard, closes with Escape and returns the focus, language and appearance in it look the same, and
 //      the example's note stands below the tiles; no gap
@@ -463,6 +465,40 @@ async function inBrowser(name) {
     await page.click('#btnReplay'); await settle(500);
     await widths('the step-by-step view');
     await page.keyboard.press('Escape'); await settle(300);
+    // the step-by-step view holds still: over all steps of the demo its parts keep their place and height, the chart its plot
+    // and (while it shows balances) its value axis, and the page does not scroll by itself, also from its very end
+    const moved = [];
+    await page.selectOption('#selPreset', 'demo'); await settle(200); await page.click('#btnOptimize');
+    await page.waitForFunction(() => LP.app.view && !LP.app.busy && !LP.app.stale && !LP.views.RS.open, null, { timeout: 300000 }); await settle(200);
+    for (const l of ['de', 'en']) {
+      await page.evaluate((x) => document.getElementById(x === 'de' ? 'langDe' : 'langEn').click(), l); await settle(200);
+      for (const [w, h] of [[1440, 900], [390, 844]]) {
+        await page.setViewportSize({ width: w, height: h }); await settle(300);
+        await page.evaluate(() => LP.app.replay.open()); await settle(300);
+        moved.push(...await page.evaluate(async ([l, w]) => {
+          const out = [], q = (id) => document.getElementById(id), n = document.querySelectorAll('#rpSteps .step').length, frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+          const at = () => {
+            const o = {}; for (const id of ['rpHz', 'rpQ', 'rpVis', 'chartReplay', 'rpLegend', 'rpFigs']) { const r = q(id).getBoundingClientRect(); o[id + ' top'] = r.top + window.scrollY; o[id + ' height'] = r.height; }
+            const c = LP.views.charts.chartReplay.getOption(), g = c.grid[0]; ['left', 'right', 'top', 'bottom'].forEach((k) => { o['plot ' + k] = g[k]; }); if (c.dataZoom && c.dataZoom.length) o['axis max'] = c.yAxis[0].max;
+            return o;
+          };
+          const first = at(); if (n < 5 || !(first['rpHz height'] > 0 && first['rpFigs height'] > 0)) out.push(`${l} ${w}px: ${n} steps, ${JSON.stringify(first)}`);
+          const same = (step) => { const now = at(); for (const k of Object.keys(now)) if (k in first && Math.abs(now[k] - first[k]) > 1) out.push(`${l} ${w}px, step ${step}: ${k} ${Math.round(now[k])} instead of ${Math.round(first[k])}`); };
+          for (let i = 2; i <= n; i++) { q('rpNext').click(); await frame(); same(i); }
+          for (const y of [300, 1e6]) { // back and forth from a scrolled page; 1e6: the end of the longest step
+            let best = 0, high = 0; for (let i = 0; i < n; i++) { q('rpStep' + i).click(); const h = document.documentElement.scrollHeight; if (h > high) { high = h; best = i; } }
+            q('rpStep' + best).click(); window.scrollTo(0, y); await frame(); const y0 = window.scrollY, wrong = [];
+            for (const go of ['Home', 'ArrowRight', 'End', 'ArrowLeft']) { document.dispatchEvent(new KeyboardEvent('keydown', { key: go, bubbles: true, cancelable: true })); await frame(); if (window.scrollY !== y0) wrong.push(`${go} ${window.scrollY}`); }
+            if (!(y0 > 200) || wrong.length) out.push(`${l} ${w}px: scrolled to ${y0}, then ${wrong.join(', ')}`);
+            window.scrollTo(0, 0); await frame();
+          }
+          return out;
+        }, [l, w]));
+        await page.evaluate(() => LP.app.replay.close()); await settle(150);
+      }
+    }
+    await page.evaluate(() => document.getElementById('langDe').click()); await page.setViewportSize({ width: 1280, height: 900 }); await settle(300);
+    check(!moved.length, tag('step by step holds still: over all steps of the demo at 1440 and 390 px, German and English, every part keeps its place and height, the chart its plot and value axis, and the page its scroll position'), moved.slice(0, 8).join('; '));
 
     // ----- FIFORev: every example it accepts, compared with its own baseline; the ones it refuses -----
     section(tag('FIFORev plans'));

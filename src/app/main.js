@@ -6,10 +6,12 @@
 
   // ---------- JSON dialogs ----------
   var modalApply = null, modalName = 'daten.json';
+  // onApply: an import, which takes a file or a text; without it an export, which shows a text to save or copy
   function openModal(title, hint, text, fileName, onApply) {
     $('modalBankSelect').classList.add('hide'); $('modalTitle').textContent = title; $('modalHint').textContent = hint; $('modalText').value = text; modalApply = onApply; modalName = fileName;
     $('modalApply').classList.toggle('hide', !onApply); $('modalFile').classList.toggle('hide', !onApply); $('modalFile').value = ''; modalError('');
-    behind(true); $('modal').classList.add('open'); $('modalText').focus();
+    $('modalCopy').classList.toggle('hide', !!onApply); $('modalSave').classList.toggle('hide', !!onApply);
+    behind(true); $('modal').classList.add('open'); $(onApply ? 'modalFile' : 'modalText').focus();
   }
   A.openJsonModal = openModal;
   // why the text was not taken, below it; '' takes the message away (on typing, with a new file, on closing)
@@ -365,14 +367,14 @@
     $('btnDlHtml').onclick = function () { closeMenu(); A.saveFile('Liquiplan_' + stamp() + '.html', A.buildHtml(), 'text/html'); };
     $('btnDlXlsx').onclick = function () { closeMenu(); A.exportXlsx(); };
     $('btnDlResultJson').onclick = function () { closeMenu(); A.exportResultJson(); };
-    $('btnDlJson').onclick = function () { closeMenu(); openModal(t('stateTitle'), t('stateHint'), JSON.stringify(A.state, null, 2), 'Liquiplan_' + stamp() + '.json', null); };
-    $('btnImJson').onclick = function () { closeMenu(); openModal(t('stateTitle'), t('stateHint'), '', 'Liquiplan.json', importPlan); };
+    $('btnDlJson').onclick = function () { closeMenu(); openModal(t('stateExport'), t('stateExportHint'), JSON.stringify(A.state, null, 2), 'Liquiplan_' + stamp() + '.json', null); };
+    $('btnImJson').onclick = function () { closeMenu(); openModal(t('stateImport'), t('stateImportHint'), '', 'Liquiplan.json', importPlan); };
     $('btnBankMerge').onclick=function(){closeMenu();importBanks('merge');};
     $('btnBankReplace').onclick=function(){closeMenu();importBanks('replace');};
     $('btnBankExport').onclick=function(){closeMenu();exportBanks();};
     $('btnBankSingle').onclick=function(){closeMenu();selectBankExport();};
     $('btnHoldingsExport').onclick=function(){closeMenu();openModal(t('bim_holdExport'),t('bim_holdHint'),JSON.stringify(LP.core.holdingsJSON(A.state),null,2),'liquiplan-holdings.json',null);};
-    $('btnHoldingsImport').onclick=function(){closeMenu();openModal(t('bim_holdImport'),t('bim_holdHint'),'','liquiplan-holdings.json',function(obj){
+    $('btnHoldingsImport').onclick=function(){closeMenu();openModal(t('bim_holdImport'),t('bim_holdImportHint'),'','liquiplan-holdings.json',function(obj){
       var kind = fileKind(obj);
       if (kind === 'catalogue' || kind === 'rates') throw refusal('imp_isCatalogue', { a: t('bim_importMerge'), b: t('bim_importReplace') });
       if (kind === 'plan') throw refusal('imp_isPlan', { a: t('imJson') });

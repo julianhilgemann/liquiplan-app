@@ -23,22 +23,26 @@
   function scenRows() {
     return C.scenariosFor(A.state).map(function (sc) { var r = A.view.scen[sc]; return { sc: sc, name: t('sc_' + sc), here: sc === A.state.rateScenario, r: r, gap: gap(sc, r) }; });
   }
+  function until(r) { return A.monthLabel(A.view.P.months[Math.min(A.view.P.H - 1, r.T)]); } // the last month the plan secures
   function renderScen() {
     syncCompareButton();
     var v = A.view, tb = $('scenTable'); tb.innerHTML = '';
     $('scenHint').textContent = V.planLabel('scenHint'); // FIFORev's rows are calculated, not optimised
     if (!v) { var ch = chart('chartScen'); if (ch) ch.clear(); return; }
     var rows = scenRows(), P = v.P, done = rows.filter(function (x) { return !x.gap; });
-    // the interest column is named for a shortfall as soon as one row runs into one
+    // the note counts the interest until a shortfall as soon as one row runs into one
     var never = done.length > 0 && done.every(function (x) { return x.r.T >= x.r.H - 1; }), plan = V.planLabel('sc_T');
-    // the differences lead, then the months they come from
-    var head = el('tr', null, [t('sc_col'), t('sc_gTG', { p: plan }), t('sc_gNv', { p: plan }), plan, t('sc_Ttg'), t('sc_Tnv'), t('sc_int', { i: V.interestLabel(never ? P.H : -1, P.H), p: plan })].map(function (h, i) { return el('th', { class: ['l', 'lead', 'lead'][i] || '', scope: 'col', text: h }); }));
-    tb.appendChild(el('thead', null, head));
+    $('scenHint').textContent += ' ' + t(never ? 'sc_intNoteAll' : 'sc_intNote', { p: plan });
+    // the differences lead, then the months they come from: two groups of columns, each with its name above
+    function th(text, o) { return el('th', Object.assign({ scope: 'col', text: text }, o)); }
+    tb.appendChild(el('thead', null,
+      el('tr', null, th(t('sc_col'), { class: 'l', rowspan: 2 }), th(t('sc_gLonger', { p: plan }), { class: 'g', scope: 'colgroup', colspan: 2 }), th(t('sc_gReach'), { class: 'g', scope: 'colgroup', colspan: 3 }), th(t('sc_cInt'), { class: 'g', rowspan: 2 })),
+      el('tr', null, th(t('sc_cTG'), { class: 'g' }), th(t('sc_Tnv')), th(plan, { class: 'g' }), th(t('sc_cTG')), th(t('sc_Tnv')))));
     tb.appendChild(el('tbody', null, rows.map(function (x) {
       var r = x.r, name = el('td', null, x.name + ' ', x.here ? el('span', { class: 'pill neutral', text: t('f_on') }) : null); // the scenario the page is calculated with is marked
       if (x.gap) return el('tr', null, name, el('td', { colspan: 6, class: 'l' + (r && r.fail ? '' : ' muted'), text: x.gap }));
-      return el('tr', null, name, el('td', { class: 'lead', text: diff(r.T, r.Ttg, r.H, true).text }), el('td', { class: 'lead', text: diff(r.T, r.Tnv, r.H, true).text }),
-        el('td', { text: reachText(r.T, r.H, true) + (r.T >= 0 ? ' (' + A.monthLabel(P.months[Math.min(P.H - 1, r.T)]) + ')' : '') }), el('td', { text: reachText(r.Ttg, r.H, true) }), el('td', { text: reachText(r.Tnv, r.H, true) }), el('td', { text: A.eur(r.interest) }));
+      return el('tr', null, name, el('td', { class: 'lead g', text: diff(r.T, r.Ttg, r.H, true).text }), el('td', { class: 'lead', text: diff(r.T, r.Tnv, r.H, true).text }),
+        el('td', { class: 'g' }, reachText(r.T, r.H, true), r.T >= 0 ? el('span', { class: 'when', text: ' (' + until(r) + ')' }) : null), el('td', { text: reachText(r.Ttg, r.H, true) }), el('td', { text: reachText(r.Tnv, r.H, true) }), el('td', { class: 'g', text: A.eur(r.interest) }));
     })));
     drawScen(rows);
   }
@@ -56,7 +60,7 @@
   function drawScen(rows) {
     var ch = chart('chartScen'); if (!ch) return;
     var off = V.planOff, plans = [{ key: 'opt', T: 'T', name: V.planLabel('leg_opt'), color: A.css('--c-opt') }, { key: 'nv', T: 'Tnv', name: t('leg_naive'), color: A.css('--c-naive') }].filter(function (p) { return !off[p.key]; });
-    var box = $('chartScen'), W = drawnW = box.clientWidth || 400, H = drawnH = box.clientHeight || 360, top = 24, bottom = 40, gapPx = 6, lo = 0, hi = 0, k = Infinity;
+    var box = $('chartScen'), W = drawnW = box.clientWidth || 400, H = drawnH = box.clientHeight || 360, top = 36, bottom = 40, gapPx = 6, lo = 0, hi = 0, k = Infinity;
     plans.forEach(function (p) {
       p.d = rows.map(function (x) { var d = x.gap ? null : diff(x.r[p.T], x.r.Ttg, x.r.H); if (d && d.n != null) { lo = Math.min(lo, d.n); hi = Math.max(hi, d.n); } return d; });
     });
@@ -73,7 +77,7 @@
     // the benchmark's name over its line, moved in from the edge where it would be cut
     var x0 = -lo * k, half = textWidth(t('leg_tg'), 600) / 2, shift = Math.max(0, half - x0) - Math.max(0, x0 + half - W);
     var zero = { silent: true, symbol: 'none', animation: false, lineStyle: { color: A.css(off.tg ? '--muted' : '--c-tg'), width: 2, type: 'solid' }, data: [{ xAxis: 0 }],
-      label: { position: 'start', distance: 6, offset: [shift, 0], color: A.css('--ink-2'), fontFamily: font, fontSize: fs, fontWeight: 600, formatter: t('leg_tg') } };
+      label: { position: 'start', distance: 8, offset: [shift, 0], color: A.css('--ink-2'), fontFamily: font, fontSize: fs, fontWeight: 600, formatter: t('leg_tg') } };
     var series = plans.map(function (p) {
       // bars grow from zero: square there, round at the end the value is read from
       return { name: p.name, type: 'bar', barWidth: BAR, barGap: '60%', color: p.color, data: p.d.map(function (d) { return d ? { value: d.n || 0, text: d.text, dot: d.n === 0, itemStyle: { borderRadius: d.n < 0 ? [BAR / 2, 0, 0, BAR / 2] : [0, BAR / 2, BAR / 2, 0] }, label: { position: d.n < 0 ? 'insideRight' : 'right', distance: d.n < 0 ? -gapPx : d.n === 0 ? -BAR / 2 : gapPx, align: 'left' } } : null; }),
@@ -83,19 +87,21 @@
     // the benchmark's line hangs on a series of its own, so it stays with both plans switched off; its empty bar moves the
     // others off the name above them
     series.unshift({ name: t('leg_tg'), type: 'bar', data: rows.map(function () { return null; }), barWidth: 2, barGap: '60%', markLine: zero, z: 4 });
-    // the line of text above a row's bars, on the card's ground so that no line of the chart runs through it; in short where the longest would be cut
+    // the line of text above a row's bars, on the card's ground so that no line of the chart runs through it; in short where
+    // the longest would be cut. With no bar to the left it stands right of the benchmark's line, which stays in one piece
     function base(x, short) { return !x.gap ? t('cmp_base', { m: reachText(x.r.Ttg, x.r.H, short) }) : x.r && x.r.workerRequired ? t('sc_notCalculated') : x.gap; } // the table says why
-    var short = rows.some(function (x) { return textWidth(x.name, 600) + BAR + textWidth(base(x)) > W; }), ground = { backgroundColor: V.ground('chartScen'), fontSize: fs, fontFamily: font };
+    var left = pad ? Math.ceil(pad) + 8 : 0, short = rows.some(function (x) { return left + textWidth(x.name, 600) + BAR + textWidth(base(x)) > W; }), ground = { backgroundColor: V.ground('chartScen'), fontSize: fs, fontFamily: font };
     ch.setOption({
       animation: false, grid: { left: 0, right: 0, top: top, bottom: bottom },
       yAxis: Object.assign({ type: 'category', data: rows.map(function (x) { return x.sc; }), inverse: true, z: 6 }, ax, { axisLine: { show: false }, splitLine: { show: false }, axisLabel: Object.assign({}, ax.axisLabel, {
-        inside: true, margin: 0, interval: 0, padding: [0, 0, band - fs - 2, 0], formatter: function (sc, i) { return '{' + (rows[i].here ? 'h' : 'n') + '|' + rows[i].name + '}{gap|}{b|' + base(rows[i], short) + '}'; },
+        inside: true, margin: left, interval: 0, padding: [0, 0, band - fs - 12, 0], // five pixels into its row: nearer to its bars than to the row above
+        formatter: function (sc, i) { return '{' + (rows[i].here ? 'h' : 'n') + '|' + rows[i].name + '}{gap|}{b|' + base(rows[i], short) + '}'; },
         rich: { h: Object.assign({ color: A.css('--ink'), fontWeight: 600 }, ground), n: Object.assign({ color: A.css('--ink'), fontWeight: 500 }, ground), b: Object.assign({ color: A.css('--muted') }, ground), gap: { width: BAR } } }) }),
       xAxis: Object.assign({ type: 'value', min: lo, max: max, interval: step, name: t('cmp_axis'), nameLocation: 'middle', nameGap: 24, nameTextStyle: { color: A.css('--muted'), fontFamily: font, fontSize: fs } }, ax, { axisLine: { show: false }, axisTick: { show: false, customValues: ticks },
         axisLabel: Object.assign({}, ax.axisLabel, { customValues: ticks, formatter: function (n) { return fits(n) ? signed(n) : ''; } }) }),
       tooltip: Object.assign({ trigger: 'axis', axisPointer: { type: 'none' }, formatter: function (ps) {
         var x = rows[ps[0].dataIndex], r = x.r, html = '<strong>' + esc(x.name) + '</strong>'; if (x.gap) return html + '<br>' + esc(x.gap);
-        return html + '<br>' + sw(A.css('--c-tg')) + esc(t('leg_tg')) + ': ' + esc(reachText(r.Ttg, r.H)) + plans.map(function (p) { return '<br>' + sw(p.color) + esc(p.name) + ': <span style="white-space:nowrap">' + esc(reachText(r[p.T], r.H)) + ', ' + esc(p.d[ps[0].dataIndex].text) + '</span>'; }).join('');
+        return html + '<br>' + sw(A.css('--c-tg')) + esc(t('leg_tg')) + ': ' + esc(reachText(r.Ttg, r.H)) + plans.map(function (p) { return '<br>' + sw(p.color) + esc(p.name) + ': <span style="white-space:nowrap">' + esc(reachText(r[p.T], r.H) + (p.key === 'opt' && r.T >= 0 ? ' (' + until(r) + ')' : '')) + ', ' + esc(p.d[ps[0].dataIndex].text) + '</span>'; }).join('');
       } }, tipStyle()),
       series: series
     }, true);

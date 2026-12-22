@@ -2,10 +2,10 @@
   <div class="sheet">
     <div class="head"><h2 id="modalTitle"></h2><p class="sub" id="modalHint"></p></div>
     <select id="modalBankSelect" class="hide" aria-label="Bank"></select>
+    <input type="file" class="small" id="modalFile" accept=".json,application/json" aria-label="Datei">
     <textarea id="modalText" spellcheck="false" aria-label="JSON"></textarea>
     <p class="note err hide" id="modalErr" role="alert"></p>
-    <input type="file" id="modalFile" accept=".json,application/json" aria-label="Datei">
-    <div class="sheet-foot"><button class="btn" type="button" id="modalClose" data-i18n="close">Schließen</button><button class="btn" type="button" id="modalCopy" data-i18n="copy">Kopieren</button><button class="btn" type="button" id="modalSave" data-i18n="saveFile">Als Datei speichern</button><button class="btn primary" type="button" id="modalApply" data-i18n="apply">Übernehmen</button></div>
+    <div class="sheet-foot"><button class="btn" type="button" id="modalClose" data-i18n="close">Schließen</button><button class="btn" type="button" id="modalCopy" data-i18n="copy">Kopieren</button><button class="btn primary" type="button" id="modalSave" data-i18n="saveFile">Als Datei speichern</button><button class="btn primary" type="button" id="modalApply" data-i18n="apply">Übernehmen</button></div>
   </div>
 </div>
 <div class="run-sheet hide" id="runSheet">
@@ -14,7 +14,7 @@
     <div class="run-row"><div class="run-bar" id="runBar" role="progressbar" aria-labelledby="runTitle" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="runFill"></i></div><span class="run-time small muted" id="runTime"></span></div>
     <ol class="run-steps" id="runSteps"></ol>
     <p class="note hide" id="runBest" aria-live="polite"></p>
-    <div class="run-compare hide" id="runCompare"><label class="chk" for="runCompareRates"><input type="checkbox" id="runCompareRates"><span data-i18n="r_scen">Zinsszenarien vergleichen</span></label><p class="small muted" data-i18n="sc_optionalHint">Nur wenn FIFORev mitrechnet: Jedes weitere Zinsszenario ist ein weiterer Lauf je Verfahren. Mit der Optimierung allein werden die Szenarien immer verglichen.</p></div>
+    <div class="run-compare hide" id="runCompare"><label class="chk" for="runCompareRates"><input type="checkbox" id="runCompareRates"><span data-i18n="r_scen">Zinsszenarien vergleichen</span></label><p class="small muted" data-i18n="sc_moreRuns">Jedes weitere Zinsszenario ist ein weiterer Lauf je Verfahren.</p></div>
     <div class="sheet-foot"><button class="btn" type="button" id="runAbort" data-i18n="r_abort">Abbrechen</button><button class="btn primary hide" type="button" id="runKeep" data-i18n="r_keep">Beenden und Plan übernehmen</button></div>
   </div>
 </div>

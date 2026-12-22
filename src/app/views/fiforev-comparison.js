@@ -141,14 +141,12 @@
    panel.classList.toggle('hide',!active);$('freCard').classList.toggle('hide',!active&&line.classList.contains('hide')); // one card: the result on screen, its details inside
    if(!active)return;
    if(!good.length)panel.open=true; // failures stay visible; the details of one result are folded, a comparison's open (finish)
-   picker.replaceChildren();
-   for(const s of good)picker.append(el('option',{value:s.kind,text:engineName(s.kind)}));picker.value=c.selected||good[0]?.kind||'';picker.disabled=!good.length;
-   $('freDisclaimer').textContent=t('fre_differs')+' '+t('fre_sameRule');
+   const shown=c.selected||good[0]?.kind;for(const b of picker.children)b.setAttribute('aria-pressed',b.value===shown);
    // the same measures for both methods: the app's rule first, FIFORev's own count as a separate, labelled row
    const common=good.length?Math.min(...good.map(s=>s.view.sim.Tstar+1)):0,P0=good[0]?.view.P;
    const table=el('table',{class:'tbl fre-cmp'},el('thead',{},el('tr',{},[el('th',{scope:'col',class:'l',text:t('fre_colWhat')}),...c.slots.map(s=>el('th',{scope:'col',text:engineName(s.kind)}))]))),body=el('tbody');
    const row=(name,fn)=>body.append(el('tr',{},[el('th',{scope:'row',class:'l',text:name}),...c.slots.map(s=>{const x=fn(s);return el('td',{},x instanceof Node?x:document.createTextNode(String(x)));})]));
-   row(t('fre_rowStatus'),s=>{const w=t('fre_st_'+s.status);if(s.status==='refused')return el('div',{},el('div',{text:w}),reasons(s.issues||[]));if(s.status==='failed')return el('div',{},el('div',{text:w}),el('div',{class:'small muted',text:slotDetail(s)}));return w;});
+   if(c.slots.some(s=>s.status!=='completed'))row(t('fre_rowStatus'),s=>{const w=t('fre_st_'+s.status);if(s.status==='refused')return el('div',{},el('div',{text:w}),reasons(s.issues||[]));if(s.status==='failed')return el('div',{},el('div',{text:w}),el('div',{class:'small muted',text:slotDetail(s)}));return w;});
    row(t('fre_rowMonths'),s=>s.view?V.monthsText(s.view.sim.Tstar+1):'–');
    row(t('fre_rowUntil'),s=>{if(!s.view)return '–';const T=s.view.sim.Tstar,P=s.view.P;return T<0?t('k_none'):(T>=P.H-1?'≥ ':'')+V.mLabel(P,T,true);});
    if(good.some(s=>s.kind==='fifo'))row(t('fre_rowOwn'),s=>s.view&&s.kind==='fifo'?V.monthsText(s.view.sim.nativeRunway):'–');
@@ -156,17 +154,18 @@
    row(t('fre_rowDeposits'),s=>s.view?A.n0(s.view.sim.tranches.filter(x=>x.kind==='new').length):'–');
    row(t('fre_rowTime'),s=>s.view?new Intl.NumberFormat('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1}).format((s.ms||0)/1000)+' s':'–'); // German numbers in both languages, as the status shows them
    row(t('fre_rowVersion'),s=>s.kind==='fifo'?'FIFORev '+((s.view&&s.view.diagnostics.notes.search.version)||'35.3'):(s.view&&s.view.res.solver)||A.solver.info.solver||'–');
-   table.append(body);host.append(V.scrollCue(el('div',{class:'frame'},table)));
+   // the figures and how they are counted; beside them, where there is room, what FIFORev says about its plan
+   table.append(body);const main=el('div',{class:'fre-part'},V.scrollCue(el('div',{class:'frame'},table)),el('p',{id:'freDisclaimer',class:'small muted',text:t('fre_differs')+' '+t('fre_sameRule')}));host.append(main);
    const fifo=good.find(s=>s.kind==='fifo');
    if(fifo){
-     host.append(el('p',{class:'small muted',text:t('fre_ownNote')}));
-     host.append(el('section',{},el('h3',{text:t('fre_notesTitle')}),el('ul',{},fifoSentences(fifo.view).map(s=>el('li',{text:s})))));
+     main.append(el('p',{class:'small muted',text:t('fre_ownNote')}));
+     const side=el('div',{class:'fre-part'},el('section',{},el('h3',{text:t('fre_notesTitle')}),el('ul',{},fifoSentences(fifo.view).map(s=>el('li',{text:s})))));
      const d=el('details',{class:'disclosure'},el('summary',{text:t('fre_compat')}));
      d.append(el('ul',{},fifo.view.compatibility.issues.map(i=>el('li',{},el('strong',{text:t('fre_sev_'+i.severity)+': '}),document.createTextNode(issueText(i))))));
-     host.append(d);
+     side.append(d);host.append(side);
    }
  }
- $('freView').onchange=()=>select(current?.slots.find(s=>s.kind===$('freView').value));
+ for(const b of $('freView').children)b.onclick=()=>select(current?.slots.find(s=>s.kind===b.value));
  function output(view){return {P:view.P,res:view.res,sim:view.sim,base:view.base,scenarios:view.scen,audit:view.audit,actions:A.buildActions(view),compatibility:view.compatibility,diagnostics:view.diagnostics};}
  A.exportResultJson=function(){
    if(A.busy||A.stale||!A.view){A.toast(t('fre_exportNone'),true);return;}

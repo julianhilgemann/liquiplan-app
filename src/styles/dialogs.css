@@ -6,7 +6,7 @@
 @media (max-width: 720px) { .modal, .run-sheet { align-items: flex-end; padding: 0; } }
 #modalText { min-height: 220px; }
 #modalBankSelect, #modalFile { width: 100%; min-width: 0; } /* a long bank or file name must not widen the dialog past the screen */
-#modalFile { font-size: var(--fs-sm); color: var(--ink-2); }
+#modalFile { color: var(--ink-2); }
 #modalFile::file-selector-button { font: inherit; font-weight: 500; color: var(--ink); background: var(--fill); border: 0; border-radius: var(--r-pill); min-height: var(--h-ctl-sm); padding: 0 var(--sp-3); margin-right: var(--sp-3); cursor: pointer; } /* as .btn.sm */
 #modalFile::file-selector-button:hover { background: var(--fill-2); }
 @media (pointer: coarse) { #modalFile::file-selector-button { min-height: var(--sp-10); } }

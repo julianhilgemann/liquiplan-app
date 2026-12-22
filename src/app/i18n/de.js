@@ -141,7 +141,7 @@
     fre_badStartOpening: 'Die Anlage „{l}“ beginnt erst am {d}. Das Startdatum darf nicht vor dem Vertragsbeginn einer Anlage liegen. Der bisherige Wert bleibt bestehen.',
     fre_badRoute: 'Mit dieser Referenzbank liefe das Geld im Kreis zurück zu „{b}“. Der bisherige Wert bleibt bestehen.',
     d_pin: 'Fest vorgeben', d_unpin: 'Vorgabe aufheben', d_pinned: 'vorgegeben', d_existing: 'Bestand', conv_simple: 'einfach, bei Fälligkeit', conv_annual: 'jährliche Auszahlung', conv_compound: 'Zinsen werden mitverzinst',
-    fg: 'Festgeld', months_short: 'M', wf_open: 'Anfang', wf_in: 'Einnahmen', wf_int: 'Zinsen Tagesgeld', wf_mat: 'Rückflüsse Festgeld', wf_need: 'Bedarf', wf_out: 'Sonstige Ausgaben', wf_place: 'Neuanlagen', wf_tax: 'Steuer', wf_close: 'Ende',
+    fg: 'Festgeld', months_short: 'M', wf_open: 'Anfang', wf_in: 'Einnahmen', wf_int: 'Zinsen Tagesgeld', wf_intFG: 'Zinsen Festgeld', wf_mat: 'Rückflüsse Festgeld', wf_need: 'Bedarf', wf_out: 'Sonstige Ausgaben', wf_place: 'Neuanlagen', wf_tax: 'Steuer', wf_close: 'Ende',
     a_standing: 'Monatlich bis zum vorletzten Bankarbeitstag: Bedarf des Folgemonats vom Tagesgeld aufs Girokonto überweisen (Laufzeit T+1). Nächster Termin: {d}, Betrag {a}.',
     a_place: '{a} Tagesgeld → Festgeld {L} M ({b}, {r}), fällig {d}', a_until: 'Bis {d}', a_now: 'Sofort ({d})', a_mature: '{p} fällig: {a} → Tagesgeld', a_matEx: '{l} ({b}) fällig: {a} → Tagesgeld', a_none: 'Keine Neuanlagen im Plan.',
     t_place: 'Anlage', t_mature: 'Fälligkeit', t_pinned: 'Vorgegeben',

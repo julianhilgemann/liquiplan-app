@@ -815,7 +815,9 @@ async function inBrowser(name) {
         for (const e of ['both', 'milp']) {
           await page.selectOption('#freEngine', e);
           for (const w of [721, 768, 900, 1100, 1280, 1359]) {
-            await page.setViewportSize({ width: w, height: 900 }); await settle(350); // the charts follow the window 150 ms later
+            await page.setViewportSize({ width: w, height: 900 }); await settle(350);
+            // the charts follow the window 150 ms later, on a busy machine later still; what stays too wide fails below
+            await page.waitForFunction(() => document.documentElement.scrollWidth <= window.innerWidth, null, { timeout: 3000 }).catch(() => {});
             const g = await page.evaluate(() => {
               const lines = (s) => new Set(Array.from(document.querySelectorAll(s)).filter((n) => n.offsetParent).map((n) => { const r = n.getBoundingClientRect(); return Math.round((r.top + r.bottom) / 2); }));
               const r = (s) => document.querySelector(s).getBoundingClientRect(), first = [r('.top .brand'), r('#modes'), r('.top .sets')];

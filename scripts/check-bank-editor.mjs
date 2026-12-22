@@ -81,7 +81,7 @@ export async function bankEditorSmoke() {
     check('panel: the limit switch keeps its focus, and the bank titles follow', !A.state.bankCap.on && on.isConnected && document.activeElement === on && k('drawer', 'S:b:tb-n').textContent.includes(LP.app.t('bim_uncapped')));
     // the pin selector names a product by bank and product name
     const opts = [...$('n0-prod').options].map((o) => o.textContent);
-    const flat = (s) => s.replace(/[ ·,()]+/g, ' '); // the parts and their order, not the marks between them
+    const flat = (s) => s.replace(/[\s·,()]+/g, ' '); // the parts and their order, not the marks between them
     check('pin selector shows bank and product name', opts.some((t) => flat(t).startsWith('Nordbank Test Flex ')) && opts.some((t) => flat(t).startsWith('Nordbank Test Plus ')) && opts.some((t) => flat(t).startsWith('Südbank Test 24 ')));
     A.bankFolds.drawer['p:tp-1'] = true; A.renderSide();
     type(k('drawer', 'p:tp-1:label'), 'Flex Neu');

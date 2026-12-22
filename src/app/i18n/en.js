@@ -215,7 +215,7 @@
     // step by step (views/replay.js): the steps of the last run, one at a time
     , rp_btn: 'Step by step', rp_btnRun: 'Optimise, then show step by step', rp_see: 'See how this was found', rp_title: 'Step by step: how the plan was found',
     rp_lead: '{p} with the rate scenario “{s}”. These are the steps of the last run in their actual order.',
-    rp_none: 'Step by step is not available for this run.', rp_all: 'All steps', rp_menu: 'Steps', rp_pos: 'Step {n} of {N}', rp_finish: 'Back to the analysis',
+    rp_noData: 'Step by step is available once data has been entered or an example loaded.', rp_none: 'Step by step is not available for this run.', rp_all: 'All steps', rp_menu: 'Steps', rp_pos: 'Step {n} of {N}', rp_finish: 'Back to the analysis',
     rp_g_start: 'Starting point', rp_g_find: 'Finding the horizon', rp_g_build: 'Building the plan', rp_g_check: 'Checking',
     rp_l_start: 'Without new deposits', rp_l_probe: 'Does it last?', rp_l_wealthLP: 'Best case', rp_l_tieLP: 'Shorter terms', rp_l_milp: 'Whole steps', rp_l_widen: 'Wider choice',
     rp_l_ask: 'Ask HiGHS', rp_l_back: 'One month back', rp_l_tie: 'Shorter, whole steps', rp_l_slack: 'One more month?', rp_l_verify: 'Cross-check',

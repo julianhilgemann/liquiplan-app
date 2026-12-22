@@ -18,7 +18,8 @@
 //      page of its own with the network blocked, as scripts/check-fre.mjs runs them: they swap the charts for stand-ins
 //      and change the page's settings, and were written for the page without HiGHS;
 //   6. every handbook chapter in both languages has no unresolved markup ([[key]], {term}, raw TeX), no broken #handbuch
-//      link, no MathJax error, and the same section ids in both languages; a few fixed searches find what they should;
+//      link, no MathJax error, and the same section ids in both languages; a few fixed searches find what they should, and
+//      the addresses of sections that moved lead to where their subject is now;
 //   7. every example (LP.presetIds) is optimised; its plan must pass the app's own verification, and its T* and placements
 //      must equal scripts/baseline.json (skipped with a note when HiGHS did not load: the fallback solver may differ).
 //      Three examples are optimised a second time with a limit on the number of new deposits (LIMITS): the plan must keep
@@ -37,8 +38,8 @@
 //  11. runs that end otherwise, in a page of their own: a cancel (button and Escape) for each method, with and without an
 //      earlier result, shows no error and puts the badge back; inputs prepare() refuses end every method's run with the
 //      holding named in German and English, the earlier result kept, and the next press calculating; an out-of-date
-//      FIFORev result fades with its notes; step by step says why it is not available for a FIFORev plan or the method
-//      FIFORev, and with "both" runs and opens on the optimiser's result; the retirement example with "both" (FIFORev
+//      FIFORev result fades with its notes; step by step (the toolbar's button and the link in the handbook's methodology
+//      chapter) says why it is not available for a FIFORev plan or the method FIFORev, and with "both" runs and opens on the optimiser's result; the retirement example with "both" (FIFORev
 //      refuses it) is the optimiser's run with its rate scenarios;
 //  12. no sideways overflow at 360, 768 and 1440 px in the analysis, the wizard, the step-by-step view, the handbook, the
 //      analysis with a FIFORev result, with FIFORev's refusal box and with the comparison's details panel open (German
@@ -248,6 +249,7 @@ async function inBrowser(name) {
 
     // ----- searches -----
     const SEARCHES = [['de', 'Download', 'howto/howto-ladder'], ['de', 'Simplex', 'th-lp/'], ['de', 'ueberlebenshorizont', 'faq/faq-tstar'], ['de', 'gesichert bis', 'glossary/gl-tstar'], ['de', 'Mindestliquidität', 'glossary/gl-sockel'], ['de', 'Sockel', 'glossary/gl-sockel'], ['de', 'thesaurierend', 'glossary/gl-conv'], ['de', 'xqzvw', null],
+      ['de', 'Methodik', 'method/'], ['de', 'Greedy-Heuristik', 'method/method-stages'], ['de', 'Selbsttest', 'inputs/results-selftest'], ['en', 'Methodology', 'method/'], ['en', 'candidate set', 'method/method-limits'],
       ['en', 'spreadsheet', 'howto/howto-ladder'], ['en', 'minimum liquidity', 'glossary/gl-sockel'], ['en', 'buffer', 'glossary/gl-sockel'], ['en', 'Simplex', 'th-lp/'], ['en', 'zzqqx', null]];
     const missed = [];
     for (const [lang, q, want] of SEARCHES) {
@@ -258,6 +260,14 @@ async function inBrowser(name) {
     }
     await page.fill('#hbQ', ''); await page.evaluate(() => document.getElementById('langDe').click()); await settle(100);
     check(!missed.length, tag(`${SEARCHES.length} fixed searches`), missed.join('; '));
+    // sections that moved: [address, chapter, section in view]
+    const MOVED = [['results-method', 'method', null], ['results/results-method', 'method', null], ['results/results-selftest', 'inputs', 'results-selftest'], ['method/method-solver', 'method', 'method-solver']], lost = [];
+    for (const [at, chapter, sec] of MOVED) {
+      await page.evaluate((h) => { location.hash = '#handbuch/' + h; }, at); await settle(120);
+      const r = await page.evaluate(() => ({ cur: (document.querySelector('#hbSteps [aria-current]') || { getAttribute: () => '' }).getAttribute('href'), focus: document.activeElement.id }));
+      if (r.cur !== '#handbuch/' + chapter || r.focus !== (sec ? sec + '-h' : 'hbChTitle')) lost.push(`${at} led to ${r.cur}, ${r.focus}`);
+    }
+    check(!lost.length, tag('addresses of moved handbook sections lead to their new place'), lost.join('; '));
     await widths('the handbook (a theory chapter with its chart)', async () => { await page.evaluate(() => { location.hash = '#handbuch/th-lp'; }); await typeset(); });
     // the pinned blocks must meet or overlap: a gap of a fraction of a pixel lets the scrolling chapter show through
     const slits = [];
@@ -671,10 +681,21 @@ async function runEnds(browser, url, tag) {
     // step by step and the method of the next run
     const rp = () => page.evaluate(() => { const b = document.getElementById('btnReplay'); return { dis: b.getAttribute('aria-disabled'), title: b.title, rp: document.getElementById('app').classList.contains('rp'), busy: LP.app.busy, open: LP.views.RS.open }; });
     const press = async () => { const n = await page.evaluate(() => document.querySelectorAll('.toast').length); await page.evaluate(() => document.getElementById('btnReplay').click()); await settle(300); return page.evaluate((n) => Array.from(document.querySelectorAll('.toast')).slice(n).map((x) => x.textContent).join(' | '), n); };
+    // the link in the handbook's methodology chapter: its state, and what a tap on it does
+    const rpLink = async () => {
+      const n = await page.evaluate(() => { location.hash = '#handbuch/method-steps'; return document.querySelectorAll('.toast').length; }); await settle(250);
+      const l = await page.evaluate(() => { const b = document.querySelector('#hbBody .rp-link'), r = { dis: b.getAttribute('aria-disabled'), title: b.title }; b.click(); return r; }); await settle(300);
+      Object.assign(l, await page.evaluate((n) => { const a = document.getElementById('app').classList; return { toast: Array.from(document.querySelectorAll('.toast')).slice(n).map((x) => x.textContent).join(' | '), hb: a.contains('hb'), rp: a.contains('rp') }; }, n));
+      await page.evaluate(() => { if (LP.app.handbook.isOpen()) LP.app.handbook.close(); else LP.app.replay.close(); }); await settle(200);
+      return l;
+    };
+    const says = (l, w) => l.dis === 'true' && l.title === w && l.toast.includes(w) && l.hb && !l.rp;
     const why = (key) => page.evaluate((k) => LP.app.t(k, { m: LP.app.t('fre_optMilp'), b: LP.app.t('fre_both'), v: LP.app.t('fre_view') }), key);
     bad = [];
     let s = await rp(), toast = await press(), after = await rp(), w = await why('fre_rpFifo');
     if (!(s.dis === 'true' && s.title === w && toast.includes(w) && !after.rp && !after.busy && !after.open)) bad.push(`a FIFORev result on screen: ${JSON.stringify(s)}, toast "${toast}"`);
+    let link = await rpLink();
+    if (!says(link, w)) bad.push(`the link in the methodology chapter, a FIFORev result on screen: ${JSON.stringify(link)}`);
     await page.evaluate(() => LP.app.touch((st) => { st.need += 1; })); await settle(200);
     s = await rp(); toast = await press(); after = await rp(); w = await why('fre_rpMethod');
     if (!(s.dis === 'true' && s.title === w && toast.includes(w) && !after.rp && !after.busy && !after.open)) bad.push(`method FIFORev without a current result: ${JSON.stringify(s)}, toast "${toast}"`);
@@ -684,10 +705,14 @@ async function runEnds(browser, url, tag) {
     const shown = await page.evaluate(() => ({ engine: LP.app.view && LP.app.view.engine, picked: document.getElementById('freView').value, both: Array.from(document.getElementById('freView').options).map((o) => o.value).join() }));
     if (!(s.dis === 'false' && opened && shown.engine === 'milp' && shown.picked === 'milp' && shown.both === 'milp,fifo')) bad.push(`method "both" without a current result: before ${JSON.stringify(s)}, opened ${opened}, ${JSON.stringify(shown)}`);
     await page.keyboard.press('Escape'); await settle(300);
+    link = await rpLink();
+    if (!(link.dis === 'false' && link.rp && !link.hb)) bad.push(`the link in the methodology chapter, the optimiser's result on screen: ${JSON.stringify(link)}`);
     await page.selectOption('#freView', 'fifo'); await settle(300);
     s = await rp(); w = await why('fre_rpSwitch');
     if (!(s.dis === 'true' && s.title === w)) bad.push(`FIFORev's result picked in a comparison: ${JSON.stringify(s)}`);
-    check(!bad.length, tag('step by step: not for a FIFORev plan or the method FIFORev (it says why on a tap); with "both" it runs and opens on the optimiser\'s result'), bad.join('; '));
+    link = await rpLink();
+    if (!says(link, w)) bad.push(`the link in the methodology chapter, FIFORev's result picked in a comparison: ${JSON.stringify(link)}`);
+    check(!bad.length, tag('step by step, from the toolbar and from the methodology chapter: not for a FIFORev plan or the method FIFORev (it says why on a tap); with "both" it runs and opens on the optimiser\'s result'), bad.join('; '));
 
     // the retirement example with "both": FIFORev refuses, the optimiser runs alone, rate scenarios included
     await page.selectOption('#selPreset', 'ruhestand'); await settle(300);

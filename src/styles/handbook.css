@@ -42,7 +42,7 @@
 @media (min-width: 721px) { #hbMenu { top: calc(var(--hb-top) + var(--hb-head) + var(--hb-bar)); max-height: calc(100vh - var(--hb-top) - var(--hb-head) - var(--hb-bar) - var(--sp-5)); } }
 
 /* one chapter: a card. Text is set at a reading measure; tables of contents, formulas and figures may take the card's width */
-#hbBody, #hbBody .prose { max-width: none; font-size: var(--fs-read); line-height: 1.6; }
+#hbBody, #hbBody .prose, .hb-text .rp-link { max-width: none; font-size: var(--fs-read); line-height: 1.6; }
 #hbBody :is(p, ul, ol, dl, .note) { max-width: var(--hb-measure); }
 #hbBody [id] { scroll-margin-top: calc(var(--hb-top) + var(--hb-head) + var(--hb-bar) + var(--sp-3)); }
 #hbBody > :last-child, #hbBody .hb-sec:last-child > :last-child { margin-bottom: 0; }
@@ -59,6 +59,12 @@
 .hb-text .note { margin: 0 0 var(--sp-3); }
 .hb-text .note p:last-child { margin-bottom: 0; }
 .hb-text dl { margin: 0 0 var(--sp-3); }
+.hb-text pre.lp { margin: 0 0 var(--sp-3); }
+/* the way into the step-by-step view: a link in the running text's size; quiet while it only says why it does nothing */
+.hb-text .rp-link { margin: 0; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.hb-text .rp-link:hover { text-decoration-thickness: 2px; }
+.hb-text .rp-link .hb-ui { font-weight: 500; }
+.hb-text .rp-link[aria-disabled="true"] { color: var(--muted); cursor: default; }
 
 /* sections: a hairline between two, more space above a heading than below it */
 .hb-sec + .hb-sec { margin-top: var(--sp-6); border-top: 1px solid var(--line); padding-top: var(--sp-5); }

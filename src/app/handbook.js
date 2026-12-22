@@ -2,6 +2,7 @@
    The chapters come from three sources, and the page, its menu and the search index are all built from them, so what
    is searched is what is shown:
    - the texts in i18n/handbook-de.js and i18n/handbook-en.js (LP.hb.de, LP.hb.en; their header explains the markup),
+     and in the same format the methodology from i18n/methodology.js (LP.i18n.method),
    - shared data: the glossary chapter from LP.i18n.gloss (also behind the underlined terms), "What's new" from
      LP.changelog (i18n/changelog.js, whose first entry is the version the app shows),
    - chapters other files push onto LP.hb.extra, shown in the menu group "Theorie" after the chapter on the optimiser.
@@ -10,7 +11,8 @@
      with id === section.id per section; it may return a promise that settles once the chapter's layout is final (the
      formulas typeset). teardown, when present, runs before the chapter is left or drawn again.
    Addresses: #handbuch opens the handbook (the chapter list on phones), #handbuch/<id> a chapter, or any section by
-   its id, and #handbuch/<chapter>/<section> a section. Links in the handbook are plain links to these addresses, and
+   its id, and #handbuch/<chapter>/<section> a section; a section that has moved to another chapter is found there, and
+   an id that no longer exists leads to its successor (MOVED). Links in the handbook are plain links to these addresses, and
    the hash is the only state: following one adds a history entry, so the browser's Back button goes back through the
    chapters and finally out of the handbook. */
 (function () {
@@ -18,9 +20,11 @@
   var LP = window.LP, A = LP.app, $ = A.$, el = A.el, t = A.t, esc = A.esc;
   LP.hb = LP.hb || {}; LP.hb.extra = LP.hb.extra || [];
   var HB = LP.hb;
+  ['de', 'en'].forEach(function (l) { if (HB[l]) HB[l].method = LP.i18n.method[l]; });
 
   // the menu: groups in order with their chapters; 'theory' holds the chapters of LP.hb.extra (and is left out without them)
-  var OUTLINE = [['start', ['intro', 'quick']], ['use', ['inputs', 'results', 'howto', 'privacy']], ['bg', ['optimiser']], ['theory', null], ['ref', ['faq', 'glossary', 'news', 'disclaimer']]];
+  var OUTLINE = [['start', ['intro', 'quick']], ['use', ['inputs', 'results', 'howto', 'privacy']], ['bg', ['optimiser', 'method']], ['theory', null], ['ref', ['faq', 'glossary', 'news', 'disclaimer']]];
+  var MOVED = { 'results-method': 'method' }; // ids of former sections: links to them are in saved addresses and shared texts
   // on: shown; cur: chapter on screen; last: the chapter read last (where the handbook reopens); menu: the phone's chapter list
   // y: page scroll of the page underneath; overWiz: opened on top of the wizard; hash: the address on screen;
   // q, hits, act: the search; ext: the theory chapter on screen (for its teardown); ready: its promise from render;
@@ -236,6 +240,7 @@
         sec.insertAdjacentHTML('beforeend', rich(s.html));
         body.appendChild(sec);
       });
+      if (body.querySelector('.rp-link')) A.replay.sync(); // the way into the step-by-step view: its state, and why it is not available
     }
     var pg = $('hbPager'), prev = list[i - 1], next = list[i + 1];
     pg.innerHTML = ''; pg.setAttribute('aria-label', t('hb_pager'));
@@ -336,7 +341,12 @@
     S.hash = h;
     if (!S.on) enter();
     var c = null, sec = null;
-    if (p.a) { c = byId(p.a); if (!c && (c = findSec(p.a))) sec = p.a; if (c && p.b) sec = p.b; }
+    [p.a, p.b].forEach(function (id) { // the chapter, then the section; each may have moved
+      if (!id) return;
+      id = MOVED[id] || id;
+      var home = findSec(id);
+      if (home) { c = home; sec = id; } else if (byId(id)) { c = byId(id); sec = null; }
+    });
     S.menu = !p.a && narrow();
     show(c || byId(S.last) || chapters()[0], sec, y);
   }
@@ -447,6 +457,7 @@
     else if (k === 'Enter') { e.preventDefault(); if (!S.open && q.value.trim().length >= 2) runSearch(); else if (S.open && n) openHit(S.act >= 0 ? S.act : 0); }
     else if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); if (q.value) clearSearch(); else focus(S.menu ? $('hbTitle') : $('hbChTitle')); }
   });
+  $('hbBody').addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.rp-link')) A.replay.open(); });
   $('hbClear').onclick = function () { clearSearch(); q.focus(); };
   document.addEventListener('keydown', function (e) {
     if (!S.on || e.defaultPrevented || $('modal').classList.contains('open') || !$('runSheet').classList.contains('hide')) return;

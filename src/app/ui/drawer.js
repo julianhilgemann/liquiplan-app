@@ -285,6 +285,7 @@
     if (!testGroup) testGroup = el('details', { class: 'disclosure row', id: 'grp-selftest', ontoggle: showTest }, say('summary', 'testTitle'),
       el('div', { class: 'fields' }, say('p', 'testHint', { class: 'small muted' }), say('button', 'testRun', { class: 'btn sm', type: 'button', id: 'btnSelftest', onclick: function () { A.selftest(); } }),
         el('div', { class: 'tests', id: 'tests' })));
+    if (A.selftest.words) A.selftest.words(); // the rows of a check, in the page's language
     return testGroup;
   }
 

@@ -43,7 +43,7 @@
     before = s.slice(0, at).split(/\r\n|\r|\n/);
     return { l: before.length, c: before[before.length - 1].length + 1 };
   }
-  function behind(on) { [document.querySelector('.top'), $('wizard'), $('shell')].forEach(function (n) { if (n) n.inert = on; }); } // as the progress dialog does
+  function behind(on) { [document.querySelector('.top'), $('wizard'), $('shell'), $('btnTop')].forEach(function (n) { if (n) n.inert = on; }); } // as the progress dialog does
   function closeModal() {
     if (!$('modal').classList.contains('open')) return;
     $('modal').classList.remove('open'); behind(false); modalError('');
@@ -270,7 +270,7 @@
     // which belongs to the dock); a select, the language and the appearance leave it open, and so does a page that is not
     // available (the button says why)
     bar.addEventListener('click', function (e) {
-      var b = e.target.closest('#btnWizard, #btnReplay, #btnHandbook, #btnInputs, #btnOptimize, .menu-pop button');
+      var b = e.target.closest('#btnOver, #btnWizard, #btnReplay, #btnHandbook, #btnInputs, #btnOptimize, .menu-pop button');
       if (e.target === dock) toolsOpen(false, true);
       else if (b && b.getAttribute('aria-disabled') !== 'true') toolsOpen(false);
     });
@@ -293,18 +293,19 @@
       if (left && (!a || a === document.body || !a.offsetParent)) $('btnTools').focus({ preventScroll: true });
     }).observe($('app'), { attributes: true, attributeFilter: ['class'] });
   }
-  /* The title leads to the overview from everywhere. A page mode is left through its own way out: the handbook gives its
+  /* To the overview from everywhere: the title, the first entry of a phone's menu, and .to-top (shell.css). A page mode is left through its own way out: the handbook gives its
      address back (it can lie over the wizard), the wizard keeps what was entered. */
   function home() {
-    var mode = pageMode();
+    var mode = pageMode(), menu = dock.classList.contains('open');
     if (A.handbook.isOpen()) A.handbook.close();
     if (A.replay.isOpen()) A.replay.close();
     if (A.wizard.open) A.wizard.finish();
     A.toOverview(!!mode);
-    if (mode) $('btnHome').focus({ preventScroll: true }); // leaving a mode puts the focus on that mode's button
+    if (mode || menu) $('btnHome').focus({ preventScroll: true }); // what had it is hidden now, or it went to that mode's button
   }
   function wire() {
-    $('btnHome').onclick = home; $('btnTop').onclick = function () { A.toOverview(); };
+    ['btnHome', 'btnOver', 'btnTop'].forEach(function (id) { $(id).onclick = home; });
+    if (window.IntersectionObserver) new IntersectionObserver(function (es) { $('btnTop').classList.toggle('away', !es[es.length - 1].isIntersecting); }).observe($('btnHome'));
     $('btnInputs').onclick = function () { toggleSide(); };
     $('btnCloseSide').onclick = function () { toggleSide(false); $('btnInputs').focus(); }; // the focus goes back to what opens it
     $('scrim').onclick = function () { toggleSide(false); };

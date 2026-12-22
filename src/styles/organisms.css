@@ -98,7 +98,8 @@ details.card { display: block; }
 .page { max-width: 1120px; margin: 0 auto; padding: var(--sp-6) var(--sp-5) var(--sp-10); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); }
 .page-head > h2 { font-size: var(--fs-xl); letter-spacing: -0.02em; }
 .page-head > .sub { font-size: var(--fs-md); }
-.page-grid { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: var(--sp-5); align-items: start; }
+:root { --page-menu: 280px; --page-gap: var(--sp-5); } /* the menu beside the content; .to-top (shell.css) finds the middle of the content with them */
+.page-grid { display: grid; grid-template-columns: var(--page-menu) minmax(0, 1fr); gap: var(--page-gap); align-items: start; }
 .page-menu { position: sticky; top: var(--sp-4); max-height: calc(100vh - var(--sp-8)); overflow: auto; overscroll-behavior: contain; }
 @media (min-width: 1360px) { .page-menu { top: calc(var(--top-h) + var(--sp-5)); max-height: calc(100vh - var(--top-h) - var(--sp-10)); } }
 .page-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--stack); min-width: 0; }
@@ -114,7 +115,7 @@ details.card { display: block; }
 .page-foot.stay { position: sticky; bottom: 0; z-index: 20; padding: var(--sp-3) 0 var(--sp-4); background: var(--bg); }
 .page-foot.stay::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: var(--stack); background: linear-gradient(to top, var(--bg), transparent); pointer-events: none; }
 .page-back { display: none; align-items: center; gap: var(--sp-2); justify-self: start; min-height: var(--h-ctl-lg); padding: 0; border: 0; background: transparent; color: var(--link); font-size: var(--fs-read); text-decoration: none; }
-@media (min-width: 721px) and (max-width: 1023px) { .page-grid { grid-template-columns: 232px minmax(0, 1fr); gap: var(--sp-4); } }
+@media (min-width: 721px) and (max-width: 1023px) { :root { --page-menu: 232px; --page-gap: var(--sp-4); } }
 @media (max-width: 720px) {
   .page { padding: var(--sp-4) var(--sp-4) calc(var(--end) + var(--sp-4)); gap: var(--sp-3); }
   .page-grid { grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }

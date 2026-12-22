@@ -9,7 +9,7 @@
 @media (pointer: coarse) { #handbook { --hb-bar: 60px; } }
 .hb .shell, .hb #wizard, .hb #replay { display: none !important; }
 /* in the handbook the toolbar keeps the way back, language and appearance; in the wizard the handbook stays reachable */
-.hb .top :is(.ctl, .dock-menu) > :not(#btnHandbook):not(.seg), .hb #btnInputs { display: none !important; }
+.hb .top :is(.ctl, .dock-menu) > :not(#btnHandbook, #btnOver):not(.seg), .hb #btnInputs { display: none !important; }
 #app:is(.hb, .wiz) .top :is(.ctl, .dock-menu) > #btnHandbook { display: inline-flex !important; }
 .hb #btnHandbook svg { display: none; }
 #btnHandbook svg { width: 15px; height: 15px; flex: none; }

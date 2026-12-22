@@ -7,9 +7,8 @@
 //   --views    comma-separated view names (default: overview), or all. The views:
 //                overview     the page after Optimieren, from the toolbar to the section navigation (top of the results)
 //                <section>    one per result section in #main (id "sec-…"), found at run time and named after its file in
-//                             src/markup/sections/ (timeline, strategies, ladder, waterfall, actions, scenarios, grid,
-//                             methodology, and any section added later); the picture is the section with a margin.
-//                             "all" leaves out selftest (the self-test card); name it to get it
+//                             src/markup/sections/ (zeitachse, ladder, waterfall, actions, comparison, grid, and any
+//                             section added later); the picture is the section with a margin
 //                menu         the phone's menu open above its two round buttons (widths up to 720 px; it does not exist on wider ones)
 //                inputs       the inputs drawer open (the viewport, made as tall as the drawer's content)
 //                blank        the start without data
@@ -58,7 +57,6 @@ const OUT = (() => { const o = opt('out', 'dist/shots'); return isAbsolute(o) ? 
 const VIEWS_ARG = opt('views', 'overview');
 const HEIGHT = 900;
 const FIXED = ['overview', 'menu', 'inputs', 'blank', 'wizard', 'replay', 'handbook', 'gallery'];
-const NOT_IN_ALL = ['selftest'];
 
 function fail(msg) { console.error(msg); process.exit(2); }
 if (WIDTHS.some((w) => !(w > 0))) fail('--widths: whole numbers, e.g. --widths=360,768,1440');
@@ -105,7 +103,7 @@ process.exit(bad.length ? 1 : 0);
 
 function resolveViews(sectionNames) {
   const known = [...FIXED.slice(0, 1), ...sectionNames, ...FIXED.slice(1)];
-  if (VIEWS_ARG === 'all') return known.filter((v) => !NOT_IN_ALL.includes(v));
+  if (VIEWS_ARG === 'all') return known;
   const want = list(VIEWS_ARG), unknown = want.filter((v) => !known.includes(v));
   if (unknown.length) fail(`unknown view(s): ${unknown.join(', ')}. Known: ${known.join(', ')}`);
   return known.filter((v) => want.includes(v)); // in the page's order

@@ -313,7 +313,7 @@
     hb_search: 'Search the handbook', hb_ph: 'Search the handbook', hb_clear: 'Clear the search', hb_results: 'Results',
     hb_hit1: '1 result for “{q}”', hb_hitN: '{n} results for “{q}”', hb_shown: '(the first {n} shown)', hb_none: 'No results for “{q}”.', hb_noneHint: 'A shorter word or another spelling often helps. Or look it up directly:',
     hb_version: 'Version {v}', hb_versionOf: 'Version {v}, {d}', hb_or: 'or', hb_whatsNew: 'What’s new', hb_k_new: 'New', hb_k_improved: 'Improved', hb_k_fixed: 'Fixed',
-    hb_err: 'This chapter could not be shown.', hb_more: 'Explained in the handbook', hb_esLink: 'New here? The handbook explains Liquiplan step by step.'
+    hb_err: 'This chapter could not be shown.', hb_esLink: 'New here? The handbook explains Liquiplan step by step.'
     // limit on new deposits and search without a time limit (inputs, progress dialog, result tile, step by step, self-test)
     , f_maxOn: 'Limit the number of new deposits', f_maxN: 'At most this many new deposits',
     f_maxHint: 'Few deposits make the plan easier to follow, but may cost months or interest. Deposits chosen by you count, existing holdings do not.',

@@ -76,7 +76,10 @@
     var b = $('solverBadge'); b.className = 'badge err'; $('solverText').textContent = t('s_failed'); b.title = t('s_failed') + ': ' + failureLines().join(' ');
     $('btnOptimize').disabled = !hasData(A.state); $('btnOptimize').classList.toggle('due', hasData(A.state));
     A.replay.sync(); A.syncLadXlsx(); V.syncCompareButton();
+    showFailure();
   }
+  // on a phone the status is only a lamp, so the box with the reason comes into view wherever the page stands
+  function showFailure() { if (window.matchMedia('(max-width: 720px)').matches) $('verifyError').scrollIntoView({ block: 'center' }); }
   V.runErrorText = errorText; V.runFailed = runFailed; V.paintFailure = paintFailure;
 
   var STAGE_PCT = { search: 30, wealthLP: 45, tieLP: 52, milp: 60, milp2: 72, tie: 80, cap: 86, slack: 92, more: 95 };
@@ -152,7 +155,7 @@
       runStep('verify');
       if (!r.ver.ok) {
         A.busy = false; A.view = null; A.lastError = 'verify'; showVerifyError(r);
-        runClose(); fresh(); renderAll(); badgeDone(); return;
+        runClose(); fresh(); renderAll(); badgeDone(); showFailure(); return;
       }
       $('verifyError').classList.add('hide');
       A.view = LP.resultModel.prepare('milp',st,st.rateScenario,r,Date.now()-t0);

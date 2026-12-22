@@ -10,7 +10,7 @@
 //                             src/markup/sections/ (timeline, strategies, ladder, waterfall, actions, scenarios, grid,
 //                             methodology, and any section added later); the picture is the section with a margin.
 //                             "all" leaves out selftest (the self-test card); name it to get it
-//                menu         the toolbar's menu open on a phone (widths up to 720 px; it does not exist on wider ones)
+//                menu         the phone's menu open above its two round buttons (widths up to 720 px; it does not exist on wider ones)
 //                inputs       the inputs drawer open (the viewport, made as tall as the drawer's content)
 //                blank        the start without data
 //                wizard       the setup wizard; replay: the step-by-step view; handbook: the handbook's start page
@@ -217,6 +217,13 @@ async function inContext(dpr, widths) {
       const h = await page.evaluate(() => { const s = document.getElementById('side'); return Math.ceil(s.scrollHeight + (s.getBoundingClientRect().top > 0 ? s.getBoundingClientRect().top : 0) + 40); });
       await page.setViewportSize({ width, height: Math.min(6000, Math.max(HEIGHT, h)) }); await settle(350);
     }
+    // a phone's page has its buttons and bars fixed to the bottom of the window: a picture taller than the window is taken in
+    // a window as tall as the picture, or they would stand in the middle of it
+    const tall = width <= 720 && (kind === 'full' || kind === 'overview');
+    if (tall) {
+      const h = await page.evaluate((k) => { const n = k === 'overview' && document.getElementById('nav'); return Math.ceil(n && n.offsetParent ? n.getBoundingClientRect().bottom + window.scrollY + 16 : document.documentElement.scrollHeight); }, kind);
+      await page.setViewportSize({ width, height: Math.min(12000, Math.max(HEIGHT, h)) }); await settle(350);
+    }
     await page.evaluate(() => { if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); }); // no focus ring left by the last step
     await chartsDrawn(page);
     const sw = await page.evaluate(() => document.documentElement.scrollWidth);
@@ -235,7 +242,7 @@ async function inContext(dpr, widths) {
       else { note = 'not shown on the page: viewport picture instead'; await page.screenshot({ path }); }
     }
     if (restore) await restore();
-    if (kind === 'inputs') { await page.setViewportSize({ width, height: HEIGHT }); await settle(250); }
+    if (kind === 'inputs' || tall) { await page.setViewportSize({ width, height: HEIGHT }); await settle(250); }
     if (close) { await close(); await settle(250); }
     const s = { view, width, theme, lang, file, sw, errors: errors.slice(from), note };
     shots.push(s); line(s);

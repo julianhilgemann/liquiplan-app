@@ -30,4 +30,4 @@ html:has(#app:not(.hb, .rp, .wiz) #nav :focus) { --nav-focus: var(--pin); scroll
   .shell.drawer::before { box-shadow: var(--shadow-pop); }
   .shell.drawer .scrim { display: block; position: fixed; inset: 0; background: var(--scrim); z-index: 45; }
 }
-@media (max-width: 720px) { .shell { padding: var(--sp-3) var(--sp-4); } }
+@media (max-width: 720px) { .shell { padding: var(--sp-3) var(--sp-4) calc(var(--end) + var(--sp-4)); } } /* the last line scrolls clear of the dock */

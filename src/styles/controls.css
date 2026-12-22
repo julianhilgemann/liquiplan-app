@@ -1,4 +1,4 @@
-/* ---------- controls: fields, buttons, the segmented control, the theme switch (design/DESIGN.md, "Shape and controls") ----------
+/* ---------- controls: fields, buttons, the segmented control (design/DESIGN.md, "Shape and controls") ----------
    Every control reads its shape and height from the tokens: fields --r-sm, everything you press a pill (--r-pill), a
    button with only an icon a circle. One definition each; a view that needs a variation adds a modifier here. */
 
@@ -53,6 +53,7 @@ a.btn, a.btn:hover { text-decoration: none; }
 .btn.on-inverse:hover:not([disabled]), .stale-note .btn.cta:hover:not([disabled]) { background: var(--inverse-ink); box-shadow: inset 0 0 0 100vmax var(--fill-2); }
 .btn.on-inverse:active:not([disabled]), .stale-note .btn.cta:active:not([disabled]) { background: var(--inverse-ink); box-shadow: inset 0 0 0 100vmax var(--fill-3); }
 .btn.on-inverse:focus-visible, .stale-note .btn.cta:focus-visible { outline-color: var(--inverse-ink); }
+@media (max-width: 720px) { .stale-note .btn.cta { font-size: var(--fs-md); } } /* there it is as large as the dock's buttons beside it */
 .btn.on-inverse[disabled] { opacity: var(--o-disabled); }
 /* a quiet action written as a link */
 .btn.ghost { background: transparent; color: var(--link); }
@@ -95,6 +96,8 @@ a.btn, a.btn:hover { text-decoration: none; }
 .seg button:hover:not([aria-pressed="true"]) { background: var(--fill); }
 .seg button:active:not([aria-pressed="true"]) { background: var(--fill-2); }
 .seg button[aria-pressed="true"] { background: var(--thumb); box-shadow: var(--shadow-thumb); }
+@media (max-width: 340px) { .seg button { padding: 0 var(--sp-2); } } /* the narrowest phones: a pair of long labels stays inside its card */
+.seg svg { display: block; width: var(--sp-4); height: var(--sp-4); margin: auto; } /* a segment with an icon for its label (the appearance: sun and moon) */
 
 /* pill tabs: a row of options in one pill (the section navigation, the years of the ladder); B's tabs */
 .nav, .yrs { display: flex; gap: 2px; padding: var(--sp-1); background: var(--fill); border-radius: var(--r-pill); overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
@@ -107,13 +110,4 @@ a.btn, a.btn:hover { text-decoration: none; }
 /* selected: the raised thumb, as in the segmented control; the label's weight never changes, so nothing moves */
 .yrs button[aria-pressed="true"], .nav button[aria-current] { background: var(--thumb); box-shadow: var(--shadow-thumb); color: var(--ink); }
 
-/* appearance: one switch, sun and moon; the thumb sits behind the active mode, whose glyph takes the ink */
-.theme-switch { position: relative; flex: none; display: grid; grid-template-columns: 1fr 1fr; align-items: center; width: var(--switch-w, 64px); height: var(--h-ctl); padding: 2px; border: 0; border-radius: var(--r-pill); background: var(--fill); color: var(--muted); }
-.theme-switch:hover { background: var(--fill-2); }
-.theme-switch svg { position: relative; z-index: 1; width: var(--sp-4); height: var(--sp-4); justify-self: center; }
-.ts-thumb { position: absolute; top: 2px; left: 2px; width: calc(50% - 2px); height: calc(100% - 4px); border-radius: var(--r-pill); background: var(--thumb); box-shadow: var(--shadow-thumb); transition: transform 0.16s ease-out; }
-.theme-switch[aria-checked="true"] .ts-thumb { transform: translateX(100%); }
-@media (pointer: coarse) { .theme-switch { width: var(--switch-w, 84px); height: var(--h-ctl-lg); } }
-.theme-switch[aria-checked="false"] .ts-sun, .theme-switch[aria-checked="true"] .ts-moon { color: var(--ink); }
-.theme-switch[aria-checked="true"] .ts-moon path { fill: currentColor; }
 .chk { display: flex; align-items: center; gap: var(--sp-2); cursor: pointer; }

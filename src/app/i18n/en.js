@@ -355,6 +355,8 @@
 
     // the toolbar's menu on a phone (toolbar.css, main.js)
     tb_menu: 'Menu',
+    // the two segments of the appearance (with th_dark above)
+    th_group: 'Appearance', th_light: 'Light mode',
     // the limit of a bank in the bank editor (ui/drawer.js)
     bim_limit: 'Limit {v}'
   };

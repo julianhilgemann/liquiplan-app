@@ -1,7 +1,7 @@
 /* ---------- Rechenweg: the steps of the last run, a page mode (.page; what the page modes share is in wizard.css) ---------- */
 .rp .shell { display: none; }
 /* in this mode the toolbar keeps only the way back, language and appearance */
-.rp .top .ctl > :not(#btnReplay):not(.seg):not(.theme-switch), .rp #btnInputs { display: none !important; }
+.rp .top :is(.ctl, .dock-menu) > :not(#btnReplay):not(.seg), .rp #btnInputs { display: none !important; }
 .rp #btnReplay svg { display: none; }
 #rpTitle:focus, #rpQ:focus { outline: none; }
 #rpQ { scroll-margin-top: var(--sp-4); }

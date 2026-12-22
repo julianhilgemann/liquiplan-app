@@ -43,8 +43,10 @@
 //  12. no sideways overflow at 360, 768 and 1440 px in the analysis, the wizard, the step-by-step view, the handbook, the
 //      analysis with a FIFORev result, with FIFORev's refusal box and with the comparison's details panel open (German
 //      and English), and in the toolbar while comparing at 1280 px in both languages; the toolbar is one row from 1360
-//      to 1920 px, for one method and for two, in both languages; on a phone it is two rows with a menu that opens from
-//      the keyboard, closes with Escape and returns the focus, and the example's note stands below the tiles; no gap
+//      to 1920 px, for one method and for two, in both languages; on a phone Optimieren is as wide as the page with the status
+//      as a lamp on it, and the inputs and a menu are two round buttons that stay at the window's bottom right; the menu
+//      opens from the keyboard, closes with Escape and returns the focus, language and appearance in it look the same, and
+//      the example's note stands below the tiles; no gap
 //      between the handbook's pinned title and search
 //      while a chapter scrolls; a click on an entry of the pinned section navigation brings that section's title into view
 //      below it;
@@ -380,23 +382,41 @@ async function inBrowser(name) {
     }
     await page.evaluate(() => window.scrollTo(0, 0)); await page.setViewportSize({ width: 1280, height: 900 }); await settle(200);
     check(!covered.length, tag('the section navigation stays in view and covers no section title after a click, at 360, 768, 1360 and 1440 px'), covered.join('; '));
-    // the toolbar on a phone: two rows, everything else in the menu; the keyboard opens and closes it. The note is hidden with own
-    // data (g is loaded here); its place in the document is the place it is seen in
+    // the phone: the title and Optimieren across the width at the top, the status a lamp on it whose words stay in the
+    // accessibility tree; the inputs and the menu in the dock at the window's bottom right, wherever the page stands; the
+    // keyboard opens and closes the menu. The note is hidden with own data (g is loaded here); its place in the document is
+    // the place it is seen in
     const bad = [];
     for (const w of [320, 360, 390]) {
       await page.setViewportSize({ width: w, height: 844 }); await settle(200);
-      const at = () => page.evaluate(() => { const q = (id) => document.getElementById(id), f = document.activeElement; return { h: Math.round(document.querySelector('.top').getBoundingClientRect().height), exp: q('btnTools').getAttribute('aria-expanded'), focus: f && f.id, over: Math.round(Math.max(...Array.from(document.querySelectorAll('.top .ctl > *, .top .btn')).map((n) => n.getBoundingClientRect().right)) - document.querySelector('.top .ctl').getBoundingClientRect().right),
-        shown: ['btnInputs', 'btnTools', 'btnOptimize', 'solverBadge', 'btnWizard', 'btnReplay', 'btnHandbook', 'selPreset', 'selScenario', 'freEngine', 'langSeg', 'themeSwitch', 'btnMenu'].filter((id) => q(id).offsetParent).length,
-        note: (!q('presetNote').offsetParent || q('presetNote').getBoundingClientRect().top >= q('kpis').getBoundingClientRect().bottom) && !!(q('kpis').compareDocumentPosition(q('presetNote')) & 4) && !!(q('presetNote').compareDocumentPosition(q('nav')) & 4) }; });
+      const at = () => page.evaluate(() => {
+        const q = (id) => document.getElementById(id), r = (n) => n.getBoundingClientRect(), f = document.activeElement, dock = document.querySelector('.dock'), d = r(dock), o = r(q('btnOptimize')), words = r(q('solverText')), pad = parseFloat(getComputedStyle(document.querySelector('.top-in')).paddingLeft);
+        // what can be tapped where a button of the dock stands (the button itself left out)
+        const under = []; for (const b of dock.querySelectorAll(':scope > .btn')) { const x = r(b); if (!x.width) continue; for (const [i, k] of [[0.1, 0.5], [0.5, 0.1], [0.5, 0.5], [0.5, 0.9], [0.9, 0.5]]) { const n = document.elementsFromPoint(x.left + x.width * i, x.top + x.height * k).find((n) => !dock.contains(n)), t = n && n.closest('a, button, input, select, summary, [tabindex="0"]'); if (t) under.push(t.id || t.textContent.slice(0, 20)); } }
+        const look = (id) => { const c = getComputedStyle(q(id)), b = getComputedStyle(q(id).querySelector('[aria-pressed="true"]')), z = r(q(id)); return [z.width, z.height, c.backgroundColor, c.borderRadius, b.backgroundColor, b.boxShadow, b.minHeight, b.color].join('|'); };
+        return { top: Math.round(r(document.querySelector('.top')).height), wide: Math.abs(o.width - (window.innerWidth - 2 * pad)) < 1 && o.height >= 44, right: Math.round(window.innerWidth - d.right), bottom: Math.round(window.innerHeight - d.bottom),
+          size: ['btnInputs', 'btnTools'].every((id) => dock.contains(q(id)) && r(q(id)).width >= 44 && r(q(id)).height >= 44), under, exp: q('btnTools').getAttribute('aria-expanded'), focus: f && f.id,
+          words: !!q('solverText').textContent && words.width <= 1 && words.height <= 1 && getComputedStyle(q('solverBadge')).visibility === 'visible', sideways: document.documentElement.scrollWidth - window.innerWidth,
+          menu: ['btnWizard', 'btnReplay', 'btnHandbook', 'selPreset', 'selScenario', 'freEngine', 'langSeg', 'themeSwitch', 'btnMenu'].filter((id) => q(id).offsetParent).length, segs: look('langSeg') === look('themeSwitch'),
+          inside: ((m) => !m.width || (m.left >= 0 && m.right <= window.innerWidth && m.top >= 0 && m.bottom <= d.top))(r(document.querySelector('.dock-pop'))),
+          note: (!q('presetNote').offsetParent || r(q('presetNote')).top >= r(q('kpis')).bottom) && !!(q('kpis').compareDocumentPosition(q('presetNote')) & 4) && !!(q('presetNote').compareDocumentPosition(q('nav')) & 4) };
+      });
       const say = (ok, what, s) => { if (!ok) bad.push(`${w}px: ${what} ${JSON.stringify(s)}`); };
-      let s = await at(); say(s.h <= 125 && s.shown === 4 && s.exp === 'false' && s.over <= 0, 'closed', s); say(s.note, "the example's note is not between the tiles and the navigation", s);
+      const inCorner = (s) => s.right === 16 && s.bottom === 16 && s.size && s.sideways <= 0;
+      await page.evaluate(() => window.scrollTo(0, 0)); await settle(100);
+      let s = await at(); say(s.top <= 125 && s.wide && s.words && s.menu === 0 && s.exp === 'false' && inCorner(s), 'at the top', s); say(s.note, "the example's note is not between the tiles and the navigation", s);
+      const role = await page.getByRole('status').filter({ hasText: await page.evaluate(() => document.getElementById('solverText').textContent) }).count(); say(role >= 1, 'the status is not in the accessibility tree', role);
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight / 2)); await settle(150);
+      s = await at(); say(inCorner(s), 'in the middle of the page', s);
       await page.focus('#btnTools'); await page.keyboard.press('Enter'); await settle(100);
-      s = await at(); say(s.shown === 13 && s.exp === 'true' && s.focus === 'btnWizard' && s.over <= 0, 'open', s);
+      s = await at(); say(s.menu === 9 && s.exp === 'true' && s.focus === 'btnWizard' && s.segs && s.inside && inCorner(s), 'open', s);
       await page.keyboard.press('Escape'); await settle(100);
-      s = await at(); say(s.shown === 4 && s.exp === 'false' && s.focus === 'btnTools', 'after Escape', s);
+      s = await at(); say(s.menu === 0 && s.exp === 'false' && s.focus === 'btnTools', 'after Escape', s);
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)); await settle(150);
+      s = await at(); say(inCorner(s) && !s.under.length, 'at the end of the page', s);
     }
-    await page.setViewportSize({ width: 1280, height: 900 }); await settle(200);
-    check(!bad.length, tag("on a phone the toolbar is two rows, its menu opens, closes with Escape and returns the focus, and the example's note stands below the tiles"), bad.join('; '));
+    await page.evaluate(() => window.scrollTo(0, 0)); await page.setViewportSize({ width: 1280, height: 900 }); await settle(200);
+    check(!bad.length, tag("on a phone Optimieren is as wide as the page with the status as a lamp (its words for screen readers), the inputs and the menu stay at the window's bottom right and cover nothing at the end, the menu opens, closes with Escape and returns the focus, language and appearance look the same, and the example's note stands below the tiles"), bad.join('; '));
     await page.click('#btnWizard'); await settle(300);
     await widths('the wizard');
     await page.click('#btnWizard'); await settle(400);

@@ -75,7 +75,7 @@
   function kindOf(tr) { return tr.kind === 'existing' ? 'ex' : bucketOf(tr.term); } // the chart series a deposit belongs to
   function renderLadder() {
     syncXlsx();
-    var v = A.view, g = $('gantt'), leg = $('ladderLegend'); g.innerHTML = ''; leg.innerHTML = ''; $('trancheDetail').innerHTML = ''; $('ladYears').innerHTML = '';
+    var v = A.view, g = $('gantt'), leg = $('ladderLegend'); g.innerHTML = ''; leg.innerHTML = ''; $('ladYears').innerHTML = '';
     // only what the ladder shows is listed
     var has = function (k) { return v.sim.tranches.some(function (tr) { return k === 'pin' ? tr.pinned : kindOf(tr) === k; }); };
     [['f1', 'seriesF1'], ['f2', 'seriesF2'], ['f3', 'seriesF3'], ['f4', 'seriesF4'], ['ex', 'seriesEx']].forEach(function (s) { if (!v || has(s[0])) leg.appendChild(el('span', null, el('i', { class: 'key', style: 'background:var(--c-' + s[0] + ')' }), t(s[1]))); });
@@ -95,46 +95,70 @@
     if (!pen) pen = document.createElement('canvas').getContext('2d');
     pen.font = weight + ' ' + A.css('--fs-xs') + ' ' + A.css('--font'); return pen.measureText(s.replace(/\d/g, '0')).width; // tabular figures: every digit as wide as a zero
   }
+  var ROWS = 40; // up to this many deposits each has a row of its own, as a rung in the timeline; more share rows
   // the planned span on one time axis: from the start to the last maturity or the first month not covered, not the whole horizon
   function ladderAll(P, sim, trs, g) {
     var H = P.H, end = 0, gap = sim.firstShort; // the first month not covered; -1 without a shortfall
     trs.forEach(function (tr) { end = Math.max(end, Math.min(H, tr.due)); });
     if (gap >= 0) end = Math.max(end, gap + 1);
     var M = Math.min(H, Math.max(12, end + 1)); // months shown
-    var wrapW = Math.max(640, g.clientWidth || 800), ppm = Math.max(7, wrapW / M), W = Math.floor(ppm * M);
+    var wrapW = Math.max(640, g.clientWidth || 800), jGap = gap >= 0 ? gap + 1 - P.months[gap].m : 0; // January of the shortfall's year
+    while (jGap > 0 && M < H && (M - jGap) * Math.max(7, wrapW / M) < 40) M++; // as many months more as the label of that year needs
+    var ppm = Math.max(7, wrapW / M), W = Math.floor(ppm * M);
     g.style.width = W + 'px';
+    g.classList.toggle('has-gap', gap >= 0); g.classList.toggle('wide', W > g.parentNode.clientWidth);
     var axis = el('div', { class: 'g-axis' }), xT = gap >= 0 ? gap * ppm : -1;
-    // the shortfall as V.markShort draws it in a chart: its name stands right of the line, or left of it near the end; an axis label that it, the line or the edge would cut is left out
-    var flag = gap >= 0 ? gapText(P, gap) : '', flagW = xT >= 0 ? textW(flag, 600) + 12 : 0, flip = xT + flagW > W;
-    var clash = function (x, s, w) { var e = x + textW(s, w) + 8; return e > W || (xT >= 0 && e > (flip ? xT - flagW : xT) && x < (flip ? xT : xT + flagW)); }, qOK = ppm * 3 >= 34;
+    // the shortfall as V.markShort draws it in a chart: its name stands in a row of its own above the axis, right of the line, or left of it near the end
+    var flag = gap >= 0 ? gapText(P, gap) : '', flip = xT >= 0 && xT + textW(flag, 600) + 12 > W;
+    // an axis label the right edge would cut is left out; so is a month the line runs through, while a year stands over the line
+    var axLab = function (x, s, y, cls) {
+      var e = x + textW(s, y ? 600 : 400) + 8, hit = xT > x && xT < e;
+      if (e <= W && (y || !hit)) axis.appendChild(el('span', { class: (cls || '') + (hit ? ' over' : ''), style: 'left:' + x + 'px', text: s }));
+    }, qOK = ppm * 3 >= 34;
     var mfmt = new Intl.DateTimeFormat(A.lang === 'de' ? 'de-DE' : 'en-GB', { month: 'short', timeZone: 'UTC' });
     for (var i = 0; i < M; i++) {
       var mo = P.months[i], x = i * ppm, toJan = 13 - mo.m;
       if (mo.m === 1 || i === 0) { // year boundary (and the year the plan starts in, when there is room before the next January)
         if (i > 0) g.appendChild(el('div', { class: 'g-grid', style: 'left:' + x + 'px' }));
-        if (!clash(x, String(mo.y), 600) && (i > 0 || toJan * ppm >= 44) && (ppm * 12 >= 44 || mo.y % 2 === 0)) axis.appendChild(el('span', { class: i ? 'y' : 'y s', style: 'left:' + x + 'px', text: String(mo.y) }));
+        if (i > 0 || toJan * ppm >= 44) axLab(x, String(mo.y), true, i ? 'y' : 'y s');
       } else if (qOK && (mo.m - 1) % 3 === 0) { // quarters, when they fit
         g.appendChild(el('div', { class: 'g-grid q', style: 'left:' + x + 'px' }));
-        var ml = mfmt.format(new Date(Date.UTC(mo.y, mo.m - 1, 1))).replace('.', '');
-        if (!clash(x, ml, 400)) axis.appendChild(el('span', { style: 'left:' + x + 'px', text: ml }));
+        axLab(x, mfmt.format(new Date(Date.UTC(mo.y, mo.m - 1, 1))).replace('.', ''), false);
       }
     }
     g.appendChild(axis);
-    var lanes = [], laneEnd = [];
+    var own = trs.length <= ROWS, lanes = [], laneEnd = [], bars = [];
+    /* Every bar has its text, the longest of amount, rate and bank for which there is room: inside, between the round ends,
+       else beside the bar, clear of the shortfall's line and of the right edge. With a row of its own a deposit keeps the full
+       text beside a short bar; where deposits share a row only the amount stands beside it, and the row is taken up to its end. */
+    var place = function (tr, x0, w) {
+      var full = amountAt(tr), bank = trancheBank(P, tr), txt = [bank ? full + ', ' + bank : full, full, A.money(tr.amount)], e = x0 + w, out = null;
+      var fit = function (side, s) {
+        var n = textW(s, 500), a, b;
+        if (side === 'in') return n + 11 <= w && (out = { side: side, text: s, from: x0, to: e + 2 });
+        a = side === 'r' ? e : x0 - n - 10; b = a + n + 10; // the text, its distance from the bar and its padding
+        return a >= 0 && b <= W && !(xT > a - 2 && xT < b) && (out = { side: side, text: s, from: Math.min(a, x0), to: Math.max(b + 6, e + 2) });
+      };
+      (own ? ['in0', 'r0', 'in1', 'r1', 'in2', 'r2', 'l0', 'l1', 'l2'] : ['in0', 'in1', 'in2', 'r2', 'l2']).some(function (c) { return fit(c.slice(0, -1), txt[+c.slice(-1)]); });
+      return out || { side: 'r', text: txt[2], from: x0, to: e + textW(txt[2], 500) + 16 };
+    };
+    // the details open under the row of their deposit, as in the year; a second click closes them
+    var showOpen = function () {
+      var old = g.querySelector('.lad-d'); if (old) old.remove();
+      bars.forEach(function (b, k) { b.classList.toggle('sel', k === lad.open); b.setAttribute('aria-expanded', k === lad.open ? 'true' : 'false'); });
+      if (bars[lad.open]) bars[lad.open].parentNode.after(trancheDetail(trs[lad.open]));
+    };
     trs.forEach(function (tr, ri) {
-      var b = kindOf(tr), x0 = tr.start * ppm, x1 = Math.min(M, tr.due) * ppm, w = Math.max(12, x1 - x0 - 2);
-      var li = 0; while (li < laneEnd.length && laneEnd[li] > tr.start) li++;
-      if (li === laneEnd.length) { lanes.push(el('div', { class: 'g-row' })); g.appendChild(lanes[li]); }
-      laneEnd[li] = Math.max(tr.due, tr.start + Math.ceil((w + 4) / ppm));
-      // the longest label that fits between the round ends: amount, rate and bank, then without the bank, then the amount alone, or none
-      var amt = A.money(tr.amount), full = amountAt(tr), bank = trancheBank(P, tr), title = trancheTitle(P, tr);
-      var label = [bank ? full + ', ' + bank : full, full, amt, ''].filter(function (s) { return !s || textW(s, 500) + 11 <= w; })[0];
-      var bar = el('button', { type: 'button', class: 'g-bar' + (tr.pinned ? ' pin' : '') + (lad.open === ri ? ' sel' : ''), style: 'left:' + x0 + 'px;width:' + w + 'px;background:var(--c-' + b + ');color:var(--c-' + b + '-ink)', title: title, 'aria-label': title,
-        onclick: function () { lad.open = ri; Array.prototype.forEach.call(g.querySelectorAll('.g-bar.sel'), function (n) { n.classList.remove('sel'); }); bar.classList.add('sel'); var box = $('trancheDetail'); box.innerHTML = ''; box.appendChild(trancheDetail(tr)); } }, label);
-      lanes[li].appendChild(bar);
+      var b = kindOf(tr), x0 = tr.start * ppm, x1 = Math.min(M, tr.due) * ppm, w = Math.max(12, x1 - x0 - 2), lab = place(tr, x0, w), title = trancheTitle(P, tr);
+      var li = own ? ri : 0; while (li < laneEnd.length && laneEnd[li] > lab.from + 0.5) li++;
+      if (li === lanes.length) { lanes.push(el('div', { class: 'g-row' })); g.appendChild(lanes[li]); }
+      laneEnd[li] = lab.to;
+      bars.push(el('button', { type: 'button', class: 'g-bar' + (tr.pinned ? ' pin' : '') + (lab.side === 'in' ? '' : ' out'), style: 'left:' + x0 + 'px;width:' + w + 'px;background:var(--c-' + b + ');color:var(--c-' + b + '-ink)', title: title, 'aria-label': title,
+        onclick: function () { lad.open = lad.open === ri ? null : ri; showOpen(); } }, lab.side === 'in' ? lab.text : el('span', { class: 'g-lab' + (lab.side === 'l' ? ' l' : ''), text: lab.text })));
+      lanes[li].appendChild(bars[ri]);
     });
     if (gap >= 0) g.appendChild(el('div', { class: 'g-line', style: 'left:' + xT + 'px' }, el('span', { class: flip ? 'flip' : null, text: flag })));
-    if (lad.open != null && trs[lad.open]) $('trancheDetail').appendChild(trancheDetail(trs[lad.open]));
+    showOpen();
   }
   // the selected year stands in the middle of its row, clear of both faded edges; at either end the row stops there
   function showYear() {
@@ -172,8 +196,12 @@
       if (a1 <= a0) return;
       nAct++;
       var b = kindOf(tr), before = tr.start < j0, after = tr.due > j0 + 12;
-      var cap = el('div', { class: 'yv-cap' }, el('span', { class: 'yv-main', text: amountAt(tr) + ', ' + trancheName(P, tr) }),
-        el('span', { class: 'yv-side', text: (trancheBank(P, tr, false) ? trancheBank(P, tr, false) + ', ' : '') + (tr.exactDates ? (tr.exactDates.value||t('start'))+' → '+tr.exactDates.due : mLabel(P, tr.start) + ' → ' + (tr.due < H ? mLabel(P, tr.due) : '> ' + mLabel(P, H - 1))) + (tr.pinned ? ', ' + t('d_pinned') : '') }));
+      // two captions, one shown at a time (ladder-years.css): with product and both dates; on a phone one line whose bank gives way before the month it runs until
+      var bank = trancheBank(P, tr, false), name = trancheBank(P, tr), dueYm = tr.exactDates ? C.parseISO(tr.exactDates.due) : null;
+      var till = tr.due < H ? t('l_till', { m: dueYm ? A.monthLabel(dueYm) : mLabel(P, tr.due) }) : t('l_tillAfter', { m: mLabel(P, H - 1) });
+      var cap = el('div', { class: 'yv-cap' }, el('span', { class: 'yv-main' }, amountAt(tr), el('span', { class: 'yv-wide', text: ', ' + trancheName(P, tr) })),
+        el('span', { class: 'yv-side yv-wide', text: (bank ? bank + ', ' : '') + (tr.exactDates ? (tr.exactDates.value||t('start'))+' → '+tr.exactDates.due : mLabel(P, tr.start) + ' → ' + (tr.due < H ? mLabel(P, tr.due) : '> ' + mLabel(P, H - 1))) + (tr.pinned ? ', ' + t('d_pinned') : '') }),
+        el('span', { class: 'yv-side yv-short' }, el('span', { class: 'yv-bank', text: name }), el('span', { class: 'yv-till', text: till })));
       var bar = el('span', { class: 'yv-bar' + (before ? ' cut-l' : '') + (after ? ' cut-r' : '') + (tr.pinned ? ' pin' : ''), style: 'left:' + ((a0 - j0) / 12 * 100) + '%;width:' + ((a1 - a0) / 12 * 100) + '%;background:var(--c-' + b + ')' });
       var row = el('button', { type: 'button', class: 'yv-row' + (lad.open === ri ? ' sel' : ''), 'aria-expanded': lad.open === ri ? 'true' : 'false', 'aria-label': trancheTitle(P, tr),
         onclick: function () { lad.open = lad.open === ri ? null : ri; renderLadder(); } }, cap, el('span', { class: 'yv-track' }, bar, gapIn ? el('i', { class: 'yv-t', style: 'left:' + gapPos + '%' }) : null));

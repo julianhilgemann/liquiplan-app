@@ -192,7 +192,7 @@
     q09: 'Gibt es weitere regelmäßige Einnahmen oder Zahlungen?', q09n: 'Name', q09t: 'Art', k_income: 'Einkommen', k_rent: 'Miete', k_other: 'Sonstiges', q09a: 'Ab wann?', q09b: 'Welcher Betrag? (negativ = Ausgabe)', q09c: 'Wiederholung', q09d: 'Bis wann? (leer = unbegrenzt)', w_addFlow: 'Zahlung hinzufügen',
     q10d: 'Banktage nach Fälligkeit',
     w_stale: 'Eingaben geändert. Die Projektion wird beim Weitergehen neu berechnet.', s_stale: 'Ergebnis veraltet', w_row: 'Eintrag', sc_events: 'Eigene Leitzinsschritte', f_needStart: 'Erste Entnahme ab',
-    w_noRows: 'Noch kein Eintrag.', l_year: 'Jahr', l_all: 'Gesamt', l_none: 'In diesem Jahr läuft keine Anlage.', l_sum: '{y}: {n} Anlagen aktiv, {a} neu angelegt, {b} fällig', l_sum1: '{y}: 1 Anlage aktiv, {a} neu angelegt, {b} fällig', l_at: '{a} zu {r}',
+    w_noRows: 'Noch kein Eintrag.', l_year: 'Jahr', l_all: 'Gesamt', l_none: 'In diesem Jahr läuft keine Anlage.', l_sum: '{y}: {n} Anlagen aktiv, {a} neu angelegt, {b} fällig', l_sum1: '{y}: 1 Anlage aktiv, {a} neu angelegt, {b} fällig', l_at: '{a} zu {r}', l_till: 'bis {m}', l_tillAfter: 'nach {m}',
     staleNote: 'Eingaben geändert – die Ergebnisse zeigen noch den letzten Stand.', k_notRun: 'Noch nicht berechnet – „Optimieren“ drücken.', showAll: 'Alle einblenden',
     strTitle: 'Strategievergleich',
     cmpHint: 'Drei Arten, dasselbe Geld anzulegen. Die Benchmark ist „Alles im Tagesgeld“: Wie viele Monate länger oder kürzer reicht das Geld mit den anderen beiden? Es reicht bis zum ersten Monat unter der Mindestliquidität.',

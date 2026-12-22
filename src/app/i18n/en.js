@@ -190,7 +190,7 @@
     q09: 'Are there other recurring expected types of income or payments?', q09n: 'Name', q09t: 'Type', k_income: 'Income', k_rent: 'Rent', k_other: 'Other', q09a: 'Beginning when?', q09b: 'What amount? (negative = payment)', q09c: 'Repeating every', q09d: 'Repeat until (empty = indefinitely)', w_addFlow: 'Add cash flow',
     q10d: 'Processing days after maturity',
     w_stale: 'Inputs changed. The projection is recalculated when you proceed.', s_stale: 'Result out of date', w_row: 'Entry', sc_events: 'Own rate events', f_needStart: 'First withdrawal from',
-    w_noRows: 'No entry yet.', l_year: 'Year', l_all: 'All', l_none: 'No deposit is running in this year.', l_sum: '{y}: {n} deposits active, {a} newly placed, {b} maturing', l_sum1: '{y}: 1 deposit active, {a} newly placed, {b} maturing', l_at: '{a} at {r}',
+    w_noRows: 'No entry yet.', l_year: 'Year', l_all: 'All', l_none: 'No deposit is running in this year.', l_sum: '{y}: {n} deposits active, {a} newly placed, {b} maturing', l_sum1: '{y}: 1 deposit active, {a} newly placed, {b} maturing', l_at: '{a} at {r}', l_till: 'until {m}', l_tillAfter: 'after {m}',
     staleNote: 'Inputs changed – results still show the last calculation.', k_notRun: 'Not calculated yet – press “Optimise”.', showAll: 'Show all',
     strTitle: 'Strategy comparison',
     cmpHint: 'Three ways to invest the same money. The benchmark is “All in overnight money”: how many months more or fewer do the other two last? The money lasts until the first month below the minimum liquidity.',

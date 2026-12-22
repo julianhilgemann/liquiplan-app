@@ -1,0 +1,164 @@
+<!-- Shows src/styles/toolbar.css: the toolbar (.top) with its navigation (.modes), the analysis's controls (.ctl) and the settings (.sets), the status (.badge), the phone's dock (.dock) with its menu, the export and import menu (.menu-pop) -->
+<h2>Toolbar and menu</h2>
+<style>@media (max-width: 720px) { .gx-wide { display: none; } } @media (min-width: 721px) { .gx-phone { display: none; } }</style>
+
+<h3 class="gx-wide">The analysis: the navigation, its own controls, the settings (from 721 px; narrow the window for two rows, then for the phone)</h3>
+<div class="gx-bleed gx-wide"><div id="app">
+<header class="top" style="position: relative">
+  <div class="top-in">
+    <div class="brand"><h1>Liquiplan</h1></div>
+    <nav class="modes" id="modes" aria-label="Ansichten">
+      <button class="btn" id="btnAnalysis" type="button" aria-current="page">Analyse</button>
+      <button class="btn" id="btnWizard" type="button">Assistent</button>
+      <button class="btn" id="btnReplay" type="button">Rechenweg</button>
+      <button class="btn" id="btnHandbook" type="button">Handbuch</button>
+    </nav>
+    <div class="ctl">
+      <button class="btn icon" id="btnInputs" type="button" aria-expanded="true" aria-label="Eingaben" title="Eingaben"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.72 5.17L10.63 4.93L10.83 2.47L13.17 2.47L13.37 4.93L14.28 5.17L15.21 5.56L16.03 6.03L17.91 4.44L19.56 6.09L17.97 7.97L18.44 8.79L18.83 9.72L19.07 10.63L21.53 10.83L21.53 13.17L19.07 13.37L18.83 14.28L18.44 15.21L17.97 16.03L19.56 17.91L17.91 19.56L16.03 17.97L15.21 18.44L14.28 18.83L13.37 19.07L13.17 21.53L10.83 21.53L10.63 19.07L9.72 18.83L8.79 18.44L7.97 17.97L6.09 19.56L4.44 17.91L6.03 16.03L5.56 15.21L5.17 14.28L4.93 13.37L2.47 13.17L2.47 10.83L4.93 10.63L5.17 9.72L5.56 8.79L6.03 7.97L4.44 6.09L6.09 4.44L7.97 6.03L8.79 5.56Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+      <label><span>Beispiel</span><select id="selPreset"><option>Demo-Szenario</option></select></label>
+      <label><span>Zinsszenario</span><select id="selScenario"><option>Eigene Leitzinsschritte</option></select></label>
+      <label id="freEngineLabel"><span>Verfahren</span><select id="freEngine"><option value="milp">Optimierung</option><option value="fifo">FIFORev (experimentell)</option><option value="both">Beide vergleichen (experimentell)</option></select></label>
+      <label id="freModeLabel" class="hide"><span>Ausführung</span><select id="freMode"><option value="sequential">Nacheinander</option><option value="concurrent">Gleichzeitig</option></select></label>
+      <button class="btn cta" id="btnOptimize" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.25 8a5.25 5.25 0 1 1-1.54-3.71" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M12.6 1.9v2.9H9.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Optimieren</span></button>
+      <span class="badge ok" id="solverBadge"><span class="dot"></span><span id="solverText">Geprüft, 2,8 s</span></span>
+    </div>
+    <div class="sets">
+      <div class="seg" id="langSeg" role="group" aria-label="Sprache / Language"><button type="button" id="langDe" aria-pressed="true">DE</button><button type="button" id="langEn" aria-pressed="false">EN</button></div>
+      <div class="menu" id="menuExport">
+        <button class="btn" id="btnMenu" type="button" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 13.5V3m0 0L2.25 5.75M5 3l2.75 2.75M11 2.5V13m0 0l-2.75-2.75M11 13l2.75-2.75" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Export und Import</span><i class="chev d" aria-hidden="true"></i></button>
+        <div class="menu-pop"></div>
+      </div>
+      <div class="seg" id="themeSwitch" role="group" aria-label="Erscheinungsbild"><button type="button" id="themeLight" aria-pressed="true" aria-label="Heller Modus" title="Heller Modus"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.13 1.13M11.67 11.67l1.13 1.13M3.2 12.8l1.13-1.13M11.67 4.33l1.13-1.13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button><button type="button" id="themeDark" aria-pressed="false" aria-label="Dunkler Modus" title="Dunkler Modus"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.6 9.9A5.9 5.9 0 0 1 6.1 2.4a5.9 5.9 0 1 0 7.5 7.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button></div>
+    </div>
+  </div>
+</header>
+</div></div>
+
+<h3 class="gx-wide">A page mode (#app.rp, .wiz, .hb): the navigation and the settings stay where they are, the page is marked</h3>
+<div class="gx-bleed gx-wide"><div id="app" class="rp">
+<header class="top" style="position: relative">
+  <div class="top-in">
+    <div class="brand"><h1>Liquiplan</h1></div>
+    <nav class="modes" id="modes" aria-label="Ansichten">
+      <button class="btn" id="btnAnalysis" type="button">Analyse</button>
+      <button class="btn" id="btnWizard" type="button">Assistent</button>
+      <button class="btn" id="btnReplay" type="button" aria-current="page">Rechenweg</button>
+      <button class="btn" id="btnHandbook" type="button">Handbuch</button>
+    </nav>
+    <div class="ctl">
+      <button class="btn icon" id="btnInputs" type="button" aria-expanded="true" aria-label="Eingaben" title="Eingaben"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.72 5.17L10.63 4.93L10.83 2.47L13.17 2.47L13.37 4.93L14.28 5.17L15.21 5.56L16.03 6.03L17.91 4.44L19.56 6.09L17.97 7.97L18.44 8.79L18.83 9.72L19.07 10.63L21.53 10.83L21.53 13.17L19.07 13.37L18.83 14.28L18.44 15.21L17.97 16.03L19.56 17.91L17.91 19.56L16.03 17.97L15.21 18.44L14.28 18.83L13.37 19.07L13.17 21.53L10.83 21.53L10.63 19.07L9.72 18.83L8.79 18.44L7.97 17.97L6.09 19.56L4.44 17.91L6.03 16.03L5.56 15.21L5.17 14.28L4.93 13.37L2.47 13.17L2.47 10.83L4.93 10.63L5.17 9.72L5.56 8.79L6.03 7.97L4.44 6.09L6.09 4.44L7.97 6.03L8.79 5.56Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+      <label><span>Beispiel</span><select id="selPreset"><option>Demo-Szenario</option></select></label>
+      <label><span>Zinsszenario</span><select id="selScenario"><option>Eigene Leitzinsschritte</option></select></label>
+      <label id="freEngineLabel"><span>Verfahren</span><select id="freEngine"><option value="milp">Optimierung</option><option value="fifo">FIFORev (experimentell)</option><option value="both">Beide vergleichen (experimentell)</option></select></label>
+      <label id="freModeLabel" class="hide"><span>Ausführung</span><select id="freMode"><option value="sequential">Nacheinander</option><option value="concurrent">Gleichzeitig</option></select></label>
+      <button class="btn cta" id="btnOptimize" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.25 8a5.25 5.25 0 1 1-1.54-3.71" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M12.6 1.9v2.9H9.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Optimieren</span></button>
+      <span class="badge ok" id="solverBadge"><span class="dot"></span><span id="solverText">Geprüft, 2,8 s</span></span>
+    </div>
+    <div class="sets">
+      <div class="seg" id="langSeg" role="group" aria-label="Sprache / Language"><button type="button" id="langDe" aria-pressed="true">DE</button><button type="button" id="langEn" aria-pressed="false">EN</button></div>
+      <div class="menu" id="menuExport">
+        <button class="btn" id="btnMenu" type="button" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 13.5V3m0 0L2.25 5.75M5 3l2.75 2.75M11 2.5V13m0 0l-2.75-2.75M11 13l2.75-2.75" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Export und Import</span><i class="chev d" aria-hidden="true"></i></button>
+        <div class="menu-pop"></div>
+      </div>
+      <div class="seg" id="themeSwitch" role="group" aria-label="Erscheinungsbild"><button type="button" id="themeLight" aria-pressed="true" aria-label="Heller Modus" title="Heller Modus"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.13 1.13M11.67 11.67l1.13 1.13M3.2 12.8l1.13-1.13M11.67 4.33l1.13-1.13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button><button type="button" id="themeDark" aria-pressed="false" aria-label="Dunkler Modus" title="Dunkler Modus"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.6 9.9A5.9 5.9 0 0 1 6.1 2.4a5.9 5.9 0 1 0 7.5 7.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button></div>
+    </div>
+  </div>
+</header>
+</div></div>
+
+<h3 class="gx-wide">#app.blank: nothing to calculate yet; an entry that is not available keeps its place and says why</h3>
+<div class="gx-bleed gx-wide"><div id="app" class="blank">
+<header class="top" style="position: relative">
+  <div class="top-in">
+    <div class="brand"><h1>Liquiplan</h1></div>
+    <nav class="modes" id="modes" aria-label="Ansichten">
+      <button class="btn" id="btnAnalysis" type="button" aria-current="page">Analyse</button>
+      <button class="btn" id="btnWizard" type="button">Assistent</button>
+      <button class="btn" id="btnReplay" type="button" aria-disabled="true" title="Den Rechenweg gibt es, sobald Daten eingegeben sind oder ein Beispiel geladen ist.">Rechenweg</button>
+      <button class="btn" id="btnHandbook" type="button">Handbuch</button>
+    </nav>
+    <div class="ctl">
+      <button class="btn icon" id="btnInputs" type="button" aria-expanded="true" aria-label="Eingaben" title="Eingaben"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.72 5.17L10.63 4.93L10.83 2.47L13.17 2.47L13.37 4.93L14.28 5.17L15.21 5.56L16.03 6.03L17.91 4.44L19.56 6.09L17.97 7.97L18.44 8.79L18.83 9.72L19.07 10.63L21.53 10.83L21.53 13.17L19.07 13.37L18.83 14.28L18.44 15.21L17.97 16.03L19.56 17.91L17.91 19.56L16.03 17.97L15.21 18.44L14.28 18.83L13.37 19.07L13.17 21.53L10.83 21.53L10.63 19.07L9.72 18.83L8.79 18.44L7.97 17.97L6.09 19.56L4.44 17.91L6.03 16.03L5.56 15.21L5.17 14.28L4.93 13.37L2.47 13.17L2.47 10.83L4.93 10.63L5.17 9.72L5.56 8.79L6.03 7.97L4.44 6.09L6.09 4.44L7.97 6.03L8.79 5.56Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+      <label><span>Beispiel</span><select id="selPreset"><option>Demo-Szenario</option></select></label>
+      <label><span>Zinsszenario</span><select id="selScenario"><option>Eigene Leitzinsschritte</option></select></label>
+      <label id="freEngineLabel"><span>Verfahren</span><select id="freEngine"><option value="milp">Optimierung</option><option value="fifo">FIFORev (experimentell)</option><option value="both">Beide vergleichen (experimentell)</option></select></label>
+      <label id="freModeLabel" class="hide"><span>Ausführung</span><select id="freMode"><option value="sequential">Nacheinander</option><option value="concurrent">Gleichzeitig</option></select></label>
+      <button class="btn cta" id="btnOptimize" type="button" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.25 8a5.25 5.25 0 1 1-1.54-3.71" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M12.6 1.9v2.9H9.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Optimieren</span></button>
+      <span class="badge ok" id="solverBadge"><span class="dot"></span><span id="solverText">Geprüft, 2,8 s</span></span>
+    </div>
+    <div class="sets">
+      <div class="seg" id="langSeg" role="group" aria-label="Sprache / Language"><button type="button" id="langDe" aria-pressed="true">DE</button><button type="button" id="langEn" aria-pressed="false">EN</button></div>
+      <div class="menu" id="menuExport">
+        <button class="btn" id="btnMenu" type="button" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 13.5V3m0 0L2.25 5.75M5 3l2.75 2.75M11 2.5V13m0 0l-2.75-2.75M11 13l2.75-2.75" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Export und Import</span><i class="chev d" aria-hidden="true"></i></button>
+        <div class="menu-pop"></div>
+      </div>
+      <div class="seg" id="themeSwitch" role="group" aria-label="Erscheinungsbild"><button type="button" id="themeLight" aria-pressed="true" aria-label="Heller Modus" title="Heller Modus"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.13 1.13M11.67 11.67l1.13 1.13M3.2 12.8l1.13-1.13M11.67 4.33l1.13-1.13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button><button type="button" id="themeDark" aria-pressed="false" aria-label="Dunkler Modus" title="Dunkler Modus"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.6 9.9A5.9 5.9 0 0 1 6.1 2.4a5.9 5.9 0 1 0 7.5 7.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button></div>
+    </div>
+  </div>
+</header>
+</div></div>
+
+<h3 class="gx-wide">.modes: hover, pressed, focus</h3>
+<div class="gx-row gx-wide"><nav class="modes" aria-label="Ansichten"><button class="btn" type="button" aria-current="page">Analyse</button><button class="btn is-hover" type="button">Assistent</button><button class="btn is-active" type="button">Rechenweg</button><button class="btn is-focus" type="button">Handbuch</button></nav></div>
+
+<h3 class="gx-phone">The phone (up to 720 px): the title, Optimieren with the status as a lamp on it</h3>
+<p class="gx-note gx-phone">Noch keine Daten</p>
+<div class="gx-bleed gx-phone"><header class="top"><div class="top-in"><div class="brand"><h1>Liquiplan</h1></div><div class="ctl"><button class="btn cta" type="button" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.25 8a5.25 5.25 0 1 1-1.54-3.71" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M12.6 1.9v2.9H9.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Optimieren</span></button><span class="badge"><span class="dot"></span><span>Noch keine Daten</span></span></div></div></header></div>
+<p class="gx-note gx-phone">Eine Berechnung ist fällig</p>
+<div class="gx-bleed gx-phone"><header class="top"><div class="top-in"><div class="brand"><h1>Liquiplan</h1></div><div class="ctl"><button class="btn cta due" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.25 8a5.25 5.25 0 1 1-1.54-3.71" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M12.6 1.9v2.9H9.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Optimieren</span></button><span class="badge"><span class="dot"></span><span>Eine Berechnung ist fällig</span></span></div></div></header></div>
+<p class="gx-note gx-phone">Optimiere …</p>
+<div class="gx-bleed gx-phone"><header class="top"><div class="top-in"><div class="brand"><h1>Liquiplan</h1></div><div class="ctl"><button class="btn cta" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.25 8a5.25 5.25 0 1 1-1.54-3.71" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M12.6 1.9v2.9H9.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Optimieren</span></button><span class="badge busy"><span class="dot"></span><span>Optimiere …</span></span></div></div></header></div>
+<p class="gx-note gx-phone">Geprüft, 2,8 s</p>
+<div class="gx-bleed gx-phone"><header class="top"><div class="top-in"><div class="brand"><h1>Liquiplan</h1></div><div class="ctl"><button class="btn cta" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.25 8a5.25 5.25 0 1 1-1.54-3.71" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M12.6 1.9v2.9H9.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Optimieren</span></button><span class="badge ok"><span class="dot"></span><span>Geprüft, 2,8 s</span></span></div></div></header></div>
+<p class="gx-note gx-phone">Fehler</p>
+<div class="gx-bleed gx-phone"><header class="top"><div class="top-in"><div class="brand"><h1>Liquiplan</h1></div><div class="ctl"><button class="btn cta due" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.25 8a5.25 5.25 0 1 1-1.54-3.71" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M12.6 1.9v2.9H9.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Optimieren</span></button><span class="badge err"><span class="dot"></span><span>Fehler</span></span></div></div></header></div>
+<p class="gx-note gx-phone">In a page mode: „Analyse“ at the right of the title</p>
+<div class="gx-bleed gx-phone"><div id="app" class="hb"><header class="top"><div class="top-in"><div class="brand"><h1>Liquiplan</h1></div><nav class="modes" aria-label="Ansichten"><button class="btn" type="button">Analyse</button></nav></div></header></div></div>
+
+<h3>.dock: the phone's round buttons at the bottom right, over what scrolls; default, hover, pressed, focus</h3>
+<div class="gx-row">
+  <div class="gx-stage" style="width: 328px; height: 150px"><p class="muted" style="padding: 16px">Was darunter scrollt: Festgeld 12 M, Treue, 3.000 €, fällig am 04.01.2028. Die Knöpfe bleiben an ihrem Platz und heben sich vom Grund ab.</p><div class="dock"><button class="btn icon" type="button" aria-expanded="false" aria-label="Eingaben" title="Eingaben"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.72 5.17L10.63 4.93L10.83 2.47L13.17 2.47L13.37 4.93L14.28 5.17L15.21 5.56L16.03 6.03L17.91 4.44L19.56 6.09L17.97 7.97L18.44 8.79L18.83 9.72L19.07 10.63L21.53 10.83L21.53 13.17L19.07 13.37L18.83 14.28L18.44 15.21L17.97 16.03L19.56 17.91L17.91 19.56L16.03 17.97L15.21 18.44L14.28 18.83L13.37 19.07L13.17 21.53L10.83 21.53L10.63 19.07L9.72 18.83L8.79 18.44L7.97 17.97L6.09 19.56L4.44 17.91L6.03 16.03L5.56 15.21L5.17 14.28L4.93 13.37L2.47 13.17L2.47 10.83L4.93 10.63L5.17 9.72L5.56 8.79L6.03 7.97L4.44 6.09L6.09 4.44L7.97 6.03L8.79 5.56Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><button class="btn icon" type="button" aria-expanded="false" ><svg viewBox="0 0 24 24" aria-hidden="true"><path class="tb-lines" d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path class="tb-x" d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="sr" data-i18n="tb_menu">Menü</span></button></div></div>
+  <div class="gx-stage" style="width: 328px; height: 150px"><p class="muted" style="padding: 16px">Was darunter scrollt: Festgeld 12 M, Treue, 3.000 €, fällig am 04.01.2028. Die Knöpfe bleiben an ihrem Platz und heben sich vom Grund ab.</p><div class="dock"><button class="btn icon is-hover" type="button" aria-expanded="false" aria-label="Eingaben" title="Eingaben"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.72 5.17L10.63 4.93L10.83 2.47L13.17 2.47L13.37 4.93L14.28 5.17L15.21 5.56L16.03 6.03L17.91 4.44L19.56 6.09L17.97 7.97L18.44 8.79L18.83 9.72L19.07 10.63L21.53 10.83L21.53 13.17L19.07 13.37L18.83 14.28L18.44 15.21L17.97 16.03L19.56 17.91L17.91 19.56L16.03 17.97L15.21 18.44L14.28 18.83L13.37 19.07L13.17 21.53L10.83 21.53L10.63 19.07L9.72 18.83L8.79 18.44L7.97 17.97L6.09 19.56L4.44 17.91L6.03 16.03L5.56 15.21L5.17 14.28L4.93 13.37L2.47 13.17L2.47 10.83L4.93 10.63L5.17 9.72L5.56 8.79L6.03 7.97L4.44 6.09L6.09 4.44L7.97 6.03L8.79 5.56Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><button class="btn icon is-active" type="button" aria-expanded="false" aria-label="Eingaben" title="Eingaben"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.72 5.17L10.63 4.93L10.83 2.47L13.17 2.47L13.37 4.93L14.28 5.17L15.21 5.56L16.03 6.03L17.91 4.44L19.56 6.09L17.97 7.97L18.44 8.79L18.83 9.72L19.07 10.63L21.53 10.83L21.53 13.17L19.07 13.37L18.83 14.28L18.44 15.21L17.97 16.03L19.56 17.91L17.91 19.56L16.03 17.97L15.21 18.44L14.28 18.83L13.37 19.07L13.17 21.53L10.83 21.53L10.63 19.07L9.72 18.83L8.79 18.44L7.97 17.97L6.09 19.56L4.44 17.91L6.03 16.03L5.56 15.21L5.17 14.28L4.93 13.37L2.47 13.17L2.47 10.83L4.93 10.63L5.17 9.72L5.56 8.79L6.03 7.97L4.44 6.09L6.09 4.44L7.97 6.03L8.79 5.56Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><button class="btn icon is-focus" type="button" aria-expanded="false" ><svg viewBox="0 0 24 24" aria-hidden="true"><path class="tb-lines" d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path class="tb-x" d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="sr" data-i18n="tb_menu">Menü</span></button></div></div>
+</div>
+
+<h3>.dock.open: its menu, the page dimmed</h3>
+<div class="gx-stage" style="max-width: 328px; height: 480px"><p class="muted" style="padding: 16px">Was darunter scrollt: Festgeld 12 M, Treue, 3.000 €, fällig am 04.01.2028. Die Knöpfe bleiben an ihrem Platz und heben sich vom Grund ab.</p><div class="dock open">
+    <div class="dock-pop" style="width: 296px"><div class="dock-menu">
+      <button class="btn" id="btnOver" type="button" aria-current="page">Überblick</button><button class="btn" type="button">Assistent</button><button class="btn" type="button">Rechenweg</button><button class="btn" type="button">Handbuch</button>
+      <label><span>Beispiel</span><select><option>Demo-Szenario</option></select></label><label><span>Zinsszenario</span><select><option>Eigene Leitzinsschritte</option></select></label><label><span>Verfahren</span><select><option>Optimierung</option></select></label>
+      <div class="seg" role="group" aria-label="Sprache / Language"><button type="button" aria-pressed="true">DE</button><button type="button" aria-pressed="false">EN</button></div><div class="seg" role="group" aria-label="Erscheinungsbild"><button type="button" aria-pressed="true" aria-label="Heller Modus" title="Heller Modus"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.13 1.13M11.67 11.67l1.13 1.13M3.2 12.8l1.13-1.13M11.67 4.33l1.13-1.13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button><button type="button" aria-pressed="false" aria-label="Dunkler Modus" title="Dunkler Modus"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.6 9.9A5.9 5.9 0 0 1 6.1 2.4a5.9 5.9 0 1 0 7.5 7.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button></div>
+      <div class="menu"><button class="btn" type="button" aria-expanded="false"><span>Export und Import</span><i class="chev d" aria-hidden="true"></i></button></div>
+    </div></div><button class="btn icon" type="button" aria-expanded="false" aria-label="Eingaben" title="Eingaben"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.72 5.17L10.63 4.93L10.83 2.47L13.17 2.47L13.37 4.93L14.28 5.17L15.21 5.56L16.03 6.03L17.91 4.44L19.56 6.09L17.97 7.97L18.44 8.79L18.83 9.72L19.07 10.63L21.53 10.83L21.53 13.17L19.07 13.37L18.83 14.28L18.44 15.21L17.97 16.03L19.56 17.91L17.91 19.56L16.03 17.97L15.21 18.44L14.28 18.83L13.37 19.07L13.17 21.53L10.83 21.53L10.63 19.07L9.72 18.83L8.79 18.44L7.97 17.97L6.09 19.56L4.44 17.91L6.03 16.03L5.56 15.21L5.17 14.28L4.93 13.37L2.47 13.17L2.47 10.83L4.93 10.63L5.17 9.72L5.56 8.79L6.03 7.97L4.44 6.09L6.09 4.44L7.97 6.03L8.79 5.56Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><button class="btn icon" type="button" aria-expanded="true" ><svg viewBox="0 0 24 24" aria-hidden="true"><path class="tb-lines" d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path class="tb-x" d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="sr" data-i18n="tb_menu">Menü</span></button></div></div>
+
+<h3>The foot of the analysis (.app-foot)</h3>
+<footer class="app-foot"><a href="#g-70-menu" class="is-hover">Version 1.7 17. Dez. 2026</a><a href="#g-70-menu">Handbuch</a></footer>
+
+<h3>.badge: the status in its four states</h3>
+<div class="gx-row">
+  <div class="gx-item" data-label="idle"><span class="badge"><span class="dot"></span><span>Noch nicht berechnet</span></span></div>
+  <div class="gx-item" data-label="ok"><span class="badge ok"><span class="dot"></span><span>Geprüft, 2,8 s</span></span></div>
+  <div class="gx-item" data-label="busy"><span class="badge busy"><span class="dot"></span><span>Optimiere …</span></span></div>
+  <div class="gx-item" data-label="err"><span class="badge err"><span class="dot"></span><span>Fehler</span></span></div>
+</div>
+
+<h3>.menu.open: hover, focus, a refused entry</h3>
+<div class="gx-stage" style="height: 640px">
+  <div class="menu open" style="position: absolute; right: 16px; top: 12px; max-width: calc(100% - 32px)">
+    <button class="btn" type="button" aria-expanded="true"><span>Export und Import</span><i class="chev d" aria-hidden="true"></i></button>
+    <div class="menu-pop">
+      <button type="button">HTML herunterladen</button>
+      <button type="button" class="is-hover">Excel herunterladen</button>
+      <button type="button" aria-disabled="true">Berechnungsergebnisse als JSON exportieren</button>
+      <button type="button" class="is-focus">Gesamtplan als JSON exportieren</button>
+      <button type="button">Gesamtplan aus JSON importieren</button>
+      <div class="menu-heading">Banken &amp; Produkte</div>
+      <button type="button">Banken importieren und ergänzen</button>
+      <button type="button">Banken importieren und alle ersetzen</button>
+      <button type="button">Alle Banken exportieren</button>
+      <button type="button">Bank exportieren</button>
+      <div class="menu-heading">Bestände</div>
+      <button type="button">Bestände importieren und alle ersetzen</button>
+      <button type="button">Bestände exportieren</button>
+    </div>
+  </div>
+</div>

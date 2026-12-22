@@ -1,27 +1,41 @@
-/* ---------- ladder (Gantt) ---------- */
-/* spreadsheet download beside the Jahr/Gesamt switch: as tall as the switch, a small green sheet glyph */
-.btn.xl-dl { font-size: 13px; padding: 0 12px 0 9px; }
-.btn.xl-dl[aria-disabled="true"] { opacity: 0.4; cursor: default; }
-.btn.xl-dl[aria-disabled="true"]:hover, .btn.xl-dl[aria-disabled="true"]:active { background: var(--fill); }
-.main.stale .btn.xl-dl[aria-disabled="true"] { opacity: 0.6; } /* the section is dimmed already: a little fainter than the switch beside it */
-.xl-ico { width: 16px; height: 16px; flex: none; color: var(--good); }
-.xl-ico path { stroke: var(--surface); }
-@media (max-width: 359px) { #sec-ladder .card-head .seg button { padding: 0 8px; } } /* switch and Download stay on one row at 320px */
-.gantt-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
-.gantt { position: relative; min-width: 640px; }
-.g-axis { position: sticky; top: 0; height: 26px; border-bottom: 1px solid var(--line); font-size: 11.5px; color: var(--muted); }
-.g-axis span { position: absolute; top: 6px; padding-left: 5px; white-space: nowrap; }
+/* ---------- ladder: every deposit as a bar on one axis (Gesamt), and what both layouts share ----------
+   The frame reaches 8 px past the text edge on both sides: the axis and the bars start on that edge, while a bar's ring and a
+   row's wash have room outside it. */
+#sec-ladder > .frame { margin: 0 calc(-1 * var(--sp-2)); padding: 0 var(--sp-2) var(--sp-1); container-type: inline-size; }
+.gantt { --flag: 0px; position: relative; min-width: 640px; padding-top: var(--flag); font-size: var(--fs-xs); }
+.gantt.yv { min-width: 0; }
+.gantt.has-gap { --flag: var(--sp-5); } /* with a shortfall: a row above the axis for its name */
+.g-axis { position: relative; height: var(--sp-6); border-bottom: 1px solid var(--line); line-height: var(--sp-6); color: var(--muted); }
+.g-axis span { position: absolute; top: 0; padding-left: var(--sp-1); white-space: nowrap; }
 .g-axis span.y { color: var(--ink-2); font-weight: 600; }
+.g-axis span.s { padding-left: 0; } /* the first label stands on the text edge */
+.g-axis span.over { z-index: 2; background: var(--ground, var(--surface)); } /* a year the shortfall's line would strike */
 .g-row { position: relative; height: 26px; }
-.g-bar { position: absolute; top: 4px; height: 18px; border-radius: 4px; border: 0; padding: 0 6px; font-size: 11.5px; font-weight: 500; line-height: 18px; color: #fff; text-align: left; overflow: hidden; white-space: nowrap; min-width: 4px; }
-.g-bar.light { color: #0b1a2e; }
-.g-bar.pin { box-shadow: inset 0 0 0 2px var(--ink); }
+/* bars have round ends, as in the timeline; each bar's text colour is set beside its fill by views/ladder.js: var(--c-<series>-ink) */
+.g-bar { position: absolute; top: var(--sp-1); height: 18px; border-radius: var(--r-pill); border: 0; padding: 0 var(--sp-1) 0 var(--sp-2); font-weight: 500; line-height: 18px; text-align: left; overflow: hidden; white-space: nowrap; }
+/* a bar too short for its text has it beside it (.l: left of it), on the card's ground, so no grid line strikes it; it is part of the button */
+.g-bar.out { overflow: visible; }
+.g-lab { position: absolute; top: 0; left: calc(100% + var(--sp-1)); padding: 0 var(--sp-1) 0 2px; color: var(--ink-2); background: var(--ground, var(--surface)); }
+.g-lab.l { left: auto; right: calc(100% + var(--sp-1)); padding: 0 2px 0 var(--sp-1); }
+.g-bar.pin, .yv-bar.pin { box-shadow: inset 0 0 0 2px var(--ink); }
 .g-bar.sel { outline: 2px solid var(--ink); outline-offset: 1px; }
-.g-line { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px solid var(--accent); z-index: 1; pointer-events: none; }
-.g-line span { position: absolute; top: 4px; left: 5px; font-size: 11px; color: var(--accent); font-weight: 600; white-space: nowrap; background: var(--surface); padding: 0 3px; border-radius: 3px; }
-.g-line span.flip { left: auto; right: 5px; }
-.g-grid { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px solid var(--line-2); pointer-events: none; }
+/* the shortfall, as V.markShort (views/shared.js) draws it in the charts: line, name beside its top, the side it stands on */
+.g-line { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px solid var(--c-crit); z-index: 1; pointer-events: none; }
+.g-line span { position: absolute; top: 0; left: 0; padding: 0 var(--sp-1); font-weight: 600; line-height: var(--flag); color: var(--crit); white-space: nowrap; }
+.g-line span.flip { left: auto; right: 2px; }
+.g-grid { position: absolute; top: var(--flag); bottom: 0; width: 0; border-left: 1px solid var(--line-2); pointer-events: none; }
 .g-grid.q { border-left-color: var(--grid); }
-.detail { margin-top: 10px; border-radius: var(--r); padding: 12px 14px; background: var(--surface-2); display: grid; gap: 10px; font-size: 13.5px; }
-.detail dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px 16px; margin: 0; }
-.detail dt { font-size: 12px; color: var(--muted); } .detail dd { margin: 0; }
+/* an opened deposit's details stand under its row, over the grid and the shortfall's line, as wide as what is in view of the
+   ladder; where it scrolls sideways they stay in view, whole, above the faded edges */
+.gantt:not(.yv) > .lad-d { position: sticky; left: 0; z-index: 3; width: 100cqw; margin: var(--sp-1) 0 var(--sp-2); }
+/* the edge fades of the ladder (.more, .more-l on its frame) lie over the bars and under those details, so here they are two
+   strips of the card's ground that stay at the frame's edges, not the mask of organisms.css, which would fade the details too */
+#sec-ladder > .frame { -webkit-mask-image: none; mask-image: none; }
+.g-fade { position: absolute; inset: 0; z-index: 2; display: flex; justify-content: space-between; pointer-events: none; }
+.g-fade > i { position: sticky; left: calc(-1 * var(--sp-2)); width: var(--sp-10); visibility: hidden; background: var(--ground, var(--surface)); -webkit-mask-image: linear-gradient(to right, currentColor, transparent); mask-image: linear-gradient(to right, currentColor, transparent); }
+.g-fade > i + i { left: auto; right: calc(-1 * var(--sp-2)); -webkit-mask-image: linear-gradient(to left, currentColor, transparent); mask-image: linear-gradient(to left, currentColor, transparent); }
+.more-l > .gantt > .g-fade > :first-child, .more > .gantt > .g-fade > :last-child { visibility: visible; }
+/* the details of one deposit: what it is, its dates, what it pays, side by side where there is room; long names wrap */
+.lad-d { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--sp-3) var(--sp-8); align-items: start; }
+.lad-d > .btn { justify-self: start; align-self: end; }
+@media (max-width: 359px) { #sec-ladder .seg button { padding: 0 var(--sp-2); } } /* switch and Download stay on one row at 320px */

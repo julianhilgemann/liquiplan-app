@@ -1,27 +1,50 @@
-/* ---------- tables ---------- */
-.tblwrap { overflow: auto; max-height: 560px; border: 1px solid var(--line); border-radius: var(--r); }
-table.tbl { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13px; }
-.tbl th { position: sticky; top: 0; background: var(--surface-2); z-index: 1; text-align: right; vertical-align: bottom; font-size: 12px; font-weight: 600; line-height: 1.25; color: var(--ink-2); padding: 8px 6px; border-bottom: 1px solid var(--line-2); }
-.tbl td { padding: 6px 6px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
-.tbl th:first-child, .tbl td:first-child { padding-left: 12px; }
-.tbl th:last-child, .tbl td:last-child { padding-right: 12px; }
-.tbl tbody tr:last-child td { border-bottom: 0; }
-.tbl th:first-child, .tbl td:first-child { text-align: left; position: sticky; left: 0; background: var(--surface); z-index: 1; }
-.tbl th:first-child { z-index: 2; background: var(--surface-2); }
-/* the pinned header stays above the body while it scrolls under it: the body's first cells are pinned too (z-index 1)
-   and come later in the page, so at the same level they would be drawn over every header cell but the first */
-.tbl thead th { z-index: 2; }
-.tbl thead th:first-child { z-index: 3; }
-.tbl tr.short td { background: var(--crit-bg); }
-.tbl tr.tstar td { border-bottom: 2px solid var(--accent); }
-.tbl td.in { padding: 3px 5px; position: relative; }
-.tbl td.in input { width: 78px; min-height: 28px; padding: 3px 7px; text-align: right; color: var(--input); border-color: var(--line-2); font-size: 13px; }
+/* ---------- tables: one table for every list of figures (month grid, action list, scenarios, comparison) ----------
+   <div class="frame [tall]"><table class="tbl">…</table></div>
+   Rows are 36 px high and separated by hairlines. The first and the last column end on the text edge of the card, so their
+   outer cells have no side padding. The header and the first column stay in view and take the ground of the card (--ground,
+   organisms.css), so that they cover what scrolls under them in both themes. */
+table.tbl { border-collapse: separate; border-spacing: 0; width: 100%; font-size: var(--fs-sm); --row: calc(var(--h-ctl) + var(--sp-1)); }
+.tbl th, .tbl td { padding: var(--sp-1) var(--sp-2); text-align: right; border-bottom: 1px solid var(--line); }
+.tbl td { height: var(--row); white-space: nowrap; }
+.tbl thead th { position: sticky; top: 0; z-index: 2; height: var(--row); vertical-align: bottom; background: var(--ground, var(--surface)); border-bottom-color: var(--line-2); font-size: var(--fs-xs); font-weight: 600; line-height: 1.25; color: var(--ink-2); }
+.tbl tr > :first-child { position: sticky; left: 0; z-index: 1; padding-left: 0; text-align: left; background: var(--ground, var(--surface)); }
+.tbl thead tr > :first-child { z-index: 3; } /* the header above the first column, whose group rows reach under the other headings */
+/* scrolled sideways (.more-l), what goes under the first column fades beside it. The second row of a grouped header has no first
+   column of its own */
+.more-l > .tbl tr > :first-child::after { content: ""; position: absolute; top: 0; bottom: 0; left: 100%; width: var(--sp-6); background: var(--ground, var(--surface)); -webkit-mask-image: linear-gradient(to right, currentColor, transparent); mask-image: linear-gradient(to right, currentColor, transparent); pointer-events: none; }
+.more-l > .tbl thead tr + tr > :first-child::after { content: none; }
+.tbl tr > :last-child { padding-right: 0; }
+.tbl tbody tr:last-child > * { border-bottom: 0; }
+.tbl tbody th { font-weight: 500; color: var(--ink); }
+.tbl .l { text-align: left; }
+.tbl .nil { color: var(--muted); } /* nothing in this cell: a dash */
+/* group row: a bold line above the rows it names, set off by space; its sum stands over the amounts */
+.tbl tr.grp > td { height: auto; padding-top: var(--sp-6); padding-bottom: var(--sp-2); vertical-align: bottom; font-weight: 500; color: var(--ink-2); }
+.tbl thead + tbody > tr.grp > td { padding-top: var(--sp-3); }
+.tbl tr.grp > td:first-child { font-size: var(--fs-md); font-weight: 600; color: var(--ink); }
+/* the month grid: colour marks the figure that needs a look and its status, the last covered month carries a line */
+.tbl tr.short > .liq { color: var(--crit); font-weight: 600; }
+.tbl tr.tstar > td { border-bottom: 2px solid var(--accent); }
+.tbl td.last { position: relative; } /* holds its words for screen readers inside the frame */
+.tbl td.last > .sr { right: 0; }
+/* a cell with a field: a quiet ground, no outline until it is pointed at, reached or filled in, so that a column of empty
+   fields does not outshout the figures. The heading ends on the figures' edge, inside the field's own padding, and the
+   next column keeps its distance from the field */
+.tbl td.in { --field: 78px; padding: 0 var(--sp-1); position: relative; }
+.tbl th.in { padding-right: calc(var(--sp-1) + var(--sp-2) + 1px); }
+.tbl .in + :not(.in) { padding-left: var(--sp-5); }
+.tbl td.in input { width: var(--field); min-height: var(--h-ctl-sm); padding: 0 var(--sp-2); text-align: right; color: var(--input); background: var(--surface-2); border-color: transparent; font-size: var(--fs-sm); }
+@media (prefers-contrast: more) { .tbl td.in input { border-color: var(--field-line); } }
 .tbl td.in input:hover { border-color: var(--field-line); }
-.tbl td.in.ov input { background: var(--override); border-color: var(--warn); padding-left: 24px; }
-.tbl td.in .rs { position: absolute; left: 7px; top: 50%; transform: translateY(-50%); border: 0; background: transparent; color: var(--ink-2); padding: 0; width: 22px; height: 22px; border-radius: 6px; font-size: 15px; line-height: 1; visibility: hidden; }
+.tbl td.in input:focus-visible { border-color: var(--focus); }
+@media (max-width: 720px) { .tbl td.in { --field: 104px; } } /* its text is 16px there (responsive.css) */
+@media (pointer: coarse) { .tbl td.in input { min-height: var(--h-ctl-lg); } }
+.tbl td.in.is-set input { background: var(--override); border-color: var(--warn); padding-left: var(--sp-6); }
+.tbl td.in input[aria-invalid="true"] { border-color: var(--crit); background: var(--crit-bg); }
+.tbl td.in .rs { position: absolute; right: calc(var(--field) - var(--sp-6)); /* inside the field, however wide the column is */ top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: var(--sp-6); height: var(--sp-6); padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink-2); visibility: hidden; }
 .tbl td.in .rs:hover { background: var(--fill-2); }
-.tbl td.in.ov .rs { visibility: visible; }
-.tbl td.l, .tbl th.l { text-align: left; }
+.tbl td.in.is-set .rs { visibility: visible; }
+/* the scenario table: names in full on a phone too, so that the first figure stands beside them */
 #scenTable td:first-child { font-weight: 500; }
-/* a table's note (the scenario table's bank-limit warning) reads from the left edge and stays in view while a narrow table scrolls sideways */
-.tbl > caption { text-align: left; padding: 8px 12px; position: sticky; left: 0; max-width: calc(100vw - 80px); box-sizing: border-box; }
+/* a table's note reads from the left edge and stays in view while a narrow table scrolls sideways */
+.tbl > caption { position: sticky; left: 0; padding: 0 0 var(--sp-2); text-align: left; max-width: calc(100vw - 2 * (var(--sp-4) + var(--inset))); } /* no wider than the card on a phone */

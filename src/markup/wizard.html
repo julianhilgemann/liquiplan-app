@@ -1,15 +1,15 @@
-<section class="wizard hide" id="wizard" role="main" aria-labelledby="wizTitle">
-  <div class="wiz-head"><h2 id="wizTitle" data-i18n="w_title">Einrichtung</h2><p class="wiz-lead" data-i18n="w_lead">Sechs Kapitel, nur die ersten beiden sind Pflicht. Alles lässt sich später ändern.</p></div>
-  <div class="wiz-grid">
-    <nav class="wiz-menu" aria-label="Kapitel" id="wizMenu">
-      <ol class="wiz-steps" id="wizSteps"></ol>
-      <div class="wiz-menu-foot"><button class="btn sm ghost" id="wizExample" type="button" data-i18n="w_example">Beispiel „G“ laden</button><button class="btn sm ghost danger" id="wizReset" type="button" data-i18n="w_reset">Neu beginnen</button></div>
+<section class="page hide" id="wizard" role="main" aria-labelledby="wizTitle">
+  <div class="head page-head"><h2 id="wizTitle" data-i18n="w_title">Einrichtung</h2><p class="sub" data-i18n="w_lead">Sechs Kapitel, nur die ersten beiden sind Pflicht. Alles lässt sich später ändern.</p></div>
+  <div class="page-grid">
+    <nav class="card list page-menu" aria-label="Kapitel" id="wizMenu">
+      <ol class="steps" id="wizSteps"></ol>
+      <div class="menu-foot"><button class="btn sm ghost" id="wizExample" type="button" data-i18n="w_example">Beispiel „G“ laden</button><button class="btn sm ghost danger" id="wizReset" type="button" data-i18n="w_reset">Neu beginnen</button></div>
     </nav>
-    <div class="wiz-main">
-      <button class="wiz-tomenu" id="wizToMenu" type="button" data-i18n="w_allCh">Alle Kapitel</button>
+    <div class="page-main">
+      <button class="page-back" id="wizToMenu" type="button"><i class="chev l" aria-hidden="true"></i><span data-i18n="w_allCh">Alle Kapitel</span></button>
       <div class="note warn hide" id="wizStale" data-i18n="w_stale"></div>
-      <div class="card wiz-body" id="wizBody"></div>
-      <div class="wiz-foot"><button class="btn" id="wizBack" type="button" data-i18n="w_back">Zurück</button><button class="btn primary" id="wizNext" type="button" data-i18n="w_next">Weiter</button></div>
+      <div class="card" id="wizBody"></div>
+      <div class="page-foot stay"><button class="btn lg" id="wizBack" type="button" data-i18n="w_back">Zurück</button><button class="btn lg primary" id="wizNext" type="button" data-i18n="w_next">Weiter</button></div>
     </div>
   </div>
 </section>

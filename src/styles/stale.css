@@ -1,9 +1,25 @@
-.main.stale .kpis, .main.stale #sec-chart, .main.stale #sec-strat, .main.stale #sec-ladder, .main.stale #sec-waterfall, .main.stale #sec-actions, .main.stale #sec-scen { opacity: 0.5; }
-/* what belongs to the result on screen fades with it: FIFORev's notes, the optimiser's note on a plan, the line naming the method and the details panel
-   (a refusal is about the inputs as they are now and stays at full strength) */
-.main.stale #freNote, .main.stale #planNote, .main.stale #freResultLine, .main.stale #freResults { opacity: 0.5; }
+/* ---------- out of date: a result older than the inputs ----------
+   One rule for all that belongs to the result, the timeline, every section, FIFORev's notes and details: the colour goes
+   quiet, the text does not. A filter, so nothing changes its size or place, and text keeps its contrast on a bar or a chip too.
+   (A refusal is about the inputs as they are now and keeps its colour.) */
+.main.stale :is(.kpis, #sec-zeit, #sec-ladder, #sec-waterfall, #sec-actions, #sec-comp, #freNote, #planNote, #freResultLine, #freResults) { filter: var(--f-stale); }
+/* the overview's strong tiles are quiet ones again, as before a result: the card's ground, line and text */
+.main.stale .tile:is(.hero, .inverse, .bad) { background: var(--card-bg); --ink: inherit; --ink-2: inherit; --muted: inherit; --line: inherit; --link: inherit; --focus: inherit; --hero-off: var(--field-line); }
+.main.stale .tile:is(.hero, .inverse, .bad)::before { content: ""; }
+.main.stale .tile .btn.on-inverse { --inverse-ink: var(--fill); --inverse: var(--ink); }
+.main.stale .tile .btn.on-inverse:focus-visible { outline-color: var(--focus); }
+/* the month grid holds the inputs beside the result: its fields keep their colour, its figures and status follow the rule */
+.main.stale #gridTable tr.short > .liq { color: inherit; }
+.main.stale #gridTable .pill { filter: var(--f-stale); }
 /* floating bar: out of the page flow, so showing it never moves the content */
-.stale-note { position: fixed; z-index: 90; left: 50%; bottom: 20px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); display: flex; align-items: center; gap: 10px 16px; padding: 8px 8px 8px 16px; border-radius: 14px; background: var(--ink); color: var(--surface); font-size: 13.5px; box-shadow: 0 10px 32px rgba(0, 0, 0, 0.28); }
-.stale-note .btn.primary { background: var(--surface); color: var(--ink); flex: none; }
-.stale-note .btn.primary:hover { background: var(--surface-2); }
-.toasts { bottom: 84px; }
+.stale-note { position: fixed; z-index: 90; left: 50%; bottom: var(--sp-5); transform: translateX(-50%); width: max-content; max-width: calc(100vw - var(--sp-8)); display: flex; align-items: center; gap: var(--sp-3) var(--sp-4); padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-5); border-radius: var(--r-xl); background: var(--inverse); color: var(--inverse-ink); box-shadow: var(--shadow-pop); }
+.stale-note .btn { flex: none; } /* its Optimieren takes .btn.on-inverse's look (controls.css) */
+.toasts { bottom: 84px; } /* above the floating bar */
+/* phone: a bar around the dock's buttons (toolbar.css): the message across its width, then Optimieren beside them */
+@media (max-width: 720px) {
+  .stale-note { z-index: 25; left: var(--sp-2); right: var(--sp-2); bottom: calc(var(--dock-b) - var(--sp-2)); width: auto; max-width: none; transform: none; display: grid; gap: var(--sp-2); padding: var(--sp-3) var(--sp-2) var(--sp-2); border-radius: calc(var(--h-ctl-lg) / 2 + var(--sp-2)); }
+  .stale-note > span { padding: 0 var(--sp-3); }
+  .stale-note > .btn { min-height: var(--h-ctl-lg); margin-right: calc(2 * var(--dock-w)); }
+  @media (max-height: 499.98px) { .stale-note > .btn { margin-right: calc(3 * var(--dock-w)); } } /* .to-top stands beside the dock */
+  .toasts { bottom: calc(var(--end) + var(--sp-3)); left: var(--sp-4); max-width: none; justify-items: end; }
+}

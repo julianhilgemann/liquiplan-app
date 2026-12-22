@@ -1,0 +1,54 @@
+<!-- Shows src/styles/controls.css (fields) and inputs.css (.f, .f2, .fields, the drawer's groups and entries), shell.css (.side) -->
+<h2>Inputs</h2>
+
+<h3>.f: a label over its field, in every state</h3>
+<div class="gx-row">
+  <div class="gx-item" data-label="default" style="width: 160px"><label class="f"><span>Girokonto (€)</span><input type="text" value="2.222"></label></div>
+  <div class="gx-item" data-label="hover" style="width: 160px"><label class="f"><span>Girokonto (€)</span><input type="text" value="2.222" class="is-hover"></label></div>
+  <div class="gx-item" data-label="focus" style="width: 160px"><label class="f"><span>Girokonto (€)</span><input type="text" value="2.222" class="is-focus"></label></div>
+  <div class="gx-item" data-label="disabled" style="width: 160px"><label class="f"><span>Girokonto (€)</span><input type="text" value="2.222" disabled></label></div>
+  <div class="gx-item" data-label="placeholder" style="width: 160px"><label class="f"><span>Girokonto (€)</span><input type="text" placeholder="2.500"></label></div>
+  <div class="gx-item" data-label="invalid: the message, the old value stays in force" style="width: 220px"><label class="f"><span>Kündigungsfrist (Tage)</span><input type="text" value="1,5" aria-invalid="true"><span class="f-err">Keine gültige Anzahl Tage: „1,5“. Der bisherige Wert bleibt bestehen.</span></label></div>
+  <div class="gx-item" data-label="select" style="width: 160px"><label class="f"><span>Bank</span><select><option>Bank A</option></select></label></div>
+  <div class="gx-item" data-label="select focus" style="width: 160px"><label class="f"><span>Bank</span><select class="is-focus"><option>Bank A</option></select></label></div>
+  <div class="gx-item" data-label="date" style="width: 160px"><label class="f"><span>Stichtag</span><input type="date" value="2027-01-04"></label></div>
+  <div class="gx-item" data-label="checkbox"><label class="chk"><input type="checkbox" checked><span>aktiv</span></label></div>
+  <div class="gx-item" data-label="checkbox focus"><label class="chk"><input type="checkbox" class="is-focus" checked><span>aktiv</span></label></div>
+  <div class="gx-item" data-label="slider focus" style="width: 160px"><input type="range" class="is-focus" min="12" max="360" value="120" aria-label="Planungshorizont"></div>
+  <div class="gx-item" data-label="checkbox disabled"><label class="chk"><input type="checkbox" disabled><span>aktiv</span></label></div>
+</div>
+
+<h3>The inputs drawer (.side): groups are .disclosure.row, an entry is an .inset, a bank an .inset that folds</h3>
+<div class="gx-row">
+<aside class="side" style="position: static; width: 360px; max-width: 100%; max-height: none; transform: none; visibility: visible" aria-label="Eingaben">
+  <div class="head side-head"><h2>Eingaben</h2><div class="tools"><button class="btn sm ghost" type="button">Schließen</button></div></div>
+  <div id="sideBody">
+    <details class="disclosure row" open><summary>Grunddaten</summary><div class="fields">
+      <label class="f"><span>Stichtag</span><input type="date" value="2027-01-04"></label>
+      <div class="f"><span>Planungshorizont: 120 Monate</span><input type="range" min="12" max="360" value="120" aria-label="Planungshorizont"></div>
+      <div class="f-hinted"><div class="f2"><label class="f"><span><span class="term" role="button" tabindex="0">Girokonto (€)</span></span><input type="text" value="5.000"></label><label class="f"><span>Girokonto-Bank</span><select><option>Nicht zugeordnet</option></select></label></div><p class="small muted">Nicht zugeordnet: Beide Verfahren nehmen „Hausbank“ als Girokonto-Bank, weil sie so heißt.</p></div>
+    </div></details>
+    <details class="disclosure row"><summary>Bedarf und Puffer</summary></details>
+    <details class="disclosure row" open><summary>Laufende Anlagen</summary><div class="fields">
+      <div class="inset fields"><div class="head"><h3>Festgeld 1</h3><div class="tools"><button class="btn sm ghost" type="button">Duplizieren</button><button class="btn sm ghost" type="button">Entfernen</button></div></div>
+        <div class="f2"><label class="f"><span>Betrag (€)</span><input type="text" value="12.000"></label><label class="f"><span>Zins % p. a.</span><input type="text" value="2,2"></label></div>
+        <details class="disclosure"><summary>Vertrag und Auszahlung (optional)</summary></details></div>
+      <button class="btn sm" type="button">Anlage hinzufügen</button>
+    </div></details>
+  </div>
+</aside>
+<div class="gx-item" data-label="the bank editor, in the drawer and in the setup (.bim-editor)" style="width: 420px">
+  <div class="gx-panel" style="width: 100%"><div class="bim-editor fields">
+    <details class="inset disclosure row" open><summary><span>Bank A, 2 Produkte<small>Grenze 15.000 €</small></span></summary><div class="fields">
+      <label class="f"><span>Bank</span><input type="text" value="Bank A"></label>
+      <label class="chk"><input type="checkbox" checked><span>Individuelle Bankgrenze verwenden</span></label>
+      <label class="f"><span>Grenze je Bank (€)</span><input type="text" value="15.000"></label>
+      <details class="disclosure"><summary><span>Überweisungsweg und Sicherungsgruppe (optional)</span></summary></details>
+      <div class="tools"><button type="button" class="btn sm">Produkt hinzufügen</button><button type="button" class="btn sm">Bank duplizieren</button><button type="button" class="btn sm" disabled>Bank entfernen</button></div>
+      <details class="disclosure" open><summary><span>Start, 3 M, 2,50 %</span></summary><div class="fields"><div class="f2"><label class="f"><span>Laufzeit (M)</span><input type="text" value="3"></label><label class="f"><span>Zins % p. a.</span><input type="text" value="2,5"></label></div></div></details>
+      <details class="disclosure"><summary><span>Flex, 6 M, 2,75 %</span></summary></details>
+    </div></details>
+    <details class="inset disclosure row"><summary><span>Bank B, 3 Produkte<small>Grenze 25.000 €</small></span></summary></details>
+  </div></div>
+</div>
+</div>

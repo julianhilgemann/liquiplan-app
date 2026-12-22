@@ -10,12 +10,18 @@
     return s;
   }
   A.t = t;
-  A.term = function (key, text) { var g = LP.i18n.gloss[key]; return '<span class="term" tabindex="0" data-term="' + key + '">' + esc(text || (g ? g[A.lang === 'de' ? 0 : 2] : key)) + '</span>'; };
+  A.term = function (key, text) { var g = LP.i18n.gloss[key]; return '<span class="term" role="button" tabindex="0" data-term="' + key + '">' + esc(text || (g ? g[A.lang === 'de' ? 0 : 2] : key)) + '</span>'; };
   var NF0 = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 }), NF2 = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  A.eur = function (v) { return NF0.format(Math.round(v)) + ' €'; };
-  A.eur2 = function (v) { return NF2.format(v) + ' €'; };
-  A.pct = function (v, d) { return new Intl.NumberFormat('de-DE', { minimumFractionDigits: d == null ? 2 : d, maximumFractionDigits: d == null ? 2 : d }).format(v) + ' %'; };
-  A.n0 = function (v) { return NF0.format(v); };
+  // for reading: a minus sign (U+2212) as wide as the plus and the digits, and none before a value that rounds to zero.
+  // Values inside fields go through A.numStr and keep the keyboard's hyphen; A.parseNum reads both
+  function sign(s) { return s.replace(/^-(?=0(?:,0+)?$)/, '').replace('-', '\u2212'); }
+  // the sign never stands alone on the next line: a no-break space before it
+  A.eur = function (v) { return sign(NF0.format(Math.round(v))) + '\u00a0€'; };
+  A.eur2 = function (v) { return sign(NF2.format(v)) + '\u00a0€'; };
+  A.money = function (v) { return Math.abs(v - Math.round(v)) < 0.005 ? A.eur(v) : A.eur2(v); }; // cents only where there are any
+  A.pct = function (v, d) { return sign(new Intl.NumberFormat('de-DE', { minimumFractionDigits: d == null ? 2 : d, maximumFractionDigits: d == null ? 2 : d }).format(v)) + '\u00a0%'; };
+  A.n0 = function (v) { return sign(NF0.format(v)); };
+  A.pp = function (v) { return (v > 0 ? '+' : v < 0 ? '\u2212' : '') + A.numStr(Math.abs(v)) + '\u00a0' + t('unit_pp'); }; // a change in percentage points, with its sign
   /* Numbers typed by hand. Number fields are plain text fields read by this parser, because <input type="number">
      follows the language of the browser: one set to English rejects "3,12", one set to German rejects "3.12", and
      the rejected text arrives here as an empty field. Both decimal signs are accepted everywhere.

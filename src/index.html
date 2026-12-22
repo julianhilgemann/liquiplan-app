@@ -5,23 +5,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Liquiditätsplaner – Festgeld-Leiter mit Überlebenshorizont</title>
+<title>Liquiplan – Festgeld-Leiter planen</title>
 <!--# Before the first paint: apply the saved light/dark choice, so the page never flashes the other theme. -->
 <script id="src-theme">try { var lpTheme = window.localStorage.getItem('liquiditaetsplaner:theme'); if (lpTheme === 'light' || lpTheme === 'dark') document.documentElement.setAttribute('data-theme', lpTheme); } catch (e) { /* storage unavailable: follow the system */ }</script>
-<!--# Styles, in cascade order: the design system first (tokens, base, controls), then one file per part -->
+<!--# Styles, in cascade order: the design system first (tokens, base, controls, molecules, organisms), then one file per part -->
 <!--# of the page, and the overrides for narrow and touch screens last. Keep the order when adding a file. -->
 <style id="css"><!-- @include styles/tokens.css -->
 
 <!-- @include styles/base.css -->
 
 <!-- @include styles/controls.css -->
+<!-- @include styles/molecules.css -->
+<!-- @include styles/organisms.css -->
 
 <!-- @include styles/toolbar.css -->
 
 <!-- @include styles/shell.css -->
 <!-- @include styles/inputs.css -->
 
-<!-- @include styles/cards.css -->
 <!-- @include styles/kpis.css -->
 <!-- @include styles/notes.css -->
 <!-- @include styles/charts.css -->
@@ -52,6 +53,7 @@
 
 <!-- @include styles/handbook-theory.css -->
 
+<!-- @include styles/zeitachse.css -->
 <!-- @include styles/responsive.css -->
 </style>
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js" async onload="window.__echartsReady&&window.__echartsReady()"></script>
@@ -135,6 +137,7 @@
 <!-- @include app/views/kpis.js -->
 
 <!-- @include app/views/timeline.js -->
+<!-- @include app/views/zeitachse.js -->
 
 <!-- @include app/views/strategies.js -->
 

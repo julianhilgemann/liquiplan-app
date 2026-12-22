@@ -1,0 +1,33 @@
+<!-- Shows src/styles/wizard.css and organisms.css (.page): the setup as wizard.js builds it, its chapters and its questions -->
+<h2>Page mode: the setup</h2>
+<div class="gx-stage"><section class="page" id="wizard">
+  <div class="head page-head"><h2>Einrichtung</h2><p class="sub">Sechs Kapitel, nur die ersten beiden sind Pflicht. Alles lässt sich später ändern.</p></div>
+  <div class="page-grid">
+    <nav class="card list page-menu" style="position: static" aria-label="Kapitel">
+      <ol class="steps" id="wizSteps">
+        <li><button type="button" class="step" aria-current="step"><span class="no">1</span><span class="tt">Startliquidität</span><span class="mark ok" title="erledigt"><span class="sr">erledigt</span></span><span class="chev" aria-hidden="true"></span></button></li>
+        <li><button type="button" class="step"><span class="no">2</span><span class="tt">Wirtschaftliche Ausgangslage</span><span class="meta">Pflicht</span><span class="chev" aria-hidden="true"></span></button></li>
+        <li><button type="button" class="step is-hover"><span class="no">3</span><span class="tt">Erwartete Leitzinsschritte</span><span class="meta">2<span class="w-unit"> Schritte</span></span><span class="chev" aria-hidden="true"></span></button></li>
+        <li><button type="button" class="step is-focus"><span class="no">4</span><span class="tt">Banken &amp; Produkte</span><span class="meta">5<span class="w-unit"> Banken</span></span><span class="chev" aria-hidden="true"></span></button></li>
+        <li><button type="button" class="step"><span class="no">5</span><span class="tt">Laufende Anlagen</span><span class="meta">3<span class="w-unit"> Anlagen</span></span><span class="chev" aria-hidden="true"></span></button></li>
+        <li><button type="button" class="step"><span class="no">6</span><span class="tt">Weitere regelmäßige Zahlungen</span><span class="meta">1<span class="w-unit"> Zahlung</span></span><span class="chev" aria-hidden="true"></span></button></li></ol>
+      <div class="menu-foot"><button class="btn sm ghost" type="button">Demo-Szenario laden</button><button class="btn sm ghost danger" type="button">Neu beginnen</button></div>
+    </nav>
+    <div class="page-main">
+      <button class="page-back" type="button"><i class="chev l" aria-hidden="true"></i><span>Alle Kapitel</span></button>
+      <div class="card"><div class="head"><h2>Startliquidität</h2><p class="sub">Kapitel 1 von 6, erforderlich</p></div><div class="q-list">
+        <div class="q"><div class="ql"><span>Wie hoch ist Ihre sofort verfügbare Liquidität (Girokonto)?</span><span class="qh">Geld, das direkt verfügbar ist. Beispiel: 2.500</span></div><input type="text" value="5.000"></div>
+        <div class="q"><div class="ql"><span>Haben Sie ein Konto mit wöchentlichem Zugriff (Tagesgeld)?</span></div><div class="seg" role="group"><button type="button" aria-pressed="true">Ja</button><button type="button" aria-pressed="false">Nein</button></div></div>
+        <div class="q sub"><div class="ql"><span>Aktueller Kontostand</span></div><input type="text" value="1,2,3" aria-invalid="true"><span class="f-err">Keine gültige Zahl: „1,2,3“. Der bisherige Wert bleibt bestehen.</span></div>
+      </div></div>
+      <div class="card"><div class="head"><h2>Laufende Anlagen</h2><p class="sub">Kapitel 5 von 6, optional</p></div><div class="q-list"><div class="q-entries">
+        <div class="inset"><div class="head"><h3>Festgeld 1</h3><div class="tools"><button class="btn sm ghost" type="button">Duplizieren</button><button class="btn sm ghost danger" type="button">Entfernen</button></div></div>
+          <div class="q"><div class="ql"><span>Wann wird sie fällig?</span></div><input type="date" value="2027-04-15"></div>
+          <div class="q"><div class="ql"><span>Welche Summe wird frei?</span></div><input type="text" value="12.000"></div>
+          <details class="disclosure q-more"><summary>Vertrag und Auszahlung (optional)</summary></details></div>
+        <div class="q-acts"><button class="btn sm" type="button">Anlage hinzufügen</button><button class="btn sm ghost danger" type="button">Alle entfernen</button></div>
+      </div></div></div>
+      <div class="page-foot stay"><button class="btn lg" type="button">Zurück</button><button class="btn lg primary" type="button">Weiter</button></div>
+    </div>
+  </div>
+</section></div>

@@ -3,7 +3,7 @@
 //
 //   node scripts/check.mjs                     Chromium, everything
 //   node scripts/check.mjs --browser=webkit    or firefox, or all (one after the other)
-//   node scripts/check.mjs --quick             without the in-app self-test
+//   node scripts/check.mjs --quick             without the in-app consistency check
 //   node scripts/check.mjs --update-baseline   write the plans of this build to scripts/baseline.json
 //   node scripts/check.mjs --strict-links      README links that miss their symbol fail the check (otherwise warnings)
 //
@@ -11,7 +11,7 @@
 //   1. the build (node build.mjs) succeeds;
 //   2. in Node: de.js and en.js have the same keys, and no file in src/app/views/ writes words of its own as
 //      tr('…', '…') or A.lang === 'de' ? '…' : '…' (a choice of locale such as 'de-DE' : 'en-GB' is fine);
-//   3. in Node, side by side, one line each with its count: the bank input model, the FIFORev adapter, FIFORev's
+//   3. in Node, two at a time, one line each with its count: the bank input model, the FIFORev adapter, FIFORev's
 //      reference cases, the financial checks of both methods, FIFORev's output projection and its full 120-month demo,
 //      the money moves of the optimiser's action list (check-moves.mjs) and the yardstick's self-check
 //      (day-ledger/selfcheck.mjs); beside them the yardstick itself (day-ledger/measure.mjs) on the built page in
@@ -22,7 +22,8 @@
 //      page of its own with the network blocked, as scripts/check-fre.mjs runs them: they swap the charts for stand-ins
 //      and change the page's settings, and were written for the page without HiGHS;
 //   6. every handbook chapter in both languages has no unresolved markup ([[key]], {term}, raw TeX), no broken #handbuch
-//      link, no MathJax error, and the same section ids in both languages; a few fixed searches find what they should;
+//      link, no MathJax error, and the same section ids in both languages; a few fixed searches find what they should, and
+//      the addresses of sections that moved lead to where their subject is now;
 //   7. every example (LP.presetIds) is optimised; its plan must pass the app's own verification, and its T* and placements
 //      must equal scripts/baseline.json (skipped with a note when HiGHS did not load: the fallback solver may differ).
 //      Three examples are optimised a second time with a limit on the number of new deposits (LIMITS): the plan must keep
@@ -40,22 +41,36 @@
 //      ended by hand and must keep a verified plan;
 //   9. FIFORev (#freEngine "fifo"): every example it accepts is planned with it and must equal its entry under "fifo" in
 //      scripts/baseline.json (T*, its own count, new deposits, digest, interest up to T* in cents) with a monthly waterfall
-//      that reconciles; an example it refuses yields no result, a refusal box with the reasons in German and English, and
-//      a badge that shows no failure;
+//      that reconciles, and the amount of "Als Nächstes" must be what the action list places on that date (nextStep,
+//      dayCounts); an example it refuses yields no result, a refusal box with the reasons in German and English, and a
+//      badge that shows no failure;
 //  10. the comparison ("both") on the demo: both results arrive, the picker switches without a new calculation, the
-//      details panel shows the months of each single run and FIFORev's own count, and both plans equal their single runs;
+//      details panel is open by itself and shows the months of each single run and FIFORev's own count, and both plans
+//      equal their single runs;
 //  11. runs that end otherwise, in a page of their own: a cancel (button and Escape) for each method, with and without an
 //      earlier result, shows no error and puts the badge back; inputs prepare() refuses end every method's run with the
 //      holding named in German and English, the earlier result kept, and the next press calculating; an out-of-date
-//      FIFORev result fades with its notes; step by step says why it is not available for a FIFORev plan or the method
-//      FIFORev, and with "both" runs and opens on the optimiser's result; the retirement example with "both" (FIFORev
+//      FIFORev result goes quiet with its notes, in colour only, and nothing moves; step by step (the toolbar's button and the link in the handbook's methodology
+//      chapter) says why it is not available for a FIFORev plan or the method FIFORev, and with "both" runs and opens on the optimiser's result; the retirement example with "both" (FIFORev
 //      refuses it) is the optimiser's run with its rate scenarios;
 //  12. no sideways overflow at 360, 768 and 1440 px in the analysis, the wizard, the step-by-step view, the handbook, the
 //      analysis with a FIFORev result, with FIFORev's refusal box and with the comparison's details panel open (German
 //      and English), and in the toolbar while comparing at 1280 px in both languages; the toolbar is one row from 1360
-//      to 1920 px, for one method and for two, in both languages; no gap between the handbook's pinned title and search
-//      while a chapter scrolls;
-//  13. the in-app self-test passes every line;
+//      to 1920 px and two rows from 721 to 1359 px, for one method and for two, in both languages; its navigation, its
+//      settings and the height of its first row are the same in the analysis, the handbook, the wizard, the step-by-step
+//      view and while comparing (sameBar); over all steps of the demo the step-by-step view keeps the
+//      place and height of its parts, the chart's plot and value axis and the scroll position (1440 and 390 px, both
+//      languages); on a phone Optimieren is as wide as the page with the status
+//      as a lamp on it, and the inputs and a menu are two round buttons that stay at the window's bottom right; the menu
+//      opens from the keyboard, closes with Escape and returns the focus, language and appearance in it look the same, and
+//      the example's note stands below the tiles; no gap
+//      between the handbook's pinned title and search
+//      while a chapter scrolls; a click on an entry of the pinned section navigation brings that section's title into view
+//      below it; its first entry, the overview, is in view from the last section and leads to the top of the page at every
+//      width, and so does the title, out of the handbook too, and the round button of a window lower than 500 px; from a
+//      scrolled handbook chapter the first entry of the menu (390 px) and the button at the bottom (1024 px) lead there;
+//      up to 1100 px the inputs drawer keeps the focus and the page behind it is out of reach only while it is open;
+//  13. the in-app consistency check (the last group of the inputs) passes every line;
 //  14. README links into the code such as [`name()`](src/app/x.js#L42) point at a line that contains the name;
 //  15. CHANGELOG.md and the README's "What's new" are what scripts/changelog.mjs writes from the app's changelog.
 //
@@ -66,13 +81,13 @@
 // Needs Playwright with its browsers, installed globally (npm i -g playwright; npx playwright install). The page loads its
 // libraries (ECharts, HiGHS, MathJax, ExcelJS) from jsDelivr, so the check needs the network.
 
-import { execSync, spawn, spawnSync } from 'node:child_process';
-import { createRequire } from 'node:module';
+import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
+import { atMost, loadPlaywright, openBrowser, still } from './headless.mjs';
 import { bankUiSmoke } from './check-bank-ui.mjs';
 import { bankEditorSmoke } from './check-bank-editor.mjs';
 import { bankImportSmoke } from './check-bank-import.mjs';
@@ -124,7 +139,7 @@ section('Translations');
 }
 
 // ---------- 3. the Node suites (no browser) ----------
-// Run side by side; each is one line with the number of its "ok" lines. A suite that fails shows its last lines.
+// Two at a time; each is one line with the number of its "ok" lines. A suite that fails shows its last lines.
 section('Node suites');
 {
   const SUITES = [['bank input model', 'check-bank-model.mjs'], ['FIFORev adapter', 'check-fiforev-adapter.mjs'], ['FIFORev reference cases', 'check-fiforev.mjs'],
@@ -133,7 +148,7 @@ section('Node suites');
   // the yardstick on the built page, beside the suites: the examples at leads 0 to 3 (scripts/day-ledger)
   const yardOut = mkdtempSync(join(tmpdir(), 'liquiplan-yardstick-'));
   const yard = runNode('day-ledger/measure.mjs', ['--dist', DIST, '--out', yardOut, '--set', 'presets', '--leads', '0,1,2,3', '--jobs', '4']);
-  const results = await Promise.all(SUITES.map(([, file, extra]) => runNode(file, extra)));
+  const results = await atMost(2, SUITES.map(([, file, extra]) => () => runNode(file, extra)));
   SUITES.forEach(([label, file], i) => {
     const r = results[i], lines = r.out.split('\n'), n = lines.filter((l) => /^ok\b/.test(l)).length, skipped = lines.filter((l) => /^skip\b/.test(l)).length;
     const tail = (r.err.trim() || r.out.trim()).split('\n').slice(-4).join(' | ');
@@ -174,27 +189,17 @@ finish();
 
 // ==================================================================================================================
 
-function loadPlaywright() {
-  let root = '';
-  try { root = execSync('npm root -g', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { /* npm missing */ }
-  try { return createRequire(import.meta.url)(join(root, 'playwright')); } catch {
-    console.error('\nPlaywright was not found in the global node_modules (' + (root || 'npm root -g failed') + ').\n' +
-      'Install it once with:  npm install -g playwright && npx playwright install chromium firefox webkit');
-    process.exit(2);
-  }
-}
-
 async function inBrowser(name) {
   const tag = (s) => `${s} [${name}]`;
   let browser;
-  try { browser = await pw[name].launch(); } catch (e) { section(tag('Browser')); check(false, 'launch ' + name, e.message.split('\n')[0]); return; }
+  try { browser = await openBrowser(name, {}, pw); } catch (e) { section(tag('Browser')); check(false, 'launch ' + name, e.message.split('\n')[0]); return; }
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|net::ERR/.test(m.text())) errors.push(m.text()); });
   const url = pathToFileURL(DIST).href;
-  const settle = (ms = 150) => page.waitForTimeout(ms);
+  const settle = async (ms = 150) => { await page.waitForTimeout(ms); await still(page); }; // and no transition half way
   const typeset = () => page.waitForFunction(() => { const b = document.querySelector('#hbBody .th-body'); return !b || !b.classList.contains('th-wait'); }, null, { timeout: 30000 }).catch(() => {});
   const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   const widths = async (what, prepare) => {
@@ -208,6 +213,8 @@ async function inBrowser(name) {
     section(tag('Page'));
     await page.goto(url); await settle(600);
     check(await page.evaluate(() => !!(window.LP && LP.app && LP.app.handbook)), tag('dist/index.html starts from file://'));
+    const start = await page.evaluate(() => { const b = document.getElementById('btnReplay'), w = LP.app.t('rp_noData'); return { ids: Array.from(document.querySelectorAll('#modes > .btn')).filter((n) => n.offsetParent).map((n) => n.id).join(), disabled: b.disabled, aria: b.getAttribute('aria-disabled'), says: b.title === w && b.getAttribute('aria-label').includes(w) }; });
+    check(start.ids === 'btnAnalysis,btnWizard,btnReplay,btnHandbook' && !start.disabled && start.aria === 'true' && start.says, tag('on the blank start the toolbar has every entry; step by step stays reachable and says why it is not available'), JSON.stringify(start));
 
     section(tag('Bank input model UI'));
     for (const r of await page.evaluate(bankUiSmoke)) check(r.ok, tag(r.name));
@@ -273,8 +280,9 @@ async function inBrowser(name) {
     check(ids.de === ids.en, tag('the same chapter and section ids in both languages'), diffLines(ids.de, ids.en));
 
     // ----- searches -----
-    const SEARCHES = [['de', 'Download', 'howto/howto-ladder'], ['de', 'Simplex', 'th-lp/'], ['de', 'ueberlebenshorizont', 'glossary/gl-tstar'], ['de', 'Sockel', 'glossary/gl-sockel'], ['de', 'xqzvw', null],
-      ['en', 'spreadsheet', 'howto/howto-ladder'], ['en', 'buffer', 'glossary/gl-sockel'], ['en', 'Simplex', 'th-lp/'], ['en', 'zzqqx', null]];
+    const SEARCHES = [['de', 'Download', 'howto/howto-ladder'], ['de', 'Simplex', 'th-lp/'], ['de', 'ueberlebenshorizont', 'faq/faq-tstar'], ['de', 'gesichert bis', 'glossary/gl-tstar'], ['de', 'Mindestliquidität', 'glossary/gl-sockel'], ['de', 'Sockel', 'glossary/gl-sockel'], ['de', 'thesaurierend', 'glossary/gl-conv'], ['de', 'xqzvw', null],
+      ['de', 'Methodik', 'method/'], ['de', 'Greedy-Heuristik', 'method/method-stages'], ['de', 'Selbsttest', 'inputs/results-selftest'], ['en', 'Methodology', 'method/'], ['en', 'candidate set', 'method/method-limits'],
+      ['en', 'spreadsheet', 'howto/howto-ladder'], ['en', 'minimum liquidity', 'glossary/gl-sockel'], ['en', 'buffer', 'glossary/gl-sockel'], ['en', 'Simplex', 'th-lp/'], ['en', 'zzqqx', null]];
     const missed = [];
     for (const [lang, q, want] of SEARCHES) {
       await page.evaluate((l) => document.getElementById(l === 'de' ? 'langDe' : 'langEn').click(), lang); await settle(60);
@@ -284,6 +292,14 @@ async function inBrowser(name) {
     }
     await page.fill('#hbQ', ''); await page.evaluate(() => document.getElementById('langDe').click()); await settle(100);
     check(!missed.length, tag(`${SEARCHES.length} fixed searches`), missed.join('; '));
+    // sections that moved: [address, chapter, section in view]
+    const MOVED = [['results-method', 'method', null], ['results/results-method', 'method', null], ['results/results-selftest', 'inputs', 'results-selftest'], ['method/method-solver', 'method', 'method-solver']], lost = [];
+    for (const [at, chapter, sec] of MOVED) {
+      await page.evaluate((h) => { location.hash = '#handbuch/' + h; }, at); await settle(120);
+      const r = await page.evaluate(() => ({ cur: (document.querySelector('#hbSteps [aria-current]') || { getAttribute: () => '' }).getAttribute('href'), focus: document.activeElement.id }));
+      if (r.cur !== '#handbuch/' + chapter || r.focus !== (sec ? sec + '-h' : 'hbChTitle')) lost.push(`${at} led to ${r.cur}, ${r.focus}`);
+    }
+    check(!lost.length, tag('addresses of moved handbook sections lead to their new place'), lost.join('; '));
     await widths('the handbook (a theory chapter with its chart)', async () => { await page.evaluate(() => { location.hash = '#handbuch/th-lp'; }); await typeset(); });
     // the pinned blocks must meet or overlap: a gap of a fraction of a pixel lets the scrolling chapter show through
     const slits = [];
@@ -299,7 +315,7 @@ async function inBrowser(name) {
     }
     await page.evaluate(() => window.scrollTo(0, 0)); await page.setViewportSize({ width: 1280, height: 900 }); await settle(200);
     check(!slits.length, tag('no gap between the pinned blocks of the handbook while a chapter scrolls'), slits.join(', '));
-    await page.click('#btnHandbook'); await settle(300); // "Analyse": back to the analysis
+    await page.click('#btnAnalysis'); await settle(300); // back to the analysis
 
     // ----- the examples: optimise, verify, compare with the baseline -----
     section(tag('Plans'));
@@ -312,7 +328,7 @@ async function inBrowser(name) {
        more than the money on its order date (audit "income") and, at a safety lead of 0, none leaves the month before
        below its buffer (audit "buffer"); both fail the check. Pinned tranches the money does not cover (audit "pins")
        are the user's own orders: their row comes after the group's payouts and before its first transfer, and they are
-       a note. The tile "Next step" names the first transfer. */
+       a note. The tile "Als Nächstes" shows the sum of the deposits of the first date that places any. */
     const actionList = async (key) => {
       await page.evaluate(() => { const c = document.getElementById('actShowMat'); if (!c.checked) { c.checked = true; LP.app.renderActions(); } });
       const r = await page.evaluate(() => {
@@ -320,22 +336,23 @@ async function inBrowser(name) {
         const problems = []; let sent = {}, places = 0, rows = 0, income = 0, moved = false;
         for (const tr of document.querySelectorAll('#acts .acts-tbl tbody tr')) {
           if (tr.classList.contains('grp')) { sent = {}; moved = false; continue; }
-          rows++; const td = tr.children, type = tr.className, to = td[3].textContent.replace(/ \(.*$/, ''), amount = num(td[1].textContent);
+          rows++; const td = tr.children, type = tr.className, to = td[2].textContent.replace(/ \(.*$/, ''), said = tr.querySelector('.amt').textContent, amount = num(said); // type, from, to, rate, dates, amount
           if (type === 'transfer') sent[to] = (sent[to] || 0) + amount;
-          if (type === 'remains' && amount < 0) problems.push(`a remaining balance of ${td[1].textContent}`);
-          if (type === 'income') { income++; if (!(amount > 0)) problems.push(`income row with ${td[1].textContent}`); if (moved) problems.push(`income row with ${td[1].textContent} after a transfer`); }
+          if (type === 'remains' && amount < 0) problems.push(`a remaining balance of ${said}`);
+          if (type === 'income') { income++; if (!(amount > 0)) problems.push(`income row with ${said}`); if (moved) problems.push(`income row with ${said} after a transfer`); }
           if (type === 'transfer' || type === 'place') moved = true;
-          if (type === 'mat' && moved) problems.push(`a payout of ${td[1].textContent} after a transfer`);
-          if (type === 'place') { places++; const bank = td[2].textContent; sent[bank] = (sent[bank] || 0) - amount; if (!(sent[bank] >= -0.005)) problems.push(`${td[1].textContent} at ${bank} without a transfer before it`); }
+          if (type === 'mat' && moved) problems.push(`a payout of ${said} after a transfer`);
+          if (type === 'place') { places++; const bank = td[1].textContent; sent[bank] = (sent[bank] || 0) - amount; if (!(sent[bank] >= -0.005)) problems.push(`${said} at ${bank} without a transfer before it`); }
         }
-        const first = LP.app.buildActions(v).find((a) => a.type === 'transfer'), tile = [...document.querySelectorAll('#kpis .kpi')].map((k) => k.textContent).find((s) => first && s.includes(first.text));
+        const next = document.querySelector('#kpis .ov-next'), when = next.querySelector('.ov-when > .small'), day = when && [...document.querySelectorAll('#acts tbody')].find((b) => b.querySelector('.grp-when').textContent === when.textContent);
+        const placed = day ? [...day.querySelectorAll('tr.place .amt')].reduce((n, x) => n + num(x.textContent), 0) : 0, tile = places ? placed > 0 && Math.abs(num(next.querySelector('.val').textContent) - placed) < 0.005 : !when;
         const expected = audit.filter((a) => a.code === 'income' || a.code === 'pins').length;
         if (income !== expected) problems.push(`${income} rows short of the money on their order date, the audit counts ${expected}`);
-        return { problems, places, rows, deposits: v.sim.tranches.filter((t) => t.kind === 'new').length, audit, tile: !first || !!tile };
+        return { problems, places, rows, deposits: v.sim.tranches.filter((t) => t.kind === 'new').length, audit, tile };
       });
       const hard = r.audit.filter((a) => ['unpaid', 'early', 'value', 'month', 'negative', 'income', 'buffer'].includes(a.code));
-      check(!r.problems.length && !hard.length && r.places === r.deposits && r.tile, tag(`${key}: the action list puts transfers that pay for them before all ${r.places} deposits (${r.rows} rows), its dates fit the plan, the tile shows the first transfer`),
-        r.problems.concat(hard.map((a) => JSON.stringify(a))).slice(0, 4).join('; ') + (r.places !== r.deposits ? `; ${r.places} deposit rows for ${r.deposits} deposits` : '') + (r.tile ? '' : '; the tile does not show the first transfer'));
+      check(!r.problems.length && !hard.length && r.places === r.deposits && r.tile, tag(`${key}: the action list puts transfers that pay for them before all ${r.places} deposits (${r.rows} rows), its dates fit the plan, the tile shows the sum of the first date's deposits`),
+        r.problems.concat(hard.map((a) => JSON.stringify(a))).slice(0, 4).join('; ') + (r.places !== r.deposits ? `; ${r.places} deposit rows for ${r.deposits} deposits` : '') + (r.tile ? '' : '; the tile does not show the sum of the first date\'s deposits'));
       const soft = r.audit.filter((a) => !hard.includes(a));
       if (soft.length) note(tag(`${key}: pinned tranches the money on their order date does not cover: ${soft.map((a) => JSON.stringify(a)).slice(0, 3).join('; ')}${soft.length > 3 ? ` and ${soft.length - 3} more` : ''}`));
     };
@@ -432,17 +449,188 @@ async function inBrowser(name) {
     // ----- layout of the analysis, the wizard and the step-by-step view (with a result on screen) -----
     section(tag('Layout'));
     await widths('the analysis');
+    // the section navigation stays in view: after a click on each section's entry the section's title stands below it, the entry
+    // is marked, alone, and in view in its row, and the pill starts at the cards' left edge, never wider than they. From each section the first entry, the
+    // overview, is whole at the pill's left end and nothing lies over it; from the last one it leads to the top and is marked
+    const covered = [], away = [];
+    const stopped = async () => { let y = -1, same = 0; for (let k = 0; k < 40; k++) { await settle(100); const now = await page.evaluate(() => window.scrollY); same = now === y ? same + 1 : 0; if (same === 3) break; y = now; } return y; }; // until the page has stood still for 300 ms: a smooth scroll in Firefox rests on its last pixel for about 100
+    for (const [w, h] of [[360, 740], [768, 900], [1360, 768], [1440, 900]]) {
+      await page.setViewportSize({ width: w, height: h }); await settle(300);
+      const n = await page.evaluate(() => document.querySelectorAll('#nav button').length);
+      const secs = await page.evaluate(() => document.querySelectorAll('#main > section[id^="sec-"]').length);
+      if (n !== secs + 1) covered.push(`${w}px: ${n} entries for the overview and ${secs} sections`);
+      for (let i = 1; i < n; i++) {
+        await page.evaluate(() => window.scrollTo(0, 0)); await page.locator('#nav button').nth(i).click(); await stopped();
+        const r = await page.evaluate((i) => {
+          const all = document.querySelectorAll('#nav button'), b = all[i], o = all[0].getBoundingClientRect(), pill = document.querySelector('#nav .nav').getBoundingClientRect(), row = b.parentElement.getBoundingClientRect(), q = b.getBoundingClientRect(), s = document.querySelectorAll('#main > section[id^="sec-"]')[i - 1], t = s.querySelector('h2').getBoundingClientRect();
+          return { name: b.textContent, title: t.top >= pill.bottom && t.bottom <= window.innerHeight, pinned: pill.top >= 0 && pill.top < 100, marked: b.hasAttribute('aria-current') && document.querySelectorAll('#nav [aria-current]').length === 1, inRow: q.left >= row.left - 1 && q.right <= row.right + 1, placed: ((c, m) => Math.abs(pill.left - c.left) < 1 && pill.right <= c.right + 1 && (m.scrollWidth <= m.clientWidth + 1 || Math.abs(pill.right - c.right) < 1))(s.getBoundingClientRect(), b.parentElement), // at the section's left edge, as wide as its words or, where they do not fit, as the section
+            overview: o.left >= pill.left && o.right <= row.left + 1 && [0.05, 0.5, 0.95].every((k) => document.elementFromPoint(o.left + o.width * k, o.top + o.height / 2) === all[0]) };
+        }, i);
+        const miss = ['title', 'pinned', 'marked', 'inRow', 'placed', 'overview'].filter((k) => !r[k]);
+        if (miss.length) covered.push(`${w}px, ${r.name}: not ${miss.join(', ')}`);
+      }
+      const from = await page.evaluate(() => window.scrollY); await page.locator('#nav button').first().click(); const to = await stopped();
+      const marked = await page.evaluate(() => { const c = document.querySelectorAll('#nav [aria-current]'); return c.length === 1 && c[0] === document.querySelector('#nav button') && c[0].textContent === LP.app.t('nav_over'); });
+      if (!(from > 500 && to === 0 && marked)) away.push(`${w}px: the overview's entry, from ${from} to ${to}, marked ${marked}`);
+      // the title: a button in the heading; from the last section, and out of the handbook opened there, to the top of the analysis
+      for (const hb of [false, true]) {
+        await page.evaluate(() => document.querySelector('#main > section[id^="sec-"]:last-of-type').scrollIntoView()); await settle(150);
+        if (hb) { await page.evaluate(() => { location.hash = '#handbuch'; }); await page.waitForFunction(() => document.getElementById('app').classList.contains('hb'), null, { timeout: 5000 }); await settle(150); }
+        await page.focus('#btnHome'); await page.keyboard.press('Enter'); const y = await stopped();
+        const s = await page.evaluate(() => ({ mode: ['hb', 'rp', 'wiz'].filter((c) => document.getElementById('app').classList.contains(c)).join(), hash: location.hash, shown: !!document.getElementById('kpis').offsetParent, heading: !!document.querySelector('h1 > #btnHome') }));
+        if (y !== 0 || s.mode || s.hash || !s.shown || !s.heading) away.push(`${w}px: the title${hb ? ' in the handbook' : ''}, at ${y}, ${JSON.stringify(s)}`);
+      }
+    }
+    // a phone held sideways, below and above the width of the phone's layout: the navigation is not pinned, the button is
+    for (const [w, h] of [[667, 375], [844, 390]]) {
+      await page.setViewportSize({ width: w, height: h }); await settle(300);
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)); await settle(150);
+      const seen = await page.locator('#btnTop').isVisible(); if (seen) await page.locator('#btnTop').click(); const y = await stopped();
+      if (!seen || y !== 0) away.push(`${w} x ${h}px: the round button ${seen ? 'stopped at ' + y : 'is not shown'}`);
+    }
+    // a handbook chapter scrolled so far that the title is out of view: on a phone the first entry of the menu, up to the width
+    // at which the toolbar is pinned the button at the bottom, which is not there before
+    for (const [w, h] of [[390, 844], [1024, 768]]) {
+      await page.setViewportSize({ width: w, height: h }); await settle(200);
+      await page.evaluate(() => { document.querySelector('#main > section[id^="sec-"]:last-of-type').scrollIntoView(); location.hash = '#handbuch/results'; });
+      await page.waitForFunction(() => document.getElementById('app').classList.contains('hb') && document.getElementById('hbBody').offsetHeight > 2000, null, { timeout: 5000 }); await settle(200);
+      const early = await page.locator('#btnTop').isVisible();
+      await page.evaluate(() => window.scrollTo(0, 1500)); await settle(250);
+      const at = await page.evaluate(() => ({ title: document.getElementById('btnHome').getBoundingClientRect().bottom > 0, over: document.querySelector('#toolsMenu').firstElementChild.id }));
+      if (w <= 720) await page.click('#btnTools');
+      const way = page.locator(w <= 720 ? '#btnOver' : '#btnTop'), seen = await way.isVisible(), name = seen ? (await way.innerText()).trim() : '';
+      if (seen) await way.click(); const y = await stopped();
+      const s = await page.evaluate(() => ({ hb: document.getElementById('app').classList.contains('hb'), hash: location.hash, focus: document.activeElement.id, menu: document.querySelector('.dock').classList.contains('open'), word: LP.app.t('nav_over') }));
+      if (early || at.title || at.over !== 'btnOver' || !seen || name !== s.word || y !== 0 || s.hb || s.hash || s.menu || s.focus !== 'btnHome') { away.push(`${w}px, a scrolled handbook chapter: ${JSON.stringify({ early, ...at, seen, name, y, ...s })}`); await page.evaluate(() => LP.app.handbook.close()); }
+    }
+    await page.evaluate(() => window.scrollTo(0, 0)); await page.setViewportSize({ width: 1280, height: 900 }); await settle(200);
+    check(!covered.length, tag('the section navigation stays in view, the overview first and whole in it, and covers no section title after a click, at 360, 768, 1360 and 1440 px'), covered.join('; '));
+    check(!away.length, tag('the overview is one click away: its entry in the navigation from the last section, the title from there and from the handbook, at 360, 768, 1360 and 1440 px, the round button in a window lower than 500 px, and from a scrolled handbook chapter the first entry of the menu at 390 px and the button at the bottom at 1024 px'), away.join('; '));
+    // the phone: the title and Optimieren across the width at the top, the status a lamp on it whose words stay in the
+    // accessibility tree; the inputs and the menu in the dock at the window's bottom right, wherever the page stands; the
+    // keyboard opens and closes the menu. The note is hidden with own data (g is loaded here); its place in the document is
+    // the place it is seen in
+    const bad = [];
+    for (const w of [320, 360, 390]) {
+      await page.setViewportSize({ width: w, height: 844 }); await settle(200);
+      const at = () => page.evaluate(() => {
+        const q = (id) => document.getElementById(id), r = (n) => n.getBoundingClientRect(), f = document.activeElement, dock = document.querySelector('.dock'), d = r(dock), o = r(q('btnOptimize')), words = r(q('solverText')), pad = parseFloat(getComputedStyle(document.querySelector('.top-in')).paddingLeft);
+        // what can be tapped where a button of the dock stands (the button itself left out)
+        const under = []; for (const b of dock.querySelectorAll(':scope > .btn')) { const x = r(b); if (!x.width) continue; for (const [i, k] of [[0.1, 0.5], [0.5, 0.1], [0.5, 0.5], [0.5, 0.9], [0.9, 0.5]]) { const n = document.elementsFromPoint(x.left + x.width * i, x.top + x.height * k).find((n) => !dock.contains(n)), t = n && n.closest('a, button, input, select, summary, [tabindex="0"]'); if (t) under.push(t.id || t.textContent.slice(0, 20)); } }
+        const look = (id) => { const c = getComputedStyle(q(id)), b = getComputedStyle(q(id).querySelector('[aria-pressed="true"]')), z = r(q(id)); return [Math.round(z.width), Math.round(z.height), c.backgroundColor, c.borderRadius, b.backgroundColor, b.boxShadow, b.minHeight, b.color].join('|'); };
+        return { top: Math.round(r(document.querySelector('.top')).height), wide: Math.abs(o.width - (window.innerWidth - 2 * pad)) < 1 && o.height >= 44, right: Math.round(window.innerWidth - d.right), bottom: Math.round(window.innerHeight - d.bottom),
+          size: ['btnInputs', 'btnTools'].every((id) => dock.contains(q(id)) && r(q(id)).width >= 44 && r(q(id)).height >= 44), under, exp: q('btnTools').getAttribute('aria-expanded'), focus: f && f.id,
+          words: !!q('solverText').textContent && words.width <= 1 && words.height <= 1 && getComputedStyle(q('solverBadge')).visibility === 'visible', sideways: document.documentElement.scrollWidth - window.innerWidth,
+          menu: ['btnOver', 'btnWizard', 'btnReplay', 'btnHandbook', 'selPreset', 'selScenario', 'freEngine', 'langSeg', 'themeSwitch', 'btnMenu'].filter((id) => q(id).offsetParent).length, segs: look('langSeg') === look('themeSwitch'),
+          inside: ((m) => !m.width || (m.left >= 0 && m.right <= window.innerWidth && m.top >= 0 && m.bottom <= d.top))(r(document.querySelector('.dock-pop'))),
+          note: (!q('presetNote').offsetParent || r(q('presetNote')).top >= r(q('kpis')).bottom) && !!(q('kpis').compareDocumentPosition(q('presetNote')) & 4) && !!(q('presetNote').compareDocumentPosition(q('nav')) & 4) };
+      });
+      const say = (ok, what, s) => { if (!ok) bad.push(`${w}px: ${what} ${JSON.stringify(s)}`); };
+      const inCorner = (s) => s.right === 16 && s.bottom === 16 && s.size && s.sideways <= 0;
+      await page.evaluate(() => window.scrollTo(0, 0)); await settle(100);
+      let s = await at(); say(s.top <= 125 && s.wide && s.words && s.menu === 0 && s.exp === 'false' && inCorner(s), 'at the top', s); say(s.note, "the example's note is not between the tiles and the navigation", s);
+      const role = await page.getByRole('status').filter({ hasText: await page.evaluate(() => document.getElementById('solverText').textContent) }).count(); say(role >= 1, 'the status is not in the accessibility tree', role);
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight / 2)); await settle(150);
+      s = await at(); say(inCorner(s), 'in the middle of the page', s);
+      await page.focus('#btnTools'); await page.keyboard.press('Enter'); await settle(100);
+      s = await at(); say(s.menu === 10 && s.exp === 'true' && s.focus === 'btnOver' && s.segs && s.inside && inCorner(s), 'open', s);
+      await page.keyboard.press('Escape'); await settle(100);
+      s = await at(); say(s.menu === 0 && s.exp === 'false' && s.focus === 'btnTools', 'after Escape', s);
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)); await settle(150);
+      s = await at(); say(inCorner(s) && !s.under.length, 'at the end of the page', s);
+    }
+    await page.evaluate(() => window.scrollTo(0, 0)); await page.setViewportSize({ width: 1280, height: 900 }); await settle(200);
+    check(!bad.length, tag("on a phone Optimieren is as wide as the page with the status as a lamp (its words for screen readers), the inputs and the menu stay at the window's bottom right and cover nothing at the end, the menu opens, closes with Escape and returns the focus, language and appearance look the same, and the example's note stands below the tiles"), bad.join('; '));
+    // the overview's tiles when the inputs drawer closes and opens again: the grid changes its columns, and every tile keeps
+    // its figure (a tile that is a container of its own is left empty by Chromium). The example's note is hidden here (own data)
+    await page.setViewportSize({ width: 1440, height: 900 }); await settle(200);
+    const tiles = [];
+    for (const step of ['before', 'after one click', 'after two clicks']) {
+      if (step !== 'before') { await page.click('#btnInputs'); await settle(300); }
+      tiles.push(await page.evaluate((step) => ({ step, kpis: document.getElementById('kpis').clientWidth, gone: Array.from(document.querySelectorAll('#kpis .tile')).filter((n) => { const v = n.querySelector('.val').getBoundingClientRect(); return !(v.width > 0 && v.height > 0); }).map((n) => n.className) }), step));
+    }
+    check(tiles.every((x) => !x.gone.length) && tiles[0].kpis !== tiles[1].kpis && tiles[0].kpis === tiles[2].kpis, tag('every tile of the overview keeps its figure when the inputs drawer is closed and opened again'), JSON.stringify(tiles));
+    // the inputs drawer over the page (up to 1100 px): it takes the focus, the page behind it is out of reach, and however it
+    // closes the page is within reach again and the focus is not lost: by its button, a tap beside it, Escape, a wider
+    // window (and back), another page, and with a dialog opened and closed over it
+    const stuck = [];
+    for (const w of [1024, 390]) {
+      const reach = () => page.evaluate(() => { const f = document.activeElement; return { inert: ['.top', '#main', '#shell', '#wizard', '#btnTop'].filter((s) => document.querySelector(s).inert).join(' '), open: document.getElementById('shell').classList.contains('drawer'), focus: f === document.body ? '' : f.id, inside: document.getElementById('side').contains(f) }; });
+      const ways = {
+        'its button': ['btnInputs', () => page.click('#btnCloseSide')],
+        'a tap beside it': ['btnInputs', () => page.mouse.click(w - 4, 450)],
+        Escape: ['btnInputs', () => page.keyboard.press('Escape')],
+        'a wider window': [null, async () => { await page.setViewportSize({ width: 1280, height: 900 }); await settle(200); }],
+        'the handbook': [null, () => page.evaluate(() => { location.hash = '#handbuch'; })],
+        'a dialog over it, then Escape twice': ['btnInputs', async () => {
+          await page.evaluate(() => LP.app.openJsonModal('x', '', '{}', 'x.json', null)); await settle(100);
+          const s = await reach(); if (s.inert !== '.top #main #shell #wizard #btnTop') stuck.push(`${w}px, a dialog over the drawer: ${JSON.stringify(s)}`);
+          await page.evaluate(() => document.getElementById('modalClose').click()); await settle(100);
+          const b = await reach(); if (b.inert !== '.top #main #btnTop' || !b.open) stuck.push(`${w}px, the dialog closed again: ${JSON.stringify(b)}`);
+          await page.keyboard.press('Escape');
+        }],
+      };
+      for (const [how, [focus, close]] of Object.entries(ways)) {
+        await page.setViewportSize({ width: w, height: 900 }); await settle(200);
+        await page.click('#btnInputs'); await settle(300);
+        const s = await reach(); if (s.inert !== '.top #main #btnTop' || s.focus !== 'btnCloseSide' || !s.open) stuck.push(`${w}px, open: ${JSON.stringify(s)}`);
+        await page.keyboard.press('Shift+Tab'); await page.keyboard.press('Tab'); await page.keyboard.press('Tab');
+        const k = await reach(); if (!k.inside) stuck.push(`${w}px: Tab leaves the drawer for ${k.focus || 'the page'}`);
+        await close(); await settle(300);
+        if (how === 'a wider window') { await page.setViewportSize({ width: w, height: 900 }); await settle(200); }
+        const c = await reach(); if (c.inert || c.open || (focus && c.focus !== focus)) stuck.push(`${w}px, closed by ${how}: ${JSON.stringify(c)}`);
+        if (how === 'the handbook') { await page.evaluate(() => LP.app.handbook.close()); await settle(200); const h = await reach(); if (h.inert || h.open) stuck.push(`${w}px, back from the handbook: ${JSON.stringify(h)}`); }
+      }
+    }
+    check(!stuck.length, tag('up to 1100 px the inputs drawer takes the focus and keeps Tab, the page behind it is out of reach, and it is within reach again however the drawer closes: its button, a tap beside it, Escape, a wider window, the handbook, a dialog in between; at 1024 and 390 px'), stuck.join('; '));
+    await page.setViewportSize({ width: 1280, height: 900 }); await settle(200);
     await page.click('#btnWizard'); await settle(300);
     await widths('the wizard');
-    await page.click('#btnWizard'); await settle(400);
+    await page.click('#btnAnalysis'); await settle(400);
     await page.click('#btnReplay'); await settle(500);
     await widths('the step-by-step view');
     await page.keyboard.press('Escape'); await settle(300);
+    await sameBar(page, tag, settle);
+    // the step-by-step view holds still: over all steps of the demo its parts keep their place and height, the chart its plot
+    // and (while it shows balances) its value axis, and the page does not scroll by itself, also from its very end
+    const moved = [];
+    await page.selectOption('#selPreset', 'demo'); await settle(200); await page.click('#btnOptimize');
+    await page.waitForFunction(() => LP.app.view && !LP.app.busy && !LP.app.stale && !LP.views.RS.open, null, { timeout: 300000 }); await settle(200);
+    for (const l of ['de', 'en']) {
+      await page.evaluate((x) => document.getElementById(x === 'de' ? 'langDe' : 'langEn').click(), l); await settle(200);
+      for (const [w, h] of [[1440, 900], [390, 844]]) {
+        await page.setViewportSize({ width: w, height: h }); await settle(300);
+        await page.evaluate(() => LP.app.replay.open()); await settle(300);
+        moved.push(...await page.evaluate(async ([l, w]) => {
+          const out = [], q = (id) => document.getElementById(id), n = document.querySelectorAll('#rpSteps .step').length, frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+          const at = () => {
+            const o = {}; for (const id of ['rpHz', 'rpQ', 'rpVis', 'chartReplay', 'rpLegend', 'rpFigs']) { const r = q(id).getBoundingClientRect(); o[id + ' top'] = r.top + window.scrollY; o[id + ' height'] = r.height; }
+            const c = LP.views.charts.chartReplay.getOption(), g = c.grid[0]; ['left', 'right', 'top', 'bottom'].forEach((k) => { o['plot ' + k] = g[k]; }); if (c.dataZoom && c.dataZoom.length) o['axis max'] = c.yAxis[0].max;
+            return o;
+          };
+          const first = at(); if (n < 5 || !(first['rpHz height'] > 0 && first['rpFigs height'] > 0)) out.push(`${l} ${w}px: ${n} steps, ${JSON.stringify(first)}`);
+          const same = (step) => { const now = at(); for (const k of Object.keys(now)) if (k in first && Math.abs(now[k] - first[k]) > 1) out.push(`${l} ${w}px, step ${step}: ${k} ${Math.round(now[k])} instead of ${Math.round(first[k])}`); };
+          for (let i = 2; i <= n; i++) { q('rpNext').click(); await frame(); same(i); }
+          for (const y of [300, 1e6]) { // back and forth from a scrolled page; 1e6: the end of the longest step
+            let best = 0, high = 0; for (let i = 0; i < n; i++) { q('rpStep' + i).click(); const h = document.documentElement.scrollHeight; if (h > high) { high = h; best = i; } }
+            q('rpStep' + best).click(); window.scrollTo(0, y); await frame(); const y0 = window.scrollY, wrong = [];
+            for (const go of ['Home', 'ArrowRight', 'End', 'ArrowLeft']) { document.dispatchEvent(new KeyboardEvent('keydown', { key: go, bubbles: true, cancelable: true })); await frame(); if (window.scrollY !== y0) wrong.push(`${go} ${window.scrollY}`); }
+            if (!(y0 > 200) || wrong.length) out.push(`${l} ${w}px: scrolled to ${y0}, then ${wrong.join(', ')}`);
+            window.scrollTo(0, 0); await frame();
+          }
+          return out;
+        }, [l, w]));
+        await page.evaluate(() => LP.app.replay.close()); await settle(150);
+      }
+    }
+    await page.evaluate(() => document.getElementById('langDe').click()); await page.setViewportSize({ width: 1280, height: 900 }); await settle(300);
+    check(!moved.length, tag('step by step holds still: over all steps of the demo at 1440 and 390 px, German and English, every part keeps its place and height, the chart its plot and value axis, and the page its scroll position'), moved.slice(0, 8).join('; '));
 
     // ----- FIFORev: every example it accepts, compared with its own baseline; the ones it refuses -----
     section(tag('FIFORev plans'));
     const lang = (l) => page.evaluate((x) => document.getElementById(x === 'de' ? 'langDe' : 'langEn').click(), l).then(() => settle(150));
     const engine = async (kind) => { await page.selectOption('#freEngine', kind); await settle(100); };
+    const pick = (kind) => page.click(`#freView button[value="${kind}"]`); // which of two results is on screen
     const load = async (id) => { if (id === 'g') await loadLegacyG(); else { await page.selectOption('#selPreset', id); await settle(200); } };
     const runAll = async () => { // starts a run and waits until it has finished (FIFORev, a comparison or a refusal)
       await page.click('#btnOptimize');
@@ -493,6 +681,8 @@ async function inBrowser(name) {
       single[id] = r;
       check(r.reconciles, tag(`${id} (${r.scenario}): FIFORev's monthly waterfall reconciles; ${r.Tstar + 1} months by the app's rule, ${r.nativeRunway} by its own count, ${r.placements} new deposits, interest ${(r.interestCents / 100).toFixed(2)}`));
       baselineFifo(id, { rateScenario: r.scenario, Tstar: r.Tstar, nativeRunway: r.nativeRunway, placements: r.placements, digest: r.digest, interestCents: r.interestCents });
+      const step = await nextStep(page);
+      check(!step.bad.length, tag(`${id}: "Als Nächstes" and the action list agree: ${step.when}, ${step.val}, ${step.sub}; the same count on all ${step.days} dates of the plan`), step.bad.slice(0, 5).join('; '));
     }
     // #20: the demo with FIFORev's new deposits rounded up to whole euros, chosen in the inputs; its own baseline entry
     if (single.demo) {
@@ -516,6 +706,8 @@ async function inBrowser(name) {
       const read = await page.evaluate(() => ['ceiling', 'Ceiling', 'CEILING', 'cents', 'NEAREST', 1].map((v) => LP.app.normalize({ placementRounding: v }).placementRounding || ''));
       check(read.join() === 'CEILING,CEILING,CEILING,,,', tag('a plan file with "ceiling" in any case is read as whole euros; any other value as to the cent'), read.join());
     }
+    const counts = await dayCounts(page);
+    check(!counts.length, tag('"Als Nächstes" counts no money twice: deposits with the transfers that bring the money, transfers alone, a chain through a third account, a transfer there and back, a closure'), counts.join('; '));
     // with a FIFORev result on screen; then with the refusal box (the example FIFORev refuses, loaded and run again)
     if (!await page.evaluate(() => !!(LP.app.view && LP.app.view.engine === 'fifo' && !LP.app.stale))) { await load(presets.find((id) => single[id]) || 'demo'); await runAll(); await settle(300); }
     await widths('the analysis with a FIFORev result');
@@ -549,24 +741,27 @@ async function inBrowser(name) {
     check(!fit.length, tag('while both methods calculate, the progress dialog keeps its width at 320 and 768 px: no sideways scroll, the timer and the bar inside it'), fit.join('; '));
     if (check(both && await page.evaluate(() => !LP.app.stale && !!LP.app.view), tag('demo with both methods: the run finished with a result'))) {
       const table = () => page.evaluate(() => {
-        const A = LP.app, rows = {}, picker = document.getElementById('freView');
+        const A = LP.app, rows = {}, on = !document.getElementById('freViewControl').classList.contains('hide');
         for (const tr of document.querySelectorAll('#frePanels tbody tr')) rows[tr.querySelector('th').textContent] = Array.from(tr.querySelectorAll('td')).map((td) => td.textContent);
         const col = Array.from(document.querySelectorAll('#frePanels thead th')).slice(1).map((th) => th.textContent);
-        return { rows, col, options: Array.from(picker.options).map((o) => o.value), months: rows[A.t('fre_rowMonths')], own: rows[A.t('fre_rowOwn')], status: rows[A.t('fre_rowStatus')],
-          names: { milp: A.t('fre_nameMilp'), fifo: A.t('fre_nameFifo') }, done: A.t('fre_st_completed') };
+        return { rows, col, options: on ? Array.from(document.querySelectorAll('#freView button')).map((o) => o.value) : [], months: rows[A.t('fre_rowMonths')], own: rows[A.t('fre_rowOwn')], status: rows[A.t('fre_rowStatus')],
+          names: { milp: A.t('fre_nameMilp'), fifo: A.t('fre_nameFifo') } };
       });
       const t0 = await table();
-      check(t0.options.join() === 'milp,fifo' && t0.status && t0.status.every((s) => s === t0.done), tag('both results arrived: the picker offers both, the details panel says completed twice'), `picker ${t0.options.join()}, status ${t0.status}`);
+      check(t0.options.join() === 'milp,fifo' && !t0.status && t0.months && t0.months.length === 2 && t0.months.every((s) => /\d/.test(s)), tag('both results arrived: the picker offers both, the details panel has the months of both and no row for a method that did not finish'), `picker ${t0.options.join()}, months ${t0.months}, status ${t0.status}`);
+      // the details are open by themselves; folded by hand they stay folded while the picker switches the result
+      const unfolded = await page.evaluate(() => { const d = document.getElementById('freResults'), was = d.open; d.open = false; return was; });
       // the picker switches the result on screen without a new calculation
       const sw = await page.evaluate(() => { window.__milpView = LP.app.view; return { engine: LP.app.view.engine || 'milp', runId: LP.app.runId }; });
-      await page.selectOption('#freView', 'fifo'); await settle(300);
+      await pick('fifo'); await settle(300);
       const fifoInCmp = await readPlan(page);
       const sw2 = await page.evaluate(() => ({ engine: LP.app.view.engine, runId: LP.app.runId, busy: LP.app.busy, sheet: !document.getElementById('runSheet').classList.contains('hide') }));
-      await page.selectOption('#freView', 'milp'); await settle(300);
+      await pick('milp'); await settle(300);
       const milpInCmp = await readPlan(page);
       const sw3 = await page.evaluate(() => ({ same: LP.app.view === window.__milpView, runId: LP.app.runId, busy: LP.app.busy }));
       check(sw.engine === 'milp' && sw2.engine === 'fifo' && sw3.same && sw.runId === sw2.runId && sw2.runId === sw3.runId && !sw2.busy && !sw2.sheet && !sw3.busy,
         tag('the picker switches between the two results without a new calculation'), JSON.stringify({ sw, sw2, sw3 }));
+      check(unfolded && await page.evaluate(() => !document.getElementById('freResults').open), tag('the details of the comparison are open by themselves, and stay folded once folded by hand while the result is switched'), `open after the run: ${unfolded}`);
       // the details panel: the months of each single run, FIFORev's own count
       await page.evaluate(() => { document.getElementById('freResults').open = true; }); await settle(150);
       const months = await page.evaluate((x) => { const A = LP.app; return { milp: A.t('k_months', { n: x.milp }), fifo: A.t('k_months', { n: x.fifo }), own: A.t('k_months', { n: x.own }) }; },
@@ -606,38 +801,50 @@ async function inBrowser(name) {
           await page.selectOption('#freEngine', e); await settle(100);
           for (const w of [1360, 1440, 1599, 1600, 1680, 1920]) {
             await page.setViewportSize({ width: w, height: 900 }); await settle(120);
-            const g = await page.evaluate(() => { const ys = Array.from(document.querySelectorAll('.top .ctl > *')).filter((n) => n.offsetParent).map((n) => Math.round(n.getBoundingClientRect().bottom)); return { lines: new Set(ys).size, h: Math.round(document.querySelector('.top').getBoundingClientRect().height) }; });
+            const g = await page.evaluate(() => { const ys = Array.from(document.querySelectorAll('#modes, .top .ctl > *, .top .sets > *')).filter((n) => n.offsetParent).map((n) => { const r = n.getBoundingClientRect(); return Math.round((r.top + r.bottom) / 2); }); return { lines: new Set(ys).size, h: Math.round(document.querySelector('.top').getBoundingClientRect().height) }; });
             if (g.lines > 1) rows.push(`${l}, ${e}, ${w} px: the controls stand on ${g.lines} lines (toolbar ${g.h} px high)`);
           }
         }
       }
       check(!rows.length, tag('the toolbar is one row from 1360 to 1920 px, for one method and for two, in German and English'), rows.join('; '));
-      // below that the toolbar wraps; while comparing (one more control) the title gives way and two rows are enough
-      const tall = [], barRows = () => page.evaluate(() => ({ lines: new Set(Array.from(document.querySelectorAll('.top .ctl > *')).filter((n) => n.offsetParent).map((n) => Math.round(n.getBoundingClientRect().bottom))).size, brand: !!document.querySelector('.top .brand').offsetParent }));
+      // below that the title, the navigation and the settings are the first row and the analysis's own controls the second,
+      // comparing included: one more select never adds a third
+      const tall = [];
       for (const l of ['de', 'en']) {
         await lang(l);
-        for (const w of [900, 1100, 1280, 1359]) {
-          await page.setViewportSize({ width: w, height: 900 });
-          await page.selectOption('#freEngine', 'both'); await settle(120); const g = await barRows();
-          if (g.lines > 2 || g.brand) tall.push(`${l}, ${w} px: the controls stand on ${g.lines} lines${g.brand ? ', below the title' : ''}`);
+        for (const e of ['both', 'milp']) {
+          await page.selectOption('#freEngine', e);
+          for (const w of [721, 768, 900, 1100, 1280, 1359]) {
+            await page.setViewportSize({ width: w, height: 900 }); await settle(350);
+            // the charts follow the window 150 ms later, on a busy machine later still; what stays too wide fails below
+            await page.waitForFunction(() => document.documentElement.scrollWidth <= window.innerWidth, null, { timeout: 3000 }).catch(() => {});
+            const g = await page.evaluate(() => {
+              const lines = (s) => new Set(Array.from(document.querySelectorAll(s)).filter((n) => n.offsetParent).map((n) => { const r = n.getBoundingClientRect(); return Math.round((r.top + r.bottom) / 2); }));
+              const r = (s) => document.querySelector(s).getBoundingClientRect(), first = [r('.top .brand'), r('#modes'), r('.top .sets')];
+              return { one: new Set(first.map((x) => Math.round(x.bottom))).size === 1 && first.every((x) => x.width > 0), own: lines('.top .ctl > *').size, below: r('.top .ctl').top >= first[1].bottom, over: document.documentElement.scrollWidth - window.innerWidth };
+            });
+            if (!g.one || g.own !== 1 || !g.below || g.over > 0) tall.push(`${l}, ${e}, ${w} px: ${JSON.stringify(g)}`);
+          }
         }
       }
       await lang('de'); await page.selectOption('#freEngine', 'both'); await page.setViewportSize({ width: 1280, height: 900 }); await settle(200);
-      check(!tall.length, tag('from 900 to 1359 px the toolbar is at most two rows while comparing (the title gives way), in German and English'), tall.join('; '));
+      check(!tall.length, tag('from 721 to 1359 px the toolbar is two rows, the title, the navigation and the settings above the analysis\'s own controls, for one method and for two, in German and English'), tall.join('; '));
     }
     await engine('milp');
 
     // ----- runs that are cancelled, that fail, and step by step with each method: a page of their own -----
     await runEnds(browser, url, tag);
 
-    // ----- the in-app self-test -----
-    if (flag('quick')) note(tag('self-test skipped (--quick)'));
+    // ----- the in-app consistency check: the last group of the inputs, closed until it is opened -----
+    if (flag('quick')) note(tag('consistency check skipped (--quick)'));
     else {
-      section(tag('Self-test'));
-      await page.evaluate(() => document.getElementById('btnSelftest').click());
+      section(tag('Consistency check'));
+      if (!await page.locator('#side').isVisible()) { await page.click('#btnInputs'); await settle(300); }
+      check(await page.evaluate(() => { const g = document.getElementById('grp-selftest'); return g === document.getElementById('sideBody').lastElementChild && !g.open; }), tag('the consistency check is the last group of the inputs, closed'));
+      await page.click('#grp-selftest > summary'); await settle(200); await page.click('#btnSelftest');
       const done = await page.waitForFunction(() => { const b = document.getElementById('tests'), l = b.lastElementChild; return l && /^\d+\/\d+$/.test((l.querySelector('.pill') || {}).textContent || ''); }, null, { timeout: 400000 }).then(() => true, () => false);
       const r = await page.evaluate(() => { const rows = Array.from(document.getElementById('tests').children); const sum = rows.pop(); return { sum: sum ? sum.textContent : '', bad: rows.filter((n) => !n.querySelector('.pill.ok')).map((n) => n.textContent) }; });
-      check(done && !r.bad.length, tag('in-app self-test: ' + (/(\d+\/\d+)/.exec(r.sum) || ['', 'did not finish'])[1]), r.bad.join('; '));
+      check(done && !r.bad.length, tag('in-app consistency check: ' + (/(\d+\/\d+)/.exec(r.sum) || ['', 'did not finish'])[1]), r.bad.join('; '));
     }
     check(!errors.length, tag('no page errors'), errors.slice(0, 5).join(' | '));
   } catch (e) {
@@ -647,10 +854,104 @@ async function inBrowser(name) {
   }
 }
 
+/* The tile "Als Nächstes" of the FIFORev result on screen against the action list, both read from the page: where the first
+   date places deposits, the tile's amount is the sum of the list's deposits of that date (its "Anlagen", where it writes
+   one) and its sentence names as many. The count behind the tile (LP.views.dayMoney) is compared on every date of the plan. */
+function nextStep(page) {
+  return page.evaluate(() => {
+    const A = LP.app, bad = [], tile = document.querySelector('#kpis .ov-next'), text = (s) => tile.querySelector(s).textContent;
+    const val = text('.val'), sub = text('.fig > .sub'), when = text('.ov-when > .small'), num = (s) => Math.round(100 * Number(s.replace(/[^\d,]/g, '').replace(',', '.')));
+    const body = Array.from(document.querySelectorAll('#acts tbody')).find((b) => b.querySelector('.grp-when').textContent === when);
+    const listed = body ? Array.from(body.querySelectorAll('tr.place .amt')).map((n) => num(n.textContent)) : [], sum = listed.reduce((n, x) => n + x, 0), head = body ? body.querySelector('.grp').lastElementChild.textContent : '';
+    if (!body) bad.push(`the list has no ${when}`);
+    if (listed.length) {
+      if (num(val) !== sum) bad.push(`${when}: the tile says ${val}, the list places ${A.eur2(sum / 100)}`);
+      if (listed.length > 1 && !head.includes(A.t('sum_place', { a: A.money(num(val) / 100) }))) bad.push(`${when}: the tile says ${val}, the list's head "${head}"`);
+      if (sub !== A.t(listed.length === 1 ? 'ov_nextFifo1' : 'ov_nextFifo', { n: listed.length })) bad.push(`${when}: ${listed.length} deposits in the list, the tile says "${sub}"`);
+    }
+    const days = {}, cents = (l) => l.reduce((n, a) => n + Math.round(100 * a.amount), 0);
+    for (const a of A.buildActions(A.view)) if (['place', 'transfer', 'top-up', 'closure'].includes(a.type) && a.role !== 'automatic-interest') (days[a.date] = days[a.date] || []).push(a);
+    for (const [d, l] of Object.entries(LP.views.dayMoney ? days : {})) {
+      const m = LP.views.dayMoney(l), got = Math.round(100 * m.sum), made = l.filter((a) => a.type === 'place');
+      if (made.length ? got !== cents(made) || m.deposits !== made.length : got > cents(l) || l.some((a) => cents([a]) > got) || m.deposits) bad.push(`${d}: ${JSON.stringify(m)}, the list ${l.map((a) => a.type + ' ' + a.amount).join(', ')}`);
+    }
+    return { val, sub, when, bad, days: Object.keys(days).length };
+  });
+}
+/* The same count on made-up dates, one for each kind of first date the examples do not have. */
+function dayCounts(page) {
+  return page.evaluate(() => {
+    if (!LP.views.dayMoney) return ['LP.views.dayMoney is missing'];
+    const move = (fromId, toId, amount, debitDate = '2027-01-07', settlementDate = debitDate, type = 'transfer') => ({ type, fromId, toId, amount, debitDate, settlementDate }), place = (amount) => ({ type: 'place', amount });
+    return [
+      ['a transfer and the two deposits made from it', [move('s', 'b', 21068.62), place(9306.36), place(11762.26)], 21068.62, 2],
+      ['a deposit beside a transfer that has nothing to do with it', [move('s', 'g', 300), place(1000)], 1000, 1],
+      ['one transfer', [move('s', 'g', 300)], 300, 0],
+      ['two transfers from two accounts, a top-up among them', [move('s', 'g', 300.1), move('a', 's2', 50.2, undefined, undefined, 'top-up')], 350.3, 0],
+      ['a chain through a third account, listed backwards', [move('b', 'c', 100), move('a', 'b', 100)], 100, 0],
+      ['a chain in which the third account adds money of its own', [move('a', 'b', 100), move('b', 'c', 150)], 150, 0],
+      ['a closed account whose rest is passed on in two parts', [move('a', 'b', 100, undefined, undefined, 'closure'), move('b', 'c', 60), move('b', 'd', 40)], 100, 0],
+      ['a transfer that arrives only after the next account has paid', [move('a', 'b', 100, '2027-01-07', '2027-01-12'), move('b', 'c', 100, '2027-01-08')], 200, 0],
+      ['a transfer there and back', [move('a', 'b', 100), move('b', 'a', 40)], 100, 0],
+      ['an account that is closed empty', [{ type: 'closure', amount: 0 }], 0, 0],
+    ].map(([name, day, sum, deposits]) => { const m = LP.views.dayMoney(day); return m.sum === sum && m.deposits === deposits ? '' : `${name}: ${JSON.stringify(m)} instead of ${sum}`; }).filter(Boolean);
+  });
+}
+
+/* The toolbar is the same in every mode: at 1440, 1024 and 390 px, in German and English, the title, the navigation and the
+   settings have the same left edge, width, place in their row and words in the analysis, the handbook, the wizard and the
+   step-by-step view (at 1440 px also while two methods are compared), and the first row is as high. The current page, and it
+   alone, is marked. On a phone these entries are in the dock's menu, which is opened for it; "Analyse" stands at the top of
+   the page modes. Needs a current result of the optimiser on screen. */
+async function sameBar(page, tag, settle) {
+  const moved = [], modes = {
+    analysis: ['', () => {}, () => {}],
+    handbook: ['btnHandbook', () => { location.hash = '#handbuch'; }, () => LP.app.handbook.close()],
+    wizard: ['btnWizard', () => document.getElementById('btnWizard').click(), () => document.getElementById('btnAnalysis').click()],
+    'step by step': ['btnReplay', () => document.getElementById('btnReplay').click(), () => LP.app.replay.close()],
+    comparing: ['', () => { const s = document.getElementById('freEngine'); s.value = 'both'; s.dispatchEvent(new Event('change')); }, () => { const s = document.getElementById('freEngine'); s.value = 'milp'; s.dispatchEvent(new Event('change')); }],
+  };
+  const look = () => page.evaluate(() => {
+    const phone = window.innerWidth <= 720, q = (id) => document.getElementById(id), px = (v) => Math.round(v * 10) / 10, out = {};
+    const row = document.querySelector('.top-in'), ctl = row.querySelector('.ctl');
+    window.scrollTo(0, 0);
+    if (phone) q('btnTools').click();
+    const from = phone ? q('toolsMenu').getBoundingClientRect() : row.getBoundingClientRect(); // on a phone the menu ends at the dock: it is higher with the selects in it
+    for (const id of (phone ? ['btnOver', 'btnWizard', 'btnReplay', 'btnHandbook'] : ['btnAnalysis', 'btnWizard', 'btnReplay', 'btnHandbook']).concat('langSeg', 'btnMenu', 'themeSwitch')) {
+      const n = q(id), r = n.getBoundingClientRect(), name = n.id === 'btnMenu' || n.classList.contains('btn') ? n.textContent.trim() : n.textContent.trim() + n.getAttribute('aria-label');
+      out[id] = [px(r.left), px(r.width), n.classList.contains('btn') && id !== 'btnMenu' || !phone ? px(r.top - from.top) : '', name, getComputedStyle(n).visibility].join(' ');
+    }
+    out.marked = Array.from(document.querySelectorAll('.top [aria-current="page"]')).filter((n) => n.offsetParent).map((n) => n.id).join();
+    if (phone) q('btnTools').click();
+    const t = q('btnHome').getBoundingClientRect(); out.title = [px(t.left), px(t.width), px(t.top)].join(' ');
+    // the first row: where the bar is two rows it ends where the second begins, else at its lower padding
+    const css = getComputedStyle(row), own = ctl.getBoundingClientRect(), box = row.getBoundingClientRect(), two = own.height > 0 && own.top >= q('btnHome').getBoundingClientRect().bottom;
+    out.row = px(two ? own.top - parseFloat(css.rowGap) - box.top : box.height - parseFloat(css.paddingBottom));
+    return out;
+  });
+  for (const lang of ['langDe', 'langEn']) {
+    await page.evaluate((id) => document.getElementById(id).click(), lang); await settle(150);
+    for (const w of [1440, 1024, 390]) {
+      await page.setViewportSize({ width: w, height: 900 }); await settle(250);
+      let first = null;
+      for (const [name, [own, enter, leave]] of Object.entries(modes)) {
+        if (name === 'comparing' && w !== 1440) continue;
+        await page.evaluate(enter); await settle(300);
+        const at = await look(); if (!first) first = at;
+        const diff = Object.keys(at).filter((k) => k !== 'marked' && at[k] !== first[k]), want = own || (w <= 720 ? 'btnOver' : 'btnAnalysis');
+        if (diff.length || at.marked !== want) moved.push(`${lang === 'langDe' ? 'de' : 'en'}, ${w} px, ${name}: ${diff.map((k) => `${k} ${at[k]}, in the analysis ${first[k]}`).concat(at.marked === want ? [] : [`marked ${at.marked || 'nothing'}`]).join('; ')}`);
+        await page.evaluate(leave); await settle(300);
+      }
+    }
+  }
+  await page.evaluate(() => document.getElementById('langDe').click()); await page.setViewportSize({ width: 1280, height: 900 }); await settle(200);
+  check(!moved.length, tag('the toolbar is the same in the analysis, the handbook, the wizard and the step-by-step view, at 1440 px also while comparing: place, width and words of every entry, the height of its first row, the current page marked; at 1440, 1024 and 390 px, in German and English'), moved.join(' | '));
+}
+
 /* Runs that end otherwise than with a result, in a page of their own (the demo, 1280 px):
    - cancel (Abbrechen, and Escape for a comparison) for each method, without and with an earlier result: no error box,
      the badge as before the run, the earlier result still on screen;
-   - an out-of-date FIFORev result: its notes fade with the tiles;
+   - an out-of-date FIFORev result: all of it, its notes included, goes quiet by one rule, and nothing moves;
    - inputs prepare() refuses (a holding whose contract opening lies after its maturity), for each method: the run ends,
      not busy, no dialog, the badge says it failed, the box names the holding in German and in English, the earlier
      result stays; once the inputs are corrected the next press calculates;
@@ -665,13 +966,14 @@ async function runEnds(browser, url, tag) {
   const page = await ctx.newPage(), errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|net::ERR/.test(m.text())) errors.push(m.text()); });
-  const settle = (ms = 150) => page.waitForTimeout(ms);
+  const settle = async (ms = 150) => { await page.waitForTimeout(ms); await still(page); }; // and no transition half way
   const idle = (ms = 120000) => page.waitForFunction(() => !LP.app.busy && !LP.views.RS.open, null, { timeout: ms, polling: 100 }).then(() => true, () => false);
   const engine = async (kind, mode) => { await page.selectOption('#freEngine', kind); if (mode) await page.selectOption('#freMode', mode); await settle(100); };
+  const pick = (kind) => page.click(`#freView button[value="${kind}"]`); // which of two results is on screen
   const look = () => page.evaluate(() => {
     const A = LP.app, b = document.getElementById('solverBadge'), box = document.getElementById('verifyError');
     return { busy: A.busy, open: LP.views.RS.open, sheet: !document.getElementById('runSheet').classList.contains('hide'), badge: document.getElementById('solverText').textContent, badgeClass: b.className,
-      box: box.classList.contains('hide') ? '' : box.textContent, same: A.view === window.__view, stale: A.stale, engine: A.view ? A.view.engine : null, noPlan: !!document.querySelector('#kpis .kpi.hero.bad') };
+      box: box.classList.contains('hide') ? '' : box.textContent, same: A.view === window.__view, stale: A.stale, engine: A.view ? A.view.engine : null, noPlan: !!document.querySelector('#kpis .tile.bad') };
   });
   try {
     await page.goto(url); await page.waitForFunction(() => !!(window.LP && LP.app && LP.app.wizard), null, { timeout: 30000 });
@@ -699,10 +1001,19 @@ async function runEnds(browser, url, tag) {
       for (const [k, h] of runs) { const r = await cancel(k, h); if (!r.ok) bad.push(r.detail); }
       check(!bad.length, tag('a cancelled run with a result on screen (optimiser, FIFORev, both, both by Escape): no error, the badge as before, the result stays'), bad.join('; '));
 
-      // an out-of-date FIFORev result: its notes fade with the tiles
+      // an out-of-date result: the colour goes quiet by one rule for everything that belongs to it, FIFORev's notes and the
+      // timeline included, the text keeps its strength, the two strong tiles are quiet ones, and nothing moves
+      const places = () => page.evaluate(() => Array.from(document.querySelectorAll('#main *')).filter((n) => n.offsetParent && !n.closest('#staleNote, .sr')).map((n) => { const r = n.getBoundingClientRect(); return [(n.id || n.className || n.tagName) + '', ...[r.left, r.top, r.width, r.height].map((v) => Math.round(v * 2) / 2)].join(' '); }));
+      const before = await places();
       await page.evaluate(() => LP.app.touch((st) => { st.need += 1; })); await settle(200);
-      const fade = await page.evaluate(() => { const o = (id) => { const n = document.getElementById(id); return n.classList.contains('hide') ? null : +getComputedStyle(n).opacity; }; return { note: o('freNote'), line: o('freResultLine'), kpis: +getComputedStyle(document.getElementById('kpis')).opacity }; });
-      check(fade.note != null && fade.note < 1 && fade.note === fade.kpis && (fade.line == null || fade.line === fade.kpis), tag('an out-of-date FIFORev result: its notes and the line naming the method fade with the tiles'), JSON.stringify(fade));
+      const after = await places(), shifted = after.filter((x, i) => x !== before[i]);
+      check(before.length > 100 && before.length === after.length && !shifted.length, tag('changing an input moves nothing in the results'), `${before.length} parts before, ${after.length} after; ${shifted.slice(0, 4).join('; ')}`);
+      const quiet = await page.evaluate(() => {
+        const css = (n) => getComputedStyle(n), seen = ['kpis', 'sec-zeit', 'sec-ladder', 'sec-waterfall', 'sec-actions', 'sec-comp', 'freNote', 'freResultLine', 'freResults'].map((id) => document.getElementById(id)).filter((n) => !n.classList.contains('hide'));
+        const pale = Array.from(document.querySelectorAll('#main > :not(#staleNote), #main .tile, #main .tile > *')).filter((n) => n.offsetParent && +css(n).opacity < 1).map((n) => n.id || n.className);
+        return { rule: [...new Set(seen.map((n) => css(n).filter))], note: seen.some((n) => n.id === 'freNote'), pale, tiles: [...new Set(Array.from(document.querySelectorAll('#kpis .tile')).map((n) => css(n).backgroundColor))] };
+      });
+      check(quiet.rule.length === 1 && quiet.rule[0] !== 'none' && quiet.note && !quiet.pale.length && quiet.tiles.length === 1, tag("an out-of-date FIFORev result: the tiles, the timeline, every section and FIFORev's notes go quiet by one rule, in colour and not in opacity, and the tiles have one ground"), JSON.stringify(quiet));
       await page.evaluate(() => LP.app.touch((st) => { st.need -= 1; })); await settle(200);
 
       // inputs that prepare() refuses
@@ -730,25 +1041,40 @@ async function runEnds(browser, url, tag) {
     }
 
     // step by step and the method of the next run
-    const rp = () => page.evaluate(() => { const b = document.getElementById('btnReplay'), m = document.getElementById('btnReplayM'); return { dis: b.getAttribute('aria-disabled'), title: b.title, mDis: m.getAttribute('aria-disabled'), mTitle: m.title, rp: document.getElementById('app').classList.contains('rp'), busy: LP.app.busy, open: LP.views.RS.open }; });
+    const rp = () => page.evaluate(() => { const b = document.getElementById('btnReplay'); return { dis: b.getAttribute('aria-disabled'), title: b.title, rp: document.getElementById('app').classList.contains('rp'), busy: LP.app.busy, open: LP.views.RS.open }; });
     const press = async () => { const n = await page.evaluate(() => document.querySelectorAll('.toast').length); await page.evaluate(() => document.getElementById('btnReplay').click()); await settle(300); return page.evaluate((n) => Array.from(document.querySelectorAll('.toast')).slice(n).map((x) => x.textContent).join(' | '), n); };
+    // the link in the handbook's methodology chapter: its state, and what a tap on it does
+    const rpLink = async () => {
+      const n = await page.evaluate(() => { location.hash = '#handbuch/method-steps'; return document.querySelectorAll('.toast').length; }); await settle(250);
+      const l = await page.evaluate(() => { const b = document.querySelector('#hbBody .rp-link'), r = { dis: b.getAttribute('aria-disabled'), title: b.title }; b.click(); return r; }); await settle(300);
+      Object.assign(l, await page.evaluate((n) => { const a = document.getElementById('app').classList; return { toast: Array.from(document.querySelectorAll('.toast')).slice(n).map((x) => x.textContent).join(' | '), hb: a.contains('hb'), rp: a.contains('rp') }; }, n));
+      await page.evaluate(() => { if (LP.app.handbook.isOpen()) LP.app.handbook.close(); else LP.app.replay.close(); }); await settle(200);
+      return l;
+    };
+    const says = (l, w) => l.dis === 'true' && l.title === w && l.toast.includes(w) && l.hb && !l.rp;
     const why = (key) => page.evaluate((k) => LP.app.t(k, { m: LP.app.t('fre_optMilp'), b: LP.app.t('fre_both'), v: LP.app.t('fre_view') }), key);
     bad = [];
     let s = await rp(), toast = await press(), after = await rp(), w = await why('fre_rpFifo');
-    if (!(s.dis === 'true' && s.title === w && s.mDis === 'true' && toast.includes(w) && !after.rp && !after.busy && !after.open)) bad.push(`a FIFORev result on screen: ${JSON.stringify(s)}, toast "${toast}"`);
+    if (!(s.dis === 'true' && s.title === w && toast.includes(w) && !after.rp && !after.busy && !after.open)) bad.push(`a FIFORev result on screen: ${JSON.stringify(s)}, toast "${toast}"`);
+    let link = await rpLink();
+    if (!says(link, w)) bad.push(`the link in the methodology chapter, a FIFORev result on screen: ${JSON.stringify(link)}`);
     await page.evaluate(() => LP.app.touch((st) => { st.need += 1; })); await settle(200);
     s = await rp(); toast = await press(); after = await rp(); w = await why('fre_rpMethod');
     if (!(s.dis === 'true' && s.title === w && toast.includes(w) && !after.rp && !after.busy && !after.open)) bad.push(`method FIFORev without a current result: ${JSON.stringify(s)}, toast "${toast}"`);
     await engine('both', 'concurrent');
     s = await rp(); await page.evaluate(() => document.getElementById('btnReplay').click());
     const opened = await page.waitForFunction(() => document.getElementById('app').classList.contains('rp'), null, { timeout: 120000 }).then(() => true, () => false);
-    const shown = await page.evaluate(() => ({ engine: LP.app.view && LP.app.view.engine, picked: document.getElementById('freView').value, both: Array.from(document.getElementById('freView').options).map((o) => o.value).join() }));
+    const shown = await page.evaluate(() => ({ engine: LP.app.view && LP.app.view.engine, picked: Array.from(document.querySelectorAll('#freView button[aria-pressed="true"]')).map((o) => o.value).join(), both: document.getElementById('freViewControl').classList.contains('hide') ? '' : Array.from(document.querySelectorAll('#freView button')).map((o) => o.value).join() }));
     if (!(s.dis === 'false' && opened && shown.engine === 'milp' && shown.picked === 'milp' && shown.both === 'milp,fifo')) bad.push(`method "both" without a current result: before ${JSON.stringify(s)}, opened ${opened}, ${JSON.stringify(shown)}`);
     await page.keyboard.press('Escape'); await settle(300);
-    await page.selectOption('#freView', 'fifo'); await settle(300);
+    link = await rpLink();
+    if (!(link.dis === 'false' && link.rp && !link.hb)) bad.push(`the link in the methodology chapter, the optimiser's result on screen: ${JSON.stringify(link)}`);
+    await pick('fifo'); await settle(300);
     s = await rp(); w = await why('fre_rpSwitch');
-    if (!(s.dis === 'true' && s.title === w && s.mTitle === w)) bad.push(`FIFORev's result picked in a comparison: ${JSON.stringify(s)}`);
-    check(!bad.length, tag('step by step: not for a FIFORev plan or the method FIFORev (it says why on a tap); with "both" it runs and opens on the optimiser\'s result'), bad.join('; '));
+    if (!(s.dis === 'true' && s.title === w)) bad.push(`FIFORev's result picked in a comparison: ${JSON.stringify(s)}`);
+    link = await rpLink();
+    if (!says(link, w)) bad.push(`the link in the methodology chapter, FIFORev's result picked in a comparison: ${JSON.stringify(link)}`);
+    check(!bad.length, tag('step by step, from the toolbar and from the methodology chapter: not for a FIFORev plan or the method FIFORev (it says why on a tap); with "both" it runs and opens on the optimiser\'s result'), bad.join('; '));
 
     // the retirement example with "both": FIFORev refuses, the optimiser runs alone, rate scenarios included
     await page.selectOption('#selPreset', 'ruhestand'); await settle(300);

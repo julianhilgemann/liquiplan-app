@@ -26,7 +26,7 @@ export async function bankEditorSmoke() {
     if (A.wizard.open) A.wizard.hide();
     A.applyState(plan()); A.state.wizDone = true;
     A.bankFolds = { drawer: Object.assign(Object.create(null), open || {}) }; A.renderSide();
-    document.querySelectorAll('#sideBody > details.grp').forEach((d) => { d.open = d.id === 'grp-banks' || d.id === 'grp-pins' || d.id === 'grp-tax'; });
+    document.querySelectorAll('#sideBody > details').forEach((d) => { d.open = d.id === 'grp-banks' || d.id === 'grp-pins' || d.id === 'grp-tax'; });
   };
   try {
     $('langEn').click(); window.confirm = () => true;
@@ -37,11 +37,11 @@ export async function bankEditorSmoke() {
       let inp = k(host, 'p:tp-1:rate'); type(inp, '3,6'); await tick();
       check(host + ': a rate edit is stored', A.state.products.find((p) => p.id === 'tp-1').rate === 3.6);
       check(host + ': a rate edit keeps the field and its focus', inp.isConnected && document.activeElement === inp);
-      check(host + ': the product title shows the new rate', k(host, 'S:p:tp-1').textContent.includes('3,60 %'));
+      check(host + ': the product title shows the new rate', k(host, 'S:p:tp-1').textContent.includes('3,60\u00a0%'));
       inp = k(host, 'b:tb-n:name'); const add = k(host, 'b:tb-n:addProduct'), n0 = A.state.products.length;
       type(inp, 'Nordbank Neu'); await tick();
       check(host + ': a bank rename keeps the field and its focus', inp.isConnected && document.activeElement === inp && A.state.banks.find((b) => b.id === 'tb-n').name === 'Nordbank Neu');
-      check(host + ': the bank title shows the new name and counts the products', k(host, 'S:b:tb-n').textContent.startsWith('Nordbank Neu · 2 products'));
+      check(host + ': the bank title shows the new name and counts the products', k(host, 'S:b:tb-n').textContent.replace(/[ ·,()]+/g, ' ').startsWith('Nordbank Neu 2 products'));
       check(host + ': "Add product" is still in place after the edit, so the next click lands', add.isConnected);
       add.focus(); add.click();
       check(host + ': "Add product" after an edit adds the product', A.state.products.length === n0 + 1);
@@ -81,10 +81,11 @@ export async function bankEditorSmoke() {
     check('panel: the limit switch keeps its focus, and the bank titles follow', !A.state.bankCap.on && on.isConnected && document.activeElement === on && k('drawer', 'S:b:tb-n').textContent.includes(LP.app.t('bim_uncapped')));
     // the pin selector names a product by bank and product name
     const opts = [...$('n0-prod').options].map((o) => o.textContent);
-    check('pin selector shows "bank · product name"', opts.some((t) => t.startsWith('Nordbank Test · Flex · ')) && opts.some((t) => t.startsWith('Nordbank Test · Plus · ')) && opts.some((t) => t.startsWith('Südbank Test · 24 ')));
+    const flat = (s) => s.replace(/[\s·,()]+/g, ' '); // the parts and their order, not the marks between them
+    check('pin selector shows bank and product name', opts.some((t) => flat(t).startsWith('Nordbank Test Flex ')) && opts.some((t) => flat(t).startsWith('Nordbank Test Plus ')) && opts.some((t) => flat(t).startsWith('Südbank Test 24 ')));
     A.bankFolds.drawer['p:tp-1'] = true; A.renderSide();
     type(k('drawer', 'p:tp-1:label'), 'Flex Neu');
-    check('pin selector follows a renamed product', [...$('n0-prod').options].find((o) => o.value === 'tp-1').textContent.startsWith('Nordbank Test · Flex Neu · '));
+    check('pin selector follows a renamed product', flat([...$('n0-prod').options].find((o) => o.value === 'tp-1').textContent).startsWith('Nordbank Test Flex Neu '));
     // the calculation input carries the product name
     const P = LP.core.prepare(A.state), pp = P.products.find((p) => p.id === 'tp-2');
     check('prepared products carry the product name', pp && pp.label === 'Plus' && pp.bank === 'Nordbank Test');

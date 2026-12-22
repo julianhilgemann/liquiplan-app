@@ -1,0 +1,101 @@
+/* ---------- molecules: the parts every view is put together from (design/DESIGN.md, "Parts") ----------
+   A molecule joins a few controls or lines of text into one job. It has one definition, here. It reads --ink, --ink-2,
+   --muted and --line and never names a tile's colour: a tile in another tone sets those four once (organisms.css,
+   "tone"), and every molecule on it follows. A molecule has no outer margin; the organism around it sets the distance. */
+
+/* running text: no single word on the last line, wherever a paragraph or a list stands */
+p, li, dd { text-wrap: pretty; }
+
+/* head: the top of a card, a page or a dialog. Title, a line about it below, tools on the right in the title's row. The
+   first row is as tall as a control, so a title stands at the same height with tools beside it and without.
+   <div class="head"><h2>…</h2><p class="sub">…</p><div class="tools">…</div></div> */
+.head { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(var(--h-ctl), auto); align-items: center; gap: var(--sp-1) var(--sp-4); }
+.card > .head > h2, .sheet > .head > h2 { font-size: var(--fs-title); letter-spacing: -0.015em; }
+.head > .sub { margin: 0; max-width: var(--measure); font-size: var(--fs-sm); color: var(--muted); }
+.head > .sub:empty { display: none; }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+.tools .seg button { font-size: var(--fs-md); } /* one text size in a row of tools: a segment, a button, a select */
+.head:has(> h3) .tools .seg button { font-size: var(--fs-sm); } /* beside the smaller title of a part */
+.head > .tools { margin-top: var(--sp-1); }
+@media (min-width: 721px) {
+  .head { grid-template-columns: minmax(0, 1fr) auto; }
+  .head > .sub { grid-column: 1 / -1; grid-row: 2; }
+  .head > .tools { grid-column: 2; grid-row: 1; margin-top: 0; justify-content: flex-end; }
+}
+
+/* fig: one figure. What it is, the figure, a line about it. Three sizes: .sm in a row of several, the default on a tile,
+   .hero once per screen.
+   <div class="fig"><span class="lab">…</span><span class="val">…</span><span class="sub">…</span></div> */
+.fig { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-1); align-content: start; min-width: 0; }
+.fig > .lab { font-size: var(--fs-md); font-weight: 600; color: var(--ink); }
+.fig > .val { font-size: var(--fs-xl); font-weight: 600; line-height: 1.15; letter-spacing: -0.02em; color: var(--ink); overflow-wrap: anywhere; }
+.fig > .sub { font-size: var(--fs-sm); color: var(--muted); }
+.fig.sm > .lab { font-size: var(--fs-sm); font-weight: 500; color: var(--ink-2); }
+.fig.sm > .val { font-size: var(--fs-lg); line-height: 1.25; letter-spacing: -0.015em; }
+.fig.hero > .val { font-size: var(--fs-hero); font-weight: 700; line-height: 1.05; letter-spacing: -0.035em; text-wrap: balance; }
+/* several figures side by side */
+.figs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--sp-4); }
+
+@media (max-width: 720px) { .figs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* kv: rows of a name and its value under hairlines. .k may carry a second line (<small>), .key a chart colour; .zero is a
+   row with nothing in it; .kvs.lg is the row you read one by one, .kvs.plain has no line above its first row.
+   <ul class="kvs"><li class="kv"><i class="key"></i><span class="k">…<small>…</small></span><span class="v">…</span></li></ul> */
+.kvs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
+.kv { display: flex; align-items: center; gap: var(--sp-3); min-height: var(--h-ctl); padding: var(--sp-1) 0; border-top: 1px solid var(--line); font-size: var(--fs-sm); }
+.kvs.plain > .kv:first-child { border-top: 0; }
+.kv > .k { flex: 1; min-width: 0; color: var(--ink-2); overflow-wrap: anywhere; }
+.kv > .k > small { display: block; font-size: var(--fs-xs); font-weight: 400; color: var(--muted); }
+.kv > .v { font-weight: 600; color: var(--ink); white-space: nowrap; }
+/* .kvs.wrap: values that are words (a product's name) and may take two lines */
+.kvs.wrap > .kv > .k { flex: none; }
+.kvs.wrap > .kv > .v { flex: 1; min-width: 0; white-space: normal; overflow-wrap: anywhere; text-align: right; }
+.kv.zero > .v { font-weight: 400; color: var(--muted); }
+.kvs.lg > .kv { min-height: var(--h-ctl-lg); padding: var(--sp-2) 0; font-size: var(--fs-md); }
+.kvs.lg > .kv > .k { font-weight: 500; color: var(--ink); }
+
+/* key: a series' colour beside its name, in every legend and every row: round for an area or a bar, .ln a stroke for a line */
+.key { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: var(--r-pill); }
+.key.ln { width: var(--sp-4); height: 0; border-top: 2px solid var(--ink); }
+.key.ln.dash { -webkit-mask: linear-gradient(90deg, currentColor 6px, transparent 6px 10px, currentColor 10px); mask: linear-gradient(90deg, currentColor 6px, transparent 6px 10px, currentColor 10px); } /* two dashes: a dashed border this short is drawn as one stroke */
+/* legend: keys with their names in one row, at the left below the head; only what the chart shows is listed (in the step-by-step view, whose steps share one legend, what a step does not hold is pale) */
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-4); font-size: var(--fs-sm); color: var(--ink-2); }
+.legend > span { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: var(--sp-6); }
+
+/* pager: back, what is shown, on. The arrows are round icon buttons with a .chev */
+.pager { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; }
+.pager > .btn.icon { flex: none; }
+
+/* group label: the small line above a group of rows in a menu, a list or a readout */
+.group-l { margin: 0; font-size: var(--fs-xs); font-weight: 600; color: var(--muted); }
+
+/* steps: a list of chapters or steps, one per row, the current one on a fill (wizard, step-by-step view, handbook). A row
+   is number, title, .meta and, on a phone, a .chev. A tapped-into list on a phone has taller rows.
+   <ol class="steps"><li class="group-l">…</li><li><button class="step" aria-current="step"><span class="no">1</span><span class="tt">…</span><span class="meta">…</span></button></li></ol> */
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; }
+.steps .group-l { padding: var(--sp-3) var(--sp-3) var(--sp-1); }
+.steps > .group-l:first-child, .steps > li:first-child > .group-l { padding-top: var(--sp-1); }
+.step { width: 100%; display: grid; grid-template-columns: var(--sp-6) minmax(0, 1fr) auto; align-items: center; column-gap: var(--sp-2); min-height: var(--sp-10); padding: var(--sp-1) var(--sp-3); border: 0; border-radius: var(--r); background: transparent; color: var(--ink); font-size: var(--fs-md); line-height: 1.35; text-align: left; text-decoration: none; transition: background-color var(--t-fast); }
+.step:hover { background: var(--fill); }
+.step:active { background: var(--fill-2); }
+.step:focus-visible { outline-offset: -2px; }
+.step[aria-current] { background: var(--fill-2); } /* the fill and the number mark it; a bolder title would wrap differently and move the list */
+.step > .no { width: var(--sp-6); height: var(--sp-6); display: grid; place-items: center; border-radius: 50%; background: var(--fill); color: var(--ink-2); font-size: var(--fs-xs); font-weight: 600; }
+.step[aria-current] > .no { background: var(--accent); color: var(--accent-ink); }
+.step > .tt { min-width: 0; }
+.step > .meta { font-size: var(--fs-xs); font-weight: 400; color: var(--muted); white-space: nowrap; }
+.step:is([aria-current], :active) > .meta { color: var(--ink-2); } /* on the stronger fill the third tone is too weak */
+.step > .chev { display: none; }
+@media (pointer: coarse) { .step { min-height: var(--h-ctl-lg); } }
+@media (max-width: 720px) {
+  .step { min-height: 48px; padding-block: var(--sp-2); grid-template-columns: var(--sp-6) minmax(0, 1fr) auto auto; font-size: var(--fs-read); }
+  .step > .chev { display: inline-block; }
+}
+/* the mark of a finished, refused or unchanged step: a disc with a tick, a disc with a cross, a dash */
+.mark { flex: none; position: relative; display: inline-grid; place-items: center; width: var(--sp-4); height: var(--sp-4); border-radius: 50%; }
+.mark.ok { background: var(--good); }
+.mark.ok::after { content: ""; width: 4px; height: 8px; margin-top: -2px; border: solid var(--surface); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.mark.bad { background: var(--crit); }
+.mark.bad::before, .mark.bad::after { content: ""; position: absolute; width: 8px; height: 2px; border-radius: 1px; background: var(--surface); transform: rotate(45deg); }
+.mark.bad::after { transform: rotate(-45deg); }
+.mark.dash::after { content: ""; width: 8px; height: 2px; border-radius: 1px; background: var(--muted); }

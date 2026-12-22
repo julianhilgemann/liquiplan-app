@@ -58,7 +58,7 @@
    return LP.i18n.de[key]!=null?tn(key,p.n,{n:p.n,d:day(p.date),p:quote(p.name||'')}):i.message; // a code this version does not know: the engine's own (English) words
  }
  V.freIssueText=issueText;
- function reasons(issues){return el('ul',{class:'fre-reasons'},issues.map(i=>el('li',{text:issueText(i)})));}
+ function reasons(issues){return el('ul',{},issues.map(i=>el('li',{text:issueText(i)})));}
 
  // ---------- what a slot of the progress sheet says (status words and stages from the language files) ----------
  const STAGES={'Validating inputs and building calendar':'inputs','Initial cash benchmark':'benchmark','Cash-only benchmark transfers':'benchmark','Constructing weekly FIFORev deposit ladder':'ladder',
@@ -69,7 +69,7 @@
  const UNITS={'funding targets':'targets',requirements:'requirements','contract groups':'groups','ledger days':'days'};
  function fifoProgressText(p){
    const label=t('fre_stg_'+(STAGES[p.stage]||'calc')),unit=UNITS[p.unit];
-   return label+(unit&&p.processed!=null&&p.total!=null?' · '+tn('fre_unit_'+unit,p.total,{a:A.n0(p.processed),b:A.n0(p.total)}):'');
+   return label+(unit&&p.processed!=null&&p.total!=null?', '+tn('fre_unit_'+unit,p.total,{a:A.n0(p.processed),b:A.n0(p.total)}):'');
  }
  function slotDetail(s){
    const d=s.detail;if(!d)return '';
@@ -116,8 +116,8 @@
  }
 
  // ---------- the result line and the details panel ----------
- function fifoSentences(v){
-   const n=v.diagnostics.notes,out=capNotes(v),s=n.search;
+ function fifoSentences(v){ // without the limits while the plan on screen is this one: the box above the tiles (drawNotes) names them
+   const n=v.diagnostics.notes,out=v===A.view?[]:capNotes(v),s=n.search;
    const c=n.checkpoints,r=n.reserve; // a single payment or day has sentences of its own
    if(c.missed)out.push(c.applicable===1?t(c.missedCovered?'fre_checkpoints1':'fre_checkpoints1Out'):t('fre_checkpoints',{m:A.n0(c.missed),n:A.n0(c.applicable),k:A.n0(c.missedCovered)}));
    if(r.days){const b=r.bank==null?t('fre_nameGiro'):r.bank;out.push(r.days===1?t(r.daysAfter?'fre_reserveDays1After':'fre_reserveDays1',{b:b,a:A.eur(r.amount)}):t('fre_reserveDays',{n:A.n0(r.days),b:b,a:A.eur(r.amount),k:A.n0(r.daysAfter)}));}
@@ -140,36 +140,35 @@
    line.classList.toggle('hide',!v||!(active||v.engine==='fifo'));line.setAttribute('aria-label',t('fre_region'));
    identity.textContent=v?t('fre_shown',{e:engineName(v.engine)}):'';
    identity.classList.toggle('hide',active&&good.length>1); // the result picker names the method when comparing
-   $('freViewControl').classList.toggle('hide',!active||good.length<2);
-   panel.classList.toggle('hide',!active);
+   $('freViewControl').classList.toggle('hide',!active||good.length<2);$('freViewTitle').classList.toggle('hide',!active||good.length<2);
+   panel.classList.toggle('hide',!active);$('freCard').classList.toggle('hide',!active&&line.classList.contains('hide')); // one card: the result on screen, its details inside
    if(!active)return;
-   if(!good.length)panel.open=true; // failures stay visible; the details of a result are folded by default
-   picker.replaceChildren();
-   for(const s of good)picker.append(el('option',{value:s.kind,text:engineName(s.kind)}));picker.value=c.selected||good[0]?.kind||'';picker.disabled=!good.length;
-   $('freDisclaimer').textContent=t('fre_differs')+' '+t('fre_sameRule');
+   if(!good.length)panel.open=true; // failures stay visible; the details of one result are folded, a comparison's open (finish)
+   const shown=c.selected||good[0]?.kind;for(const b of picker.children)b.setAttribute('aria-pressed',b.value===shown);
    // the same measures for both methods: the app's rule first, FIFORev's own count as a separate, labelled row
    const common=good.length?Math.min(...good.map(s=>s.view.sim.Tstar+1)):0,P0=good[0]?.view.P;
    const table=el('table',{class:'tbl fre-cmp'},el('thead',{},el('tr',{},[el('th',{scope:'col',class:'l',text:t('fre_colWhat')}),...c.slots.map(s=>el('th',{scope:'col',text:engineName(s.kind)}))]))),body=el('tbody');
    const row=(name,fn)=>body.append(el('tr',{},[el('th',{scope:'row',class:'l',text:name}),...c.slots.map(s=>{const x=fn(s);return el('td',{},x instanceof Node?x:document.createTextNode(String(x)));})]));
-   row(t('fre_rowStatus'),s=>{const w=t('fre_st_'+s.status);if(s.status==='refused')return el('div',{},el('div',{text:w}),reasons(s.issues||[]));if(s.status==='failed')return el('div',{},el('div',{text:w}),el('div',{class:'small muted',text:slotDetail(s)}));return w;});
-   row(t('fre_rowMonths'),s=>s.view?V.monthsText(s.view.sim.Tstar+1):'—');
-   row(t('fre_rowUntil'),s=>{if(!s.view)return '—';const T=s.view.sim.Tstar,P=s.view.P;return T<0?t('k_none'):(T>=P.H-1?'≥ ':'')+V.mLabel(P,T,true);});
-   if(good.some(s=>s.kind==='fifo'))row(t('fre_rowOwn'),s=>s.view&&s.kind==='fifo'?V.monthsText(s.view.sim.nativeRunway):'—');
-   row(common>0?t('fre_rowInterest',{m:V.mLabel(P0,common-1,true)}):t('fre_rowInterestNone'),s=>s.view&&common>0?A.eur2(s.view.audit.rows[common-1].realizedInterest):'—');
-   row(t('fre_rowDeposits'),s=>s.view?A.n0(s.view.sim.tranches.filter(x=>x.kind==='new').length):'—');
-   row(t('fre_rowTime'),s=>s.view?new Intl.NumberFormat('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1}).format((s.ms||0)/1000)+' s':'—'); // German numbers in both languages, as the status shows them
-   row(t('fre_rowVersion'),s=>s.kind==='fifo'?'FIFORev '+((s.view&&s.view.diagnostics.notes.search.version)||'35.3'):(s.view&&s.view.res.solver)||A.solver.info.solver||'—');
-   table.append(body);host.append(el('div',{class:'tblwrap'},table));
+   if(c.slots.some(s=>s.status!=='completed'))row(t('fre_rowStatus'),s=>{const w=t('fre_st_'+s.status);if(s.status==='refused')return el('div',{},el('div',{text:w}),reasons(s.issues||[]));if(s.status==='failed')return el('div',{},el('div',{text:w}),el('div',{class:'small muted',text:slotDetail(s)}));return w;});
+   row(t('fre_rowMonths'),s=>s.view?V.monthsText(s.view.sim.Tstar+1):'–');
+   row(t('fre_rowUntil'),s=>{if(!s.view)return '–';const T=s.view.sim.Tstar,P=s.view.P;return T<0?t('k_none'):(T>=P.H-1?'≥ ':'')+V.mLabel(P,T,true);});
+   if(good.some(s=>s.kind==='fifo'))row(t('fre_rowOwn'),s=>s.view&&s.kind==='fifo'?V.monthsText(s.view.sim.nativeRunway):'–');
+   row(common>0?t('fre_rowInterest',{m:V.mLabel(P0,common-1,true)}):t('fre_rowInterestNone'),s=>s.view&&common>0?A.eur2(s.view.audit.rows[common-1].realizedInterest):'–');
+   row(t('fre_rowDeposits'),s=>s.view?A.n0(s.view.sim.tranches.filter(x=>x.kind==='new').length):'–');
+   row(t('fre_rowTime'),s=>s.view?new Intl.NumberFormat('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1}).format((s.ms||0)/1000)+' s':'–'); // German numbers in both languages, as the status shows them
+   row(t('fre_rowVersion'),s=>s.kind==='fifo'?'FIFORev '+((s.view&&s.view.diagnostics.notes.search.version)||'35.3'):(s.view&&s.view.res.solver)||A.solver.info.solver||'–');
+   // the figures and how they are counted; beside them, where there is room, what FIFORev says about its plan
+   table.append(body);const main=el('div',{class:'fre-part'},V.scrollCue(el('div',{class:'frame'},table)),el('p',{id:'freDisclaimer',class:'small muted',text:t('fre_differs')+' '+t('fre_sameRule')}));host.append(main);
    const fifo=good.find(s=>s.kind==='fifo');
    if(fifo){
-     host.append(el('p',{class:'small muted',text:t('fre_ownNote')}));
-     host.append(el('h3',{class:'fre-h',text:t('fre_notesTitle')}),el('ul',{class:'fre-notes'},fifoSentences(fifo.view).map(s=>el('li',{text:s}))));
-     const d=el('details',{class:'fre-compat'},el('summary',{text:t('fre_compat')}));
+     main.append(el('p',{class:'small muted',text:t('fre_ownNote')}));
+     const side=el('div',{class:'fre-part'},el('section',{},el('h3',{text:t(fifo.view===A.view&&fifo.view.diagnostics.notes.caps.length?'fre_notesMore':'fre_notesTitle')}),el('ul',{},fifoSentences(fifo.view).map(s=>el('li',{text:s})))));
+     const d=el('details',{class:'disclosure'},el('summary',{text:t('fre_compat')}));
      d.append(el('ul',{},fifo.view.compatibility.issues.map(i=>el('li',{},el('strong',{text:t('fre_sev_'+i.severity)+': '}),document.createTextNode(issueText(i))))));
-     host.append(d);
+     side.append(d);host.append(side);
    }
  }
- $('freView').onchange=()=>select(current?.slots.find(s=>s.kind===$('freView').value));
+ for(const b of $('freView').children)b.onclick=()=>select(current?.slots.find(s=>s.kind===b.value));
  function output(view){return {P:view.P,res:view.res,sim:view.sim,base:view.base,scenarios:view.scen,audit:view.audit,actions:A.buildActions(view),compatibility:view.compatibility,diagnostics:view.diagnostics};}
  A.exportResultJson=function(){
    if(A.busy||A.stale||!A.view){A.toast(t('fre_exportNone'),true);return;}
@@ -213,7 +212,7 @@
  const wanted=c=>A.compareRates||c.forceRates;
  async function optionalRates(c,selected){
    c.phase='rates';const jobs=[];for(const s of selected||c.slots.filter(s=>s.view))for(const sc of C.scenariosFor(c.state))if(sc!==c.state.rateScenario&&(!s.view.scen[sc]||s.view.scen[sc].fail))jobs.push({s,sc});
-   for(let i=0;i<jobs.length;i++){if(c!==current||c.stop||!wanted(c))break;const {s,sc}=jobs[i];c.rateLabel=engineName(s.kind)+' · '+t('sc_'+sc)+' ('+(i+1)+'/'+jobs.length+')';c.ratePct=100*i/jobs.length;A.activeRateScenario=sc;report(c);
+   for(let i=0;i<jobs.length;i++){if(c!==current||c.stop||!wanted(c))break;const {s,sc}=jobs[i];c.rateLabel=engineName(s.kind)+', '+t('sc_'+sc)+' ('+(i+1)+'/'+jobs.length+')';c.ratePct=100*i/jobs.length;A.activeRateScenario=sc;report(c);
      let j;try{j=rateJob=makeJob(s.kind,c.state,sc,p=>{if(c===current){c.ratePct=100*(i+(s.kind==='fifo'?(p.percent||0):stages[p.stage]||0)/100)/jobs.length;report(c);}});const r=await j.promise;if(c!==current||!wanted(c)||c.stop)break;const v=makeView(s,r,c.state,sc);s.view.scen[sc]=summary(v);}catch(e){if(c===current&&wanted(c)&&!c.stop)s.view.scen[sc]={fail:true,error:true};}finally{if(rateJob===j)rateJob=null;}
    }
    A.activeRateScenario=null;
@@ -226,6 +225,8 @@
    try{
      const failed=c.slots.filter(s=>s.status==='failed');
      if(c.slots.some(s=>s.view)){
+       if(!c.shown&&c.slots.filter(s=>s.view).length>1)$('freResults').open=true; // both results are there: the comparison itself; folded by hand it stays so until the next run
+       c.shown=true; // the rate scenarios calculated later (compareRemainingRates) end here too
        if(A.replay.pending()===c.id){const m=c.slots.find(s=>s.kind==='milp'&&s.view);if(m)c.selected=null,select(m);} // step by step belongs to the optimiser's plan
        if(!c.selected)select(c.slots.find(s=>s.view));A.renderAll();V.badgeDone(A.view.ms);
        if(c.cancelled)A.toast(t('r_aborted'));

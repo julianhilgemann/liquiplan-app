@@ -26,7 +26,7 @@
     if (k === 'scen') return RS.scenName || '\u00a0';
     if (k === 'cap') return RS.capT != null ? t('r_capSub', { m: month(RS.capT) }) : '\u00a0';
     var l = RS.live; if (!l) return '\u00a0';
-    return t('r_more_' + l.part, { m: month(l.T) }) + ' · ' + t('r_round', { n: l.round }) + (l.nodes != null ? ' · ' + t('r_nodes', { n: A.n0(l.nodes) }) : '');
+    return t('r_more_' + l.part, { m: month(l.T) }) + ', ' + t('r_round', { n: l.round }) + (l.nodes != null ? ', ' + t('r_nodes', { n: A.n0(l.nodes) }) : '');
   }
   // Keep the engine rows (and their animated icons) mounted across status snapshots.
   var engineRows = new Map();
@@ -35,23 +35,23 @@
   function paintRun() {
     var list = $('runSteps');
     if (RS.engines) { paintEngines(list); return; }
-    engineRows.clear(); list.replaceChildren(); $('runStep').classList.remove('compact-status');
+    engineRows.clear(); list.replaceChildren(); $('runStep').classList.add('compact-status'); // the current row says the same: the line stays for screen readers
     STEPS.forEach(function (k, i) {
       if (RS.scenarioOnly && k !== 'scen') return;
       if (k === 'scen' && RS.scenN === 0) return; // only when there are other rate scenarios to compare
       if ((k === 'cap' && !RS.limit) || (k === 'more' && !RS.more)) return;
       var st = i < RS.step ? 'done' : (i === RS.step ? 'now' : 'todo'), sub = k === 'scen' || k === 'cap' || k === 'more';
-      list.appendChild(el('li', { class: st, 'aria-current': st === 'now' ? 'step' : null }, el('span', { class: 'ic', 'aria-hidden': 'true' }),
+      list.appendChild(el('li', { class: st, 'aria-current': st === 'now' ? 'step' : null }, el('span', { class: st === 'done' ? 'mark ok' : 'mark', 'aria-hidden': 'true' }),
         el('span', { text: stepText(k) }), sub ? el('span', { class: 'run-sub', text: subText(k, st === 'now') }) : null)); // the sub-line keeps its space
     });
     var cur = STEPS[Math.min(RS.step, STEPS.length - 1)], keep = RS.keep && RS.phase === 'main' && cur === 'more', b = RS.best;
-    $('runTitle').textContent = t(RS.phase === 'scen' ? 'r_titleScen' : keep ? 'r_titleMore' : 'r_title');
+    $('runTitle').textContent = t(RS.step >= STEPS.length ? 'r_done' : RS.phase === 'scen' ? 'r_titleScen' : keep ? 'r_titleMore' : 'r_title');
     $('runStep').textContent = RS.step >= STEPS.length ? t('r_done') : stepText(cur);
     $('runCompare').classList.add('hide'); // the optimiser alone always compares the rate scenarios: nothing to choose here
-    $('runAbort').textContent = t(RS.phase === 'scen' ? 'sc_stop' : 'r_abort');
+    $('runAbort').textContent = t(RS.phase === 'scen' ? 'sc_stop' : 'r_abort'); $('runAbort').disabled = RS.step >= STEPS.length;
     $('runKeep').classList.toggle('hide', !keep);
     $('runBest').classList.toggle('hide', !(keep && b));
-    if (keep && b) $('runBest').textContent = t('r_best', { m: month(b.T), n: b.n }) + (b.wealth != null ? ' · ' + t('r_bestW', { w: Math.abs(b.wealth) < 1000 ? A.eur2(b.wealth) : A.eur(b.wealth) }) : '');
+    if (keep && b) $('runBest').textContent = t('r_best', { m: month(b.T), n: b.n }) + (b.wealth != null ? ', ' + t('r_bestW', { w: Math.abs(b.wealth) < 1000 ? A.eur2(b.wealth) : A.eur(b.wealth) }) : '');
   }
   function runStep(k, p) {
     var i = STEPS.indexOf(k); if (i < 0) return;
@@ -79,7 +79,7 @@
     $('runTitle').textContent=finished?t('r_done'):c.phase==='rates'?t('r_titleScen'):t(c.slots.length>1?'fre_runTitleBoth':c.slots[0]&&c.slots[0].kind==='fifo'?'fre_runTitleFifo':'r_title'); // FIFORev calculates, it does not optimise
     $('runStep').classList.toggle('compact-status',c.phase==='main');
     $('runStep').textContent=c.phase==='rates'?(c.rateLabel||t('r_scen')):c.phase==='output'?t('fre_runPrepare'):t('fre_runCalc');
-    // One overall progress bar. Engine rows show status and independent clocks, not duplicate bars.
+    // One overall progress bar. Engine rows show each method's status and, once it is done, its own time.
     var kinds=new Set(c.slots.map(function(s){return s.kind;}));
     engineRows.forEach(function(r,kind){if(!kinds.has(kind)){r.row.remove();engineRows.delete(kind);}});
     c.slots.forEach(function(s){
@@ -94,14 +94,14 @@
       var r=engineRows.get(s.kind);
       if(!r){
         var name=document.createTextNode(''), clock=el('span',{id:'runElapsed-'+s.kind}), detail=el('span',{class:'run-sub'});
-        var row=el('li',{},el('span',{class:'ic','aria-hidden':'true'}),el('span',{},name,clock),detail);
-        r={row:row,name:name,clock:clock,detail:detail,stop:null};engineRows.set(s.kind,r);list.appendChild(row);
+        var mark=el('span',{class:'mark','aria-hidden':'true'}), row=el('li',{},mark,el('span',{},name,clock),detail);
+        r={row:row,mark:mark,name:name,clock:clock,detail:detail,stop:null};engineRows.set(s.kind,r);list.appendChild(row);
       }
-      if(r.row.className!==st)r.row.className=st;
+      if(r.row.className!==st){r.row.className=st;r.mark.classList.toggle('ok',done);}
       if(active)r.row.setAttribute('aria-current','step');else r.row.removeAttribute('aria-current');
       var single=c.slots.length===1;
-      var timed=!single&&s.status!=='queued'&&s.status!=='refused'&&s.status!=='skipped'; // a method that has not run shows no time
-      var title=V.engineName(s.kind)+(single&&running?'':' · '+label)+(timed?' · ':'');
+      var timed=!single&&!running&&s.status!=='queued'&&s.status!=='refused'&&s.status!=='skipped'; // how long the method took; while it runs the clock beside the bar counts, and one that has not run has no time
+      var title=V.engineName(s.kind)+(single&&running?'':': '+label)+(timed?', ':'');
       r.clock.classList.toggle('hide',!timed);
       if(r.name.nodeValue!==title)r.name.nodeValue=title;
       setText(r.detail,(s.status==='completed'||s.status==='calculated'||s.status==='projecting')?'':V.slotDetail(s));
@@ -112,11 +112,11 @@
       var independent=(running||queued)&&c.phase!=='rates'&&c.slots.some(function(other){return other.kind!==s.kind&&(other.status==='running'||other.status==='queued');});
       if(independent){
         if(!r.stop){r.stop=el('button',{class:'btn sm',type:'button',onclick:function(){A.stopComparisonEngine(s.kind);}});r.row.appendChild(r.stop);}
-        setText(r.stop,t(queued?'fre_skip':'fre_stopEngine'));
+        setText(r.stop,t(queued?'fre_skip':'fre_stopEngine'));r.stop.setAttribute('aria-label',t(queued?'fre_skipOf':'fre_stopOf',{e:V.engineName(s.kind)}));
       }else if(r.stop){r.stop.remove();r.stop=null;}
     });
     $('runCompare').classList.remove('hide');$('runCompareRates').checked=!!A.compareRates;$('runCompareRates').disabled=finished;
-    $('runAbort').textContent=t(c.phase==='rates'?'sc_stop':'r_abort');$('runKeep').classList.add('hide');$('runBest').classList.add('hide');
+    $('runAbort').textContent=t(c.phase==='rates'?'sc_stop':'r_abort');$('runAbort').disabled=finished;$('runKeep').classList.add('hide');$('runBest').classList.add('hide');
   }
   function frame(ts) {
     if (!RS.visible) return;
@@ -132,7 +132,7 @@
     if (!RS.open || RS.hidden || RS.visible || (A.wizard && A.wizard.open)) return;
     RS.visible = true; RS.back = document.activeElement; RS.last = 0;
     $('runSheet').classList.remove('hide');
-    [document.querySelector('.top'), $('wizard'), $('shell')].forEach(function (n) { if (n) n.inert = true; });
+    A.syncInert(); // main.js
     paintRun(); $('runIn').focus();
     cancelAnimationFrame(RS.raf); RS.raf = requestAnimationFrame(frame);
   }
@@ -140,7 +140,7 @@
     if (!RS.visible) return;
     RS.visible = false; cancelAnimationFrame(RS.raf);
     $('runSheet').classList.add('hide');
-    [document.querySelector('.top'), $('wizard'), $('shell')].forEach(function (n) { if (n) n.inert = false; });
+    A.syncInert();
     if (RS.back && RS.back.focus && document.contains(RS.back)) { try { RS.back.focus(); } catch (e) { /* ignore */ } }
   }
   function runOpen(token, nScen, o) { // o: { cap, more: the two settings of this run, P: its prepared inputs (for month names) }

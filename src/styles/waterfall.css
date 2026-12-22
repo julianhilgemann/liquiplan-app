@@ -1,5 +1,13 @@
-/* ---------- waterfall ---------- */
-.wf-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; margin-bottom: 6px; }
-.wf-sum { margin: 0; font-size: 13.5px; color: var(--ink-2); }
-.wf-sum strong { color: var(--ink); font-weight: 600; }
-.wf-top .legend { margin: 0; }
+/* ---------- waterfall: the period's sum in the head, its opening label and closing balance in ink ---------- */
+#wfSum strong { color: var(--ink); font-weight: 600; }
+/* the legend's keys: a kind of money in its three shades, small amount to large; the balance has one colour */
+.key.wf-in, .key.wf-out, .key.wf-move { width: var(--sp-8); background: linear-gradient(90deg, var(--wf-1) 0 33.3%, var(--wf-2) 33.3% 66.7%, var(--wf-3) 66.7%); }
+.key.wf-in { --wf-1: var(--c-in-1); --wf-2: var(--c-in-2); --wf-3: var(--c-in-3); }
+.key.wf-out { --wf-1: var(--c-out-1); --wf-2: var(--c-out-2); --wf-3: var(--c-out-3); }
+.key.wf-move { --wf-1: var(--c-move-1); --wf-2: var(--c-move-2); --wf-3: var(--c-move-3); }
+.key.wf-tot { background: var(--c-tot); }
+/* on a phone the switch and the pager are two rows of the card's full width, the same for years and months */
+@media (max-width: 520px) {
+  #sec-waterfall .tools > * { flex: 1 0 100%; }
+  #sec-waterfall .pager > select { flex: 1; }
+}

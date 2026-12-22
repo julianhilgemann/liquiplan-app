@@ -1,0 +1,83 @@
+/* ---------- timeline (Zeitachse): three bands on one month axis, a cursor through all three, a readout beside or above ---------- */
+/* the section's own layout: the readout sits beside the bands when the section is wide. When it is not, the section is a
+   column (a flex box, so that the readout's key can stay in view over the whole section, not only its row) */
+.za-body { container: za / inline-size; }
+.za-grid { display: flex; flex-direction: column; }
+.za-read { min-width: 0; }
+@container za (min-width: 860px) {
+  .za-grid { display: grid; grid-template-columns: minmax(0, 1fr) 264px; gap: var(--sp-8); }
+}
+.za-hint-touch { display: none; }
+@media (pointer: coarse) { .za-hint-fine { display: none; } .za-hint-touch { display: inline; } }
+
+/* the bands: one SVG drawn at the width of its box, so every band shares the same month positions */
+.za-plot { position: relative; min-width: 0; touch-action: pan-y; cursor: crosshair; border-radius: var(--r-sm); -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.za-plot:focus { outline: none; }
+.za-plot:focus-visible { outline: 2px solid var(--focus); outline-offset: 6px; }
+.za-plot .empty { cursor: default; }
+.za-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.za-svg text { font-family: var(--font); font-size: var(--fs-xs); fill: var(--muted); font-variant-numeric: tabular-nums; }
+.za-svg .za-band-l { fill: var(--ink-2); font-weight: 600; }
+.za-svg .za-halo { paint-order: stroke; stroke: var(--za-ground); stroke-width: 3px; stroke-linejoin: round; }
+.za-svg .za-note { fill: var(--muted); font-size: var(--fs-sm); }
+.za-grid-l { stroke: var(--grid); stroke-width: 1; fill: none; shape-rendering: crispEdges; }
+.za-base { stroke: var(--axis); stroke-width: 1; fill: none; shape-rendering: crispEdges; }
+.za-edge { fill: none; stroke: var(--za-ground); stroke-width: 0.75; }
+.za-edge.fine { stroke-width: 0.4; }
+.za-floor { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 4 3; } /* the dashes of V.floorLine (shared.js) */
+.za-gap { fill: var(--c-crit-band); }
+.za-gap-line { fill: var(--c-crit); }
+.za-svg .za-gap-l { fill: var(--crit); font-weight: 600; }
+.za-up { fill: var(--c-up); }
+.za-dn { fill: var(--c-down); }
+.za-cur { display: none; pointer-events: none; }
+.za-svg.on .za-cur { display: inline; }
+.za-cur-line { fill: var(--ink); }
+.za-cur-dot { fill: var(--ink); stroke: var(--za-ground); stroke-width: 2; }
+/* a held month: the line ends in two heads; a month only under the pointer has none */
+.za-cur-pin { display: none; fill: var(--ink); }
+.za-svg.pin .za-cur-pin { display: inline; }
+/* with a cursor, what is not part of that month steps back */
+.za-rung, .za-bar { transition: opacity var(--t-fast); }
+.za-svg.on .za-rung:not(.at), .za-svg.on .za-bar:not(.at) { opacity: 0.3; }
+@media (prefers-reduced-motion: reduce) { .za-rung, .za-bar { transition: none; } }
+
+/* series colours: the same in the stack, the rungs and the readout's keys */
+.za-k-giro { fill: var(--c-giro); background: var(--c-giro); }
+.za-k-tg { fill: var(--c-tg); background: var(--c-tg); }
+.za-k-f1 { fill: var(--c-f1); background: var(--c-f1); }
+.za-k-f2 { fill: var(--c-f2); background: var(--c-f2); }
+.za-k-f3 { fill: var(--c-f3); background: var(--c-f3); }
+.za-k-f4 { fill: var(--c-f4); background: var(--c-f4); }
+.za-k-ex { fill: var(--c-ex); background: var(--c-ex); }
+.za-k-transit { fill: var(--muted); background: var(--muted); }
+
+/* the readout: the month under the cursor, or the start. Its key (the month, the total, available against locked, covered or
+   not), the series, the month's flows; drawn with .fig and .kvs (molecules.css) */
+.za-r-key { position: relative; }
+.za-r-state.bad { color: var(--crit); font-weight: 600; }
+.za-r-flows { display: grid; gap: var(--sp-2); }
+.za-r-flows > .group-l { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--sp-3); } /* the month over the names, its number of deposits over the amounts */
+/* the held month's button stands in the figure's row; its height never moves the readout */
+#zaUnpin { --row: calc(1.45 * var(--fs-md) + var(--sp-1) + var(--h-ctl-sm) / 2); position: absolute; right: 0; top: var(--row); transform: translateY(-50%); }
+#zaUnpin svg { width: 14px; height: 14px; margin-right: calc(-1 * var(--sp-1)); }
+@media (pointer: coarse) { #zaUnpin::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: var(--h-ctl-lg); transform: translateY(-50%); } }
+/* beside the bands: one list from the top, what room is left stands at its foot */
+@container za (min-width: 860px) {
+  .za-read { display: flex; flex-direction: column; gap: var(--stack); }
+  .za-r-more { display: grid; gap: var(--stack); }
+}
+/* above the bands stands only the key; it keeps its height from month to month, so the bands never move under the finger, and
+   it stays below what is pinned (--pin, organisms.css) while the section is in view, so a finger dragging on the lower bands still sees it.
+   The series and the flows follow below the bands */
+@container za (max-width: 859.98px) {
+  .za-grid { gap: var(--stack); }
+  .za-read { display: contents; }
+  .za-r-key { order: -1; position: sticky; top: var(--pin); z-index: 3; margin: calc(-1 * var(--sp-2)) 0; padding: var(--sp-2) 0; background: var(--ground, var(--bg)); }
+  #zaUnpin { top: calc(var(--row) + var(--sp-2)); }
+  .za-r-more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--stack) var(--sp-8); align-items: start; }
+}
+@container za (max-width: 519.98px) {
+  .za-r-more { grid-template-columns: minmax(0, 1fr); }
+  .za-read.gap .za-r-state { min-height: calc(2 * 1.45 * var(--fs-sm)); } /* room for the two lines of a month not covered */
+}

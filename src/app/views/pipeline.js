@@ -92,7 +92,10 @@
     var b = $('solverBadge'); b.className = 'badge err'; $('solverText').textContent = t('s_failed'); b.title = t('s_failed') + ': ' + failureLines().join(' ');
     $('btnOptimize').disabled = !hasData(A.state); $('btnOptimize').classList.toggle('due', hasData(A.state));
     A.replay.sync(); A.syncLadXlsx(); V.syncCompareButton();
+    showFailure();
   }
+  // on a phone the status is only a lamp, so the box with the reason comes into view wherever the page stands
+  function showFailure() { if (window.matchMedia('(max-width: 720px)').matches) $('verifyError').scrollIntoView({ block: 'center' }); }
   V.runErrorText = errorText; V.runFailed = runFailed; V.paintFailure = paintFailure;
 
   var STAGE_PCT = { search: 30, wealthLP: 45, tieLP: 52, milp: 60, milp2: 72, tie: 80, cap: 86, slack: 92, more: 95 };
@@ -112,9 +115,9 @@
     if (ms == null && A.view) ms = A.view.ms; // the time of the plan on screen, also after a worker restart
     var fifo = !!(A.view && A.view.engine === 'fifo'), notes = fifo ? A.view.diagnostics && A.view.diagnostics.notes && A.view.diagnostics.notes.caps.length // a bank above its limit: checked, but with notes
       : A.view && (A.view.warnings || []).length; // the optimiser: a pinned tranche its order date's money does not cover (kpis.js renderPlanNote)
-    var name = (fifo ? t('fre_nameFifo') : A.solver.info.solver) || '…', secs = ms ? ' · ' + new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 }).format(ms / 1000) + ' s' : '', ver = t(notes ? 'fre_verifiedNotes' : 's_verified');
-    var full = (fifo ? name : t('s_ready') + ': ' + name) + (A.view ? ' · ' + ver + secs : ''); // "Solver: HiGHS", but a plan from FIFORev is named by its method
-    setBusy(false, A.view ? ver.charAt(0).toUpperCase() + ver.slice(1) + secs : full); // identify the displayed result, not the next-run selection
+    var name = (fifo ? t('fre_nameFifo') : A.solver.info.solver) || '…', secs = ms ? ', ' + new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 }).format(ms / 1000) + ' s' : '', ver = t(notes ? 'fre_verifiedNotes' : 's_verified');
+    var full = (fifo ? name : t('s_ready') + ': ' + name) + (A.view ? ', ' + ver + secs : ''); // "Solver: HiGHS", but a plan from FIFORev is named by its method
+    setBusy(false, A.view ? ver.charAt(0).toUpperCase() + ver.slice(1) + (notes ? '' : secs) : full); // identify the displayed result, not the next-run selection; with notes the two lines are full, the tooltip has the time
     $('solverBadge').title = full;
   }
   A.onSolverInfo = function () { if (!A.busy) badgeDone(); A.renderChainInfo(); };
@@ -169,7 +172,7 @@
       runStep('verify');
       if (!r.ver.ok) {
         A.busy = false; A.view = null; A.lastError = 'verify'; showVerifyError(r);
-        runClose(); fresh(); renderAll(); badgeDone(); return;
+        runClose(); fresh(); renderAll(); badgeDone(); showFailure(); return;
       }
       $('verifyError').classList.add('hide');
       A.view = LP.resultModel.prepare('milp',st,st.rateScenario,r,Date.now()-t0);

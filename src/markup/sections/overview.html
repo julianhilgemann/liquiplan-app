@@ -1,26 +1,29 @@
 <div id="staleNote" class="stale-note hide" role="status"><span data-i18n="staleNote">Eingaben geändert – die Ergebnisse zeigen noch den letzten Stand.</span><button class="btn sm cta" type="button" id="btnStaleRun"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.25 8a5.25 5.25 0 1 1-1.54-3.71" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M12.6 1.9v2.9H9.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="optimize">Optimieren</span></button></div>
-<div id="presetNote" class="note hide"></div>
 <div id="verifyError" class="note err hide" role="alert"></div>
 <div id="asideNote" class="note warn aside-note hide" role="status"><p data-i18n="unr_text">Ein gespeicherter Plan konnte nicht gelesen werden. Er wurde unverändert beiseitegelegt, damit nichts verloren geht.</p><div class="aside-acts"><button class="btn sm" type="button" id="asideSave" data-i18n="unr_save">Als Datei sichern</button><button class="btn sm" type="button" id="asideDrop" data-i18n="unr_drop">Verwerfen</button></div></div>
 <div id="freRefusal" class="note warn hide" role="status"></div>
-<div class="ctl hide fre-result-line" id="freResultLine" role="region" aria-label="Ergebnis der Berechnung">
-  <span id="freResultIdentity" class="small"></span>
-  <label id="freViewControl" class="hide"><span id="freViewLabel" data-i18n="fre_view">Angezeigtes Ergebnis</span> <select id="freView"></select></label>
-</div>
 <div id="freNote" class="note warn hide" role="status"></div>
 <div id="planNote" class="note warn hide" role="status"></div>
-<details class="card hide fre-result-details" id="freResults">
-  <summary id="freResultTitle" data-i18n="fre_results">Details &amp; Vergleich</summary>
-  <p id="freDisclaimer" class="small muted"></p>
-  <div id="frePanels"></div>
-</details>
+<div class="card hide" id="freCard">
+  <div class="head hide" id="freResultLine" role="region" aria-label="Ergebnis der Berechnung">
+    <h2 id="freResultIdentity"></h2>
+    <h2 id="freViewTitle" class="hide" data-i18n="fre_view">Angezeigtes Ergebnis</h2>
+    <div class="tools hide" id="freViewControl"><div class="seg" id="freView" role="group" aria-labelledby="freViewTitle"><button type="button" value="milp" aria-pressed="true" data-i18n="fre_nameMilp">Optimierung</button><button type="button" value="fifo" aria-pressed="false" data-i18n="fre_nameFifo">FIFORev</button></div></div>
+  </div>
+  <details class="hide disclosure fre-result-details" id="freResults">
+    <summary id="freResultTitle" data-i18n="fre_results">Details &amp; Vergleich</summary>
+    <div id="frePanels"></div>
+  </details>
+</div>
 <section class="kpis" id="kpis" aria-label="Kennzahlen"></section>
 <section class="card empty-state hide" id="emptyState" aria-labelledby="emptyTitle">
-  <div class="es-icon"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5 4.5V21a2 2 0 0 0 2 2h16.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="9" y="14" width="3.6" height="6.5" rx="1.4" fill="currentColor"/><rect x="14.2" y="8.5" width="3.6" height="12" rx="1.4" fill="currentColor"/><rect x="19.4" y="11.5" width="3.6" height="9" rx="1.4" fill="currentColor"/></svg></div>
+  <div class="es-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <h2 id="emptyTitle"><span class="es-empty" data-i18n="e_title">Noch keine Daten</span><span class="es-ready" data-i18n="e_readyTitle">Bereit zur Berechnung</span></h2>
   <p class="es-ready" id="readyText"></p>
-  <p class="es-empty" data-i18n="e_text">Für eine Analyse braucht der Planer ein Startguthaben oder einen monatlichen Bedarf. Erfasse beides im Assistenten – oder sieh dir zuerst ein vollständiges Beispiel an.</p>
-  <div class="es-acts es-empty"><button class="btn primary" type="button" id="emptyWizard" data-i18n="e_wizard">Assistent öffnen</button><button class="btn" type="button" id="emptyExample" data-i18n="e_example">Beispiel „G“ laden</button></div>
-  <p class="es-help"><a href="#handbuch/quick" data-i18n="hb_esLink">Neu hier? Das Handbuch erklärt Liquiplan Schritt für Schritt.</a></p>
+  <p class="es-empty" data-i18n="e_text">Für eine Analyse braucht Liquiplan ein Startguthaben oder einen monatlichen Bedarf. Beides im Assistenten erfassen – oder zuerst ein vollständiges Beispiel ansehen.</p>
+  <div class="es-acts es-empty"><button class="btn lg primary" type="button" id="emptyWizard" data-i18n="e_wizard">Assistent öffnen</button><button class="btn lg" type="button" id="emptyExample" data-i18n="e_example">Beispiel „G“ laden</button></div>
+  <div class="es-acts es-ready"><button class="btn lg primary" type="button" id="readyRun" data-i18n="optimize">Optimieren</button></div>
+  <p><a href="#handbuch/quick" data-i18n="hb_esLink">Neu hier? Das Handbuch erklärt Liquiplan Schritt für Schritt.</a></p>
 </section>
-<nav class="nav" id="nav" aria-label="Abschnitte"></nav>
+<p id="presetNote" class="ov-about small muted hide"></p>
+<nav class="nav-bar" id="nav" aria-label="Abschnitte"></nav>

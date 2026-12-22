@@ -178,7 +178,7 @@
       byMonth[t].forEach(function (p) { if (p.pinned) pinned += p.amount; else chosen += p.amount; });
       res.ordCash[t] = cash; res.ordGap[t] = Math.max(0, chosen + pinned - cash); res.ordPinGap[t] = pinned > 0 ? Math.max(0, pinned - cash) : 0; // a month without pins has no pin gap, even below zero
     }
-    // sums up to T*
+    // sums up to the last secured month
     var gi = 0, gd = 0, gt = 0, lockShare = 0, n = 0, peak = 0;
     for (t = 0; t <= res.Tstar; t++) { gi += res.intTG[t] + res.intFG[t]; gd += res.intFG[t]; gt += res.tax[t]; var tot = res.s[t] + res.locked[t]; if (tot > 0) { var sh = res.locked[t] / tot; lockShare += sh; n++; if (sh > peak) peak = sh; } }
     // interestToT: all interest (overnight money and deposits); interestDepToT: the deposits' share of it

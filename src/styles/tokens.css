@@ -1,51 +1,175 @@
+/* The design system's values. design/DESIGN.md says what each group is for; this file is the only place a colour, a radius,
+   a type size or a spacing step is written as a number.
+
+   Each colour is written once, with its light and its dark value side by side: var(--if-light, <light>) var(--if-dark, <dark>).
+   The two switches below decide which half counts. The active one is `initial`, so its var() falls back to the value written
+   after it; the other is empty, so its var() adds nothing. Dark is chosen by the system setting (the media query) or by the
+   switch in the toolbar ([data-theme="dark"], set before the first paint by the script in the page's head), light by
+   [data-theme="light"] or by default. A token that is the same in both themes is written once, without the switches. */
+:root { --if-light: initial; --if-dark: ; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --if-light: ; --if-dark: initial; color-scheme: dark; } }
+:root[data-theme="dark"] { --if-light: ; --if-dark: initial; color-scheme: dark; }
+
 :root {
-  /* a calm working surface: grouped white cards on a light neutral, system type, black controls; blue is kept for links and keyboard focus */
-  --bg: #f5f5f7; --surface: #ffffff; --surface-2: #f5f5f7; --ink: #1d1d1f; --ink-2: #48484c; --muted: #66666b;
-  --line: #e5e5ea; --line-2: #d1d1d6; --card-line: #e8e8ed; --field-line: #8e8e93;
-  --fill: rgba(118, 118, 128, 0.12); --fill-2: rgba(118, 118, 128, 0.2); --fill-3: rgba(118, 118, 128, 0.28); --thumb: #ffffff;
-  --accent: #1d1d1f; --accent-hover: #424245; --accent-ink: #ffffff; --link: #0066cc; --focus: #0071e3; --ring: rgba(0, 113, 227, 0.32);
-  --good: #0a7a2a; --good-bg: #e5f4e8; --warn: #845600; --warn-bg: #fdf1d3; --crit: #c0302f; --crit-bg: #fbe8e7;
-  --input: #1d1d1f; --override: #fff3c4; --bar: rgba(255, 255, 255, 0.8); --scrim: rgba(0, 0, 0, 0.32);
-  --c-giro: #eda100; --c-tg: #1baf7a; --c-f1: #86b6ef; --c-f2: #3987e5; --c-f3: #1c5cab; --c-f4: #0d366b; --c-ex: #6250d6;
-  --c-opt: #2a78d6; --c-naive: #eb6834; --c-crit: #d03b3b; --grid: #ececf0; --axis: #d1d1d6;
-  --c-up: #2a78d6; --c-down: #d03b3b; --c-tot: #6e6e73;
-  --chip-place: rgba(42, 120, 214, 0.13); --chip-place-ink: #0b4f9e; --chip-mat: rgba(27, 175, 122, 0.15); --chip-mat-ink: #0a6646;
-  --chip-withdrawal: rgba(138, 93, 31, 0.13); --chip-withdrawal-ink: #8a5d1f; --chip-transfer: rgba(104, 81, 155, 0.13); --chip-transfer-ink: #68519b; --chip-top-up: rgba(23, 108, 115, 0.13); --chip-top-up-ink: #176c73; --chip-closure: rgba(139, 47, 47, 0.13); --chip-closure-ink: #8b2f2f;
+  /* ground and text. Light: white tiles without outlines on a light neutral. Dark: content straight on black, a surface
+     only where something has to lift */
+  --bg:            var(--if-light, #f5f5f7) var(--if-dark, #000000);
+  --surface:       var(--if-light, #ffffff) var(--if-dark, #141416);
+  --surface-2:     var(--if-light, #f5f5f7) var(--if-dark, #1f1f22);
+  --ink:           var(--if-light, #1d1d1f) var(--if-dark, #f5f5f7);
+  --ink-2:         var(--if-light, #48484c) var(--if-dark, #d1d1d6);
+  --muted:         var(--if-light, #66666b) var(--if-dark, #98989f);
+  --input:         var(--if-light, #1d1d1f) var(--if-dark, #f5f5f7);
+
+  /* lines and neutral fills */
+  --line:          var(--if-light, #e5e5ea) var(--if-dark, #262629);
+  --line-2:        var(--if-light, #d1d1d6) var(--if-dark, #3a3a3c);
+  --card-line:     transparent;
+  --field-line:    var(--if-light, #86868b) var(--if-dark, #75757b);
+  --fill:          var(--if-light, rgba(118, 118, 128, 0.12)) var(--if-dark, rgba(118, 118, 128, 0.24));
+  --fill-2:        var(--if-light, rgba(118, 118, 128, 0.2)) var(--if-dark, rgba(118, 118, 128, 0.34));
+  --fill-3:        var(--if-light, rgba(118, 118, 128, 0.28)) var(--if-dark, rgba(118, 118, 128, 0.44));
+  --thumb:         var(--if-light, #ffffff) var(--if-dark, #636366);
+  --bar:           var(--if-light, rgba(255, 255, 255, 0.8)) var(--if-dark, rgba(0, 0, 0, 0.72)); /* the toolbar: translucent page ground (dark: black, as mockup A) */
+  --scrim:         var(--if-light, rgba(0, 0, 0, 0.32)) var(--if-dark, rgba(0, 0, 0, 0.55));
+  /* a disabled control is drawn at this opacity: its label keeps 3:1, legible and visibly off */
+  --o-disabled:    0.55;
+  /* a result older than the inputs: its colours step back, its text keeps its contrast */
+  --f-stale:       grayscale(0.9);
+
+  /* the strongest neutral control, links and focus */
+  --accent:        var(--if-light, #1d1d1f) var(--if-dark, #f5f5f7);
+  --accent-hover:  var(--if-light, #424245) var(--if-dark, #ffffff);
+  --accent-ink:    var(--if-light, #ffffff) var(--if-dark, #1d1d1f);
+  --link:          var(--if-light, #0066cc) var(--if-dark, #2997ff);
+  --focus:         var(--if-light, #0071e3) var(--if-dark, #0a84ff);
+  --ring:          var(--if-light, rgba(0, 113, 227, 0.32)) var(--if-dark, rgba(10, 132, 255, 0.45));
+
+  /* states: text and its ground; an overridden input */
+  --good:          var(--if-light, #0a7a2a) var(--if-dark, #57c46b);
+  --good-bg:       var(--if-light, #e5f4e8) var(--if-dark, #16301c);
+  --warn:          var(--if-light, #845600) var(--if-dark, #f0c257);
+  --warn-bg:       var(--if-light, #fdf1d3) var(--if-dark, #3a2e10);
+  --crit:          var(--if-light, #c0302f) var(--if-dark, #ff8f8a);
+  --crit-bg:       var(--if-light, #fbe8e7) var(--if-dark, #3d1b1a);
+  --crit-ink:      var(--if-light, #ffffff) var(--if-dark, #1d0b0a); /* text on --crit as a ground: the error toast, an armed delete */
+  --override:      var(--if-light, #fff3c4) var(--if-dark, #4a3d10);
+  /* a calculation is due: the dot on Optimieren (amber, apart from the main action's colour in both themes) */
+  --attention:     var(--if-light, #c46a00) var(--if-dark, #ffb340);
+
+  /* brand and the one main action (Optimieren): one blue in both themes. On black the main action is a step brighter, so
+     that it stands out from the page and stays apart from the paler blues of the charts and the cyan of links and focus.
+     -ink is the text on it, --brand-text the brand colour as text on a surface */
+  --brand:         #2f5bea;
+  --brand-ink:     #ffffff;
+  --brand-muted:   rgba(255, 255, 255, 0.9);
+  --brand-text:    var(--if-light, #2450d8) var(--if-dark, #7d9bff);
+  --brand-soft:    var(--if-light, rgba(47, 91, 234, 0.1)) var(--if-dark, rgba(60, 104, 251, 0.22));
+  --cta:           var(--if-light, #2f5bea) var(--if-dark, #3c68fb);
+  --cta-hover:     var(--if-light, #2450d8) var(--if-dark, #2f5bea);
+  --cta-active:    var(--if-light, #1c43c0) var(--if-dark, #2450d8);
+  --cta-ink:       #ffffff;
+  /* the lamp on Optimieren (the status on a phone): a small light on the ground --cta-ink, so it has one value in both themes */
+  --lamp-ok:       #12923a;
+  --lamp-due:      #d97706;
+  --lamp-err:      #d3322f;
+  --lamp-idle:     #86868b;
+
+  /* the headline tile ("Liquidität gesichert bis"): a brand tile in light, plain text on black in dark; the tile in the
+     opposite tone ("Als Nächstes") */
+  --hero-bg:       var(--if-light, var(--brand)) var(--if-dark, transparent);
+  --hero-ink:      var(--if-light, var(--brand-ink)) var(--if-dark, var(--ink));
+  --hero-muted:    var(--if-light, var(--brand-muted)) var(--if-dark, var(--muted));
+  --hero-line:     var(--if-light, rgba(255, 255, 255, 0.24)) var(--if-dark, var(--line)); /* a hairline or quiet mark on it */
+  --hero-off:      var(--if-light, rgba(255, 255, 255, 0.62)) var(--if-dark, #636366); /* a month that is not covered: the ring steps back behind the full dots */
+  --inverse:       var(--if-light, #1d1d1f) var(--if-dark, var(--surface));
+  --inverse-ink:   var(--if-light, #f5f5f7) var(--if-dark, var(--ink));
+  --inverse-muted: var(--if-light, #a1a1a6) var(--if-dark, var(--muted));
+  --inverse-line:  var(--if-light, rgba(255, 255, 255, 0.16)) var(--if-dark, var(--line));
+
+  /* a card (one result section): a white tile in light; in dark no ground, a hairline above it instead */
+  --card-bg:       var(--if-light, var(--surface)) var(--if-dark, transparent);
+  --card-sep:      var(--if-light, transparent) var(--if-dark, var(--line));
+
+  /* chart series, one family: liquid money a jade pair (current account deep, call money lighter), new deposits a cobalt
+     ramp on the brand's blue from light (short term) to dark (long term), existing holdings warm stone. Every pair that
+     can touch in the stack differs in lightness as well as hue (design/DESIGN.md, Charts). Same hues in both themes. */
+  --c-giro:        var(--if-light, #04654c) var(--if-dark, #057558);
+  --c-tg:          var(--if-light, #26a078) var(--if-dark, #34a981);
+  --c-f1:          var(--if-light, #d7e5ff) var(--if-dark, #cddfff);
+  --c-f2:          var(--if-light, #83aaf7) var(--if-dark, #7fa4ed);
+  --c-f3:          var(--if-light, #3e67cd) var(--if-dark, #476ece);
+  --c-f4:          var(--if-light, #152c84) var(--if-dark, #223e97);
+  --c-ex:          #dab78c;
+  /* a label inside a series' fill (the ladder's bars): white on the deep fills, near-black on the light ones */
+  --c-giro-ink:    #ffffff;
+  --c-tg-ink:      #0b1a2e;
+  --c-f1-ink:      #0b1a2e;
+  --c-f2-ink:      #0b1a2e;
+  --c-f3-ink:      #ffffff;
+  --c-f4-ink:      #ffffff;
+  --c-ex-ink:      #0b1a2e;
+  /* chart marks: the three plans wherever they appear (strategy lines, scenario bars, the overview's reach bars: the
+     optimised ladder in the deposits' blue, all in call money in call money's jade --c-tg, the naive plan copper), the
+     shortfall and its band; the timeline's flows, two greys a clear step apart; a balance, the strongest neutral */
+  --c-opt:         var(--if-light, var(--c-f3)) var(--if-dark, #608fed);
+  --c-naive:       var(--if-light, #cb6620) var(--if-dark, #fcba89);
+  --c-crit:        var(--if-light, #d33b36) var(--if-dark, #e9504d);
+  --c-crit-band:   var(--if-light, rgba(211, 59, 54, 0.12)) var(--if-dark, rgba(233, 80, 77, 0.18));
+  --c-up:          var(--if-light, #5c5c62) var(--if-dark, #b4b4ba);
+  --c-down:        var(--if-light, #8e8e94) var(--if-dark, #6c6c72);
+  --c-tot:         var(--if-light, #1d1d1f) var(--if-dark, #f5f5f7);
+  /* the waterfall's bars by kind, each in three shades: -1 a small amount, -3 a large one. Income a green beside liquid
+     money's jade, expenses a brick red of the shortfall's family with less glare, moves between the owner's own accounts
+     the deposits' cobalt. Stronger is darker on white and brighter on black, short of maroon, black-green and the navy of
+     the longest deposits; every shade has 3:1 on its ground. The steps
+     of green and red are set against each other, so that any two stay apart for colour-vision deficiencies as well */
+  --c-in-1:        var(--if-light, #09a37e) var(--if-dark, #038c70);
+  --c-in-2:        var(--if-light, #09715d) var(--if-dark, #2bbe9b);
+  --c-in-3:        var(--if-light, #095143) var(--if-dark, #39dfb2);
+  --c-out-1:       var(--if-light, #e5695b) var(--if-dark, #a43429);
+  --c-out-2:       var(--if-light, #cc3622) var(--if-dark, #ca5749);
+  --c-out-3:       var(--if-light, #a20906) var(--if-dark, #ff8675);
+  --c-move-1:      var(--if-light, #688ee0) var(--if-dark, #3b5ca2);
+  --c-move-2:      var(--if-light, #456dd0) var(--if-dark, #5882dd);
+  --c-move-3:      var(--if-light, #2a4fb0) var(--if-dark, #85acfe);
+  /* hairline grid and axis */
+  --grid:          var(--if-light, #ececf0) var(--if-dark, #232326);
+  --axis:          var(--if-light, #d1d1d6) var(--if-dark, #3a3a3c);
+
+  /* chips: the kinds of action in a list, a tint and its text, in the hues of the chart (placement cobalt, maturity jade,
+     withdrawal stone) and three of their own */
+  --chip-place:           var(--if-light, rgba(80, 122, 223, 0.13)) var(--if-dark, rgba(97, 141, 243, 0.22));
+  --chip-place-ink:       var(--if-light, #2b4c9f) var(--if-dark, #adc7ff);
+  --chip-mat:             var(--if-light, rgba(21, 150, 111, 0.13)) var(--if-dark, rgba(52, 169, 129, 0.22));
+  --chip-mat-ink:         var(--if-light, #046247) var(--if-dark, #84dcb8);
+  --chip-withdrawal:      var(--if-light, rgba(166, 117, 55, 0.13)) var(--if-dark, rgba(185, 135, 73, 0.22));
+  --chip-withdrawal-ink:  var(--if-light, #72480b) var(--if-dark, #edbd86);
+  --chip-transfer:        var(--if-light, rgba(141, 108, 194, 0.13)) var(--if-dark, rgba(159, 126, 214, 0.22));
+  --chip-transfer-ink:    var(--if-light, #5d408a) var(--if-dark, #d1b9fe);
+  --chip-top-up:          var(--if-light, rgba(15, 145, 156, 0.13)) var(--if-dark, rgba(49, 164, 175, 0.22));
+  --chip-top-up-ink:      var(--if-light, #045e66) var(--if-dark, #7bd9e3);
+  --chip-closure:         var(--if-light, rgba(198, 90, 79, 0.13)) var(--if-dark, rgba(219, 109, 96, 0.22));
+  --chip-closure-ink:     var(--if-light, #8c2e26) var(--if-dark, #ffb0a5);
+
+  /* depth: a popover, a raised thumb; tiles carry no shadow */
+  --shadow-pop:    var(--if-light, 0 10px 32px rgba(0, 0, 0, 0.18), 0 1px 3px rgba(0, 0, 0, 0.08)) var(--if-dark, 0 10px 32px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--line-2));
+  --shadow-thumb:  var(--if-light, 0 1px 2px rgba(0, 0, 0, 0.14), 0 0 0 0.5px rgba(0, 0, 0, 0.06)) var(--if-dark, 0 1px 2px rgba(0, 0, 0, 0.4));
+
+  /* type: the system font; --mono for code and raw data only */
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
-  --r-lg: 14px; --r: 10px; --r-sm: 8px; --radius: var(--r-lg);
+  /* shape: tiles, cards, popovers and fields; controls are pills */
+  --r-xl: 22px; --r-lg: 16px; --r: 12px; --r-sm: 8px; --r-pill: 999px; --radius: var(--r-lg);
+  /* spacing steps (4 px grid) */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px; --sp-8: 32px; --sp-10: 40px;
+  /* type steps: label, small, body, reading (the handbook, a list tapped on a phone), small figure and app name, title of a card or a dialog, figure, large figure, headline figure */
+  --fs-xs: 11.5px; --fs-sm: 12.5px; --fs-md: 14px; --fs-read: 15px; --fs-lg: 17px; --fs-title: 20px; --fs-xl: 24px; --fs-2xl: 36px; --fs-hero: clamp(36px, 4.4vw, 52px);
+  /* control heights: small, default, touch */
+  --h-ctl-sm: 28px; --h-ctl: 32px; --h-ctl-lg: 44px;
   --top-h: 68px;
-  color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #000000; --surface: #1c1c1e; --surface-2: #2c2c2e; --ink: #f5f5f7; --ink-2: #d1d1d6; --muted: #98989f;
-    --line: #38383a; --line-2: #48484a; --card-line: #2c2c2e; --field-line: #75757b;
-    --fill: rgba(118, 118, 128, 0.24); --fill-2: rgba(118, 118, 128, 0.34); --fill-3: rgba(118, 118, 128, 0.44); --thumb: #636366;
-    --accent: #f5f5f7; --accent-hover: #ffffff; --accent-ink: #1d1d1f; --link: #2997ff; --focus: #0a84ff; --ring: rgba(10, 132, 255, 0.45);
-    --good: #57c46b; --good-bg: #16301c; --warn: #f0c257; --warn-bg: #3a2e10; --crit: #ff8f8a; --crit-bg: #3d1b1a;
-    --input: #f5f5f7; --override: #4a3d10; --bar: rgba(28, 28, 30, 0.78); --scrim: rgba(0, 0, 0, 0.55);
-    --c-giro: #c98500; --c-tg: #199e70; --c-f1: #86b6ef; --c-f2: #3987e5; --c-f3: #256abf; --c-f4: #184f95; --c-ex: #9085e9;
-    --c-opt: #3987e5; --c-naive: #d95926; --c-crit: #d03b3b; --grid: #2c2c2e; --axis: #3a3a3c;
-    --c-up: #3987e5; --c-down: #e5534b; --c-tot: #98989f;
-    --chip-place: rgba(57, 135, 229, 0.24); --chip-place-ink: #9cc6ff; --chip-mat: rgba(25, 158, 112, 0.26); --chip-mat-ink: #7fdcb5;
-    --chip-withdrawal: rgba(224, 186, 116, 0.15); --chip-withdrawal-ink: #e0ba74; --chip-transfer: rgba(201, 182, 244, 0.15); --chip-transfer-ink: #c9b6f4; --chip-top-up: rgba(130, 216, 221, 0.15); --chip-top-up-ink: #82d8dd; --chip-closure: rgba(239, 163, 163, 0.15); --chip-closure-ink: #efa3a3;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #000000; --surface: #1c1c1e; --surface-2: #2c2c2e; --ink: #f5f5f7; --ink-2: #d1d1d6; --muted: #98989f;
-  --line: #38383a; --line-2: #48484a; --card-line: #2c2c2e; --field-line: #75757b;
-  --fill: rgba(118, 118, 128, 0.24); --fill-2: rgba(118, 118, 128, 0.34); --fill-3: rgba(118, 118, 128, 0.44); --thumb: #636366;
-  --accent: #f5f5f7; --accent-hover: #ffffff; --accent-ink: #1d1d1f; --link: #2997ff; --focus: #0a84ff; --ring: rgba(10, 132, 255, 0.45);
-  --good: #57c46b; --good-bg: #16301c; --warn: #f0c257; --warn-bg: #3a2e10; --crit: #ff8f8a; --crit-bg: #3d1b1a;
-  --input: #f5f5f7; --override: #4a3d10; --bar: rgba(28, 28, 30, 0.78); --scrim: rgba(0, 0, 0, 0.55);
-  --c-giro: #c98500; --c-tg: #199e70; --c-f1: #86b6ef; --c-f2: #3987e5; --c-f3: #256abf; --c-f4: #184f95; --c-ex: #9085e9;
-  --c-opt: #3987e5; --c-naive: #d95926; --c-crit: #d03b3b; --grid: #2c2c2e; --axis: #3a3a3c;
-    --c-up: #3987e5; --c-down: #e5534b; --c-tot: #98989f;
-    --chip-place: rgba(57, 135, 229, 0.24); --chip-place-ink: #9cc6ff; --chip-mat: rgba(25, 158, 112, 0.26); --chip-mat-ink: #7fdcb5;
-    --chip-withdrawal: rgba(224, 186, 116, 0.15); --chip-withdrawal-ink: #e0ba74; --chip-transfer: rgba(201, 182, 244, 0.15); --chip-transfer-ink: #c9b6f4; --chip-top-up: rgba(130, 216, 221, 0.15); --chip-top-up-ink: #82d8dd; --chip-closure: rgba(239, 163, 163, 0.15); --chip-closure-ink: #efa3a3;
-  color-scheme: dark;
+  /* motion: a ground or a colour that answers the pointer; what opens over the page (by opacity, it never moves) */
+  --t-fast: 120ms ease-out; --t-pop: 160ms ease-out;
 }
 /* Increase Contrast: stronger separators, secondary text at full strength */
 @media (prefers-contrast: more) {

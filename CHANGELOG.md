@@ -6,6 +6,21 @@ What changed in Liquiplan for the people who use it, newest release first. The a
 
 Version numbers are MAJOR.MINOR, with a third number for a release that only fixes things. MINOR goes up with every release that adds or changes something users see, MAJOR only when saved inputs or exported JSON stop working with the new version.
 
+## 2.0 · New design
+
+*22 December 2026*
+
+- **New:** A new look for the whole app, light and dark from one mould: tiles, calm surfaces, larger type and blue as the one colour for what matters most. All views are built from the same parts.
+- **New:** The overview answers the three main questions first: until when the money lasts, with one dot per month, what to do next, and what the plan gains.
+- **New:** A timeline to explore: balances, every deposit and the money coming back on one shared month axis. Pointing or tapping reads a month, a click holds it, the arrow keys move on.
+- **New:** On a phone, inputs and menu are always at the bottom right, Optimise takes the full width, and results come before tables.
+- **Improved:** Plain words: minimum liquidity instead of buffer, waiting time instead of safety lead, step size instead of denomination, “Always the highest rate” instead of “Naive rate maximiser”. T\* appears only in the handbook, which still finds the old terms.
+- **Improved:** “What to do and when” shows the monthly transfer as a row of its own and every transfer, deposit and maturity with from, to and its dates; the amount is always on the far right.
+- **Improved:** Strategies and rate scenarios are in one comparison and show how many months they gain or lose against the benchmark.
+- **Improved:** The deposit ladder gives every deposit a labelled row of its own, and the waterfall uses colours that can be told apart with red-green colour blindness.
+- **Improved:** The wizard, the step-by-step view and the handbook share the header and the grid of the analysis, and nothing moves when paging through them. The methodology is now in the handbook, the consistency check at the end of the inputs.
+- **Improved:** After a change to the inputs the old result loses its colour but stays readable, and nothing moves.
+
 ## 1.9 · Orders and overnight interest by the day
 
 *21 December 2026*

@@ -1,38 +1,51 @@
 <header class="top">
+  <!--# Three groups after the title (toolbar.css): where one can go, the analysis's own controls, the settings. The first and the -->
+  <!--# last are the same in every mode; main.js marks the current page and puts the groups in the order they are seen in. -->
   <div class="top-in">
-    <div class="brand"><h1 data-i18n="title">Liquiditätsplaner</h1><span data-i18n="subtitle">Festgeld-Leiter mit Überlebenshorizont</span></div>
-    <div class="ctl">
+    <div class="brand"><h1><button type="button" id="btnHome" data-i18n="title">Liquiplan</button></h1></div>
+    <nav class="modes" id="modes" aria-label="Ansichten">
+      <button class="btn" id="btnAnalysis" type="button" aria-current="page" data-i18n="analysis">Analyse</button>
       <button class="btn" id="btnWizard" type="button" aria-controls="wizard" data-i18n="wizard">Assistent</button>
+      <button class="btn" id="btnReplay" type="button" aria-controls="replay" data-i18n="rp_btn">Rechenweg</button>
+      <button class="btn" id="btnHandbook" type="button" aria-controls="handbook" data-i18n="hb_btn">Handbuch</button>
+    </nav>
+    <div class="ctl">
       <button class="btn icon" id="btnInputs" type="button" aria-controls="side" aria-expanded="true" aria-label="Eingaben" title="Eingaben"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.72 5.17L10.63 4.93L10.83 2.47L13.17 2.47L13.37 4.93L14.28 5.17L15.21 5.56L16.03 6.03L17.91 4.44L19.56 6.09L17.97 7.97L18.44 8.79L18.83 9.72L19.07 10.63L21.53 10.83L21.53 13.17L19.07 13.37L18.83 14.28L18.44 15.21L17.97 16.03L19.56 17.91L17.91 19.56L16.03 17.97L15.21 18.44L14.28 18.83L13.37 19.07L13.17 21.53L10.83 21.53L10.63 19.07L9.72 18.83L8.79 18.44L7.97 17.97L6.09 19.56L4.44 17.91L6.03 16.03L5.56 15.21L5.17 14.28L4.93 13.37L2.47 13.17L2.47 10.83L4.93 10.63L5.17 9.72L5.56 8.79L6.03 7.97L4.44 6.09L6.09 4.44L7.97 6.03L8.79 5.56Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
       <label><span data-i18n="preset">Beispiel</span><select id="selPreset"></select></label>
       <label><span data-i18n="rateScenario">Zinsszenario</span><select id="selScenario"></select></label>
-      <label id="freEngineLabel"><span data-i18n="fre_engine">Verfahren</span><select id="freEngine"><option value="milp" data-i18n="fre_optMilp">Optimierung (MILP)</option><option value="fifo" data-i18n="fre_optFifo">FIFORev (experimentell)</option><option value="both" data-i18n="fre_both">Beide vergleichen (experimentell)</option></select></label>
+      <label id="freEngineLabel"><span data-i18n="fre_engine">Verfahren</span><select id="freEngine"><option value="milp" data-i18n="fre_optMilp">Optimierung</option><option value="fifo" data-i18n="fre_optFifo">FIFORev (experimentell)</option><option value="both" data-i18n="fre_both">Beide vergleichen (experimentell)</option></select></label>
       <label id="freModeLabel" class="hide"><span data-i18n="fre_execution">Ausführung</span><select id="freMode"><option value="sequential" data-i18n="fre_sequence">Nacheinander</option><option value="concurrent" data-i18n="fre_parallel">Gleichzeitig</option></select></label>
       <button class="btn cta" id="btnOptimize" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.25 8a5.25 5.25 0 1 1-1.54-3.71" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M12.6 1.9v2.9H9.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="optimize">Optimieren</span></button>
-      <button class="btn" id="btnReplay" type="button" aria-controls="replay" aria-label="Rechenweg" title="Rechenweg"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.75 13.75h3.5v-3.5h3.5v-3.5h3.5v-3.5h2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="rp_btn">Rechenweg</span></button>
       <span class="badge" id="solverBadge" role="status" aria-live="polite"><span class="dot"></span><span id="solverText">…</span></span>
-      <button class="btn" id="btnHandbook" type="button" aria-controls="handbook" aria-label="Handbuch" title="Handbuch"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 4.2C6.6 3.1 4.6 2.7 2 2.85v9.4c2.6-.15 4.6.25 6 1.35 1.4-1.1 3.4-1.5 6-1.35v-9.4C11.4 2.7 9.4 3.1 8 4.2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 4.2v9.4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span data-i18n="hb_btn">Handbuch</span></button>
-      <div class="seg" role="group" aria-label="Sprache / Language"><button type="button" id="langDe" aria-pressed="true">DE</button><button type="button" id="langEn" aria-pressed="false">EN</button></div>
+    </div>
+    <div class="sets">
+      <div class="seg" id="langSeg" role="group" aria-label="Sprache / Language"><button type="button" id="langDe" aria-pressed="true">DE</button><button type="button" id="langEn" aria-pressed="false">EN</button></div>
       <div class="menu" id="menuExport">
-        <button class="btn" id="btnMenu" type="button" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 13.5V3m0 0L2.25 5.75M5 3l2.75 2.75M11 2.5V13m0 0l-2.75-2.75M11 13l2.75-2.75" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="exportMenu">Export / Import</span></button>
-        <div class="menu-pop" role="menu">
-          <button type="button" role="menuitem" id="btnDlHtml" data-i18n="dlHtml">HTML herunterladen</button>
-          <button type="button" role="menuitem" id="btnDlXlsx" data-i18n="dlXlsx">Excel herunterladen</button>
-          <button type="button" role="menuitem" id="btnDlResultJson" data-i18n="fre_exportResults">Berechnungsergebnisse als JSON exportieren</button>
-          <button type="button" role="menuitem" id="btnDlJson" data-i18n="dlJson">Gesamtplan als JSON exportieren</button>
-          <button type="button" role="menuitem" id="btnImJson" data-i18n="imJson">Gesamtplan aus JSON importieren</button>
-          <div class="menu-heading" role="presentation" data-i18n="bim_banksProducts">Banken &amp; Produkte</div>
-          <button type="button" role="menuitem" id="btnBankMerge" data-i18n="bim_importMerge">Banken importieren — aktualisieren / hinzufügen</button>
-          <button type="button" role="menuitem" id="btnBankReplace" data-i18n="bim_importReplace">Banken importieren — alle ersetzen</button>
-          <button type="button" role="menuitem" id="btnBankExport" data-i18n="bim_exportAll">Alle Banken exportieren</button>
-          <button type="button" role="menuitem" id="btnBankSingle" data-i18n="bim_exportBank">Bank exportieren</button>
-          <div class="menu-heading" role="presentation" data-i18n="bim_holdings">Bestände</div>
-          <button type="button" role="menuitem" id="btnHoldingsImport" data-i18n="bim_holdImport">Bestände importieren — alle ersetzen</button>
-          <button type="button" role="menuitem" id="btnHoldingsExport" data-i18n="bim_holdExport">Bestände exportieren</button>
+        <button class="btn" id="btnMenu" type="button" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 13.5V3m0 0L2.25 5.75M5 3l2.75 2.75M11 2.5V13m0 0l-2.75-2.75M11 13l2.75-2.75" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="exportMenu">Export und Import</span><i class="chev d" aria-hidden="true"></i></button>
+        <div class="menu-pop">
+          <button type="button" id="btnDlHtml" data-i18n="dlHtml">HTML herunterladen</button>
+          <button type="button" id="btnDlXlsx" data-i18n="dlXlsx">Excel herunterladen</button>
+          <button type="button" id="btnDlResultJson" data-i18n="fre_exportResults">Berechnungsergebnisse als JSON exportieren</button>
+          <button type="button" id="btnDlJson" data-i18n="dlJson">Gesamtplan als JSON exportieren</button>
+          <button type="button" id="btnImJson" data-i18n="imJson">Gesamtplan aus JSON importieren</button>
+          <div class="menu-heading" data-i18n="bim_banksProducts">Banken &amp; Produkte</div>
+          <button type="button" id="btnBankMerge" data-i18n="bim_importMerge">Banken importieren und ergänzen</button>
+          <button type="button" id="btnBankReplace" data-i18n="bim_importReplace">Banken importieren und alle ersetzen</button>
+          <button type="button" id="btnBankExport" data-i18n="bim_exportAll">Alle Banken exportieren</button>
+          <button type="button" id="btnBankSingle" data-i18n="bim_exportBank">Bank exportieren</button>
+          <div class="menu-heading" data-i18n="bim_holdings">Bestände</div>
+          <button type="button" id="btnHoldingsImport" data-i18n="bim_holdImport">Bestände importieren und alle ersetzen</button>
+          <button type="button" id="btnHoldingsExport" data-i18n="bim_holdExport">Bestände exportieren</button>
         </div>
       </div>
-      <button type="button" class="theme-switch" id="themeSwitch" role="switch" aria-checked="false" aria-label="Dunkler Modus" title="Dunkler Modus"><span class="ts-thumb"></span><svg class="ts-sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.13 1.13M11.67 11.67l1.13 1.13M3.2 12.8l1.13-1.13M11.67 4.33l1.13-1.13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><svg class="ts-moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.6 9.9A5.9 5.9 0 0 1 6.1 2.4a5.9 5.9 0 1 0 7.5 7.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
+      <div class="seg" id="themeSwitch" role="group" aria-label="Erscheinungsbild"><button type="button" id="themeLight" aria-pressed="true" aria-label="Heller Modus" title="Heller Modus"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.13 1.13M11.67 11.67l1.13 1.13M3.2 12.8l1.13-1.13M11.67 4.33l1.13-1.13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button><button type="button" id="themeDark" aria-pressed="false" aria-label="Dunkler Modus" title="Dunkler Modus"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.6 9.9A5.9 5.9 0 0 1 6.1 2.4a5.9 5.9 0 1 0 7.5 7.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button></div>
     </div>
+  </div>
+  <!--# On a phone (up to 720 px): the round buttons at the bottom right. main.js puts the inputs' button before the menu's -->
+  <!--# and the rest of the toolbar into #toolsMenu; on a wider window the dock is not shown. -->
+  <div class="dock">
+    <div class="dock-pop"><div class="dock-menu" id="toolsMenu"><button class="btn" id="btnOver" type="button" data-i18n="nav_over">Überblick</button></div></div>
+    <button class="btn icon" id="btnTools" type="button" aria-expanded="false" aria-controls="toolsMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="tb-lines" d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path class="tb-x" d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="sr" data-i18n="tb_menu">Menü</span></button>
   </div>
   <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
 </header>

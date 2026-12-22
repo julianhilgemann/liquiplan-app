@@ -1,0 +1,161 @@
+/* ---------- organisms: the larger pieces a page is laid out with (design/DESIGN.md, "Parts") ----------
+   An organism owns three things: its ground, its inset (--inset) and the distance between what stands in it (--stack).
+   What stands in it has no outer margin of its own. A view arranges organisms and adds nothing to them. */
+
+/* the two distances of the page: --inset inside an organism, --stack between the parts in it and between organisms */
+:root { --inset: var(--sp-6); --stack: var(--sp-4); --part: var(--sp-8); } /* --part between the parts of a card that holds several (.card.parts) */
+@media (max-width: 720px) { :root { --inset: var(--sp-4); } }
+
+/* the reading measure: the width of running text, about 80 characters of this font at any size and never more than 85 (a ch is
+   the width of a zero, wider than the average letter: 59ch hold 62 to 84 characters, measured in both languages) */
+:root { --measure: 59ch; }
+
+/* what is pinned over the results, from the top of the window down: the toolbar (--pin-top, where it is pinned: from 1360 px;
+   a pixel less than its height, so the two overlap and no slit opens at a fractional zoom), then the section navigation
+   (--nav-h, .nav-bar below). --pin is where the results come into view: whatever else is pinned there, a section's title
+   and a control reached by keyboard stop below it */
+:root {
+  --pin-top: 0px; --nav-row: calc(var(--h-ctl) + 2 * var(--sp-1));
+  --nav-h: calc(var(--nav-row) + 2 * var(--sp-2)); --pin: calc(var(--pin-top) + var(--nav-h));
+}
+@media (min-width: 1360px) { :root { --pin-top: calc(var(--top-h) - 1px); } }
+@media (pointer: coarse) { :root { --nav-row: calc(var(--h-ctl-lg) + 2 * var(--sp-1)); } }
+@media (max-height: 499.98px) { :root { --nav-h: 0px; } } /* a phone held sideways: the navigation scrolls away */
+
+/* the bottom of a phone's window: --dock-b is the distance of the dock's round buttons (toolbar.css) from the edge, --dock-w
+   the width a bar at the bottom leaves free for them (one button in a page mode, two in the analysis), --end how far up what
+   is fixed there reaches: the buttons alone, or the bar that says the results are out of date. A page ends clear of it, and
+   what Tab reaches stops above it */
+:root { --dock-b: calc(var(--sp-4) + env(safe-area-inset-bottom)); --dock-w: calc(var(--h-ctl-lg) + var(--sp-2)); }
+@media (max-width: 720px) {
+  :root { --end: calc(var(--dock-b) + var(--h-ctl-lg)); scroll-padding-bottom: calc(var(--end) + var(--sp-2)); }
+  :root:has(#app:not(.wiz, .rp, .hb) .stale-note:not(.hide)) { --end: calc(var(--dock-b) + var(--h-ctl-lg) + var(--sp-5) + 2 * 1.45 * var(--fs-md)); }
+}
+
+/* nav-bar: the section navigation (.nav, controls.css) with the ground it needs while pinned. It takes in the space around
+   the row, so it is pinned exactly where it stands and nothing shifts; the ground is the page's, invisible until something
+   scrolls under it, a little wider than the cards, and ends in a fade (as .page-foot.stay does). The ground is not on .nav
+   itself, whose own is a translucent fill.
+   <nav class="nav-bar"><div class="nav">…</div></nav> */
+.nav-bar { position: sticky; top: var(--pin-top); z-index: 20; min-width: 0; margin: calc(-1 * var(--sp-2)) calc(-1 * var(--sp-2)) calc(-1 * var(--sp-4)); padding: var(--sp-2) var(--sp-2) var(--sp-4); background: linear-gradient(to top, transparent, var(--bg) var(--sp-2)); pointer-events: none; }
+.nav-bar > .nav { pointer-events: auto; }
+/* as wide as its words, at the left edge; the sections beside the overview scroll where the page is narrower */
+.nav-bar > .nav { width: max-content; }
+.nav-bar > .nav > .nav-more { flex: 0 1 auto; }
+@media (max-height: 499.98px) { .nav-bar { position: static; } } /* .to-top (shell.css) leads to the overview there */
+
+/* card: one result section, a chapter, a list in a page mode.
+   Light: a white tile without an outline (--card-bg). Dark: no ground, the content stands on black with a hairline
+   (--card-sep) across the width of the content above it. Padding, radius and positions are the same in both themes.
+   --ground is the opaque ground behind the card's content, for what has to cover the content scrolling under it (a sticky
+   table header, a label over the ladder): the card's own ground in light, the page's in dark. */
+.card {
+  --ground: linear-gradient(var(--card-bg), var(--card-bg)) var(--bg);
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--stack); align-content: start; min-width: 0;
+  padding: var(--inset);
+  background: var(--card-bg) linear-gradient(var(--card-sep), var(--card-sep)) center top / calc(100% - 2 * var(--inset)) 1px no-repeat;
+  border: 1px solid var(--card-line); border-radius: var(--r-xl);
+}
+details.card { display: block; }
+/* a card that holds a list of rows with their own padding (a menu, search results) */
+.card.list { padding: var(--sp-2); background-size: calc(100% - 2 * var(--sp-2)) 1px; }
+/* a card that holds several parts, each of its own lines (a comparison's plans, charts and table): the parts stand further
+   apart than the lines in them; the head stays with the first */
+.card.parts { gap: var(--part); }
+.card.parts > .head { margin-bottom: calc(var(--stack) - var(--part)); }
+
+/* tile: one answer of the overview. Same ground and radius as a card, same inset, so its text stands on one edge with the
+   sections below; its last part (a small chart) stands at its foot, so tiles in a row end on one line. Its figures stand still
+   and take proportional numerals: in a large figure a tabular 1 leaves a hole */
+.tile { text-wrap: pretty; position: relative; display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; padding: var(--inset); border: 1px solid var(--card-line); border-radius: var(--r-xl); background: var(--card-bg); color: var(--ink); }
+.tile > * { min-width: 0; }
+.tile > .foot { margin-top: auto; }
+.tile .fig > .val { font-variant-numeric: proportional-nums; }
+.tile::before { content: ""; position: absolute; top: -1px; left: var(--inset); right: var(--inset); border-top: 1px solid var(--card-sep); }
+/* tone: a tile in another tone sets the text and line colours once; every molecule on it follows. At most one of each on a
+   screen, and only with a result */
+.tile.hero { background: var(--hero-bg); --focus: var(--ink); --ink: var(--hero-ink); --ink-2: var(--hero-muted); --muted: var(--hero-muted); --line: var(--hero-line); --link: var(--hero-ink); }
+.tile.inverse { background: var(--inverse); --focus: var(--ink); --ink: var(--inverse-ink); --ink-2: var(--inverse-muted); --muted: var(--inverse-muted); --line: var(--inverse-line); --link: var(--inverse-ink); }
+.tile.bad { background: var(--crit-bg); --focus: var(--ink); --ink: var(--crit); }
+.tile.hero::before, .tile.inverse::before, .tile.bad::before { content: none; }
+
+/* frame: what scrolls on its own inside a card: a table, the ladder, the action list. No outline (a box in a box): its rows'
+   hairlines reach from edge to edge of the card's content. .tall cuts its content off below, where it fades (.more-b); what
+   Tab reaches in it stops clear of the fade */
+.frame { min-width: 0; overflow: auto; background: var(--ground, var(--surface)); }
+.frame.tall { max-height: 560px; scroll-padding: var(--sp-10); }
+/* the edge fade: whatever scrolls and goes on past an edge fades there until its end is reached: .more to the right (a frame,
+   a row of pill tabs), .more-l to the left, .more-b below (a tall frame, the drawer, a menu). A frame's left fade starts beside
+   what stands still there: tables.css, ladder.css. The scripts set the classes: V.scrollCue on a frame, V.edgeCue on the rest
+   (both views/shared.js) */
+.more, .more-l, .more-b {
+  --cue-l: 0px; --cue-r: 0px; --cue-b: 0px;
+  -webkit-mask-image: linear-gradient(to right, transparent, currentColor var(--cue-l)), linear-gradient(to left, transparent, currentColor var(--cue-r)), linear-gradient(to top, transparent, currentColor var(--cue-b)); -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, currentColor var(--cue-l)), linear-gradient(to left, transparent, currentColor var(--cue-r)), linear-gradient(to top, transparent, currentColor var(--cue-b)); mask-composite: intersect;
+}
+.more { --cue-r: var(--sp-10); }
+.more-l { --cue-l: var(--sp-10); }
+.more-b { --cue-b: var(--sp-10); }
+.frame.more-l { --cue-l: 0px; }
+
+/* inset: content grouped inside a card or the drawer: one entry of a list, the details of a deposit, a table of contents */
+.inset { --line: var(--line-2); min-width: 0; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-lg); background: var(--surface-2); } /* on this ground a hairline takes the stronger step */
+
+/* page: a full-page mode (wizard, step-by-step view, handbook): its head, a menu of steps beside the content, back and
+   next at the foot. On a phone menu and content take turns (.show-menu). From 1360 px it has the analysis's width and grid
+   (.shell, shell.css): the menu stands where the inputs stand, the content where the results do, so nothing moves sideways
+   between the analysis and the pages.
+   <section class="page"><div class="head page-head">…</div><div class="page-grid"><nav class="card list page-menu">…</nav><div class="page-main">…<div class="page-foot">…</div></div></div></section> */
+.page { max-width: 1120px; margin: 0 auto; padding: var(--sp-6) var(--page-in) var(--sp-10); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); }
+.page-head > h2 { font-size: var(--fs-xl); letter-spacing: -0.02em; }
+.page-head > .sub { font-size: var(--fs-md); }
+:root { --page-menu: 280px; --page-gap: var(--sp-5); --page-in: var(--sp-5); } /* the menu beside the content; .to-top (shell.css) finds the middle of the content with them; the page's inset at the sides */
+@media (max-width: 1100px) { :root { --page-in: var(--sp-4); } } /* as the analysis has it there (.shell) */
+@media (min-width: 1360px) { :root { --page-menu: 360px; } .page { max-width: 1680px; } }
+.page-grid { display: grid; grid-template-columns: var(--page-menu) minmax(0, 1fr); gap: var(--page-gap); align-items: start; }
+.page-menu { position: sticky; top: var(--sp-4); max-height: calc(100vh - var(--sp-8)); overflow: auto; overscroll-behavior: contain; }
+/* it ends above the window's edge where it stands below the page's head, so a long list of steps shows its end fading there */
+@media (min-width: 1360px) { .page-menu { top: calc(var(--top-h) + var(--sp-5)); max-height: calc(100vh - var(--top-h) - (var(--sp-6) + var(--h-ctl) + var(--sp-1) + 1.45 * var(--fs-md)) - var(--sp-10)); } }
+.page-main { display: flex; flex-direction: column; gap: var(--stack); min-width: 0; }
+/* the head is the title and one line about it, however wide that line gets: the content starts on the same line in every page mode */
+@media (min-width: 721px) { .page-head { align-content: start; } .page-head > .sub { max-width: none; } }
+/* the last lines of a menu card: quiet buttons whose text starts where the steps' numbers do */
+.page-menu { gap: var(--sp-2); background-image: none; } /* no hairline above it: cut by the corners it is shorter than the selected row right below */
+.menu-foot { display: flex; flex-wrap: wrap; justify-content: space-between; padding-top: var(--sp-2); border-top: 1px solid var(--line); }
+.menu-foot > a { text-decoration: none; }
+.page-foot { display: flex; justify-content: space-between; gap: var(--sp-2); }
+.page-foot > .btn { min-width: 112px; }
+/* .stay: a page that is stepped through keeps back and next at the bottom of the window, so going on never needs scrolling.
+   They stand there on a short page too (shell.css gives the page the window's height), so they never move under the pointer */
+.page-foot.stay { position: sticky; bottom: 0; z-index: 20; padding: var(--sp-3) 0 var(--sp-4); background: var(--bg); }
+.page-main > .page-foot.stay { margin-top: auto; }
+.page-foot.stay::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: var(--stack); background: linear-gradient(to top, var(--bg), transparent); pointer-events: none; }
+.page-back { display: none; align-items: center; gap: var(--sp-2); align-self: start; min-height: var(--h-ctl-lg); padding: 0; border: 0; background: transparent; color: var(--link); font-size: var(--fs-read); text-decoration: none; }
+@media (min-width: 721px) and (max-width: 1023px) { :root { --page-menu: 232px; --page-gap: var(--sp-4); } }
+@media (max-width: 720px) {
+  .page { padding: var(--sp-4) var(--sp-4) calc(var(--end) + var(--sp-4)); gap: var(--sp-3); }
+  .page-grid { grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
+  .page.show-menu .page-main, .page:not(.show-menu) .page-menu, .page:not(.show-menu) .page-head { display: none; }
+  .page-menu { position: static; max-height: none; overflow: visible; }
+  .page-back { display: inline-flex; }
+  .page-foot > .btn { flex: 1; min-width: 0; }
+  .page-foot.stay > .btn { flex: 1 1 0; min-width: max-content; padding: 0 var(--sp-2); } /* equal, unless a label needs more (the last step's way back) */
+  /* at the thumb: a bar across the window, translucent like the toolbar, with the dock's menu button at its right end. It is
+     fixed, so it stands there on a short page too */
+  .page:not(.show-menu):has(.page-foot.stay) { padding-bottom: calc(var(--end) + var(--sp-3) + var(--sp-4)); }
+  .page-foot.stay { position: fixed; left: 0; right: 0; padding: var(--sp-3) calc(var(--sp-4) + var(--dock-w)) var(--dock-b) var(--sp-4); background: var(--surface); border-top: 1px solid var(--line); }
+  .page-foot.stay::before { content: none; }
+}
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  @media (max-width: 720px) and (prefers-reduced-transparency: no-preference) { .page-foot.stay { background: var(--bar); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); } }
+}
+
+/* sheet: a dialog over the scrim: head, content, actions at the right; on a phone it comes up from the bottom edge */
+.sheet { width: min(640px, 100%); max-height: calc(100vh - var(--sp-8)); overflow: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--stack); padding: var(--inset); border-radius: var(--r-xl); background: var(--surface); box-shadow: var(--shadow-pop); outline: 0; }
+.sheet.sm { width: min(440px, 100%); }
+.sheet p { margin: 0; }
+.sheet-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-2); }
+@media (max-width: 720px) {
+  .sheet, .sheet.sm { width: 100%; max-height: 92vh; border-radius: var(--r-xl) var(--r-xl) 0 0; padding-bottom: calc(var(--inset) + env(safe-area-inset-bottom)); }
+  .sheet-foot > .btn { flex: 1; min-height: var(--h-ctl-lg); }
+}

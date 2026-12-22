@@ -16,8 +16,8 @@
   // ---------- texts: $…$ / $$…$$ become MathJax delimiters, {key} / {key|text} glossary terms ----------
   var MATH = /\$\$([\s\S]+?)\$\$|\$([^$]+?)\$/g;
   function termText(k, txt, lang) { var g = LP.i18n.gloss[k]; return g ? (txt || g[lang === 'de' ? 0 : 2]) : null; }
-  function terms(s, lang, html) {
-    return s.replace(/\{(\w+)(?:\|([^}]*))?\}/g, function (m, k, txt) { var w = termText(k, txt, lang); return w == null ? m : html ? A.term(k, w) : w; });
+  function terms(s, lang, html) { // the text between the formulas
+    return (html ? A.nbsp(s) : s).replace(/\{(\w+)(?:\|([^}]*))?\}/g, function (m, k, txt) { var w = termText(k, txt, lang); return w == null ? m : html ? A.term(k, w) : w; });
   }
   function toHtml(src, lang) {
     var out = '', last = 0, m;

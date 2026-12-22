@@ -12,6 +12,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { openBrowser } from './headless.mjs';
 import { bankUiSmoke } from './check-bank-ui.mjs';
 import { bankEditorSmoke } from './check-bank-editor.mjs';
 import { bankImportSmoke } from './check-bank-import.mjs';
@@ -51,8 +52,8 @@ try {
   console.error('Install Playwright or set PLAYWRIGHT_MODULE: ' + e.message);
   process.exit(2);
 }
-const browser = await pw.chromium.launch(process.env.CHROMIUM_EXECUTABLE
-  ? { executablePath: process.env.CHROMIUM_EXECUTABLE } : {});
+const browser = await openBrowser('chromium', process.env.CHROMIUM_EXECUTABLE
+  ? { executablePath: process.env.CHROMIUM_EXECUTABLE } : {}, pw);
 const cases = [
   ['Bank input UI', bankUiSmoke], ['Bank editor', bankEditorSmoke],
   ['Bank and holdings import', bankImportSmoke], ['Engine integration', freBrowserSmoke],

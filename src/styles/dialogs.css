@@ -1,17 +1,23 @@
-.toasts { position: fixed; right: 16px; bottom: 16px; z-index: 120; display: grid; gap: 8px; max-width: min(420px, calc(100vw - 32px)); }
-.toast { background: var(--ink); color: var(--surface); padding: 11px 14px; border-radius: 12px; font-size: 13.5px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22); }
-.toast.err { background: var(--crit); color: #fff; }
-:root[data-theme="dark"] .toast.err { color: #1d0b0a; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .toast.err { color: #1d0b0a; } }
-.modal { position: fixed; inset: 0; z-index: 110; background: var(--scrim); display: none; align-items: center; justify-content: center; padding: 16px; }
-.modal.open { display: flex; }
-.modal-in { background: var(--surface); border-radius: var(--r-lg); padding: 20px; width: min(640px, 100%); max-height: 90vh; overflow: auto; display: grid; gap: 12px; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.3); }
-.modal-in h2 { font-size: 17px; }
-.modal-in p { margin: 0; }
-.modal-in textarea { min-height: 220px; }
-.modal-in .ctl { margin-top: 4px; }
-#modalFile { width: 100%; min-width: 0; font-size: 13px; color: var(--ink-2); } /* never wider than the dialog */
-#modalBankSelect { width: 100%; min-width: 0; } /* a long bank name must not widen the dialog past the screen */
-#modalFile::file-selector-button { font: inherit; font-weight: 500; color: var(--ink); background: var(--fill); border: 0; border-radius: 7px; min-height: 28px; padding: 0 10px; margin-right: 10px; cursor: pointer; }
+/* ---------- what lies over the page: dialogs, toasts, the glossary tooltip ---------- */
+/* the scrim behind a dialog (the JSON dialog, the progress dialog); the dialog itself is a .sheet, on a phone at the bottom edge */
+.modal, .run-sheet { position: fixed; inset: 0; z-index: 110; display: flex; align-items: center; justify-content: center; padding: var(--sp-4); background: var(--scrim); }
+.modal:not(.open) { display: none; }
+/* what opens over the page comes in by opacity alone, nothing moves: dialogs, toasts, the tooltip, the menus (toolbar.css) */
+.modal, .run-sheet, .toast, .tip { transition: opacity var(--t-pop); }
+@starting-style { .modal.open, .run-sheet, .toast, .tip { opacity: 0; } }
+.run-sheet { z-index: 125; }
+@media (max-width: 720px) { .modal, .run-sheet { align-items: flex-end; padding: 0; } }
+#modalText { min-height: 220px; }
+#modalBankSelect, #modalFile { width: 100%; min-width: 0; } /* a long bank or file name must not widen the dialog past the screen */
+#modalFile { color: var(--ink-2); }
+#modalFile::file-selector-button { font: inherit; font-weight: 500; color: var(--ink); background: var(--fill); border: 0; border-radius: var(--r-pill); min-height: var(--h-ctl-sm); padding: 0 var(--sp-3); margin-right: var(--sp-3); cursor: pointer; } /* as .btn.sm */
 #modalFile::file-selector-button:hover { background: var(--fill-2); }
-.empty { padding: 28px 12px; text-align: center; color: var(--muted); }
+@media (pointer: coarse) { #modalFile::file-selector-button { min-height: var(--h-ctl-lg); } }
+
+/* a toast and the tooltip pass over the page in its opposite tone (near-black in light; in dark a lifted surface with the
+   ring of --shadow-pop). They set the tone as .tile.inverse does: the text colours once, what stands in them follows */
+.toast, .tip { --ink: var(--inverse-ink); --ink-2: var(--inverse-muted); --muted: var(--inverse-muted); --line: var(--inverse-line); --link: var(--inverse-ink); background: var(--inverse); color: var(--ink); box-shadow: var(--shadow-pop); }
+.toasts { position: fixed; right: var(--sp-4); bottom: var(--sp-4); z-index: 120; display: grid; gap: var(--sp-2); max-width: min(420px, calc(100vw - var(--sp-8))); }
+.toast { padding: var(--sp-3) var(--sp-4); border-radius: var(--r-lg); font-size: var(--fs-md); }
+.toast.err { --ink: var(--crit-ink); background: var(--crit); }
+.empty { padding: var(--sp-6) var(--sp-3); text-align: center; color: var(--muted); }

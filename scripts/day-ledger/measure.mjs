@@ -34,11 +34,10 @@
 // optimised or judged, or the page's own verify rejects it. Exit code 1 when a plan fails (--report-only: 0).
 // --compare lists per plan what moved between two runs (digest, T*, interest up to the common month, deposits, solve
 // time, G1, G2, the verdict) and writes compare.md to --out when given; it always exits 0.
-import { createRequire } from 'node:module';
-import { execSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve, join, basename } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { openBrowser } from '../headless.mjs';
 import { loadLP, measure } from './ledger.mjs';
 import { presets, reporter, random, edges, breaker, attack, planName, REPORTER } from './plans.mjs';
 
@@ -108,7 +107,6 @@ function pFingerprint(P) {
 }
 
 // ----- the page -----
-let pw = null;
 async function openPage(browser) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } }), page = await ctx.newPage(), errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -206,8 +204,7 @@ async function main() {
       record(i, plan, app, m, err);
     });
   } else {
-    pw = createRequire(import.meta.url)(execSync('npm root -g', { encoding: 'utf8' }).trim() + '/playwright');
-    const browser = await pw[opt.browser || 'chromium'].launch();
+    const browser = await openBrowser(opt.browser || 'chromium');
     let next = 0;
     async function worker() {
       let slot = await openPage(browser);

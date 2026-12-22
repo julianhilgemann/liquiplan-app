@@ -1,97 +1,178 @@
-/* ---------- toolbar ---------- */
-.top { position: relative; z-index: 30; background: var(--surface); border-bottom: 1px solid var(--line); }
+/* ---------- toolbar ----------
+   Three groups after the title. .modes: where one can go, the current page under the raised thumb (aria-current). .sets: the
+   settings, at the right edge. These two have the same place, order, width and form in every mode (#app.wiz, .rp, .hb, .blank)
+   and while two methods are compared (#app.cmp). .ctl: the analysis's own controls; in the page modes their space is empty.
+   From 1360 px the bar is pinned and one row, --top-h high, with .ctl between the other two; from 721 to 1359 px .ctl is a row
+   of its own below. All of it is centred on one line; a select has its name inside its pill, above the value.
+   On a phone most controls are in the dock (below). */
+.top { --switch-w: 64px; position: relative; z-index: 30; background: var(--surface); border-bottom: 1px solid var(--line); }
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
   .top { background: var(--bar); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
 }
 @media (prefers-reduced-transparency: reduce) { .top { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; } }
-.top-in { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 8px 20px; max-width: 1680px; margin: 0 auto; }
-.brand { display: flex; flex-direction: column; justify-content: center; margin-right: auto; min-width: 0; }
-.brand span { font-size: 12px; color: var(--muted); white-space: nowrap; }
-.ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.top .ctl { align-items: flex-end; gap: 6px; }
-.top .ctl label { display: flex; flex-direction: column; gap: 2px; font-size: 11.5px; font-weight: 500; color: var(--muted); }
-.top .btn, .top select { font-size: 13px; }
-.top .btn { padding: 0 12px; }
+.top-in { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); padding: var(--sp-2) var(--sp-5); max-width: 1680px; margin: 0 auto; }
+@media (min-width: 1360px) {
+  .top { position: sticky; top: 0; }
+  .top-in { flex-wrap: nowrap; min-height: calc(var(--top-h) - 1px); padding-top: 0; padding-bottom: 0; }
+}
+.brand { display: flex; align-items: center; flex: none; min-height: var(--h-ctl); }
+/* the title is the way to the overview: a button that looks like the heading it stands in, with a touch target around it */
+.brand h1 > button { position: relative; display: block; padding: 0; border: 0; border-radius: var(--r-sm); background: none; white-space: nowrap; }
+.brand h1 > button::after { content: ""; position: absolute; inset: calc(-1 * var(--sp-3)) calc(-1 * var(--sp-2)); }
+.brand h1 > button:hover { color: var(--ink-2); }
+.modes, .sets, .ctl { display: flex; align-items: center; }
+.sets { flex: none; gap: var(--sp-1); margin-left: auto; }
+.top .ctl { gap: var(--sp-1); min-width: 0; }
+@media (min-width: 721px) {
+  .top .btn, .top select, .badge { font-size: var(--fs-sm); }
+  .top .ctl { flex: 1; }
+  .top .ctl > * { flex: none; }
+  .badge { margin-left: 2px; gap: calc(var(--sp-2) - 2px); } /* its dot is never nearer to the button than to its words */
+}
+/* wider steps where the row has the room */
+@media (min-width: 840px) and (max-width: 1359.98px), (min-width: 1440px) { #app:not(.cmp) .top .ctl { gap: var(--sp-2); } #app:not(.cmp) .badge { margin-left: 0; gap: var(--sp-2); } }
+@media (min-width: 721px) and (max-width: 1359.98px) { .top .ctl { flex-basis: 100%; } }
+#app:is(.wiz, .rp, .hb) :is(.top .ctl, .dock-menu > label, #btnInputs) { display: none; }
+/* a select in the toolbar and in the phone's menu is a pill on a fill, like the buttons beside it */
+.top select { padding-left: var(--sp-3); padding-right: var(--sp-6); border-color: transparent; border-radius: var(--r-pill); background-color: var(--fill); color: var(--ink); }
+.top select:hover:not(:disabled) { border-color: transparent; background-color: var(--fill-2); }
+.top select:focus-visible:not(:disabled) { border-color: var(--focus); }
+.top select > option { background: var(--surface); } /* the open list is opaque */
+/* in the row its name stands inside the pill, small above the value; a click on the name opens the list as well */
+.top .ctl > label { position: relative; font-weight: 500; }
+.top .ctl > label > span { position: absolute; top: var(--sp-1); left: calc(var(--sp-3) + 1px); font-size: var(--fs-xs); line-height: 1.2; color: var(--muted); white-space: nowrap; pointer-events: none; }
+.top .ctl > label:hover > span { color: var(--ink-2); }
+.top .ctl select { min-height: var(--sp-10); padding-top: var(--sp-4); padding-bottom: 1px; }
+.top .ctl > #btnInputs[aria-expanded="true"] { background: var(--fill-3); } /* the drawer is open */
+.top .btn { padding: 0 var(--sp-3); }
 .top .btn.icon { padding: 0; }
-.top .btn.cta { padding: 0 14px 0 11px; }
-.top .seg button { padding: 0 9px; }
+.top .btn.cta { padding: 0 var(--sp-4) 0 var(--sp-3); }
+.top .seg { width: var(--switch-w); } /* language and appearance: one part, one size */
+.top .seg button { padding: 0; }
 
-#btnReplay svg { width: 15px; height: 15px; flex: none; }
-/* "Rechenweg" keeps its label only where the one-row toolbar has room for it (measured: German needs 1471px); below, an icon */
-@media (min-width: 721px) and (max-width: 1519px) { #app:not(.rp) #btnReplay { width: 32px; padding: 0; } #app:not(.rp) #btnReplay span { display: none; } }
-@media (pointer: coarse) and (min-width: 721px) and (max-width: 1519px) { #app:not(.rp) #btnReplay { width: 44px; } }
-#selPreset { width: 8.75rem; }
-#selScenario { width: 11.25rem; } /* fits „Eigene Leitzinsschritte“ */
-/* solver status: a fixed slot so changing text never moves the toolbar */
-.badge { display: inline-flex; align-items: center; gap: 7px; width: 11rem; height: 32px; padding: 0 2px; font-size: 12.5px; color: var(--ink-2); white-space: nowrap; flex: none; }
+/* where one can go: buttons in one pill of the switches' height. The current one is raised, as in every row of pills; the
+   weight never changes, so no entry moves. On a phone only "Analyse" stands here, a button, in the page modes */
+@media (min-width: 721px) {
+  .modes { flex: none; gap: 2px; padding: 2px; background: var(--fill); border-radius: var(--r-pill); }
+  .modes > .btn { min-height: var(--h-ctl-sm); background: transparent; }
+  .modes > .btn:hover:not([aria-current], [aria-disabled="true"]) { background: var(--fill); }
+  .modes > .btn:active:not([aria-current], [aria-disabled="true"]) { background: var(--fill-2); }
+  .modes > .btn[aria-current] { background: var(--thumb); box-shadow: var(--shadow-thumb); }
+  .modes > .btn[aria-disabled="true"] { background: transparent; }
+}
+
+/* The selects keep fixed widths, so nothing moves when the choice changes; their open lists show the full names. Where the
+   row does not hold them all they give up what is missing: --w is the width that fits a select's longest usual name, --give
+   how readily it yields (the method first: its usual name is short), and a closed field cuts a long name. The order of the
+   two runs joins the row while both methods are compared (views/fiforev-comparison.js). */
+@media (min-width: 721px) {
+  .top .ctl > label { flex: 0 var(--give, 1) var(--w); min-width: 0; }
+  .top .ctl select { width: 100%; }
+  .top .ctl > label:has(#selPreset) { --w: 8.75rem; }
+  .top .ctl > label:has(#selScenario) { --w: 11.25rem; } /* „Eigene Leitzinsschritte“ */
+  .top .ctl > #freEngineLabel { --w: 11.75rem; --give: 12; min-width: 7.25rem; } /* „FIFORev (experimentell)“, at least „Optimierung“ */
+  .top .ctl > #freModeLabel { --w: 7.5rem; --give: 0.4; } /* „Nacheinander“ */
+  :lang(en) .top .ctl > #freModeLabel { --w: 9.25rem; --give: 0.8; } /* "One after the other" */
+  #app.cmp .top .ctl > #freEngineLabel { --w: 15.5rem; --give: 1.4; min-width: 0; } /* „Beide vergleichen (experimentell)“ */
+}
+
+/* solver status: a fixed slot so changing text never moves the toolbar; two short lines, so that "Geprüft, mit Hinweisen" fits */
+.badge { display: inline-flex; align-items: center; width: 7.5rem; height: var(--h-ctl); color: var(--ink-2); white-space: nowrap; flex: none; }
 .badge > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
-.badge.ok .dot { background: var(--good); } .badge.busy .dot { background: #e0a100; } .badge.err .dot { background: var(--crit); }
-.progress { display: none; } /* progress lives in the dialog below */
-.progress i { display: block; height: 100%; width: 0; background: var(--accent); }
+.badge.ok .dot { background: var(--good); } .badge.busy .dot { background: var(--warn); } .badge.err .dot { background: var(--crit); }
+.progress { display: none; } /* progress lives in the dialog (progress.css) */
+
+/* Export / Import: a popover, lifted on --surface, the shadow carries the edge (and, in dark, a ring) */
 .menu { position: relative; }
-.menu > .btn::after { content: ""; width: 6px; height: 6px; margin: -3px 0 0 2px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); opacity: 0.7; }
-.menu-pop { position: absolute; right: 0; top: calc(100% + 6px); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); box-shadow: 0 10px 32px rgba(0, 0, 0, 0.18), 0 1px 3px rgba(0, 0, 0, 0.08); padding: 5px; min-width: 260px; display: none; z-index: 40; }
+#btnMenu svg { width: var(--sp-4); height: var(--sp-4); flex: none; }
+.menu-pop { position: absolute; right: 0; top: calc(100% + var(--sp-1)); background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--shadow-pop); padding: var(--sp-1); width: max-content; min-width: 260px; max-width: 340px; max-height: 65vh; overflow-y: auto; display: none; z-index: 40; transition: opacity var(--t-pop); }
 .menu.open .menu-pop { display: grid; gap: 1px; }
-.menu-pop button { text-align: left; border: 0; background: transparent; padding: 7px 10px; border-radius: 6px; font-size: 13.5px; }
-.menu-pop button:hover, .menu-pop button:focus-visible { background: var(--focus); color: #ffffff; outline: 0; }
-@media (max-width: 1599px) { .brand span { display: none; } }
-/* without its subtitle the title stands on the line of the buttons, not above it */
-@media (min-width: 721px) and (max-width: 1599px) { .brand { align-self: flex-end; min-height: 32px; } }
-@media (pointer: coarse) and (min-width: 721px) and (max-width: 1599px) { .brand { min-height: 44px; } }
-/* from 1600 px the page is no wider than 1680 px, so the analysis's toolbar has no more room than at 1599 px and keeps
-   the same form there; the wizard, the step-by-step view, the handbook and the blank start have room for the subtitle */
-@media (min-width: 1600px) {
-  #app:not(.wiz):not(.rp):not(.hb):not(.blank) .brand span { display: none; }
-  #app:not(.wiz):not(.rp):not(.hb):not(.blank) .brand { align-self: flex-end; min-height: 32px; }
-  #app:not(.wiz):not(.rp):not(.hb):not(.blank) #btnMenu { padding: 0 9px; gap: 3px; }
-  #app:not(.wiz):not(.rp):not(.hb):not(.blank) #btnMenu svg { display: block; }
-  #app:not(.wiz):not(.rp):not(.hb):not(.blank) #btnMenu span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-}
-@media (pointer: coarse) and (min-width: 1600px) { #app:not(.wiz):not(.rp):not(.hb):not(.blank) .brand { min-height: 44px; } }
-/* the toolbar stays pinned only where it fits on one row */
-@media (min-width: 1360px) { .top { position: sticky; top: 0; } }
-/* there the page modes keep the analysis's toolbar height (--top-h) with the controls in the same place: what is pinned
-   below it (the handbook's search) sits flush, and nothing in the toolbar moves when a mode opens or closes */
-@media (min-width: 1360px) { #app.wiz .top-in, #app.rp .top-in, #app.hb .top-in { min-height: calc(var(--top-h) - 1px); } #app.wiz .top .ctl, #app.rp .top .ctl, #app.hb .top .ctl { align-self: flex-end; } }
+@starting-style { .menu.open .menu-pop { opacity: 0; } }
+.menu-pop button { text-align: left; border: 0; background: transparent; padding: var(--sp-2) var(--sp-3); border-radius: var(--r); font-size: var(--fs-md); transition: background-color var(--t-fast); }
+.menu-pop button:hover { background: var(--fill); }
+.menu-pop button:active { background: var(--fill-2); }
+.menu-pop button:focus-visible { background: var(--fill); outline: 2px solid var(--focus); outline-offset: -2px; }
+.menu-pop button[aria-disabled="true"] { opacity: var(--o-disabled); }
+.menu-pop .menu-heading { margin-top: var(--sp-1); padding: var(--sp-2) var(--sp-3) var(--sp-1); font-size: var(--fs-xs); color: var(--muted); font-weight: 600; border-top: 1px solid var(--line); }
+@media (min-width: 721px) and (pointer: fine) { .menu-pop button { padding: var(--sp-1) var(--sp-3); min-height: var(--h-ctl); } }
+@media (pointer: coarse) { .menu-pop button { padding: var(--sp-2) var(--sp-3); min-height: var(--h-ctl-lg); } }
 
-.menu-pop .menu-heading { padding: 7px 10px 3px; font-size: 11px; color: var(--muted); font-weight: 600; border-top: 1px solid var(--line); }
-.menu-pop { max-height: 65vh; overflow-y: auto; }
-
-/* The method (views/fiforev-comparison.js) and, when both are compared, the order of the two runs join the row. The
-   toolbar keeps one row from 1360 px, where it is pinned, in both languages and both modes: below 1600 px
-   "Export / Import" shows its icon (as "Handbuch" does), and while two methods are compared the title gives way.
-   The selects keep fixed widths, so nothing moves when the choice changes; their open lists show the full names. */
-#freEngine { width: 11.75rem; } /* fits „FIFORev (experimentell)“ */
-#freMode { width: 8.25rem; } /* fits „Nacheinander“ */
-:lang(en) #freMode { width: 10rem; } /* fits "One after the other" */
-/* comparing: the full name „Beide vergleichen (experimentell)“ wherever the row has room for it (from 1440 px, and where
-   the toolbar wraps anyway); from 1360 to 1439 px the closed select cuts it, as it cuts the longer examples */
-@media (min-width: 1440px), (min-width: 721px) and (max-width: 1359px) {
-  #app.cmp #freEngine { width: 15.5rem; }
-  :lang(en) #app.cmp #freEngine { width: 14rem; }
-}
-@media (max-width: 720px) { #freEngine, #freMode { width: 100%; } } /* they fill their column, as the examples do */
-#btnMenu svg { display: none; width: 16px; height: 16px; flex: none; }
+/* Export / Import is an icon with a chevron from 721 px up, its name for screen readers and as the tooltip (main.js); in the
+   phone's menu it is its name */
 @media (min-width: 721px) {
-  .top .ctl { gap: 5px; }
-  .top .btn:not(.cta):not(.icon) { padding: 0 10px; }
-  /* the status: a fixed slot of two short lines, so that "Geprüft, mit Hinweisen · 2,1 s" fits without moving anything */
-  .badge { width: 8.75rem; }
-  .badge > span:last-child { white-space: normal; line-height: 1.15; font-size: 12px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+  #btnMenu { padding: 0 var(--sp-2); gap: var(--sp-1); }
+  #btnMenu span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .badge > span:last-child { white-space: normal; text-wrap: balance; line-height: 1.15; font-size: var(--fs-xs); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
 }
-@media (min-width: 721px) and (max-width: 1599px) {
-  .top-in { padding-left: 16px; padding-right: 16px; }
-  #app:not(.wiz):not(.blank) #btnMenu { padding: 0 9px; gap: 3px; }
-  #app:not(.wiz):not(.blank) #btnMenu svg { display: block; }
-  #app:not(.wiz):not(.blank) #btnMenu span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (min-width: 721px) and (max-width: 1519px) { .badge { width: 6rem; } } /* there the selects need the width more */
+@media (min-width: 721px) and (max-width: 1100px) { .top-in { padding-left: var(--sp-4); padding-right: var(--sp-4); } } /* the inset of the page below it (.shell) */
+@media (pointer: coarse) { .top { --switch-w: 84px; } }
+@media (pointer: coarse) and (min-width: 721px) {
+  .brand { min-height: var(--h-ctl-lg); }
+  .badge { height: var(--h-ctl-lg); }
+  .modes > .btn { min-height: var(--sp-10); } /* with the pill's inset the touch height, as in the switches */
 }
-/* while two methods are compared the title gives way: from 1360 px that keeps the one row (the page is at most 1680 px
-   wide), below it the row of the title is saved, so that the comparison is no taller than a single method */
-@media (min-width: 721px) { #app.cmp:not(.wiz):not(.rp):not(.hb):not(.blank) .brand { display: none; } }
-@media (min-width: 1360px) { #app.cmp:not(.wiz):not(.rp):not(.hb):not(.blank) .top .ctl { margin-left: auto; } }
-@media (min-width: 721px) and (pointer: fine) {
-  .menu-pop button { padding: 5px 9px; }
-  .menu-pop .menu-heading { padding: 5px 9px 2px; }
+
+/* Phone: the title in a row as high in every mode, then Optimieren across the full width with the status as a lamp on it.
+   Nothing here is pinned, so the bar needs no blur (and without one, what is fixed inside it is fixed to the window). In a
+   page mode "Analyse" stands at the right of the title. Everything else is in the dock's menu; main.js ("the toolbar") puts
+   the elements there. */
+@media (max-width: 720px) {
+  .top { background: var(--bar); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .top-in { padding: var(--sp-2) var(--sp-4) var(--sp-3); align-items: center; gap: var(--sp-1) var(--sp-2); }
+  .brand { flex: 1 1 0; min-height: var(--h-ctl-lg); }
+  .modes > .btn { min-height: var(--h-ctl-lg); }
+  .sets, #app:not(.wiz, .rp, .hb) .modes { display: none; }
+  .top .ctl { display: grid; width: 100%; align-items: center; justify-items: stretch; }
+  .top .ctl > * { grid-area: 1 / 1; }
+  .top .ctl > .btn { min-height: var(--h-ctl-lg); }
+  /* the status: a lamp on the ground of the button's label, at the button's right end. Its words stay for a screen reader */
+  .top .badge { justify-self: end; justify-content: center; width: 14px; height: 14px; margin-right: var(--sp-4); padding: 0; border-radius: 50%; background: var(--cta-ink); pointer-events: none; z-index: 1; }
+  .top .badge > span:last-child { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+  .top .badge .dot { background: var(--lamp-idle); }
+  .top .btn.due + .badge:not(.err) .dot { background: var(--lamp-due); }
+  .top .badge.ok .dot { background: var(--lamp-ok); }
+  .top .badge.busy .dot { background: var(--lamp-idle); animation: lampPulse 1.2s ease-in-out infinite alternate; }
+  .top .badge.err .dot { background: var(--lamp-err); }
+  .top .btn[disabled] + .badge { background: transparent; }
+  .top .btn.cta.due::after { content: none; } /* the lamp says it */
 }
-.menu-pop button[aria-disabled="true"] { opacity: 0.5; }
+@keyframes lampPulse { from { opacity: 1; } to { opacity: 0.25; } }
+
+/* ---------- dock: the phone's round buttons at the bottom right, the inputs and the menu ----------
+   Fixed to the window, over whatever scrolls. Where a bar stands at the bottom (.page-foot.stay, .stale-note) it leaves its
+   right end to them, so they are in the same place on every page; --dock-b, --dock-w and --end (organisms.css) are the
+   measures the bars and the pages' ends take from here.
+   The menu opens above them with the page dimmed (::before): .dock.open. .dock-pop is its ground, .dock-menu scrolls in it.
+   <div class="dock"><div class="dock-pop"><div class="dock-menu">…</div></div><button class="btn icon">…</button></div> */
+.dock { position: fixed; z-index: 1; right: var(--sp-4); bottom: var(--dock-b); display: flex; gap: var(--sp-2); }
+@media (min-width: 721px) { .top > .dock { display: none; } }
+.dock > .btn { width: var(--h-ctl-lg); min-height: var(--h-ctl-lg); background: var(--surface); box-shadow: var(--shadow-pop); }
+/* hover and pressed: the fills over its own opaque ground */
+.dock > .btn:hover:not([disabled]) { background: linear-gradient(var(--fill), var(--fill)) var(--surface); }
+.dock > .btn:active:not([disabled]) { background: linear-gradient(var(--fill-3), var(--fill-3)) var(--surface); }
+.dock > .btn svg { width: var(--sp-5); height: var(--sp-5); }
+.dock > .btn[aria-expanded="false"] .tb-x, .dock > .btn[aria-expanded="true"] .tb-lines { display: none; }
+#app.blank .dock > #btnInputs { display: none; } /* nothing to enter there yet: the start page leads to the wizard */
+.dock.open::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--scrim); }
+.dock-pop { display: none; position: absolute; right: 0; bottom: calc(100% + var(--sp-2)); width: min(400px, calc(100vw - 2 * var(--sp-4))); overflow: hidden; border-radius: var(--r-xl); background: var(--surface); box-shadow: var(--shadow-pop); }
+.dock.open .dock-pop { display: block; }
+.dock-pop, .dock::before { transition: opacity var(--t-pop); }
+@starting-style { .dock.open .dock-pop, .dock.open::before { opacity: 0; } }
+.dock-menu { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: center; gap: var(--sp-2); max-height: calc(100vh - var(--dock-b) - var(--h-ctl-lg) - var(--sp-2) - var(--sp-4)); max-height: calc(100dvh - var(--dock-b) - var(--h-ctl-lg) - var(--sp-2) - var(--sp-4)); padding: var(--sp-3); overflow-y: auto; overscroll-behavior: contain; }
+/* the overview, the pages side by side (the current one filled), in the analysis a row per select with its name before it, language and appearance, Export / Import */
+.dock-menu > * { grid-column: 1 / -1; min-width: 0; }
+.dock-menu > .btn { grid-column: span 2; }
+.dock-menu > #btnOver { grid-column: 1 / -1; } /* first, in every mode: the way to the overview */
+.dock-menu > .seg { grid-column: span 3; }
+.dock-menu > :is(label:first-of-type, .seg) { margin-top: var(--sp-2); } /* three groups: the pages, the selects, the settings */
+.top .dock-menu > .seg { width: auto; }
+.dock-menu :is(.btn, select, .menu) { width: 100%; }
+.dock-menu :is(.btn, .seg button, select) { min-height: var(--h-ctl-lg); }
+.top .dock-menu > .btn { padding: 0 var(--sp-1); }
+.dock-menu > .btn[aria-current] { background: var(--fill-3); } /* single pills on the menu's ground: a fill, as in a list */
+.dock-menu #btnMenu svg { display: none; }
+.dock-menu > label { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); align-items: center; gap: var(--sp-2); font-weight: 500; color: var(--ink-2); white-space: nowrap; }
+/* Export / Import unfolds in the menu instead of lying over it */
+.dock-menu .menu.open .menu-pop { position: static; width: auto; max-width: none; max-height: none; min-width: 0; margin-top: var(--sp-1); padding: 0; background: none; box-shadow: none; }

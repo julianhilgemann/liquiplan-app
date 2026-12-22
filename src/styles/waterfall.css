@@ -1,2 +1,8 @@
 /* ---------- waterfall: the period's sum in the head, its opening label and closing balance in ink ---------- */
 #wfSum strong { color: var(--ink); font-weight: 600; }
+/* the legend's keys: a kind of money in its three shades, small amount to large; the balance has one colour */
+.key.wf-in, .key.wf-out, .key.wf-move { width: var(--sp-8); background: linear-gradient(90deg, var(--wf-1) 0 33.3%, var(--wf-2) 33.3% 66.7%, var(--wf-3) 66.7%); }
+.key.wf-in { --wf-1: var(--c-in-1); --wf-2: var(--c-in-2); --wf-3: var(--c-in-3); }
+.key.wf-out { --wf-1: var(--c-out-1); --wf-2: var(--c-out-2); --wf-3: var(--c-out-3); }
+.key.wf-move { --wf-1: var(--c-move-1); --wf-2: var(--c-move-2); --wf-3: var(--c-move-3); }
+.key.wf-tot { background: var(--c-tot); }

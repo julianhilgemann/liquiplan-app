@@ -108,8 +108,7 @@
   --c-ex-ink:      #0b1a2e;
   /* chart marks: the three plans wherever they appear (strategy lines, scenario bars, the overview's reach bars: the
      optimised ladder in the deposits' blue, all in call money in call money's jade --c-tg, the naive plan copper), the
-     shortfall and its band. The waterfall's money in, money out and balance are neutral (flows carry no series colour):
-     three greys a clear step apart in lightness, the balance strongest, money out lightest, each 3:1 on its ground */
+     shortfall and its band; the timeline's flows, two greys a clear step apart; a balance, the strongest neutral */
   --c-opt:         var(--if-light, var(--c-f3)) var(--if-dark, #608fed);
   --c-naive:       var(--if-light, #cb6620) var(--if-dark, #fcba89);
   --c-crit:        var(--if-light, #d33b36) var(--if-dark, #e9504d);
@@ -117,6 +116,19 @@
   --c-up:          var(--if-light, #5c5c62) var(--if-dark, #b4b4ba);
   --c-down:        var(--if-light, #8e8e94) var(--if-dark, #6c6c72);
   --c-tot:         var(--if-light, #1d1d1f) var(--if-dark, #f5f5f7);
+  /* the waterfall's bars by kind, each in three shades: -1 a small amount, -3 a large one. Income a green beside liquid
+     money's jade, expenses a brick red of the shortfall's family with less glare, moves between the owner's own accounts
+     the deposits' cobalt. Stronger is darker on white and brighter on black; every shade has 3:1 on its ground. The steps
+     of green and red are set against each other, so that any two stay apart for colour-vision deficiencies as well */
+  --c-in-1:        var(--if-light, #09a37e) var(--if-dark, #036c54);
+  --c-in-2:        var(--if-light, #037157) var(--if-dark, #3ab995);
+  --c-in-3:        var(--if-light, #044736) var(--if-dark, #39dfb2);
+  --c-out-1:       var(--if-light, #e5695b) var(--if-dark, #a4392e);
+  --c-out-2:       var(--if-light, #ba372b) var(--if-dark, #d5695b);
+  --c-out-3:       var(--if-light, #890303) var(--if-dark, #ff7e6d);
+  --c-move-1:      var(--if-light, #688ee0) var(--if-dark, #3b5ca2);
+  --c-move-2:      var(--if-light, #335ec3) var(--if-dark, #5882dd);
+  --c-move-3:      var(--if-light, #103492) var(--if-dark, #85acfe);
   /* hairline grid and axis */
   --grid:          var(--if-light, #ececf0) var(--if-dark, #232326);
   --axis:          var(--if-light, #d1d1d6) var(--if-dark, #3a3a3c);

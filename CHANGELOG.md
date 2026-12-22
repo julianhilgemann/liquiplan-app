@@ -20,7 +20,6 @@ Version numbers are MAJOR.MINOR, with a third number for a release that only fix
 - **Improved:** The deposit ladder gives every deposit a labelled row of its own, and the waterfall uses colours that can be told apart with red-green colour blindness.
 - **Improved:** The wizard, the step-by-step view and the handbook share the header and the grid of the analysis, and nothing moves when paging through them. The methodology is now in the handbook, the consistency check at the end of the inputs.
 - **Improved:** After a change to the inputs the old result loses its colour but stays readable, and nothing moves.
-- **Fixed:** With FIFORev, “Up next” counted the same money twice, once as a transfer and once as a deposit.
 
 ## 1.9 · Orders and overnight interest by the day
 

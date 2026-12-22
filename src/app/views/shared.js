@@ -164,7 +164,7 @@
       frame.classList.toggle('more', frame.scrollWidth - frame.clientWidth - frame.scrollLeft > 2); frame.classList.toggle('more-l', frame.scrollLeft > 2);
       frame.classList.toggle('more-b', frame.scrollHeight - frame.clientHeight - frame.scrollTop > 2);
     };
-    var ro = window.ResizeObserver ? new ResizeObserver(sync) : null;
+    var ro = A.onSize(sync);
     var watch = function () { if (ro) { ro.disconnect(); ro.observe(frame); if (frame.firstElementChild) ro.observe(frame.firstElementChild); } sync(); };
     frame.addEventListener('scroll', sync, { passive: true });
     if (window.MutationObserver) new MutationObserver(watch).observe(frame, { childList: true });
@@ -178,7 +178,7 @@
       box.classList.toggle('more-b', box.scrollHeight - box.clientHeight - box.scrollTop > 2);
     };
     box.addEventListener('scroll', sync, { passive: true });
-    if (window.ResizeObserver) { var ro = new ResizeObserver(sync); ro.observe(box); Array.prototype.forEach.call(box.children, function (n) { ro.observe(n); }); }
+    A.onSize(sync, [box].concat(Array.prototype.slice.call(box.children)));
     if (window.MutationObserver) new MutationObserver(sync).observe(box, { childList: true });
     sync(); return box;
   }

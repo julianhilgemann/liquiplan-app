@@ -167,7 +167,7 @@
   }
   V.edgeCue($('ladYears')); V.edgeCue($('side')); // what scrolls outside a frame fades at its edges
   Array.prototype.forEach.call(document.querySelectorAll('.page-menu'), V.edgeCue);
-  if (window.ResizeObserver) new ResizeObserver(showYear).observe($('ladYears')); // drawn while hidden, or the window turned
+  A.onSize(showYear, [$('ladYears')]); // drawn while hidden, or the window turned
   // one calendar year per page, twelve month columns, every tranche with a readable caption (no hover needed)
   function ladderYear(P, sim, trs, g) {
     var H = P.H, y0 = P.months[0].y, lastM = 0, gap = sim.firstShort; // the first month not covered; -1 without a shortfall

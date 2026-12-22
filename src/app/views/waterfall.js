@@ -127,7 +127,7 @@
   };
   A.renderWf = renderWf; A.wf = wf;
   // the axis, the room for the amounts and the names' wrapping follow the width, so another width is another drawing
-  if (window.ResizeObserver) new ResizeObserver(function () { var ch = charts.chartWf, w = $('chartWf').clientWidth; if (A.view && ch && w > 0 && w !== drawnW) { ch.resize(); renderWf(); } }).observe($('chartWf'));
+  A.onSize(function () { var ch = charts.chartWf, w = $('chartWf').clientWidth; if (A.view && ch && w > 0 && w !== drawnW) { ch.resize(); renderWf(); } }, [$('chartWf')]);
 
   V.renderWf = renderWf;
 })();

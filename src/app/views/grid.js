@@ -73,7 +73,7 @@
     renderGrid();
     if (id && $(id)) $(id).focus();
   }
-  if (window.ResizeObserver) new ResizeObserver(function () { requestAnimationFrame(reorder); }).observe(frame);
+  A.onSize(reorder, [frame]);
   Array.prototype.forEach.call(document.querySelectorAll('.main .frame'), V.scrollCue);
 
   V.renderGrid = renderGrid;

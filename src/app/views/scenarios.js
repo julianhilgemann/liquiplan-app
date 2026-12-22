@@ -108,7 +108,7 @@
     }, true);
   }
   // the scale depends on the width: drawn while hidden, or the window or the inputs' column changed it
-  if (window.ResizeObserver) new ResizeObserver(function () { var ch = V.charts.chartScen, n = $('chartScen'), w = n.clientWidth; if (A.view && ch && w > 0 && (w !== drawnW || n.clientHeight !== drawnH)) { ch.resize(); drawScen(scenRows()); } }).observe($('chartScen'));
+  A.onSize(function () { var ch = V.charts.chartScen, n = $('chartScen'), w = n.clientWidth; if (A.view && ch && w > 0 && (w !== drawnW || n.clientHeight !== drawnH)) { ch.resize(); drawScen(scenRows()); } }, [$('chartScen')]);
 
   V.renderScen = renderScen;
   V.missingScenarios = missingScenarios; V.syncCompareButton = syncCompareButton;

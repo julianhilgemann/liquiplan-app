@@ -199,7 +199,7 @@
   function fitNext() {
     var box = $('kpis'), h = box.querySelector('.ov > .ov-main'), n = box.querySelector('.ov > .ov-next');
     fitWidth = box.clientWidth;
-    if (!fitObs && window.ResizeObserver) { fitObs = new ResizeObserver(function () { if (box.clientWidth !== fitWidth) fitNext(); }); fitObs.observe(box); }
+    if (!fitObs) fitObs = A.onSize(function () { if (box.clientWidth !== fitWidth) fitNext(); }, [box]);
     if (!h || !n || !n._rows) return;
     var few = Math.min(n._day, NEXT_MIN), under = Math.min(n._day, NEXT_ROWS); n._rows(few);
     var room = h.offsetHeight; // the row as high as the headline tile, or as the figures beside it, need

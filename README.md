@@ -822,6 +822,7 @@ In load order: `dom.js`, `state.js`, `format.js`, `tooltip.js`, `solver-client.j
 |---|---|
 | [`A.CDN`](src/app/ui/dom.js#L7) | The pinned addresses of every library the page loads (see [Dependencies](#dependencies-and-deployment)) |
 | [`el`](src/app/ui/dom.js#L18) | Builds a DOM element from a tag, properties and children; used for nearly all markup the scripts create |
+| [`onSize`](src/app/ui/dom.js#L35) | Calls a function when one of the given elements changes size, one frame later, so that the function may change sizes itself |
 | [`normalize`](src/app/ui/state.js#L12) / [`loadState`](src/app/ui/state.js#L48) | Fill defaults, turn bank names into bank records ([`syncBanks`](src/core/core.js#L78)) and keep the old meaning of the global limit for plans saved before 1.6; read a `placementRounding` of `CEILING` in any case as `CEILING` and drop any other value; load from `localStorage`, else the embedded state, else a blank state ([`A.blankState`](src/app/ui/state.js#L44)) |
 | [`A.save`](src/app/ui/state.js#L89) | Debounced save to `localStorage` |
 | [`t`](src/app/ui/format.js#L7), [`A.eur`](src/app/ui/format.js#L19), [`A.money`](src/app/ui/format.js#L21), [`A.pp`](src/app/ui/format.js#L24), [`A.monthLabel`](src/app/ui/format.js#L58), … | Translation and number/date formatting: whole euros, amounts with cents only where there are any, percentage points, months. A number and its unit never break apart |

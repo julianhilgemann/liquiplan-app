@@ -346,7 +346,7 @@
     });
     // the readout's button lets the held month go
     $('zaRead').addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#zaUnpin')) release(null); });
-    if (window.ResizeObserver) new ResizeObserver(function () { renderZeit(true); }).observe(plot);
+    A.onSize(function () { renderZeit(true); }, [plot]);
   }
 
   // ---------- render ----------

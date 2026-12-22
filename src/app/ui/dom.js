@@ -30,4 +30,12 @@
   A.el = el;
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   A.esc = esc;
+  /* Calls fn when one of the nodes changes size, a frame later: fn may then change sizes itself, which within the
+     observer's own frame ends in the page error "ResizeObserver loop …". Returns the observer (null without support). */
+  A.onSize = function (fn, nodes) {
+    if (!window.ResizeObserver) return null;
+    var ro = new ResizeObserver(function () { requestAnimationFrame(function () { fn(); }); });
+    (nodes || []).forEach(function (n) { ro.observe(n); });
+    return ro;
+  };
 })();

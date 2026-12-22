@@ -51,20 +51,20 @@ The whole vocabulary. When two places do the same job they use the same part.
 
 | Organism | Job | Rule |
 | --- | --- | --- |
-| `.card` (`.list`) | one section, one chapter, one menu | `--inset` on all sides, `--stack` between its parts |
-| `.tile` (`.hero`, `.inverse`, `.bad`) | one answer of the overview | `.fig` at the top, `.foot` (a small chart) at the bottom; tiles in a row have one height |
-| `.frame` (`.tall`) | what scrolls on its own inside a card: table, ladder, action list | no outline: hairlines between rows |
+| `.card` (`.list`) | one section, one chapter, one menu | `--inset` on all sides, `--stack` between its parts; `.parts`: a card of several parts (the comparison) has `--part` between them, and the head stays with the first |
+| `.tile` (`.hero`, `.inverse`, `.bad`) | one answer of the overview | `.fig` at the top, `.foot` (a small chart) at the bottom; tiles in a row have one height; same inset as a card, so its text stands on one edge with the sections below |
+| `.frame` (`.tall`) | what scrolls on its own inside a card: table, ladder, action list | no outline: hairlines between rows; `.tall` cuts its content off below and fades there (`.more-b`), with no line at its end |
 | `.inset` | content grouped inside a card or the drawer: an entry, a deposit's details, a table of contents | a quiet ground, no outline; never nested |
 | `.page` | a full-page mode | `.page-head`, `.page-grid` with `.page-menu` and `.page-main`, `.page-foot` (`.stay` keeps back and next in view); one width, one menu width |
 | `.sheet` (`.sm`) | a dialog | `.head`, content, `.sheet-foot` |
-| `.nav-bar` > `.nav` | the way through the sections of the analysis | stays in view under the toolbar on an opaque ground with a short fade; a jump, or Tab, stops below it (`--pin`); in a window lower than 500 px it scrolls away. *Überblick* stands still at its left, the sections scroll beside it (`.nav-more`) |
+| `.nav-bar` > `.nav` | the way through the sections of the analysis | as wide as its words, at the left edge; stays in view under the toolbar on an opaque ground with a short fade; a jump, or Tab, stops below it (`--pin`); in a window lower than 500 px it scrolls away. *Überblick* stands still at its left, the sections scroll beside it (`.nav-more`) |
 | `.to-top` | the way to the overview where neither the title nor the navigation is in view | round with an arrow in a low window; a pill with the word in a page mode from 721 to 1359 px, clear of back and next |
 
-A table is `.tbl` in a `.frame`: rows of 36 px, amounts in the last column, a dash for zero (`.nil`), a group row (`tr.grp`) as a bold line with space above.
+A table is `.tbl` in a `.frame`: rows of 36 px, amounts in the last column, a dash for zero (`.nil`), a group row (`tr.grp`) as a bold line with space above. Columns that belong together stand under a common heading (`.tbl.grouped`, `.g` starts a group), its name centred over a hairline. A field in a table is a quiet fill without an outline until it is pointed at, focused or filled in. The usual kind of an entry is plain text; a chip marks what differs. On a narrow screen (frame under 720 px) the month grid puts its results first: month, liquidity, status.
 
 Whatever scrolls and is cut off fades at that edge: `.more` right, `.more-l` left, `.more-b` below. It is one fade, on frames, the navigation, the years, the drawer and a page's menu.
 
-The toolbar is the same in every mode, so nothing jumps between the analysis and the pages: the title, then the pages (`.modes`: *Analyse*, *Assistent*, *Rechenweg*, *Handbuch*, the current one under a raised thumb, a label never changes with the mode), at the right edge the settings (`.sets`: language, export, appearance). The analysis's own controls (`.ctl`) stand between them; on the other pages their room stays empty. From 1360 px it is one pinned row, from 721 px the analysis's controls are a second row, never a third; comparing two methods narrows the selects and moves nothing else. On a phone the first row is the same everywhere, with *Analyse* at its right on the other pages; the title and *Optimieren* across the full width are at the top, and the button's lamp is the status: green verified, orange a calculation is due, pulsing grey running, red failed, grey without data. The words of the status stay for screen readers, and a failure is explained on the page.
+The toolbar is the same in every mode, so nothing jumps between the analysis and the pages: the title, then the pages (`.modes`: *Analyse*, *Assistent*, *Rechenweg*, *Handbuch*, the current one under a raised thumb, a label never changes with the mode), at the right edge the settings (`.sets`: language, export, appearance). The analysis's own controls (`.ctl`) stand between them; on the other pages their room stays empty. From 1360 px it is one pinned row, from 721 px the analysis's controls are a second row, never a third; comparing two methods narrows the selects and moves nothing else. A select in the toolbar is a pill on a fill, 40 px high, with its name inside above the value; in the phone's menu the name stands before it. Everything in a row is centred on one line, and the gear is filled while the drawer is open. On a phone the first row is the same everywhere, with *Analyse* at its right on the other pages; the title and *Optimieren* across the full width are at the top, and the button's lamp is the status: green verified, orange a calculation is due, pulsing grey running, red failed, grey without data. The words of the status stay for screen readers, and a failure is explained on the page.
 
 The `.dock` is a phone's two round buttons, inputs and menu, always at the bottom right; a page mode shows the menu alone. The menu opens above it over the dimmed page, *Überblick* first in every mode, the current page marked, then one control per row with its name before it; choosing a page closes it, a select or a switch leaves it open. A bar at the bottom (inputs changed, back and next) leaves room for the dock, and a page ends clear of it (`--dock-b`, `--dock-w`, `--end`).
 
@@ -74,7 +74,7 @@ A link to the step-by-step view (`.rp-link`) is never natively disabled: it stay
 
 One of two or three options is a `.seg`, for the language as for the appearance.
 
-Removing an entry is `.btn.ghost.danger`, and the word is *Entfernen* / *Remove*, never *Löschen*. A dialog reports its own errors in a `.note.err` under the field they concern, not in a toast.
+Removing an entry is `.btn.ghost.danger`, and the word is *Entfernen* / *Remove*, never *Löschen*. A dialog reports its own errors in a `.note.err` under the field they concern, not in a toast. An import offers a file or a text and *Übernehmen*; an export offers *Kopieren* and, as its main button, *Als Datei speichern*; the title says which of the two it is. The progress dialog names its steps in plain words, without numbers, and has one clock, beside the bar.
 
 Selected looks one way: a raised thumb in a row of pills (segments, years, navigation), a fill in a list. Nothing changes weight or size when it is selected.
 
@@ -84,7 +84,7 @@ A search field stands in the title's row, as `.tools` of its `.head`.
 
 Three rules keep them together:
 
-1. **Distance belongs to the organism.** Two values lay out the page: `--inset` inside an organism and `--stack` between its parts. A molecule or a view element has no outer margin.
+1. **Distance belongs to the organism.** Two values lay out the page: `--inset` inside an organism and `--stack` between its parts (a card that holds several parts sets them `--part` apart). A molecule or a view element has no outer margin.
 2. **Tone is set once.** A tile in another colour redefines `--ink`, `--ink-2`, `--muted`, `--line`, `--link` and `--focus` for itself; the molecules on it follow. No part has a variant for a ground.
 3. **A view's stylesheet draws only what exists nowhere else.** A label, a figure, a row, a header or a box in a view's stylesheet is a part in the wrong place.
 
@@ -112,7 +112,7 @@ Names are an interface: stylesheets, charts and the gallery read them. Changing 
 | Main action | `--cta`, `--cta-hover`, `--cta-active`, `--cta-ink` | *Optimieren* and nothing else on a screen |
 | Lamp | `--lamp-ok`, `--lamp-due`, `--lamp-err`, `--lamp-idle` | the status on *Optimieren* on a phone: a small light on `--cta-ink`, one value in both themes |
 | Neutral action | `--accent`, `--accent-hover`, `--accent-ink` | the strongest neutral control (`.btn.primary`), a checked box |
-| Headline tile | `--hero-bg`, `--hero-ink`, `--hero-muted`, `--hero-line` | "Liquidität gesichert bis": a brand tile in light, plain text on black in dark; `-line` is a quiet mark on it |
+| Headline tile | `--hero-bg`, `--hero-ink`, `--hero-muted`, `--hero-line`, `--hero-off` | "Liquidität gesichert bis": a brand tile in light, plain text on black in dark; `-line` is a quiet mark on it, `-off` the ring of a month that is not covered |
 | Opposite tile | `--inverse`, `--inverse-ink`, `--inverse-muted`, `--inverse-line` | one tile per screen in the opposite tone ("Als Nächstes") |
 | Card | `--card-bg`, `--card-sep` | the ground of a result section and the hairline above it: a white tile in light, no ground and a hairline in dark |
 | State | `--good`, `--warn`, `--crit` with `-bg`; `--crit-ink`; `--attention`; `--override`; `--link`, `--focus`, `--ring` | status text and its ground; text on the critical colour; a calculation is due (the dot on *Optimieren*); an overridden input; link, focus outline, focus halo |
@@ -121,7 +121,7 @@ Names are an interface: stylesheets, charts and the gallery read them. Changing 
 | Waterfall | `--c-in-1` … `-3`, `--c-out-1` … `-3`, `--c-move-1` … `-3` | income, expenses, money between the owner's accounts, each in three strengths; stronger is darker in light and brighter in dark |
 | Chips | `--chip-<kind>`, `--chip-<kind>-ink` | the kinds of action in a list |
 | Shape | `--r-sm`, `--r`, `--r-lg`, `--r-xl`, `--r-pill` | field, popover and small card, card, tile, control |
-| Space | `--inset`, `--stack`; `--sp-1` … `--sp-10` | the two distances of the page (see Parts); the 4 px grid they and everything inside a part are taken from |
+| Space | `--inset`, `--stack`, `--part`; `--sp-1` … `--sp-10` | the two distances of the page (see Parts) and the distance between the parts of a card that holds several; the 4 px grid they and everything inside a part are taken from |
 | Layout (`organisms.css`, `shell.css`) | `--measure`; `--dock-b`, `--dock-w`, `--end`; `--pin-top`, `--nav-h`, `--pin` | the width of running text; the dock's distance from the edge, the width a bar leaves for it, and how far up the bottom of a phone is taken; where the pinned navigation starts, its height, and where what is pinned below it starts |
 | Type | `--fs-xs`, `-sm`, `-md`, `-read`, `-lg`, `-xl`, `-2xl`, `--fs-hero`; `--font`, `--mono` | label, small, body, long text and lists tapped on a phone, title, figure, large figure, headline figure |
 | Controls | `--h-ctl-sm`, `--h-ctl`, `--h-ctl-lg` | control heights; `-lg` is the touch size |
@@ -137,7 +137,7 @@ Names are an interface: stylesheets, charts and the gallery read them. Changing 
 
 ## Typography
 
-The system font stack (`--font`), as the live app has it. Figures are proportional-width tabular numerals of the same font (`font-variant-numeric: tabular-nums`); `--mono` is for code and raw data only. Weight carries hierarchy before size does: 400 body, 500 labels, 600 titles and figures, 700 the headline figure. Large figures tighten their letter-spacing; text at body size keeps it at zero. Numbers are formatted the German way in both languages (`A.eur`, `A.pct`).
+The system font stack (`--font`), as the live app has it. Figures are proportional-width tabular numerals of the same font (`font-variant-numeric: tabular-nums`); `--mono` is for code and raw data only. Weight carries hierarchy before size does: 400 body, 500 labels, 600 titles and figures, 700 the headline figure. Large figures on a tile and in the comparison stand still and take proportional numerals, so that a 1 leaves no hole; figures that change under the pointer or from step to step, and all tables and rows, stay tabular. Large figures tighten their letter-spacing; text at body size keeps it at zero. Numbers are formatted the German way in both languages (`A.eur`, `A.pct`).
 
 ## Shape and controls
 
@@ -146,6 +146,8 @@ The system font stack (`--font`), as the live app has it. Figures are proportion
 - One main action per screen carries `--cta`. Every other button is neutral (`--fill` or `--accent`), and so are the progress bar and the spinner.
 - A button on the opposite tile is `.btn.on-inverse`. A field that stands alone (the handbook search) is a pill. `details > summary` is `.disclosure`, with a chevron that turns.
 - `--h-ctl` is 32 px, the density of the live app; `.btn.lg` is the 44 px pill of mockup B for places with room. A card sets `--ground`, which sticky cells and labels inside it read to stay opaque.
+- A quiet button (`.btn.ghost`) takes the ink under the pointer; the red one keeps its colour on `--crit-bg`.
+- The start without data is a card of 640 px with the month dots as the app's sign. When data is loaded the card has its own neutral *Optimieren*, except on a phone.
 - Touch targets are at least 44 px on coarse pointers (`--h-ctl-lg`).
 
 ## Charts
@@ -153,11 +155,15 @@ The system font stack (`--font`), as the live app has it. Figures are proportion
 - A chart shows where the money is, by kind, over time. The series order and meaning are fixed: current account, call money, new deposits by term, existing holdings.
 - The palette is one family: liquid money (current account, call money) in jade, new deposits as a cobalt ramp from light (short term) to dark (long term), existing holdings in stone, the shortfall in the critical colour and nowhere else. The timeline's flows (money back, money placed) are neutral. In the waterfall green is income, red is expenses, blue is money going into and out of deposits, which is neither; deposit interest is income and has its own row. The strength of a colour follows the amount in steps of ten on one scale for all years and one for all months of the plan, and the legend names the amounts. The red is a relative of the shortfall's and not the same. Neighbouring series differ in lightness as well as hue, so the stack reads in greyscale and for colour-vision deficiencies. Both themes use the same hues, adjusted in lightness for their ground.
 - A difference between plans is drawn from zero, the benchmark, on one linear axis; the value stands to the right of its bar, so small and large differences read in one column. Beside a figure it is a neutral pill.
+- Waterfall bars are 20 px high with one corner of 5 px at both ends and at least 3 px long; the amount always stands to the right; a hairline carries the total from row to row; the axis ends at the first round value past the data. Any green and any red of the waterfall stay at least ΔE 8 apart for red-green colour blindness.
+- The ladder gives each deposit a row of its own up to 40 deposits, in order of their start, and so does the timeline; more share rows. Every bar has its text, inside it or, when it is too short, beside it. The shortfall's name stands in a row of its own above the axis, so the axis keeps its years. The details of a deposit open under its row, in the year and in the whole ladder.
+- The overview's two small charts have one bar per calendar year; the locked share stands in a column that means all the money. Their bars have slightly rounded tops.
 - Bars have round ends, grid lines are hairlines (`--grid`), axis labels are `--muted` at `--fs-xs`.
 - The timeline is the main chart: three bands on one month axis (balances, the ladder with one rung per deposit, money back and money placed), one cursor through all three, and a readout of the month under the cursor. It stands directly on the ground of its theme.
+  - Balances are one step per month at the height of the month-end balance, so an area ends where its rung ends. The balance at the start is stated in the readout, not drawn. Areas are separated by a hairline of the ground, only above layers thick enough to be seen.
   - The flows band uses a square-root scale and its label says so; the readout carries the exact amounts.
   - A rung is at least 12 px long and starts at its true start.
-  - The cursor has two states: under the pointer (a line and a dot), and held by a click, a tap or a key (heads at both ends of the line and a pill in the readout; a second click, Escape or the pill releases it).
+  - The cursor has two states: under the pointer (a line and a dot), and held by a click, a tap or a key (heads at both ends of the line and a pill in the readout; a second click, Escape or the pill releases it). It is open between the bands, where their labels stand.
   - Below a section width of 860 px the top of the readout (month, total, available against bound, covered or not) stays in view below the navigation while a finger drags.
 
 ## Decisions
@@ -179,6 +185,7 @@ The system font stack (`--font`), as the live app has it. Figures are proportion
 | 2026-12-22 | The waterfall is in colour ("green is income, red is expenses"), a stronger shade for a larger amount; the timeline's flows stay neutral. |
 | 2026-12-22 | Nothing jumps between the pages ("Navbar looks shifty … needs to be consistent"): one toolbar with the pages after the title and the settings at the right, in the same place and width in every mode; the current page is marked instead of its button being renamed. |
 | 2026-12-22 | A page that is stepped through holds still ("the eyes have to catch up with the changes"): the drawing that stays comes first, everything whose length changes has the room of its longest content over all steps (measured in a hidden copy, never a fixed number), a chart keeps its plot, its value axis and the reader's zoom, a legend keeps all its entries and pales the absent ones, and the page never scrolls by itself. |
+| 2026-12-22 | Sweep with the `impeccable` skill, asked for by the owner ("looks kinda goof … fix what comes up without asking me"): one row per deposit, monthly steps in the timeline, one bar shape in the waterfall, tiles in balance with one small chart per figure, a calm month grid, plain step names. The example's note stands below the tiles at every width, and *Als Nächstes* fills its room with the next dates. |
 
 ## Open
 

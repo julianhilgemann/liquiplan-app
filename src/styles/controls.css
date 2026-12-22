@@ -96,7 +96,8 @@ a.btn, a.btn:hover { text-decoration: none; }
 .seg button:hover:not([aria-pressed="true"]) { background: var(--fill); }
 .seg button:active:not([aria-pressed="true"]) { background: var(--fill-2); }
 .seg button[aria-pressed="true"] { background: var(--thumb); box-shadow: var(--shadow-thumb); }
-@media (max-width: 340px) { .seg button { padding: 0 var(--sp-2); } } /* the narrowest phones: a pair of long labels stays inside its card */
+/* the narrowest phones: a pair of long labels stays inside its card, and the three pages of the dock's menu inside their pills */
+@media (max-width: 340px) { .seg button { padding: 0 var(--sp-2); } .dock-menu > .btn { font-size: var(--fs-sm); } }
 .seg svg { display: block; width: var(--sp-4); height: var(--sp-4); margin: auto; } /* a segment with an icon for its label (the appearance: sun and moon) */
 
 /* pill tabs: a row of options in one pill (the section navigation, the years of the ladder); B's tabs */

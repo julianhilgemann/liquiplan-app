@@ -5,9 +5,9 @@
 <div class="gx-stage" style="height: 620px">
 <div class="run-sheet">
   <div class="sheet sm" role="dialog" aria-modal="true" tabindex="-1">
-    <div class="head"><h2>Optimiere die Festgeld-Leiter …</h2><p class="sub" aria-live="polite">Schrittweite und Mindestbeträge einhalten</p></div>
+    <div class="head"><h2>Optimiere die Festgeld-Leiter …</h2><p class="sub compact-status" aria-live="polite">Schrittweite und Mindestbeträge einhalten</p></div>
     <div class="run-row"><div class="run-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="32"><i style="width: 31.74%;"></i></div><span class="run-time small muted">1,2 s</span></div>
-    <ol class="run-steps"><li class="done"><span class="mark ok" aria-hidden="true"></span><span>Solver starten</span></li><li class="done"><span class="mark ok" aria-hidden="true"></span><span>Stufe 1: Gesichert bis Monat 52?</span></li><li class="done"><span class="mark ok" aria-hidden="true"></span><span>Stufe 2: Möglichst viel Vermögen</span></li><li class="done"><span class="mark ok" aria-hidden="true"></span><span>Stufe 3: Kürzere Laufzeiten bevorzugen</span></li><li class="now" aria-current="step"><span class="mark" aria-hidden="true"></span><span>Schrittweite und Mindestbeträge einhalten</span></li><li class="todo"><span class="mark" aria-hidden="true"></span><span>Stufe 3: Kürzere Laufzeiten mit Schrittweite</span></li><li class="todo"><span class="mark" aria-hidden="true"></span><span>Stufe 4: Fehlbetrag beim Engpass</span></li><li class="todo"><span class="mark" aria-hidden="true"></span><span>Plan unabhängig nachrechnen und prüfen</span></li><li class="todo"><span class="mark" aria-hidden="true"></span><span>Zinsszenarien vergleichen</span><span class="run-sub">&nbsp;</span></li></ol>
+    <ol class="run-steps"><li class="done"><span class="mark ok" aria-hidden="true"></span><span>Solver starten</span></li><li class="done"><span class="mark ok" aria-hidden="true"></span><span>Längste gesicherte Zeit suchen</span></li><li class="done"><span class="mark ok" aria-hidden="true"></span><span>Möglichst viel Vermögen</span></li><li class="done"><span class="mark ok" aria-hidden="true"></span><span>Kürzere Laufzeiten bevorzugen</span></li><li class="now" aria-current="step"><span class="mark" aria-hidden="true"></span><span>Schrittweite und Mindestbeträge einhalten</span></li><li class="todo"><span class="mark" aria-hidden="true"></span><span>Kürzere Laufzeiten mit Schrittweite</span></li><li class="todo"><span class="mark" aria-hidden="true"></span><span>Fehlbetrag beim Engpass</span></li><li class="todo"><span class="mark" aria-hidden="true"></span><span>Plan unabhängig nachrechnen und prüfen</span></li><li class="todo"><span class="mark" aria-hidden="true"></span><span>Zinsszenarien vergleichen</span><span class="run-sub">&nbsp;</span></li></ol>
     <p class="note">Bester Plan bisher: reicht bis April 2031, 14 neue Anlagen</p>
         <div class="sheet-foot"><button class="btn" type="button">Abbrechen</button><button class="btn primary" type="button">Beenden und Plan übernehmen</button></div>
   </div>
@@ -20,21 +20,33 @@
   <div class="sheet sm" role="dialog" aria-modal="true" tabindex="-1">
     <div class="head"><h2>Beide Verfahren berechnen die Festgeld-Leiter …</h2><p class="sub compact-status" aria-live="polite">Berechnung</p></div>
     <div class="run-row"><div class="run-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="66" aria-valuetext="Geschätzter Fortschritt 66 %"><i style="width: 66.15%;"></i></div><span class="run-time small muted">1,5 s</span></div>
-    <ol class="run-steps"><li class="now" aria-current="step"><span class="mark" aria-hidden="true"></span><span>Optimierung, Rechnet, <span>1,5 s</span></span><span class="run-sub">Schrittweite und Mindestbeträge einhalten</span><button class="btn sm" type="button">Dieses Verfahren stoppen</button></li><li class="now" aria-current="step"><span class="mark" aria-hidden="true"></span><span>FIFORev, Rechnet, <span>1,5 s</span></span><span class="run-sub">Anlagen bündeln</span><button class="btn sm" type="button">Dieses Verfahren stoppen</button></li></ol>
-    <div class="run-compare"><label class="chk"><input type="checkbox"><span>Zinsszenarien vergleichen</span></label><p class="small muted">Nur wenn FIFORev mitrechnet: Jedes weitere Zinsszenario ist ein weiterer Lauf je Verfahren. Mit der Optimierung allein werden die Szenarien immer verglichen.</p></div>
+    <ol class="run-steps"><li class="now" aria-current="step"><span class="mark" aria-hidden="true"></span><span>Optimierung: Rechnet</span><span class="run-sub">Schrittweite und Mindestbeträge einhalten</span><button class="btn sm" type="button">Stoppen</button></li><li class="now" aria-current="step"><span class="mark" aria-hidden="true"></span><span>FIFORev: Rechnet</span><span class="run-sub">Anlagen bündeln</span><button class="btn sm" type="button">Stoppen</button></li></ol>
+    <div class="run-compare"><label class="chk"><input type="checkbox"><span>Zinsszenarien vergleichen</span></label><p class="small muted">Jedes weitere Zinsszenario ist ein weiterer Lauf je Verfahren.</p></div>
     <div class="sheet-foot"><button class="btn" type="button">Abbrechen</button></div>
   </div>
 </div>
 </div>
 
-<h3>.modal: Export / Import</h3>
+<h3>.modal: an import, a file or a text, with the reason why it was refused</h3>
 <div class="gx-stage" style="height: 540px">
-<div class="modal open" id="modal" role="dialog" aria-modal="true" aria-label="Gesamtplan (JSON)">
+<div class="modal open" role="dialog" aria-modal="true" aria-label="Gesamtplan importieren">
   <div class="sheet">
-    <div class="head"><h2>Gesamtplan (JSON)</h2><p class="sub">Alle Eingaben samt Banken, Produkten und Beständen. Einfügen oder Datei wählen und „Übernehmen“.</p></div>
-    <textarea id="modalText" aria-label="JSON">{ "docId": "lp20261114b", "state": { "giro": 8450, "need": 1500 } }</textarea>
-    <input type="file" id="modalFile" accept=".json,application/json" aria-label="Datei">
-    <div class="sheet-foot"><button class="btn" type="button" id="modalClose">Schließen</button><button class="btn" type="button" id="modalCopy">Kopieren</button><button class="btn" type="button" id="modalSave">Als Datei speichern</button><button class="btn primary" type="button" id="modalApply">Übernehmen</button></div>
+    <div class="head"><h2>Gesamtplan importieren</h2><p class="sub">Eine gespeicherte Datei wählen oder ihren Text einfügen, dann „Übernehmen“. Der Import ersetzt alle Eingaben.</p></div>
+    <input type="file" class="small" id="modalFile" accept=".json,application/json" aria-label="Datei">
+    <textarea id="modalText" aria-label="JSON">{abc</textarea>
+    <p class="note err">Das JSON konnte nicht gelesen werden: Der Text ist kein gültiges JSON (Zeile&nbsp;1, Zeichen&nbsp;2).</p>
+    <div class="sheet-foot"><button class="btn" type="button">Schließen</button><button class="btn primary" type="button">Übernehmen</button></div>
+  </div>
+</div>
+</div>
+
+<h3>.modal: an export, a text to save or copy</h3>
+<div class="gx-stage" style="height: 540px">
+<div class="modal open" role="dialog" aria-modal="true" aria-label="Gesamtplan exportieren">
+  <div class="sheet">
+    <div class="head"><h2>Gesamtplan exportieren</h2><p class="sub">Alle Eingaben samt Banken, Produkten und Beständen, als Text im Format JSON. Als Datei speichern oder kopieren.</p></div>
+    <textarea aria-label="JSON">{ "docId": "lp20261114b", "state": { "giro": 8450, "need": 1500 } }</textarea>
+    <div class="sheet-foot"><button class="btn" type="button">Schließen</button><button class="btn" type="button">Kopieren</button><button class="btn primary" type="button">Als Datei speichern</button></div>
   </div>
 </div>
 </div>

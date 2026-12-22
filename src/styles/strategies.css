@@ -31,7 +31,32 @@
   .cmp-part > #chartStrat, .cmp-part > #chartScen { height: 360px; }
 }
 .cmp-note { margin: 0; max-width: var(--measure); }
+.card.parts > .cmp-note { margin-top: calc(var(--stack) - var(--part)); } /* it belongs to the table above it */
 #scenTable td.lead { font-weight: 600; }
-/* the two differences keep room for their headings; on a tablet a long name of a scenario gives it */
-#scenTable th.lead { min-width: 84px; }
-@media (max-width: 900px) { #scenTable td:first-child { white-space: normal; text-wrap: balance; } }
+/* a table whose columns stand in groups, each with its name in a header row above: .g starts a group and keeps it off the
+   one before. The second row's cells are neither the first nor the last of their columns, whatever :first-child says */
+.tbl.grouped { --head: calc(var(--row) - var(--sp-2)); }
+.tbl.grouped thead th { height: var(--head); white-space: nowrap; }
+/* a group's name in the middle of a hairline as wide as its columns */
+.tbl.grouped thead [scope="colgroup"] { border-bottom: 0; text-align: center; background: linear-gradient(var(--line-2), var(--line-2)) right var(--sp-2) bottom / calc(100% - var(--sp-6) - var(--sp-2)) 1px no-repeat, var(--ground, var(--surface)); }
+.tbl.grouped thead tr + tr > th { top: var(--head); left: auto; z-index: 1; padding-right: var(--sp-2); padding-left: var(--sp-2); text-align: right; }
+.tbl.grouped tr > .g { padding-left: var(--sp-6); }
+.tbl.grouped thead tr + tr > .g { padding-left: var(--sp-6); }
+/* up to a tablet the month goes (the chart names it), and a long name takes two lines so that the first figure is in view */
+@media (max-width: 900px) {
+  #scenTable .when { display: none; }
+  .tbl.grouped thead tr + tr > th { white-space: normal; }
+  .tbl.grouped tr > .g, .tbl.grouped thead tr + tr > .g { padding-left: var(--sp-4); }
+  .tbl.grouped thead [scope="colgroup"] { background-size: calc(100% - var(--sp-4) - var(--sp-2)) 1px, auto; }
+}
+@media (max-width: 720px) { #scenTable td:first-child { white-space: normal; text-wrap: balance; min-width: 156px; } }
+
+/* ---------- the comparison of both methods (#freCard; its table and lists: actions.css) ----------
+   the figures and how they are counted, then FIFORev's notes; side by side where both have room, and without notes the
+   figures keep that half, so that a name and its values stand near each other */
+#freCard { container: fre / inline-size; }
+@media (max-width: 720px) { .fre-cmp th:first-child { width: 39%; } .fre-cmp td { padding-left: var(--sp-1); } } /* "Übersprungen" on one line */
+.fre-part { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--stack); min-width: 0; }
+@container fre (min-width: 940px) {
+  #frePanels { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--sp-10); }
+}

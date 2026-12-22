@@ -3,7 +3,7 @@
    What stands in it has no outer margin of its own. A view arranges organisms and adds nothing to them. */
 
 /* the two distances of the page: --inset inside an organism, --stack between the parts in it and between organisms */
-:root { --inset: var(--sp-6); --stack: var(--sp-4); }
+:root { --inset: var(--sp-6); --stack: var(--sp-4); --part: var(--sp-8); } /* --part between the parts of a card that holds several (.card.parts) */
 @media (max-width: 720px) { :root { --inset: var(--sp-4); } }
 
 /* the reading measure: the width of running text, about 80 characters of this font at any size and never more than 85 (a ch is
@@ -59,6 +59,10 @@
 details.card { display: block; }
 /* a card that holds a list of rows with their own padding (a menu, search results) */
 .card.list { padding: var(--sp-2); background-size: calc(100% - 2 * var(--sp-2)) 1px; }
+/* a card that holds several parts, each of its own lines (a comparison's plans, charts and table): the parts stand further
+   apart than the lines in them; the head stays with the first */
+.card.parts { gap: var(--part); }
+.card.parts > .head { margin-bottom: calc(var(--stack) - var(--part)); }
 
 /* tile: one answer of the overview. Same ground and radius as a card, the inset one step tighter; its last part (a small
    chart) stands at its foot, so tiles in a row end on one line */

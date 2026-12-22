@@ -1,6 +1,6 @@
 // Real worker browser test. Network can be blocked; chart test doubles record actual view options.
 export async function freBrowserSmoke(){
- const A=LP.app,V=LP.views,$=A.$,t=A.t,results=[];const done=()=>($('frePanels').textContent.split(t('fre_st_completed')).length-1);/* status words come from the language files */const check=(name,ok)=>results.push({name,ok:!!ok});
+ const A=LP.app,V=LP.views,$=A.$,t=A.t,results=[];const done=()=>{const r=[...$('frePanels').querySelectorAll('tbody tr')].find(x=>x.firstChild.textContent===t('fre_rowMonths'));return r?[...r.querySelectorAll('td')].filter(x=>/\d/.test(x.textContent)).length:0;};/* the methods with a result; a row for the status stands there only when one did not finish */const picked=()=>$('freView').querySelector('[aria-pressed="true"]'),pick=k=>$('freView').querySelector('[value="'+k+'"]').click();const check=(name,ok)=>results.push({name,ok:!!ok});
  const wait=async(f,ms=20000)=>{let end=Date.now()+ms;while(Date.now()<end){if(f())return;await new Promise(r=>setTimeout(r,25));}throw Error('timeout '+$('frePanels').textContent.slice(0,200));};
  const clone=x=>JSON.parse(JSON.stringify(x));
  let st=clone(LP.presets.demo());Object.assign(st,{horizon:6,startDate:'2027-01-01',needStart:'2027-01-01',need:1000,needIdx:0,giro:10000,tg:0,tgRate:0,buffer:0,lead:0,weekly:{on:false,nextDate:''},bankCap:{on:false},rateScenario:'current',rateEvents:[],products:[{id:'p',bankId:'demo-home',bank:'Home Bank',label:'1 M',term:1,rate:3,min:100,max:10000,conv:'quarterly',on:true}],existing:[],streams:[],oneoffs:[],overrides:{},pins:[],tax:{on:false},unlimited:false});st.banks.forEach(b=>delete b.cap);
@@ -17,18 +17,18 @@ export async function freBrowserSmoke(){
    check(mode+' no result in modal',!$('runSheet').textContent.includes('Shared monthly audit')&&$('freResults').classList.contains('hide'));
    await promise;
    const txt=$('frePanels').textContent;check(mode+' both worker results displayed in main UI',txt.includes(t('fre_rowMonths'))&&txt.includes(t('fre_rowOwn'))&&done()===2&&txt.includes(t('fre_nameFifo'))&&txt.includes(t('fre_nameMilp')));
-   check(mode+' details open by themselves, selected engine identified',$('freResults').open&&$('freResultIdentity').classList.contains('hide')&&$('freView').value==='milp'&&!$('freViewControl').classList.contains('hide'));
+   check(mode+' details open by themselves, selected engine identified',$('freResults').open&&$('freResultIdentity').classList.contains('hide')&&picked().value==='milp'&&!$('freViewControl').classList.contains('hide'));
    check(mode+' sheet closed and selected main views',!V.RS.open&&!!A.view&&!$('freResults').classList.contains('hide')&&A.view.sim.Tstar===5);
-   const rows=[...$('frePanels').querySelectorAll('tbody tr')];const metrics=rows.slice(1,4).map(x=>x.textContent);if(mode==='sequential')seqResult=metrics;else parResult=metrics;
-   $('freView').value='fifo';$('freView').dispatchEvent(new Event('change'));
+   const rows=[...$('frePanels').querySelectorAll('tbody tr')];const metrics=rows.slice(0,3).map(x=>x.textContent);if(mode==='sequential')seqResult=metrics;else parResult=metrics;
+   pick('fifo');
    const f=A.view;check(mode+' selecting FIFORev switches canonical main result',f.engine==='fifo'&&f.sim.Tstar===5&&!f.raw&&f.plannedActions.length>0);
-   check(mode+' identity tracks actual result selection',$('freResultIdentity').classList.contains('hide')&&$('freView').value==='fifo'&&$('freView').selectedOptions[0].textContent.includes('FIFORev'));
+   check(mode+' identity tracks actual result selection',$('freResultIdentity').classList.contains('hide')&&picked().value==='fifo'&&picked().textContent.includes('FIFORev'));
    check(mode+' FIFORev ladder and actions populated',$('gantt').querySelectorAll('button').length>0&&$('acts').querySelectorAll('tbody tr').length>0);
    check(mode+' FIFORev timeline and waterfall wired',$('zaRead').textContent.includes(t('fre_seriesCash'))&&$('zaRead').textContent.includes(t('fre_seriesTransit'))===f.sim.transit.some(x=>x>.5)&&opts.chartWf?.series[0].data.length>1);
    check(mode+' scenario comparison wired: the benchmark at zero, the naive plan hidden at first',opts.chartScen?.series.length===2&&opts.chartScen.series[0].markLine.data[0].xAxis===0);
    const naive=[...$('cmpLegend').querySelectorAll('.lg')][2];naive.click();check(mode+' the legend brings the naive plan into the scenario chart',naive.getAttribute('aria-pressed')==='true'&&opts.chartScen.series.length===3);naive.click();
    check(mode+' waterfall reconciles each month',f.sim.s.every((s,i)=>Math.abs(s-((i?f.sim.s[i-1]:f.P.s0)+f.sim.actualIn[i]+f.sim.intTG[i]+f.sim.trCash[i]-f.sim.paidNeed[i]-f.sim.paidOut[i]-f.sim.place[i]+f.sim.transitChange[i]))<.005));
-   $('freView').value='milp';$('freView').dispatchEvent(new Event('change'));check(mode+' original result selectable',A.view.engine==='milp'&&A.view.sim.Tstar===5&&!$('zaRead').textContent.includes(t('fre_seriesCash')));
+   pick('milp');check(mode+' original result selectable',A.view.engine==='milp'&&A.view.sim.Tstar===5&&!$('zaRead').textContent.includes(t('fre_seriesCash')));
  }
  check('sequential and concurrent financial audit results equal',JSON.stringify(seqResult)===JSON.stringify(parResult));
  // Actual worker cancellation and observer clock with no incoming progress messages.

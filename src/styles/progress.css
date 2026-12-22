@@ -1,23 +1,23 @@
 /* ---------- progress dialog while optimising: a .sheet.sm on the scrim (.run-sheet, dialogs.css) ---------- */
-/* the bar with the time beside it: neutral, --ink on --fill, with a moving sheen while the search runs (the main-action
-   colour stays Optimieren's) */
+/* the bar with the time beside it: neutral, --ink on --fill (the main-action colour stays Optimieren's). It creeps on, and
+   the current row has the moving mark */
 .run-row { display: flex; align-items: center; gap: var(--sp-3); }
 .run-bar { flex: 1; height: var(--sp-2); border-radius: var(--r-pill); background: var(--fill); overflow: hidden; }
-.run-bar i { display: block; height: 100%; width: 0; border-radius: inherit; --sheen: color-mix(in srgb, var(--ink) 45%, var(--surface)); background: linear-gradient(90deg, var(--ink) 0%, var(--ink) 35%, var(--sheen) 50%, var(--ink) 65%, var(--ink) 100%); background-size: 220% 100%; animation: runSheen 1.6s linear infinite; }
-@media (prefers-reduced-motion: reduce) { .run-bar i { animation: none; background: var(--ink); } }
-@keyframes runSheen { from { background-position: 110% 0; } to { background-position: -110% 0; } }
+.run-bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--ink); }
 .run-time { flex: none; min-width: 4ch; text-align: right; }
-/* the engine rows name the step themselves: the line under the title stays for screen readers only */
+/* the rows name the step themselves: the line under the title stays for screen readers only */
 .head > .compact-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* the solver's stages, or one row per method: done, running, to do */
 .run-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
-.run-steps li { display: grid; grid-template-columns: var(--sp-4) minmax(0, 1fr); column-gap: var(--sp-3); align-items: center; padding: var(--sp-1) 0; font-size: var(--fs-sm); color: var(--muted); }
+.run-steps li { display: grid; grid-template-columns: var(--sp-4) minmax(0, 1fr) auto; column-gap: var(--sp-3); align-items: center; padding: var(--sp-1) 0; font-size: var(--fs-sm); color: var(--muted); }
 .run-steps li.done { color: var(--ink-2); }
 .run-steps li.now { color: var(--ink); font-weight: 600; }
 .run-steps .mark:not(.ok) { border: 2px solid var(--fill-2); }
 .run-steps li.now .mark { border-top-color: var(--ink); animation: runSpin 0.8s linear infinite; }
 @keyframes runSpin { to { transform: rotate(360deg); } }
 .run-sub { grid-column: 2; font-size: var(--fs-xs); font-weight: 400; color: var(--ink-2); }
-.run-steps li > .btn { grid-column: 2; justify-self: start; margin: var(--sp-1) 0; }
+.run-steps li > .btn { grid-column: 3; grid-row: 1 / span 2; }
+/* on a phone the second line takes the whole width, so that a longer step does not wrap and move the dialog */
+@media (max-width: 720px) { .run-steps li > .btn { grid-row: 1; } .run-sub { grid-column: 2 / -1; } }
 .run-compare { display: grid; gap: var(--sp-1); border-top: 1px solid var(--line); padding-top: var(--stack); }
 .run-compare > p { padding-left: var(--sp-6); } /* under the words of the checkbox */

@@ -509,6 +509,7 @@ async function inBrowser(name) {
     section(tag('FIFORev plans'));
     const lang = (l) => page.evaluate((x) => document.getElementById(x === 'de' ? 'langDe' : 'langEn').click(), l).then(() => settle(150));
     const engine = async (kind) => { await page.selectOption('#freEngine', kind); await settle(100); };
+    const pick = (kind) => page.click(`#freView button[value="${kind}"]`); // which of two results is on screen
     const load = async (id) => { if (id === 'g') await loadLegacyG(); else { await page.selectOption('#selPreset', id); await settle(200); } };
     const runAll = async () => { // starts a run and waits until it has finished (FIFORev, a comparison or a refusal)
       await page.click('#btnOptimize');
@@ -576,22 +577,22 @@ async function inBrowser(name) {
     const both = await runAll();
     if (check(both && await page.evaluate(() => !LP.app.stale && !!LP.app.view), tag('demo with both methods: the run finished with a result'))) {
       const table = () => page.evaluate(() => {
-        const A = LP.app, rows = {}, picker = document.getElementById('freView');
+        const A = LP.app, rows = {}, on = !document.getElementById('freViewControl').classList.contains('hide');
         for (const tr of document.querySelectorAll('#frePanels tbody tr')) rows[tr.querySelector('th').textContent] = Array.from(tr.querySelectorAll('td')).map((td) => td.textContent);
         const col = Array.from(document.querySelectorAll('#frePanels thead th')).slice(1).map((th) => th.textContent);
-        return { rows, col, options: Array.from(picker.options).map((o) => o.value), months: rows[A.t('fre_rowMonths')], own: rows[A.t('fre_rowOwn')], status: rows[A.t('fre_rowStatus')],
-          names: { milp: A.t('fre_nameMilp'), fifo: A.t('fre_nameFifo') }, done: A.t('fre_st_completed') };
+        return { rows, col, options: on ? Array.from(document.querySelectorAll('#freView button')).map((o) => o.value) : [], months: rows[A.t('fre_rowMonths')], own: rows[A.t('fre_rowOwn')], status: rows[A.t('fre_rowStatus')],
+          names: { milp: A.t('fre_nameMilp'), fifo: A.t('fre_nameFifo') } };
       });
       const t0 = await table();
-      check(t0.options.join() === 'milp,fifo' && t0.status && t0.status.every((s) => s === t0.done), tag('both results arrived: the picker offers both, the details panel says completed twice'), `picker ${t0.options.join()}, status ${t0.status}`);
+      check(t0.options.join() === 'milp,fifo' && !t0.status && t0.months && t0.months.length === 2 && t0.months.every((s) => /\d/.test(s)), tag('both results arrived: the picker offers both, the details panel has the months of both and no row for a method that did not finish'), `picker ${t0.options.join()}, months ${t0.months}, status ${t0.status}`);
       // the details are open by themselves; folded by hand they stay folded while the picker switches the result
       const unfolded = await page.evaluate(() => { const d = document.getElementById('freResults'), was = d.open; d.open = false; return was; });
       // the picker switches the result on screen without a new calculation
       const sw = await page.evaluate(() => { window.__milpView = LP.app.view; return { engine: LP.app.view.engine || 'milp', runId: LP.app.runId }; });
-      await page.selectOption('#freView', 'fifo'); await settle(300);
+      await pick('fifo'); await settle(300);
       const fifoInCmp = await readPlan(page);
       const sw2 = await page.evaluate(() => ({ engine: LP.app.view.engine, runId: LP.app.runId, busy: LP.app.busy, sheet: !document.getElementById('runSheet').classList.contains('hide') }));
-      await page.selectOption('#freView', 'milp'); await settle(300);
+      await pick('milp'); await settle(300);
       const milpInCmp = await readPlan(page);
       const sw3 = await page.evaluate(() => ({ same: LP.app.view === window.__milpView, runId: LP.app.runId, busy: LP.app.busy }));
       check(sw.engine === 'milp' && sw2.engine === 'fifo' && sw3.same && sw.runId === sw2.runId && sw2.runId === sw3.runId && !sw2.busy && !sw2.sheet && !sw3.busy,
@@ -758,6 +759,7 @@ async function runEnds(browser, url, tag) {
   const settle = (ms = 150) => page.waitForTimeout(ms);
   const idle = (ms = 120000) => page.waitForFunction(() => !LP.app.busy && !LP.views.RS.open, null, { timeout: ms, polling: 100 }).then(() => true, () => false);
   const engine = async (kind, mode) => { await page.selectOption('#freEngine', kind); if (mode) await page.selectOption('#freMode', mode); await settle(100); };
+  const pick = (kind) => page.click(`#freView button[value="${kind}"]`); // which of two results is on screen
   const look = () => page.evaluate(() => {
     const A = LP.app, b = document.getElementById('solverBadge'), box = document.getElementById('verifyError');
     return { busy: A.busy, open: LP.views.RS.open, sheet: !document.getElementById('runSheet').classList.contains('hide'), badge: document.getElementById('solverText').textContent, badgeClass: b.className,
@@ -843,12 +845,12 @@ async function runEnds(browser, url, tag) {
     await engine('both', 'concurrent');
     s = await rp(); await page.evaluate(() => document.getElementById('btnReplay').click());
     const opened = await page.waitForFunction(() => document.getElementById('app').classList.contains('rp'), null, { timeout: 120000 }).then(() => true, () => false);
-    const shown = await page.evaluate(() => ({ engine: LP.app.view && LP.app.view.engine, picked: document.getElementById('freView').value, both: Array.from(document.getElementById('freView').options).map((o) => o.value).join() }));
+    const shown = await page.evaluate(() => ({ engine: LP.app.view && LP.app.view.engine, picked: Array.from(document.querySelectorAll('#freView button[aria-pressed="true"]')).map((o) => o.value).join(), both: document.getElementById('freViewControl').classList.contains('hide') ? '' : Array.from(document.querySelectorAll('#freView button')).map((o) => o.value).join() }));
     if (!(s.dis === 'false' && opened && shown.engine === 'milp' && shown.picked === 'milp' && shown.both === 'milp,fifo')) bad.push(`method "both" without a current result: before ${JSON.stringify(s)}, opened ${opened}, ${JSON.stringify(shown)}`);
     await page.keyboard.press('Escape'); await settle(300);
     link = await rpLink();
     if (!(link.dis === 'false' && link.rp && !link.hb)) bad.push(`the link in the methodology chapter, the optimiser's result on screen: ${JSON.stringify(link)}`);
-    await page.selectOption('#freView', 'fifo'); await settle(300);
+    await pick('fifo'); await settle(300);
     s = await rp(); w = await why('fre_rpSwitch');
     if (!(s.dis === 'true' && s.title === w)) bad.push(`FIFORev's result picked in a comparison: ${JSON.stringify(s)}`);
     link = await rpLink();

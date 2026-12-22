@@ -25,7 +25,7 @@ export async function freBrowserSmoke(){
    check(mode+' identity tracks actual result selection',$('freResultIdentity').classList.contains('hide')&&$('freView').value==='fifo'&&$('freView').selectedOptions[0].textContent.includes('FIFORev'));
    check(mode+' FIFORev ladder and actions populated',$('gantt').querySelectorAll('button').length>0&&$('acts').querySelectorAll('tbody tr').length>0);
    check(mode+' FIFORev timeline and waterfall wired',$('zaRead').textContent.includes('In transit / pending')&&opts.chartWf?.series[0].data.length>1);
-   check(mode+' scenario comparison wired',opts.chartScen?.series.length>0);
+   check(mode+' scenario comparison wired: a bar per plan and the yardstick at zero',opts.chartScen?.series.length===3&&opts.chartScen.series[0].markLine.data[0].xAxis===0);
    check(mode+' waterfall reconciles each month',f.sim.s.every((s,i)=>Math.abs(s-((i?f.sim.s[i-1]:f.P.s0)+f.sim.actualIn[i]+f.sim.intTG[i]+f.sim.trCash[i]-f.sim.paidNeed[i]-f.sim.paidOut[i]-f.sim.place[i]+f.sim.transitChange[i]))<.005));
    $('freView').value='milp';$('freView').dispatchEvent(new Event('change'));check(mode+' original result selectable',A.view.engine==='milp'&&A.view.sim.Tstar===5&&!$('zaRead').textContent.includes('In transit / pending'));
  }

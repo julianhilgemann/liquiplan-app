@@ -1,22 +1,26 @@
-<!--# One section, two parts: the three plans in the chosen rate scenario (views/strategies.js), then every rate scenario against the comparison plan (views/scenarios.js). -->
+<!--# One section, told against one yardstick, the plan with everything in call money: the three plans as columns, below them one legend for two charts (their course in the chosen rate scenario, views/strategies.js; the months gained or lost in every rate scenario, views/scenarios.js), then the figures. -->
 <section class="card" id="sec-comp">
-  <div class="head"><h2 data-i18n="cmpTitle">Strategie- und Szenariovergleich</h2></div>
-  <div class="cmp-part" id="cmpStrat">
-  <div class="head"><h3 data-i18n="strTitle">Strategievergleich</h3>
-    <p class="sub"><span data-i18n="strHint">Gleiche Eingaben, gleiches Zinsszenario – drei Arten, das Geld anzulegen.</span> <span id="strCaps"></span></p>
-    <div class="tools"><div class="seg" role="group"><button type="button" id="strLiq" aria-pressed="true" data-i18n="str_mode_liq">Verfügbar</button><button type="button" id="strTot" aria-pressed="false" data-i18n="str_mode_tot">Gesamtvermögen</button></div></div>
+  <div class="head"><h2 data-i18n="cmpTitle">Strategie- und Szenariovergleich</h2>
+    <p class="sub" data-i18n="cmpHint">Drei Arten, dasselbe Geld anzulegen.</p>
   </div>
   <div class="strats" id="strats"></div>
-  <div class="legend" id="strLegend" role="group" aria-label="Reihen ein- und ausblenden"></div>
-  <div class="chart sm" id="chartStrat" role="img" aria-label="Liniendiagramm"></div>
+  <div class="cmp">
+    <div class="legend" id="cmpLegend" role="group" aria-label="Reihen ein- und ausblenden"></div>
+    <div class="cmp-charts">
+      <div class="cmp-part">
+        <div class="head"><h3 id="cmpHere" data-i18n="cmpHere">Im gewählten Szenario</h3>
+          <div class="tools"><div class="seg" role="group"><button type="button" id="strLiq" aria-pressed="true" data-i18n="str_mode_liq">Verfügbar</button><button type="button" id="strTot" aria-pressed="false" data-i18n="str_mode_tot">Gesamtvermögen</button></div></div>
+        </div>
+        <div class="chart" id="chartStrat" role="img" aria-labelledby="cmpHere"></div>
+      </div>
+      <div class="cmp-part">
+        <div class="head"><h3 id="cmpAll" data-i18n="cmpAll">In jedem Szenario</h3>
+          <div class="tools hide" id="scenMore"><button class="btn" type="button" id="btnCompareRates" data-i18n="fre_scenMissing">Fehlende Szenarien berechnen</button></div>
+        </div>
+        <div class="chart" id="chartScen" role="img" aria-labelledby="cmpAll"></div>
+      </div>
+    </div>
   </div>
-  <div class="cmp-part" id="cmpScen">
-  <div class="head"><h3 data-i18n="scenTitle">Szenariovergleich</h3>
-    <p class="sub"><span id="scenHint" data-i18n="scenHint">Zinsszenarien sind Beispielwerte. Jede Zeile wird eigenständig optimiert und geprüft.</span> <span id="scenCaps"></span></p>
-    <div class="tools hide" id="scenMore"><button class="btn" type="button" id="btnCompareRates" data-i18n="fre_scenMissing">Fehlende Szenarien berechnen</button></div>
-  </div>
-  <div class="legend" id="scenLegend"></div>
-  <div class="chart sm" id="chartScen" role="img" aria-label="Balkendiagramm"></div>
   <div class="frame"><table class="tbl" id="scenTable"></table></div>
-  </div>
+  <p class="cmp-note small muted"><span id="scenHint" data-i18n="scenHint">Zinsszenarien sind Beispielwerte. Jede Zeile wird eigenständig optimiert und geprüft.</span> <span id="strCaps"></span></p>
 </section>

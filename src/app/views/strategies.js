@@ -1,4 +1,4 @@
-/* ===== views/strategies.js: strategy comparison (the optimised ladder against "all in overnight money" and the naive rate maximiser) ===== */
+/* ===== views/strategies.js: strategy comparison (the optimised ladder and the naive rate maximiser against the yardstick, "all in overnight money") ===== */
 (function () {
   'use strict';
   var LP = window.LP, A = LP.app, V = LP.views, $ = A.$, el = A.el, t = A.t, esc = A.esc;
@@ -6,14 +6,30 @@
 
   var strat = { mode: 'liq' }, stratOff = {};
   var STRATS = [['opt', 'leg_opt', '--c-opt', 'str_opt_d'], ['tg', 'leg_tg', '--c-tg', 'str_tg_d'], ['nv', 'leg_naive', '--c-naive', 'str_nv_d']];
+
+  /* How far a plan reaches and how that compares with the yardstick, the same words in the columns, the chart and the
+     table. T: the last secured month (0-based, -1 for none), H: the months of the horizon. A plan covered to the end of
+     the horizon reaches at least that far, so a difference to it is a bound, and between two such plans it is unknown. */
+  function toEnd(T, H) { return T >= H - 1; }
+  function months(n, short) { return short ? n + ' ' + t('months_short') : V.monthsText(n); }
+  function reachText(T, H, short) { return (toEnd(T, H) ? '≥ ' : '') + months(T + 1, short); }
+  // { n: signed months to draw, null when unknown; text } of a plan that reaches T beside one that reaches T0
+  function diff(T, T0, H, short) {
+    var n = T - T0, a = toEnd(T, H), b = toEnd(T0, H), m = months(Math.abs(n), short);
+    if (a && b) return { n: null, text: t('cmp_bothEnd') };
+    if (a || b) return { n: n, text: t(n > 0 ? 'cmp_atLeastMore' : 'cmp_atLeastLess', { m: m }) };
+    return { n: n, text: n === 0 ? t('cmp_same') : (n > 0 ? '+' : '\u2212') + m };
+  }
+  V.reachText = reachText; V.diff = diff; V.planOff = stratOff; // scenarios.js; the legend switches a plan in both charts
+
   function renderStrat() {
     var v = A.view, box = $('strats'); box.innerHTML = '';
     $('strLiq').setAttribute('aria-pressed', strat.mode === 'liq'); $('strTot').setAttribute('aria-pressed', strat.mode === 'tot');
     $('strLiq').onclick = function () { strat.mode = 'liq'; renderStrat(); }; $('strTot').onclick = function () { strat.mode = 'tot'; renderStrat(); };
     var items = STRATS.map(function (s) { return { key: s[0], name: V.planLabel(s[1]), color: A.css(s[2]), mark: 'line' }; });
     if (v && strat.mode === 'liq' && v.P.floor.some(function (f) { return f > 0; })) items.push({ key: 'floor', name: t('seriesFloor'), color: A.css('--ink'), mark: 'dash' });
-    var legendOpt = toggleLegend($('strLegend'), 'chartStrat', items, stratOff);
-    if (!v) $('strLegend').innerHTML = '';
+    var legendOpt = toggleLegend($('cmpLegend'), 'chartStrat', items, stratOff);
+    if (!v) $('cmpLegend').innerHTML = '';
     var P = v && v.P, sims = v ? { opt: v.sim, tg: v.base.tg, nv: v.base.naive } : null, desc = {};
     if (P) { // what the naive plan buys today: the highest rate above overnight money, longer term on ties (as in the simulator)
       var best = null; P.products.forEach(function (pr) { if (!best || pr.rate[0] > best.rate[0] + 1e-12 || (Math.abs(pr.rate[0] - best.rate[0]) <= 1e-12 && pr.term > best.term)) best = pr; });
@@ -21,14 +37,14 @@
       desc.nv = t('str_nv_d', { n: P.naiveReserve, p: best && best.rate[0] > P.rTG[0] ? (V.depName(best.bank, best.label) ? V.depName(best.bank, best.label) + ', ' : '') + best.term + ' ' + t('months_short') + ', ' + A.pct(best.rate[0] * 100) : t('str_nv_none') });
       if (v.engine === 'fifo') { desc.tg += ' ' + t('fre_monthlyRef'); desc.nv += ' ' + t('fre_monthlyRef'); } // the comparison plans stay monthly beside FIFORev's dated plan
     }
-    $('strCaps').textContent = P && LP.core.hasBankCaps(P) ? t('bim_naiveUnconstrained') : ''; // one line below the title, about the naive plan's column
+    $('strCaps').textContent = P && LP.core.hasBankCaps(P) ? t('bim_naiveUnconstrained') : ''; // once, in the note at the section's end
     STRATS.forEach(function (s) {
       var sm = sims && sims[s[0]], T = sm ? sm.Tstar : null, H = P ? P.H : 0;
-      var big = !sm ? '–' : T < 0 ? t('k_months', { n: 0 }) : (T >= H - 1 ? '≥ ' : '') + V.monthsText(T + 1);
-      var reach = !sm ? '' : T < 0 ? t('k_none') : t('str_reach') + ' ' + (T >= H - 1 ? '≥ ' : '') + mLabel(P, T, true);
+      var side = !sm ? '' : s[0] === 'tg' ? t('cmp_yard') : diff(T, sims.tg.Tstar, H).text;
+      var reach = !sm ? '' : T < 0 ? t('k_none') : t('str_reach') + ' ' + (toEnd(T, H) ? '≥ ' : '') + mLabel(P, T, true);
       box.appendChild(el('div', { class: 'strat' },
         el('div', { class: 'fig' }, el('span', { class: 'lab' }, el('i', { class: 'key ln', style: 'border-top-color:' + A.css(s[2]) }), el('span', { text: V.planLabel(s[1]) })),
-          el('span', { class: 'val', text: big }), el('span', { class: 'sub', text: reach || '\u00a0' })),
+          el('span', { class: 'val' }, sm ? reachText(T, H) : '–', side ? el('span', { class: 'pill neutral', text: side }) : null), el('span', { class: 'sub', text: reach || '\u00a0' })),
         el('ul', { class: 'kvs' }, el('li', { class: 'kv' }, el('span', { class: 'k', text: sm ? V.interestLabel(T, H) : t('k_interest') }), el('span', { class: 'v', text: sm ? A.eur(sm.interestToT) : '–' }))),
         el('p', { class: 'small muted', text: desc[s[0]] || t(s[3], { r: '…', n: A.state.naiveReserve, p: '…' }) })));
     });
@@ -46,7 +62,7 @@
     var zoomEnd = last >= 0 && last < H - 13 ? last + 13 : H, top = 0, low = 0;
     STRATS.forEach(function (s) { data[s[0]].forEach(function (y) { if (y > top) top = y; if (y < low) low = y; }); });
     // a plan that runs far into the red would press the rest flat: the axis ends at half the top value below zero, on a value line
-    var cut = low < -0.5 * top, step = cut ? V.niceStep(1.5 * top / 5) : null, yMin = cut ? -Math.ceil(0.5 * top / step) * step : null;
+    var cut = top > 0 && low < -0.5 * top, step = cut ? V.niceStep(1.5 * top / 5) : null, yMin = cut ? -Math.ceil(0.5 * top / step) * step : null;
     var series = STRATS.map(function (s, si) {
       var c = A.css(s[2]), fs = sims[s[0]].firstShort;
       return { name: V.planLabel(s[1]), type: 'line', symbol: 'none', data: data[s[0]], z: 4 - si, lineStyle: { width: 2, color: c, cap: 'round', join: 'round' }, itemStyle: { color: c }, emphasis: { disabled: true },
@@ -71,5 +87,6 @@
     ch.setOption(opt, true);
   }
 
+  $('cmpLegend').addEventListener('click', function () { V.renderScen(); }); // after the entry's own click has switched the plan in the line chart
   V.renderStrat = renderStrat;
 })();

@@ -32,13 +32,13 @@
   .acts-tbl.fifo td.to::before { content: "→ "; }
   .acts-tbl.fifo tr:not(.grp) > td:first-child { grid-column: 1; }
   .acts-tbl.fifo td.end::before { content: attr(data-l) " "; color: var(--muted); }
-  /* the date on one line; the sums beside it one step smaller, and they wrap when they are long. Its cells hold the space around it, so that a date without a sum has it too */
-  .acts-tbl tr.grp { grid-template-columns: auto minmax(0, 1fr); align-items: baseline; padding: 0; }
+  /* the date on one line; the sums beside it wrap when they are long. Its cells hold the space around it, so that a date without a sum has it too */
+  .acts-tbl tr.grp { grid-template-columns: auto minmax(0, 1fr); align-items: baseline; column-gap: var(--sp-1); padding: 0; }
   .acts-tbl .grp-when { white-space: nowrap; }
   .acts-tbl tr.grp > td:empty { display: none; } /* no sum: an empty cell would move the date off its line */
   .acts-tbl tr.grp > td:first-child { padding: var(--sp-6) 0 var(--sp-2); color: var(--ink); }
   .acts-tbl thead + tbody > tr.grp > td:first-child { padding-top: var(--sp-3); }
-  .acts-tbl tr.grp > td + td { font-size: var(--fs-xs); text-align: right; }
+  .acts-tbl tr.grp > td + td { text-align: right; }
 }
 
 /* ---------- the comparison of both methods (views/fiforev-comparison.js; markup in sections/overview.html) ---------- */

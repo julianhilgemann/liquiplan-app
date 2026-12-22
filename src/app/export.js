@@ -3,7 +3,7 @@
   'use strict';
   var LP = window.LP, A = LP.app, C = LP.core, $ = A.$, el = A.el, t = A.t;
 
-  var TITLE = 'Liquiditätsplaner – Festgeld-Leiter mit Überlebenshorizont';
+  var TITLE = 'Liquiplan – Festgeld-Leiter planen';
 
   // ---------- saving files: Claude's download capability when the page runs as an artifact, a normal download otherwise ----------
   var inArtifact = false, dlCap = Promise.resolve(null);
@@ -54,7 +54,7 @@
     try { await A.xlsxLibs(); } catch (e) { A.toast(t('libFail', { l: e.message }), true); return; }
     try {
       var r = await LP.xlsx.build(xlsxCtx(A.view, A.state), window.ExcelJS, window.JSZip);
-      await A.saveFile('Liquiditaetsplan_' + stamp() + '.xlsx', new Blob([r.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+      await A.saveFile('Liquiplan_' + stamp() + '.xlsx', new Blob([r.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
     } catch (e2) { A.toast(t('saveFail', { e: String(e2 && e2.message || e2) }), true); }
   };
 

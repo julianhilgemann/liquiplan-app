@@ -91,7 +91,7 @@ export async function bankImportSmoke() {
       ['product processing days 1.5 (tester: proc15)', (f) => { f.products[0].procDays = 1.5; }, ['Banktage', ...PROD, '0 bis 365']],
       ['product processing days -2', (f) => { f.products[0].procDays = -2; }, ['Banktage', ...PROD, '0 bis 365']],
       ['parked offer processing days 400', (f) => { f.stash.offers[0].procDays = 400; }, ['Banktage', 'Alpha Bank', 'Parkzins', '6 Monate']],
-      ['product convention monthly', (f) => { f.products[0].conv = 'monthly'; }, ['Zinskonvention', ...PROD, '„thesaurierend, vierteljährlich“']],
+      ['product convention monthly', (f) => { f.products[0].conv = 'monthly'; }, ['Zinskonvention', ...PROD, '„Zinsen werden vierteljährlich mitverzinst“']],
       ['holding processing days 400 (tester: hproc400)', (f) => { f.existing[0].procDays = 400; }, ['Banktage', ...HOLD, '0 bis 365']],
       ['holding convention monthly', (f) => { f.existing[0].conv = 'monthly'; }, ['Zinskonvention', ...HOLD]],
       ['final payout -1', (f) => { f.existing[0].maturityValue = -1; }, ['Endauszahlung', ...HOLD, 'ab 0 €']],

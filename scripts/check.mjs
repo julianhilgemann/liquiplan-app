@@ -255,8 +255,8 @@ async function inBrowser(name) {
     check(ids.de === ids.en, tag('the same chapter and section ids in both languages'), diffLines(ids.de, ids.en));
 
     // ----- searches -----
-    const SEARCHES = [['de', 'Download', 'howto/howto-ladder'], ['de', 'Simplex', 'th-lp/'], ['de', 'ueberlebenshorizont', 'faq/faq-tstar'], ['de', 'gesichert bis', 'glossary/gl-tstar'], ['de', 'Sockel', 'glossary/gl-sockel'], ['de', 'xqzvw', null],
-      ['en', 'spreadsheet', 'howto/howto-ladder'], ['en', 'buffer', 'glossary/gl-sockel'], ['en', 'Simplex', 'th-lp/'], ['en', 'zzqqx', null]];
+    const SEARCHES = [['de', 'Download', 'howto/howto-ladder'], ['de', 'Simplex', 'th-lp/'], ['de', 'ueberlebenshorizont', 'faq/faq-tstar'], ['de', 'gesichert bis', 'glossary/gl-tstar'], ['de', 'Mindestliquidität', 'glossary/gl-sockel'], ['de', 'Sockel', 'glossary/gl-sockel'], ['de', 'thesaurierend', 'glossary/gl-conv'], ['de', 'xqzvw', null],
+      ['en', 'spreadsheet', 'howto/howto-ladder'], ['en', 'minimum liquidity', 'glossary/gl-sockel'], ['en', 'buffer', 'glossary/gl-sockel'], ['en', 'Simplex', 'th-lp/'], ['en', 'zzqqx', null]];
     const missed = [];
     for (const [lang, q, want] of SEARCHES) {
       await page.evaluate((l) => document.getElementById(l === 'de' ? 'langDe' : 'langEn').click(), lang); await settle(60);

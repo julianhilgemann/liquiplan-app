@@ -9,6 +9,7 @@
     box.innerHTML = ''; btn.disabled = true;
     function line(text) { var st = el('span', { class: 'pill warn', text: t('st_run') }), tx = el('span', { text: text }), row = el('div', null, st, tx); box.appendChild(row); return { done: function (ok, txt) { total++; if (ok) pass++; st.className = 'pill ' + (ok ? 'ok' : 'bad'); st.textContent = ok ? t('st_pass') : t('st_fail'); if (txt) tx.textContent = txt; } }; }
     function lab(P, T) { return LP.views.monthsText(T + 1) + (T < 0 ? '' : ' (' + A.monthLabel(P.months[Math.min(P.H - 1, T)]) + ')'); }
+    function months(r) { return LP.views.monthsText(r.sim.Tstar + 1); }
     async function solve(state) { state = A.normalize(JSON.parse(JSON.stringify(state))); return A.solveState(state, null, 0.5); }
     var results = {}, id;
     try {
@@ -20,18 +21,18 @@
         var l2 = line(''); l2.done(r.ver.ok && r.sim.Tstar >= r.base.tg.Tstar, t('st_tg', { p: t('p_' + id), a: lab(r.P, r.sim.Tstar), b: lab(r.P, r.base.tg.Tstar) }));
       }
       var o = await solve(LP.presets.g()), z = results.zinsfalle;
-      line('').done(o.ver.ok && z.ver.ok && z.sim.Tstar >= o.sim.Tstar, t('st_trap', { a: (o.sim.Tstar + 1) + ' M', b: (z.sim.Tstar + 1) + ' M' }));
+      line('').done(o.ver.ok && z.ver.ok && z.sim.Tstar >= o.sim.Tstar, t('st_trap', { a: months(o), b: months(z) }));
       var lp = line(t('st_monoP', { a: '…', b: '…' })), sp = LP.presets.g();
       sp.products.push({ id: 'pX', term: 15, rate: 3.6, bank: 'Bank E', min: 1000, max: 0, conv: 'simple', on: true });
-      var rp = await solve(sp); lp.done(rp.ver.ok && rp.sim.Tstar >= o.sim.Tstar, t('st_monoP', { a: (o.sim.Tstar + 1) + ' M', b: (rp.sim.Tstar + 1) + ' M' }));
+      var rp = await solve(sp); lp.done(rp.ver.ok && rp.sim.Tstar >= o.sim.Tstar, t('st_monoP', { a: months(o), b: months(rp) }));
       var li = line(t('st_monoI', { a: '…', b: '…' })), si = LP.presets.g();
       si.oneoffs.push({ id: 'oX', date: '2027-09-15', amount: 6000, label: 'Zufluss' });
-      var ri = await solve(si); li.done(ri.ver.ok && ri.sim.Tstar >= o.sim.Tstar, t('st_monoI', { a: (o.sim.Tstar + 1) + ' M', b: (ri.sim.Tstar + 1) + ' M' }));
+      var ri = await solve(si); li.done(ri.ver.ok && ri.sim.Tstar >= o.sim.Tstar, t('st_monoI', { a: months(o), b: months(ri) }));
       // the limit on new deposits: example G with at most four, and a limit with room to spare, which must leave the plan as it is
-      var nF = o.res.placements.length, lm = line(t('st_max', { p: t('p_g'), n: 4, k: '…', a: '…', f: nF, b: (o.sim.Tstar + 1) + ' M' })), sm = LP.presets.g();
+      var nF = o.res.placements.length, lm = line(t('st_max', { p: t('p_g'), n: 4, k: '…', a: '…', f: nF, b: months(o) })), sm = LP.presets.g();
       sm.trancheCap = { on: true, max: 4 };
       var rm = await solve(sm);
-      lm.done(rm.ver.ok && rm.res.placements.length <= 4 && rm.sim.Tstar <= o.sim.Tstar && rm.sim.Tstar >= rm.base.tg.Tstar, t('st_max', { p: t('p_g'), n: 4, k: rm.res.placements.length, a: (rm.sim.Tstar + 1) + ' M', f: nF, b: (o.sim.Tstar + 1) + ' M' }));
+      lm.done(rm.ver.ok && rm.res.placements.length <= 4 && rm.sim.Tstar <= o.sim.Tstar && rm.sim.Tstar >= rm.base.tg.Tstar, t('st_max', { p: t('p_g'), n: 4, k: rm.res.placements.length, a: months(rm), f: nF, b: months(o) }));
       var lf = line(t('st_maxFree', { n: nF + 5, k: '…' })), sf = LP.presets.g();
       sf.trancheCap = { on: true, max: nF + 5 };
       var rf = await solve(sf);

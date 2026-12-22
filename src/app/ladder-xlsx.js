@@ -102,7 +102,7 @@
     var P = ctx.P, sim = ctx.sim, t = ctx.t, H = P.H, de = ctx.lang !== 'en';
     var S = schedule(P, sim), rows = S.rows, M = S.M, nT = rows.length, years = S.years, nY = years.length;
     var wb = new ExcelJS.Workbook();
-    wb.creator = 'Liquiditätsplaner'; wb.created = ctx.created || new Date(); wb.calcProperties.fullCalcOnLoad = true;
+    wb.creator = 'Liquiplan'; wb.created = ctx.created || new Date(); wb.calcProperties.fullCalcOnLoad = true;
     var NT = t('lx_shTr'), NM = t('lx_shMon'), NY = t('lx_shYear'), rT = sheetRef(NT), rM = sheetRef(NM);
 
     // styles: complete objects, shared by many cells and never changed afterwards. A style says what a cell holds: font,

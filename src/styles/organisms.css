@@ -64,12 +64,14 @@ details.card { display: block; }
 .card.parts { gap: var(--part); }
 .card.parts > .head { margin-bottom: calc(var(--stack) - var(--part)); }
 
-/* tile: one answer of the overview. Same ground and radius as a card, the inset one step tighter; its last part (a small
-   chart) stands at its foot, so tiles in a row end on one line */
-.tile { position: relative; display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; padding: var(--sp-5); border-radius: var(--r-xl); background: var(--card-bg); color: var(--ink); }
+/* tile: one answer of the overview. Same ground and radius as a card, same inset, so its text stands on one edge with the
+   sections below; its last part (a small chart) stands at its foot, so tiles in a row end on one line. Its figures stand still
+   and take proportional numerals: in a large figure a tabular 1 leaves a hole */
+.tile { position: relative; display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; padding: var(--inset); border: 1px solid var(--card-line); border-radius: var(--r-xl); background: var(--card-bg); color: var(--ink); }
 .tile > * { min-width: 0; }
 .tile > .foot { margin-top: auto; }
-.tile::before { content: ""; position: absolute; top: 0; left: var(--sp-5); right: var(--sp-5); border-top: 1px solid var(--card-sep); }
+.tile .fig > .val { font-variant-numeric: proportional-nums; }
+.tile::before { content: ""; position: absolute; top: -1px; left: var(--inset); right: var(--inset); border-top: 1px solid var(--card-sep); }
 /* tone: a tile in another tone sets the text and line colours once; every molecule on it follows. At most one of each on a
    screen, and only with a result */
 .tile.hero { background: var(--hero-bg); --focus: var(--ink); --ink: var(--hero-ink); --ink-2: var(--hero-muted); --muted: var(--hero-muted); --line: var(--hero-line); --link: var(--hero-ink); }

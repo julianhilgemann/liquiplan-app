@@ -26,11 +26,12 @@
 .q-entries .tools { margin-inline: calc(-1 * var(--sp-3)); }
 .q-acts > .ghost { margin-right: calc(-1 * var(--sp-3)); }
 .q-entries .q { border-top-color: var(--line-2); }
-/* two entries side by side where the page has the analysis's width; an open contract does not stretch its neighbour */
+/* two entries side by side where the page has the analysis's width; while a contract is open they stand in one column, so
+   that no short neighbour leaves a hole beside it (wizard.js keeps the contract's line where it was pressed) */
 @media (min-width: 1360px) {
-  .q-entries { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .q-entries:not(:has(> .inset > .q-more[open])) { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   .q-entries > :is(p, .q-acts) { grid-column: 1 / -1; }
-  .q-entries > .inset { --q-field: 200px; }
+  .q-entries:not(:has(> .inset > .q-more[open])) > .inset { --q-field: 200px; }
 }
 .q-acts { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--sp-2); }
 /* a holding's contract: a closed fold at the end of its entry */

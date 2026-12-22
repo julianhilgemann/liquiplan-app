@@ -40,7 +40,7 @@ node scripts/design-lint.mjs   # colour values outside src/styles/tokens.css, ag
 - **Skills for design work:** `ui-change` (this repository) for every change; `dataviz` before a chart colour or mark; `unslop` for polish.
 - **The mockups** the direction comes from are kept out of git in `design/reference/` of the main checkout; a worker in a worktree reads them by absolute path.
 
-**While the redesign is in progress** (branches named `redesign/…` and the workers' `rd/…`): it is iterated locally and shown to the owner before anything is released, so nothing is pushed, and the changelog, the handbook and the README wait until the owner has settled the design; a worker reports what they will need to say. Everything else in this file holds on those branches.
+**A larger change to the look** is iterated locally on a branch and shown to the owner before it is released; the changelog, the handbook and the README follow once the owner has settled it. Version 2.0 (22 December 2026) was built that way.
 
 ## Three documents move with the code
 

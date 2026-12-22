@@ -110,7 +110,7 @@
     return el('ul', { class: 'kvs plain ov-runs' }, list.map(function (r) {
       var n = Math.max(0, r[1]);
       return el('li', { class: 'kv' }, el('span', { class: 'k', text: r[0] }), el('span', { class: 'v', text: V.monthsText(n) }),
-        el('span', { class: 'ov-rh', 'aria-hidden': 'true' }, el('i', { class: 'ov-rb p-' + r[2], style: 'width:' + (100 * Math.min(n, P.H) / P.H).toFixed(1) + '%' })));
+        el('span', { class: 'ov-rh', 'aria-hidden': 'true' }, n ? el('i', { class: 'ov-rb p-' + r[2], style: 'width:' + (100 * Math.min(n, P.H) / P.H).toFixed(1) + '%' }) : null)); // no month: no bar
     }));
   }
 
@@ -124,7 +124,25 @@
   // a FIFORev account without its bank: "Premium, 36 M", "Tagesgeld"
   function accountIn(ref) {
     if (ref.savings) return t('fre_nameSavings');
-    return ref.product ? [ref.product.label, ref.product.term ? ref.product.term + ' ' + t('months_short') : ''].filter(Boolean).join(', ') : '';
+    return ref.product ? [ref.product.label, ref.product.term ? ref.product.term + '\u00a0' + t('months_short') : ''].filter(Boolean).join(', ') : '';
+  }
+
+  /* What the headline of "Als Nächstes" counts: { sum, deposits (how many the sum goes into; 0: only transfers), orders }.
+     A date that places deposits counts these alone, as the action list's sum "Anlagen" does: the transfers of that date
+     bring the money there. Without deposits it is the money that moves between the own accounts: what an account passes on
+     from a transfer that has arrived there by then was counted when it set out. */
+  function dayMoney(day) {
+    var cents = function (a) { return Math.round(100 * (+a.amount || 0)); }, add = function (n, a) { return n + cents(a); };
+    var made = day.filter(function (a) { return a.type === 'place'; });
+    if (made.length) return { sum: made.reduce(add, 0) / 100, deposits: made.length, orders: day.length };
+    var left = {}, taken = 0; // left: what has arrived at an account and was not passed on
+    day.filter(function (a) { return a.fromId != null; }).sort(function (a, b) { return String(a.debitDate).localeCompare(String(b.debitDate)); }).forEach(function (a) {
+      if (!left[a.fromId]) left[a.fromId] = day.filter(function (b) { return b.toId === a.fromId; }).map(function (b) { return { by: String(b.settlementDate), n: cents(b) }; });
+      var n = cents(a);
+      left[a.fromId].forEach(function (x) { var k = x.by <= String(a.debitDate) ? Math.min(n, x.n) : 0; n -= k; x.n -= k; taken += k; });
+    });
+    var largest = day.reduce(function (n, a) { return Math.max(n, cents(a)); }, 0); // money that goes there and back moved all the same
+    return { sum: Math.max(day.reduce(add, 0) - taken, largest) / 100, deposits: 0, orders: day.length };
   }
 
   // "Als Nächstes": the first date with something to do, its sum, its placements, how many follow, the way to the list.
@@ -133,16 +151,16 @@
   function nextTile(v) {
     var fifo = v.engine === 'fifo', box = el('div', { class: 'tile inverse ov-next' });
     var list = fifo ? V.buildActions(v).filter(function (a) {
-      return ['place', 'transfer', 'withdrawal', 'top-up', 'closure'].indexOf(a.type) >= 0 && ['automatic-interest', 'external-payment'].indexOf(a.role) < 0;
+      return ['place', 'transfer', 'top-up', 'closure'].indexOf(a.type) >= 0 && a.role !== 'automatic-interest'; // a withdrawal pays what the inputs ask for, interest moves by itself
     }) : placements(v);
     if (!list.length) { // nothing to place (FIFORev: no instruction at all): say so, on a quiet tile, and offer no way to an empty list
       box.classList.remove('inverse');
       box.appendChild(figure('', esc(t('ov_next')), esc(t(fifo ? 'ov_noneFifo' : 'ov_none')), [esc(t(fifo ? 'ov_noneFifoSub' : 'ov_noneSub'))]));
       return box;
     }
-    var group = list.filter(function (a) { return a.when === list[0].when; }), sum = 0, k = group.length;
-    group.forEach(function (a) { sum += +a.amount || 0; });
-    var f = box.appendChild(figure('', esc(t('ov_next')), esc(fifo ? A.eur2(sum) : A.eur(sum)), [esc(fifo ? t(k === 1 ? 'ov_nextFifo1' : 'ov_nextFifo', { n: k }) : t(k === 1 ? 'ov_nextSum1' : 'ov_nextSum', { n: k }))]));
+    var group = list.filter(function (a) { return a.when === list[0].when; }), k = group.length, m = dayMoney(group), n = m.deposits || k;
+    var says = !fifo ? 'ov_nextSum' : m.deposits ? 'ov_nextFifo' : m.sum ? 'ov_nextMove' : 'ov_nextEmpty'; // the sentence says what the sum counts; an account that is closed empty has none
+    var f = box.appendChild(figure('', esc(t('ov_next')), esc(!m.sum ? t('fre_action_' + group[0].type) : fifo ? A.eur2(m.sum) : A.eur(m.sum)), [esc(t(says + (n === 1 && m.sum ? '1' : ''), { n: n }))]));
     f.firstChild.classList.add('ov-when'); f.firstChild.innerHTML = '<span>' + esc(t('ov_next')) + '</span><span class="small">' + esc(list[0].when) + '</span>'; // the date in the label's row
     var ul = box.appendChild(el('ul', { class: 'kvs lg' })), more = box.appendChild(div('small muted', ''));
     function row(a) {
@@ -282,5 +300,5 @@
     fitNext();
   }
 
-  V.renderKpis = renderKpis;
+  V.renderKpis = renderKpis; V.dayMoney = dayMoney;
 })();

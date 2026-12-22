@@ -106,6 +106,11 @@
       q(t('fre_payout'), payout, t('fre_payoutHint')),
       q(t('q08c'), proc, t('w_procTip')));
     d.addEventListener('toggle', function () { if (d.isConnected) W.more[r.id] = d.open; });
+    d.firstChild.addEventListener('click', function (e) { // the entries change between one column and two (wizard.css): what was pressed keeps its height in the window
+      e.preventDefault();
+      var y = d.firstChild.getBoundingClientRect().top; d.open = !d.open;
+      window.scrollBy({ top: d.firstChild.getBoundingClientRect().top - y, behavior: 'instant' });
+    });
     return d;
   }
 

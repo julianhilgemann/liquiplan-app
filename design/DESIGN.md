@@ -153,6 +153,9 @@ The system font stack (`--font`), as the live app has it. Figures are proportion
 - A quiet button (`.btn.ghost`) takes the ink under the pointer; the red one keeps its colour on `--crit-bg`.
 - The start without data is a card of 640 px with the month dots as the app's sign. When data is loaded the card has its own neutral *Optimieren*, except on a phone.
 - Touch targets are at least 44 px on coarse pointers (`--h-ctl-lg`).
+- Figures side by side share their rows (subgrid), so a label of two lines moves its neighbour's value too.
+- `--page-in` is the side inset of the page modes; the entries of the wizard stand in one column while one of them is open.
+- The action list has the same columns for both methods: kind, from, to, rate, dates or locked total, and the amount last. Its dates stand a line each; a chosen deposit whose money is missing on its order date carries the warning tag.
 
 ## Charts
 
@@ -161,6 +164,7 @@ The system font stack (`--font`), as the live app has it. Figures are proportion
 - A difference between plans is drawn from zero, the benchmark, on one linear axis; the value stands to the right of its bar, so small and large differences read in one column. Beside a figure it is a neutral pill.
 - Waterfall bars are 20 px high with one corner of 5 px at both ends and at least 3 px long; the amount always stands to the right; a hairline carries the total from row to row; the axis ends at the first round value past the data. Any green and any red of the waterfall stay at least ΔE 8 apart for red-green colour blindness.
 - The ladder gives each deposit a row of its own up to 40 deposits, in order of their start, and so does the timeline; more share rows. Every bar has its text, inside it or, when it is too short, beside it. The shortfall's name stands in a row of its own above the axis, so the axis keeps its years. The details of a deposit open under its row, in the year and in the whole ladder.
+- A headline amount equals the sum the list below it shows, and its sentence names what it counts: with deposits on a date only the deposits, never also the transfer that brings their money.
 - The overview's two small charts have one bar per calendar year; the locked share stands in a column that means all the money. Their bars have slightly rounded tops.
 - Bars have round ends, grid lines are hairlines (`--grid`), axis labels are `--muted` at `--fs-xs`.
 - The timeline is the main chart: three bands on one month axis (balances, the ladder with one rung per deposit, money back and money placed), one cursor through all three, and a readout of the month under the cursor. It stands directly on the ground of its theme.
@@ -190,6 +194,7 @@ The system font stack (`--font`), as the live app has it. Figures are proportion
 | 2026-12-22 | Nothing jumps between the pages ("Navbar looks shifty … needs to be consistent"): one toolbar with the pages after the title and the settings at the right, in the same place and width in every mode; the current page is marked instead of its button being renamed. |
 | 2026-12-22 | A page that is stepped through holds still ("the eyes have to catch up with the changes"): the drawing that stays comes first, everything whose length changes has the room of its longest content over all steps (measured in a hidden copy, never a fixed number), a chart keeps its plot, its value axis and the reader's zoom, a legend keeps all its entries and pales the absent ones (where the horizon's card is narrow its legend leaves out the frame of the current month, the same in every step), and the page never scrolls by itself. |
 | 2026-12-22 | Sweep with the `impeccable` skill, asked for by the owner ("looks kinda goof … fix what comes up without asking me"): one row per deposit, monthly steps in the timeline, one bar shape in the waterfall, tiles in balance with one small chart per figure, a calm month grid, plain step names. The example's note stands below the tiles at every width, and *Als Nächstes* fills its room with the next dates. Wizard, step-by-step view and handbook stand on the analysis's grid; horizon and question stand side by side so that the chart is in view; the wizard's questions carry no numbers, and what a menu counts is named where there is room. Titles of cards and dialogs are one step larger (20 px); body sizes are unchanged. |
+| 2026-12-22 | Released as version 2.0 together with the calculation of 1.8 and 1.9, on the owner's word ("I approve what I already saw"). The open points below did not hold it up. |
 
 ## Open
 
@@ -202,5 +207,4 @@ For the owner to decide:
 Not done yet:
 
 - The ladder spreadsheet (`src/app/ladder-xlsx.js`) still uses the old chart palette.
-- The changelog, the handbook and the README wait until the design is settled (the check prints README link warnings until then).
-- The redesign has been checked in Chromium only; Firefox and WebKit, a real phone and a real screen reader are open.
+- A real phone and a real screen reader have not been tried.

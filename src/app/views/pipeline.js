@@ -117,7 +117,7 @@
       : A.view && (A.view.warnings || []).length; // the optimiser: a pinned tranche its order date's money does not cover (kpis.js renderPlanNote)
     var name = (fifo ? t('fre_nameFifo') : A.solver.info.solver) || '…', secs = ms ? ', ' + new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 }).format(ms / 1000) + ' s' : '', ver = t(notes ? 'fre_verifiedNotes' : 's_verified');
     var full = (fifo ? name : t('s_ready') + ': ' + name) + (A.view ? ', ' + ver + secs : ''); // "Solver: HiGHS", but a plan from FIFORev is named by its method
-    setBusy(false, A.view ? ver.charAt(0).toUpperCase() + ver.slice(1) + secs : full); // identify the displayed result, not the next-run selection
+    setBusy(false, A.view ? ver.charAt(0).toUpperCase() + ver.slice(1) + (notes ? '' : secs) : full); // identify the displayed result, not the next-run selection; with notes the two lines are full, the tooltip has the time
     $('solverBadge').title = full;
   }
   A.onSolverInfo = function () { if (!A.busy) badgeDone(); A.renderChainInfo(); };

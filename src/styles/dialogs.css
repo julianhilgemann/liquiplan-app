@@ -12,7 +12,7 @@
 #modalFile { color: var(--ink-2); }
 #modalFile::file-selector-button { font: inherit; font-weight: 500; color: var(--ink); background: var(--fill); border: 0; border-radius: var(--r-pill); min-height: var(--h-ctl-sm); padding: 0 var(--sp-3); margin-right: var(--sp-3); cursor: pointer; } /* as .btn.sm */
 #modalFile::file-selector-button:hover { background: var(--fill-2); }
-@media (pointer: coarse) { #modalFile::file-selector-button { min-height: var(--sp-10); } }
+@media (pointer: coarse) { #modalFile::file-selector-button { min-height: var(--h-ctl-lg); } }
 
 /* a toast and the tooltip pass over the page in its opposite tone (near-black in light; in dark a lifted surface with the
    ring of --shadow-pop). They set the tone as .tile.inverse does: the text colours once, what stands in them follows */

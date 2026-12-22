@@ -357,7 +357,7 @@
     var items = entries(), legendOpt = toggleLegend($('rpLegend'), 'chartReplay', items, S.off), lg = $('rpLegend').querySelectorAll('.lg');
     items.forEach(function (it, i) { lg[i].disabled = !src.has[it.key] || (it.key === 'short' && ask); });
     var ch = canvas(); if (!ch) return;
-    if (pale) b.series.forEach(function (se) { if (se.areaStyle) se.areaStyle.opacity = 0.3; });
+    if (pale) b.look.opacity = 0.3;
     // the month a step asks about: a line drawn like the shortfall's (V.markShort), its answer above it, the months tinted
     var mark = function (name, x, ink, text, area) {
       return { name: name, type: 'line', symbol: 'none', data: b.none, silent: true, z: 6, markArea: area,

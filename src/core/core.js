@@ -403,6 +403,26 @@
     }
     return date;
   }
+  /* The banks a payout passes on settlementDate's route, in order, after the bank it starts from: each reference bank,
+     then the current account's bank (homeId). Without a current account bank the list ends with the last reference bank;
+     an unknown bank gives an empty list. Throws where settlementDate throws (a loop, an unknown reference bank). */
+  function payoutRoute(bankId, bankById, homeId) {
+    var out = [], b = bankById[bankId], seen = new Set();
+    while (b && b.id !== homeId) {
+      if (seen.has(b.id)) throw Error('Reference bank cycle');
+      seen.add(b.id);
+      var dest = b.referenceBankId ? bankById[b.referenceBankId] : bankById[homeId];
+      if (b.referenceBankId && !dest) throw Error('Unknown reference bank');
+      if (dest) out.push(dest.id);
+      b = dest;
+    }
+    return out;
+  }
+  // the current account's bank, where every payout route ends: the one chosen, else the one bank named like a home bank
+  function homeBankId(state) {
+    var namedHomes = (state.banks || []).filter(function (b) { return b && ['home bank', 'hausbank', 'bank0'].indexOf(String(b.name || '').trim().toLowerCase()) >= 0; });
+    return state.giroBankId || (namedHomes.length === 1 ? namedHomes[0].id : null);
+  }
   /* What an existing holding pays at maturity: { final, interest, mode }. `t` is the number of months from the plan's
      first month to the maturity month.
        exact:    the payout entered (maturityValue).
@@ -422,6 +442,61 @@
     if (conv === 'annual') g = 1 + rate * (rem === 0 && L > 0 ? 12 : rem) / 12;
     var pay = Math.round(principal * g * 100) / 100;
     return { final: pay, interest: pay - principal, mode: 'contract' };
+  }
+  /* The dates of the placements of plan month t (t may lie beyond the horizon): they are ordered by the penultimate
+     business day of the month before and placed on the first business day of the month (the value date). An order
+     date before the start date becomes "now": the next business day from the start date, and the value date is not
+     before it. One definition for the solver side (prepare, the first order date) and the page (action list, ladder). */
+  function placementDates(P, t) {
+    var pm = ymOf(P.idx0 + t), prev = ymOf(P.idx0 + t - 1);
+    var out = { order: penultimateBusinessDay(prev.y, prev.m), value: firstBusinessDay(pm.y, pm.m), now: false };
+    if (cmpDate(out.order, P.start) < 0) { out.now = true; out.order = nextBusinessDay(P.start); if (cmpDate(out.order, out.value) > 0) out.value = out.order; }
+    return out;
+  }
+  /* The dates of a deposit placed in plan month t, as the page shows them (ladder.js trancheDates, moves.js): ordered and
+     valued by placementDates, due `term` months after the value date on the next business day, and back on the current
+     account (`release`) after the product's processing days and the route of reference banks (settlementDate). */
+  function depositDates(P, t, term, bankId, procDays, bankById, homeId) {
+    var pd = placementDates(P, t), dm = ymOf(P.idx0 + t + term);
+    var due = nextBusinessDay({ y: dm.y, m: dm.m, d: Math.min(pd.value.d, daysInMonth(dm.y, dm.m)) });
+    return { order: pd.order, value: pd.value, due: due, release: settlementDate(due, bankId, procDays, bankById, homeId) };
+  }
+  /* The plan's fixed cash flows with the day each one is on the account, for the rules that count by the day. prepare
+     books each of them in a plan month; this gives the day:
+       need and extra need of a month   the 1st of the month
+       extra income of a month          the last day of the month: no day is entered, so it counts once the month is over
+       a recurring stream               the day of the month of its start date (a 31st: the last day of a shorter month);
+                                        without a start date an income as extra income, an expense on the 1st
+       a one-off                        its date; before the start date: the start date
+     Returns [{ t, date: {y,m,d}, amount, kind: 'need'|'extra'|'stream'|'oneoff' }] with income > 0 and expenses < 0, in
+     prepare's order: the amounts of month t add up to P.net[t]. A flow is on the account from the end of its day. */
+  function datedFlows(state, P) {
+    var out = [], H = P.H, t;
+    function last(t) { var m = P.months[t]; return { y: m.y, m: m.m, d: daysInMonth(m.y, m.m) }; }
+    function day(t, d) { var m = P.months[t]; return { y: m.y, m: m.m, d: Math.min(d, daysInMonth(m.y, m.m)) }; }
+    function undated(t, income) { return income ? last(t) : day(t, 1); }
+    for (t = 0; t < H; t++) {
+      if (P.need[t]) out.push({ t: t, date: day(t, 1), amount: -P.need[t], kind: 'need' });
+      if (P.extraNeed[t]) out.push({ t: t, date: day(t, 1), amount: -P.extraNeed[t], kind: 'extra' });
+      if (P.extraIn[t]) out.push({ t: t, date: undated(t, true), amount: P.extraIn[t], kind: 'extra' });
+    }
+    (state.streams || []).forEach(function (st) {
+      var amt = num(st.amount); if (!amt) return;
+      var per = st.freq === 'q' ? 3 : st.freq === 'y' ? 12 : 1;
+      var s = parseISO(st.start), e = parseISO(st.end);
+      var sIdx = s ? ymIdx(s.y, s.m) - P.idx0 : 0, eIdx = e ? ymIdx(e.y, e.m) - P.idx0 : Infinity, base = Math.max(sIdx, 0);
+      for (var t2 = Math.max(0, sIdx); t2 < H && t2 <= eIdx; t2++) {
+        if (((t2 - sIdx) % per + per) % per !== 0) continue;
+        var v = amt * powi(1 + num(st.idx) / 100, Math.floor((t2 - base) / 12));
+        out.push({ t: t2, date: s ? day(t2, s.d) : undated(t2, v >= 0), amount: v, kind: 'stream' });
+      }
+    });
+    (state.oneoffs || []).forEach(function (o) {
+      var d = parseISO(o.date), amt = num(o.amount); if (!d || !amt) return;
+      var ti = ymIdx(d.y, d.m) - P.idx0; if (ti < 0) ti = 0; if (ti >= H) return;
+      out.push({ t: ti, date: cmpDate(d, P.start) < 0 ? P.start : d, amount: amt, kind: 'oneoff' });
+    });
+    return out;
   }
   function prepare(state, over) {
     over = over || {};
@@ -467,9 +542,7 @@
       P.groupCaps[g] = b.groupCap;
     });
     bankList.forEach(function (b) { if (b.groupId && groupKeys[b.groupId]) P.groupByBank[b.name] = groupKeys[b.groupId]; });
-    // the current account's bank, where every payout route ends: the one chosen, else the one bank named like a home bank
-    var namedHomes = bankList.filter(function (b) { return ['home bank', 'hausbank', 'bank0'].indexOf(String(b.name || '').trim().toLowerCase()) >= 0; });
-    var homeId = state.giroBankId || (namedHomes.length === 1 ? namedHomes[0].id : null);
+    var homeId = homeBankId(state); // where every payout route ends
     function bankName(r) { return bankById[r.bankId] ? bankById[r.bankId].name : String(r.bank || ''); }
     if (P.tax.on) {
       var k = num(state.tax.church) / 100;
@@ -540,39 +613,50 @@
       for (var t3 = 0; t3 < H; t3++) rates.push(Math.max(0, scenarioRate('fg', num(p.rate), t3, P.months[t3], scenario, { inverse: sortedRates[rank], ev: evShift }) + shift / 100));
       var denom = P.denom;
       var mx = num(p.max, 0) > 0 ? num(p.max) : 1e7;
-      // a deposit placed on the first business day of a month matures `term` months later; releaseOffsets[t]: the months
-      // its money then takes to reach the current account (processing days and route), 0 when it arrives in the maturity month
-      var offsets = P.months.map(function (m) {
-        var maturity = monthAdd(firstBusinessDay(m.y, m.m), Math.round(num(p.term)));
-        var release = settlementDate(maturity, p.bankId, num(p.procDays), bankById, homeId);
-        return Math.max(0, ymIdx(release.y, release.m) - ymIdx(maturity.y, maturity.m));
-      });
-      P.products.push({ releaseOffsets: offsets,
+      // release[t]: the day the final payout of a deposit placed in month t is back on the current account (depositDates);
+      // releaseOffsets[t]: the months from the end of its term to that day, 0 when it arrives in the maturity month
+      var term = Math.round(num(p.term));
+      var release = P.months.map(function (m, t4) { return depositDates(P, t4, term, p.bankId, num(p.procDays), bankById, homeId).release; });
+      var offsets = release.map(function (d, t4) { return Math.max(0, ymIdx(d.y, d.m) - (idx0 + t4 + term)); });
+      P.products.push({ releaseOffsets: offsets, release: release,
         k: P.products.length, id: p.id, term: Math.round(num(p.term)), bank: bankName(p), label: String(p.label || ''), conv: ['annual','compound','quarterly'].includes(p.conv) ? p.conv : 'simple',
         min: Math.max(0, num(p.min)), max: mx, minU: Math.max(1, Math.ceil(Math.max(0, num(p.min)) / denom - 1e-9)), maxU: Math.floor(mx / denom + 1e-9),
         rate: rates, baseRate: num(p.rate)
       });
     });
+    /* Overnight interest is counted by the day: every amount earns from the day it is on the account, at
+       rTG[t]/12/(days in the month) per day, credited on the month's last day (with a credit schedule: on the last day
+       of a credit month); the days from the start date to the 1st of plan month 0 earn at rTG[0] and belong to month 0.
+       The model (model.js, ovWeights) and the simulator (sim.js) read the days from these fields, as the order rule does:
+         P.placeDates[t] the order date (.order) and value date (.value) of the placements of plan month t (placementDates)
+         P.holdDates[i]  for P.existing[i]: the day its payout is on the account (.release, not before the start date) and
+                         the days of its annual coupons (.interim, parallel to P.existing[i].interim)
+       The fixed flows have their days in P.flows, a new deposit's payout in P.products[k].release[t]. */
+    P.placeDates = P.months.map(function (m, t5) { return placementDates(P, t5); });
+    P.holdDates = [];
     // existing tranches
+    var firstOrder = placementDates(P, 0).order;
     (state.existing || []).forEach(function (x) {
       var d = parseISO(x.maturity), amt = num(x.amount); if (!d || amt <= 0) return;
       var ti = Math.max(0, ymIdx(d.y, d.m) - idx0);
       var pay = holdingPayout(x, ti);
       if (x.startDate && cmpDate(parseISO(x.startDate), parseISO(state.balanceAsOfDate) || sd) > 0) throw Error('Existing contract opening follows snapshot: ' + x.id);
-      // t: the month the money reaches the current account; contractT: the month the holding matures
+      // t: the month the money reaches the current account; contractT: the month the holding matures; early: it is there
+      // by the first order date of the plan (with a safety lead of 0 months it can pay for month 0's deposits, model.js)
       var release = settlementDate(d, x.bankId, num(x.procDays), bankById, homeId), releaseMonth = Math.max(0, ymIdx(release.y, release.m) - idx0);
       // annual interest with a known opening date: each anniversary before maturity pays a coupon. One that falls on or
       // after the start date but before the first whole month is booked in month 0, like every earlier flow.
-      var interim = [];
+      var interim = [], couponDays = [];
       if (x.startDate && x.conv === 'annual') {
         var opened = parseISO(x.startDate);
         for (var k = 12; cmpDate(monthAdd(opened, k), d) < 0; k += 12) {
           var a = monthAdd(opened, k);
-          if (cmpDate(a, sd) >= 0) interim.push({ t: Math.max(0, ymIdx(a.y, a.m) - idx0), amount: Math.round(amt * num(x.rate)) / 100 });
+          if (cmpDate(a, sd) >= 0) { interim.push({ t: Math.max(0, ymIdx(a.y, a.m) - idx0), amount: Math.round(amt * num(x.rate)) / 100 }); couponDays.push(a); }
         }
       }
+      P.holdDates.push({ release: cmpDate(release, sd) < 0 ? sd : release, interim: couponDays });
       P.existing.push({ id: x.id, label: String(x.label || ''), type: x.type || 'festgeld', bank: bankName(x), amount: amt, rate: num(x.rate) / 100, t: releaseMonth, date: d,
-        contractT: ti, releaseDate: release, final: pay.final, finalInterest: pay.interest, payoutMode: pay.mode, interim: interim, conv: x.conv || 'simple' });
+        contractT: ti, releaseDate: release, early: cmpDate(release, firstOrder) <= 0, final: pay.final, finalInterest: pay.interest, payoutMode: pay.mode, interim: interim, conv: x.conv || 'simple' });
     });
     // pinned placements
     (state.pins || []).forEach(function (pn) {
@@ -585,14 +669,19 @@
     // limit on the number of new deposits in the plan: pinned ones count, so `left` is what the optimiser may add
     var tc = state.trancheCap;
     if (tc && tc.on && isFinite(+tc.max) && +tc.max >= 0) { var mxN = Math.floor(+tc.max + 1e-9); P.trancheCap = { on: true, max: mxN, left: Math.max(0, mxN - P.pins.length) }; }
+    // the day each fixed flow is on the account (datedFlows), for the rules that count by the day
+    P.flows = datedFlows(state, P);
+    /* The order rule: the deposits of a month, chosen and pinned, are at most the money on the account at the end of
+       their order date (model.js, the order-date rows; sim.js orderDate; optimize.js, optimizeOrder). The order date of
+       plan month t is P.placeDates[t].order, a holding's days are in P.holdDates. */
     return P;
   }
 
   LP.core = {
     parseISO: parseISO, iso: iso, pad: pad, ymOf: ymOf, ymIdx: ymIdx, dow: dow, daysInMonth: daysInMonth, addDays: addDays, cmpDate: cmpDate,
     easter: easter, holidays: holidays, isBusinessDay: isBusinessDay, nextBusinessDay: nextBusinessDay, prevBusinessDay: prevBusinessDay,
-    firstBusinessDay: firstBusinessDay, penultimateBusinessDay: penultimateBusinessDay,
-    settlementDate: settlementDate, holdingPayout: holdingPayout, checkPlan: checkPlan, SCENARIOS: SCENARIOS, scenariosFor: scenariosFor, prepare: prepare, powi: powi,
+    firstBusinessDay: firstBusinessDay, penultimateBusinessDay: penultimateBusinessDay, placementDates: placementDates, depositDates: depositDates, datedFlows: datedFlows,
+    settlementDate: settlementDate, payoutRoute: payoutRoute, homeBankId: homeBankId, holdingPayout: holdingPayout, checkPlan: checkPlan, SCENARIOS: SCENARIOS, scenariosFor: scenariosFor, prepare: prepare, powi: powi,
     syncBanks: syncBanks, bankCatalogue: bankCatalogue, isLegacyRates: isLegacyRates, legacyRatesCatalogue: legacyRatesCatalogue, holdingsJSON: holdingsJSON, importHoldings: importHoldings, importBankCatalogue: importBankCatalogue, bankLimit: bankLimit, capKeysFor: capKeysFor, hasBankCaps: hasBankCaps
   };
 })(typeof self !== 'undefined' ? self : globalThis);

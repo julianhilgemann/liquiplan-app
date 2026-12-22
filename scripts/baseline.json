@@ -31,65 +31,80 @@
         "placements": 22,
         "digest": "bb2fbb85",
         "interestCents": 155864
+      },
+      "demo+ceiling": {
+        "rateScenario": "events",
+        "Tstar": 50,
+        "nativeRunway": 53,
+        "placements": 35,
+        "digest": "2c640e86",
+        "interestCents": 424546
       }
     }
   },
   "presets": {
     "g": {
       "rateScenario": "events",
-      "Tstar": 32,
-      "T": 32,
+      "Tstar": 31,
+      "T": 31,
       "placements": 23,
-      "digest": "157431cc"
+      "digest": "a91b1011"
     },
     "g+max4": {
       "rateScenario": "events",
-      "Tstar": 32,
-      "T": 32,
+      "Tstar": 31,
+      "T": 31,
       "placements": 4,
-      "digest": "2367393d"
+      "digest": "c625597d"
     },
     "demo": {
       "rateScenario": "events",
-      "Tstar": 51,
-      "T": 51,
+      "Tstar": 50,
+      "T": 50,
       "placements": 25,
-      "digest": "e741ed61"
+      "digest": "3814b5cd"
     },
     "demo+max6": {
       "rateScenario": "events",
       "Tstar": 50,
       "T": 50,
       "placements": 6,
-      "digest": "9cd0c8c7"
+      "digest": "e108bf4b"
     },
     "demo+proc3": {
       "rateScenario": "events",
+      "Tstar": 50,
+      "T": 50,
+      "placements": 27,
+      "digest": "989d47ee"
+    },
+    "demo+lead0": {
+      "rateScenario": "events",
       "Tstar": 51,
       "T": 51,
-      "placements": 21,
-      "digest": "7236a380"
+      "placements": 28,
+      "digest": "bcec98d5"
     },
     "ruhestand": {
       "rateScenario": "current",
       "Tstar": 187,
       "T": 187,
-      "placements": 91,
-      "digest": "7714432a"
+      "placements": 86,
+      "digest": "a772dc4c"
     },
     "ruhestand+max6": {
       "rateScenario": "current",
       "Tstar": 184,
       "T": 184,
       "placements": 6,
-      "digest": "6bc3a0eb"
+      "digest": "dee834a9"
     },
     "zinsfalle": {
       "rateScenario": "events",
-      "Tstar": 32,
-      "T": 32,
+      "Tstar": 31,
+      "T": 31,
       "placements": 23,
-      "digest": "157431cc"
+      "digest": "06a42684"
     }
   }
 }

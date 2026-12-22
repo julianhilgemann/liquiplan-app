@@ -62,18 +62,23 @@
     this.sinceRef = 0;
     this.refreshBeta();
   }
-  // rebuild the tableau from the original rows for the current basis (removes accumulated rounding error)
-  Dense.prototype.refactor = function () {
+  /* rebuild the tableau from the original rows for the current basis (removes accumulated rounding error).
+     repair: a basis that has become singular (a pivot on an element that was rounding error, possible where the
+     amounts are large against the denomination) is mended instead of kept: each basic column that depends on the
+     others leaves the basis at its nearer bound and the row left over takes its artificial, which the dual simplex
+     drives out again (the dual simplex and the branch-and-bound refactor so). Without repair (the primal simplex, the
+     polish) a singular basis makes the call return false and change nothing. */
+  Dense.prototype.refactor = function (repair) {
     var N = this.N, m = this.m, i, j, k, T = this.orig.map(function (r) { return new Float64Array(r); });
     WORK += 2 * m * (N + 1);
-    var used = new Uint8Array(m), newBasis = new Int32Array(m), real = [];
+    var used = new Uint8Array(m), newBasis = new Int32Array(m), real = [], drop = [];
     for (i = 0; i < m; i++) { if (this.basis[i] >= N) { used[i] = 1; newBasis[i] = this.basis[i]; } else real.push(this.basis[i]); }
     // artificial of row i must stay with row i
     for (i = 0; i < m; i++) if (this.basis[i] >= N && this.basis[i] !== N + i) return false;
     for (k = 0; k < real.length; k++) {
       var b = real[k], pr = -1, pa = 1e-11;
       for (i = 0; i < m; i++) if (!used[i] && Math.abs(T[i][b]) > pa) { pa = Math.abs(T[i][b]); pr = i; }
-      if (pr < 0) return false;
+      if (pr < 0) { if (!repair) return false; drop.push(b); continue; }
       var rowp = T[pr], inv = 1 / rowp[b], nz = [], hit = 0;
       for (j = 0; j <= N; j++) if (rowp[j] !== 0) { rowp[j] *= inv; nz.push(j); }
       rowp[b] = 1;
@@ -85,6 +90,16 @@
       }
       WORK += N + 2 * m + hit * nz.length;
       used[pr] = 1; newBasis[pr] = b;
+    }
+    if (drop.length) {
+      var val = {};
+      for (i = 0; i < m; i++) val[this.basis[i]] = this.beta[i];
+      drop.forEach(function (c) {
+        var v = val[c], lo = this.lb[c], up = this.ub[c];
+        this.inBasis[c] = 0;
+        this.atUp[c] = lo === -Infinity || (up < Infinity && Math.abs(up - v) < Math.abs(v - lo)) ? 1 : 0;
+      }, this);
+      for (i = 0; i < m; i++) if (!used[i]) newBasis[i] = N + i; // the artificial column of an unpivoted row is still its unit column
     }
     for (i = 0; i < m; i++) { this.tab[i].set(T[i]); this.basis[i] = newBasis[i]; }
     this.sinceRef = 0;
@@ -202,7 +217,7 @@
     while (true) {
       if (++it > maxIt) return 'limit';
       if ((it & 15) === 0) {
-        if (this.sinceRef > 120 + m) { if (this.refactor()) { this.computeD(false); this.cleanD(); } } else this.refreshBeta();
+        if (this.sinceRef > 120 + m) { if (this.refactor(true)) { this.computeD(false); this.cleanD(); } } else this.refreshBeta();
         if (deadline && now() > deadline) return 'limit';
       }
       WORK += 3 * N + 2 * m;
@@ -303,25 +318,26 @@
   // Lower bounds of continuous columns may be missed by `slackEps` (well below half a cent).
   function polish(M, x, slackEps) {
     var eps = slackEps == null ? 0.002 : slackEps;
-    var n = M.cols.length, j, i, k, map = new Int32Array(n), R2 = { sense: M.sense, cols: [], rows: [], objConst: M.objConst };
+    var n = M.cols.length, j, i, k, map = new Int32Array(n), xi = new Float64Array(n), R2 = { sense: M.sense, cols: [], rows: [], objConst: M.objConst };
     for (j = 0; j < n; j++) {
       var c = M.cols[j];
       if (c.int) {
         var v = Math.round(x[j]);
+        if (c.sw) { v = 0; for (k = 0; k < c.sw.length; k++) if (Math.round(x[c.sw[k]]) > 0) v = 1; } // a switch (model.js, the order-date rows): on exactly when its columns are used
         if (v < c.lb - 1e-9 || v > c.ub + 1e-9 || (c.semi && v > 0 && v < c.semi)) return { ok: false };
-        map[j] = -1; R2.objConst += c.obj * v;
+        map[j] = -1; xi[j] = v; R2.objConst += c.obj * v;
       } else { map[j] = R2.cols.length; R2.cols.push({ name: c.name, lb: c.lb > -Infinity ? c.lb - eps : c.lb, ub: c.ub, int: false, obj: c.obj }); }
     }
     for (i = 0; i < M.rows.length; i++) {
       var R = M.rows[i], off = 0, idx = [], val = [], mag = 1;
-      for (k = 0; k < R.idx.length; k++) { j = R.idx[k]; if (map[j] < 0) { var pv = R.val[k] * Math.round(x[j]); off += pv; mag += Math.abs(pv); } else { idx.push(map[j]); val.push(R.val[k]); } }
+      for (k = 0; k < R.idx.length; k++) { j = R.idx[k]; if (map[j] < 0) { var pv = R.val[k] * xi[j]; off += pv; mag += Math.abs(pv); } else { idx.push(map[j]); val.push(R.val[k]); } }
       if (!idx.length) { if (off < R.lb - 1e-7 * mag || off > R.ub + 1e-7 * mag) return { ok: false }; continue; }
       R2.rows.push({ name: R.name, lb: R.lb - off, ub: R.ub - off, idx: idx, val: val });
     }
     var r = solveLP(R2, {});
     if (r.status !== 'optimal') return { ok: false };
     var out = new Float64Array(n);
-    for (j = 0; j < n; j++) out[j] = map[j] < 0 ? Math.round(x[j]) : r.x[map[j]];
+    for (j = 0; j < n; j++) out[j] = map[j] < 0 ? xi[j] : r.x[map[j]];
     return { ok: true, x: out, obj: LP.model.objOf(M, out) };
   }
 
@@ -369,7 +385,7 @@
     }
     var FAIL = { failed: true }, incomplete = false;
     function evalNode(path) {
-      if (S.sinceRef > 60 + (S.m >> 1)) { if (S.refactor()) { S.computeD(false); S.cleanD(); } }
+      if (S.sinceRef > 60 + (S.m >> 1)) { if (S.refactor(true)) { S.computeD(false); S.cleanD(); } }
       applyPath(path);
       var s = S.dual(deadline);
       if (s === 'limit') { // numerical trouble: rebuild from scratch with the node's bounds
@@ -463,6 +479,7 @@
         v = Math.max(lb0[c], Math.min(ub0[c], v));
         path.push({ v: c, lo: v, up: v });
       }
+      path.forEach(function (p) { var sw = M.cols[p.v].sw; if (sw) { var on = 0; path.forEach(function (q) { if (q.lo > 0 && sw.indexOf(q.v) >= 0) on = 1; }); p.lo = p.up = Math.max(lb0[p.v], Math.min(ub0[p.v], on)); } });
       var r = evalNode(path);
       if (r && r !== FAIL) tryIncumbent(r.x, r.objMin);
       applyPath([]);

@@ -33,6 +33,22 @@
       var first = res.interim; delete res.interim;
       if (!ver.ok) { res = Object.assign({}, first, { stages: Object.assign({}, first.stages, { unlimited: 'stopped' }) }); ver = SIM.verify(P, res); }
     }
+    /* overnight interest by the day: the model missed the hint's month (res.hintMiss, solver/optimize.js) and planned for
+       the longest month it confirms. The months come first: that plan stands only if the simulator finds it reaching
+       the hint; else the path without new deposits does (note 'hint_beyond_model'). */
+    if (res.hintMiss != null) {
+      var kept = (res.placements || []).length && ver.ok && ver.sim.Tstar >= res.hintMiss;
+      /* The plan stands: its months are the hint's at least (the model planned below it, the simulator finds it
+         reaching the hint), checked up to there. Its shortfall in the month after the model's month is gone. */
+      if (kept && res.T < res.hintMiss) {
+        var up = Object.assign({}, res, { T: res.hintMiss, slack: null, slackLP: null }), vUp = SIM.verify(P, up);
+        if (vUp.ok) { res = up; ver = vUp; } else kept = false;
+      }
+      if (!kept) {
+        res = Object.assign({}, res, { T: res.hintMiss, placements: [], wealth: null, free: undefined, notes: (res.notes || []).concat('hint_beyond_model') });
+        ver = SIM.verify(P, res);
+      }
+    }
     return { P: P, res: res, ver: ver, sim: ver.sim, base: base };
   };
   /* A run that cannot calculate, in words. The errors prepare() (with holdingPayout and settlementDate) and the FIFORev
@@ -97,7 +113,8 @@
     if (A.view && A.stale) { setBusy(false, t('s_stale')); $('solverBadge').className = 'badge'; $('solverBadge').title = t('s_stale'); return; } // the result on screen no longer fits the inputs (also after a change of language)
     if (failure && !$('verifyError').classList.contains('hide')) { setBusy(false, t('s_failed')); $('solverBadge').className = 'badge err'; $('solverBadge').title = t('s_failed') + ': ' + failureLines().join(' '); return; } // the last run failed: the box says why
     if (ms == null && A.view) ms = A.view.ms; // the time of the plan on screen, also after a worker restart
-    var fifo = !!(A.view && A.view.engine === 'fifo'), notes = fifo && A.view.diagnostics && A.view.diagnostics.notes && A.view.diagnostics.notes.caps.length; // a bank above its limit: checked, but with notes
+    var fifo = !!(A.view && A.view.engine === 'fifo'), notes = fifo ? A.view.diagnostics && A.view.diagnostics.notes && A.view.diagnostics.notes.caps.length // a bank above its limit: checked, but with notes
+      : A.view && (A.view.warnings || []).length; // the optimiser: a pinned tranche its order date's money does not cover (kpis.js renderPlanNote)
     var name = (fifo ? t('fre_nameFifo') : A.solver.info.solver) || '…', secs = ms ? ', ' + new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 }).format(ms / 1000) + ' s' : '', ver = t(notes ? 'fre_verifiedNotes' : 's_verified');
     var full = (fifo ? name : t('s_ready') + ': ' + name) + (A.view ? ', ' + ver + secs : ''); // "Solver: HiGHS", but a plan from FIFORev is named by its method
     setBusy(false, A.view ? ver.charAt(0).toUpperCase() + ver.slice(1) + secs : full); // identify the displayed result, not the next-run selection
@@ -215,6 +232,12 @@
     var n = $('verifyError'), lines = []; failure = null;
     r.ver.errors.slice(0, 4).forEach(function (e) {
       if (e.code === 'horizon') lines.push(t('v_horizon', { c: e.claimed + 1, s: e.simulated + 1, m: e.month >= 0 ? A.monthLabel(r.P.months[e.month]) : '–' }));
+      // the order rule: 'date' (chosen deposits, at every lead) and 'pin' (pinned tranches left shorter than with the pins alone) read the money at the
+      // end of the order date (sim.js verify); without `rule` it is the rule by month ends at lead 0: the end of the month before, above its buffer
+      // 'pin': the pins' shortfall exceeds what they lack with the pins alone plus the margin (e.allowed)
+      else if (e.code === 'order' && e.rule) lines.push(t(e.rule !== 'pin' ? 'v_orderDate' : e.alone > 0.01 ? 'v_orderPinAlone' : 'v_orderPin', { m: A.monthLabel(r.P.months[e.month]), d: A.dateStr(e.date, true), a: A.eur2(e.gap), b: A.eur2(e.allowed || 0), x: A.eur2(e.alone || 0), y: A.eur2(Math.max(0, e.gap - (e.alone || 0))) })); // pins short even alone: by how much, and what the optimiser's deposits add
+      else if (e.code === 'order') lines.push(e.month > 0 ? t('v_order', { m: A.monthLabel(r.P.months[e.month]), p: A.monthLabel(r.P.months[e.month - 1]), a: A.eur2(e.gap) })
+        : t('v_order0', { m: A.monthLabel(r.P.months[0]), d: A.dateStr(e.date, true), a: A.eur2(e.gap) }));
       else lines.push(t('v_other', { c: e.code }));
     });
     n.classList.remove('hide');

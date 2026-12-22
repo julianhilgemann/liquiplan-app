@@ -10,12 +10,10 @@
   function amountAt(tr) { return t('l_at', { a: A.money(tr.amount), r: A.pct(tr.rate * 100) }); } // "3.000 € zu 3,25 %"
   function trancheDates(P, tr) {
     if(tr.exactDates){var e=tr.exactDates;return {order:e.order?C.parseISO(e.order):null,value:e.value?C.parseISO(e.value):null,due:C.parseISO(e.due),release:C.parseISO(e.release),arrival:e.arrival?C.parseISO(e.arrival):null,now:false};}
-    var idx0 = P.idx0, pm = C.ymOf(idx0 + tr.start), dm = C.ymOf(idx0 + (tr.kind==='new'?tr.start+tr.term:tr.due)), out = {};
+    var idx0 = P.idx0, dm =C.ymOf(idx0 + (tr.kind==='new'?tr.start+tr.term:tr.due)), out = {};
     if (tr.kind === 'existing') { out.due = findExisting(P, tr) || { y: dm.y, m: dm.m, d: 1 }; return out; }
-    out.value = C.firstBusinessDay(pm.y, pm.m);
-    var prev = C.ymOf(idx0 + tr.start - 1), ord = C.penultimateBusinessDay(prev.y, prev.m);
-    out.now = C.cmpDate(ord, P.start) < 0; out.order = out.now ? C.nextBusinessDay(P.start) : ord;
-    if (out.now && C.cmpDate(out.order, out.value) > 0) out.value = out.order;
+    var pd = C.placementDates(P, tr.start); // order and value date: the solver's own (core.js)
+    out.order = pd.order; out.value = pd.value; out.now = pd.now;
     out.due = C.nextBusinessDay({ y: dm.y, m: dm.m, d: Math.min(out.value.d, C.daysInMonth(dm.y, dm.m)) });
     return out;
   }

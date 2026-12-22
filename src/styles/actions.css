@@ -14,9 +14,15 @@
 .acts-tbl tr.transfer .tag { background: var(--chip-transfer); color: var(--chip-transfer-ink); }
 .acts-tbl tr.top-up .tag { background: var(--chip-top-up); color: var(--chip-top-up-ink); }
 .acts-tbl tr.closure .tag { background: var(--chip-closure); color: var(--chip-closure-ink); }
-/* the phone: product and amount on the first line; kind, bank, rate and the date it runs to on the second. A FIFORev entry
-   has an account on either side: from and amount, then to, then kind, rate and what is locked. The header row stays for
-   screen readers */
+/* a deposit chosen by hand whose money is not on the account on its order date (views/actions.js, pinGap) */
+.acts-tbl .tag.tag-warn { background: var(--warn-bg); color: var(--warn); }
+/* the optimiser's list: accounts wrap, each date of a row stands on a line of its own; a sentence there may wrap */
+.acts-milp td.l { white-space: normal; }
+.acts-milp :is(.tag, th, td.dates span) { white-space: nowrap; }
+.acts-milp td.dates span { display: block; }
+.acts-milp td.dates.says span { white-space: normal; }
+/* the phone: every entry has an account on either side: from and amount, then to, then its kind, its rate and its dates (FIFORev:
+   what is locked). The header row stays for screen readers */
 @media (max-width: 720px) {
   .acts-tbl thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .acts-tbl, .acts-tbl tbody { display: block; }
@@ -27,11 +33,12 @@
   .acts-tbl tr > td.p { grid-area: 1 / 1 / 2 / 4; font-weight: 500; color: var(--ink); }
   .acts-tbl tr > td.amt { grid-area: 1 / 4; text-align: right; white-space: nowrap; color: var(--ink); }
   .acts-tbl tr > td.end { grid-column: 4; text-align: right; white-space: nowrap; }
+  .acts-tbl tr > td.dates { grid-column: 3 / 5; }
+  .acts-tbl tr > td.dates.says { white-space: normal; }
   .acts-tbl tr > td.nil { display: none; }
-  .acts-tbl:not(.fifo) td.end::before { content: "→ "; }
-  .acts-tbl.fifo td.to { grid-area: 2 / 1 / 3 / 5; }
-  .acts-tbl.fifo td.to::before { content: "→ "; }
-  .acts-tbl.fifo tr:not(.grp) > td:first-child { grid-column: 1; }
+  .acts-tbl td.to { grid-area: 2 / 1 / 3 / 5; }
+  .acts-tbl td.to::before { content: "→ "; }
+  .acts-tbl tr:not(.grp) > td:first-child { grid-column: 1; }
   .acts-tbl.fifo td.end::before { content: attr(data-l) " "; color: var(--muted); }
   /* the date on one line; the sums beside it wrap when they are long. Its cells hold the space around it, so that a date without a sum has it too */
   .acts-tbl tr.grp { grid-template-columns: auto minmax(0, 1fr); align-items: baseline; column-gap: var(--sp-1); padding: 0; }

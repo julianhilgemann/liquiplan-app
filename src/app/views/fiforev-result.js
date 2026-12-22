@@ -94,6 +94,9 @@
      caps,
      checkpoints:{applicable:r.fundingCheckpointSummary.applicable,missed:r.fundingCheckpointSummary.missed,missedCovered:missed.filter(x=>index(x.withdrawalDate)<=T).length},
      reserve:{amount:eur(r.bank0Reserve||0),days:r.reserveDaysOutsideTolerance||0,daysAfter:r.reserveDaysAfterRunway||0,bank:acc.bankName('bank0')},
+     // whole euros (#20) over every new deposit, as the table and the action list count them; the others by reason (second of a chain, reinvested payout,
+     // fallback to cents), so the parts add up. A floor (whole) only where the cents would have covered the need; otherwise the deposit was partial anyway.
+     rounding:(x=>{if(!x)return null;const legs=r.actions.filter(a=>a.kind==='chain').flatMap(a=>a.legs.map((l,i)=>({l,i,a}))),odd=legs.filter(y=>y.l.principal%100);return {placements:legs.length,whole:legs.length-odd.length,second:odd.filter(y=>y.i).length,payout:odd.filter(y=>!y.i&&y.a.reinvested).length,cents:odd.filter(y=>!y.i&&!y.a.reinvested).length,floor:x.fallbacks.filter(f=>f.fallback==='floor'&&f.centsCover).length};})(r.placementRoundingSummary),
      search:{limited:!!r.search.limited,fallback:!!d.primaryFallback,idleLimited:!!d.idleInvestmentLimited,capLimited:!!(r.capRelief&&r.capRelief.limited),
        replays:d.computation?d.computation.searchReplays:null,quantum:d.computation?eur(d.computation.interestRankingQuantumCents):null,version:d.computation?d.computation.version:null}
    };
@@ -164,7 +167,10 @@
    if(kind==='fifo')return project(state,scenario,raw,ms);
    if(kind!=='milp'||!raw.ver?.ok)throw Error('MILP verification failed: '+(raw.ver?.errors||[]).map(x=>x.code).join(', '));
    const {P,res,sim,base}=raw,scen={};scen[scenario]={T:sim.Tstar,Ttg:base.tg.Tstar,Tnv:base.naive.Tstar,interest:sim.interestToT,H:P.H};
-   return {engine:'milp',P,res,sim,base,scen,ms,audit:SIM.monthlyAudit(P,'milp',sim)};
+   // routes: the banks and routes of the run's inputs, from which the action list derives its money moves (moves.js);
+   // warnings: what the verification notes about a plan that passes (sim.js verify: 'order_pins', a pinned tranche whose
+   // money is not on the account on its order date); a FIFORev view has none
+   return {engine:'milp',P,res,sim,base,scen,ms,audit:SIM.monthlyAudit(P,'milp',sim),routes:LP.moves?LP.moves.routes(state):null,warnings:raw.ver.warnings||[]};
  }
  LP.fifoRevResult={project,projectActions}; LP.resultModel={prepare};
 })(typeof self!=='undefined'?self:globalThis);

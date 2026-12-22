@@ -113,7 +113,12 @@
   }
 
   function solverNote(res) { return res.solver && !/^FIFORev(?:\s|$)/.test(res.solver) && res.solver !== 'HiGHS' ? '<br>' + esc(t('k_fallback')) : ''; } // the LP solver decides which plan is found
-  function gridNote(res) { var g = 0; (res.notes || []).forEach(function (n) { if (n.indexOf('grid_') === 0) g = +n.slice(5); }); return g > 1 ? '<br>' + esc(t('k_grid', { n: g })) : ''; }
+  /* the placement grid of the embedded solver (solver/optimize.js): the last 'grid_<n>' note counts; 'grid_1' after a
+     coarser one (overnight interest by the day) means the plan was built on the monthly grid again */
+  function gridNote(res) {
+    var g = 0, c = 0; (res.notes || []).forEach(function (n) { if (n.indexOf('grid_') === 0) { g = +n.slice(5); if (g > 1) c = g; } });
+    return g > 1 ? '<br>' + esc(t('k_grid', { n: g })) : g === 1 && c > 1 ? '<br>' + esc(t('k_grid1', { n: c })) : '';
+  }
 
   // The name of a deposit, the same in every view and both spreadsheets: "<bank> <product name>";
   // the bank alone when the product has no name, the product name alone when the bank has none.

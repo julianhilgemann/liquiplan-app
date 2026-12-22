@@ -96,13 +96,16 @@ test('pinned and existing commitments retain legacy treatment',()=>{
 test('all built-in presets prepare and simulate identically before and after migration',()=>{
   for(const id of LP.presetIds){ const s=LP.presets[id](), p=C.prepare(s), v=plain(S.run(p,[])); C.syncBanks(s); assert.deepEqual(plain(C.prepare(s)),plain(p),id); assert.deepEqual(plain(S.run(C.prepare(s),[])),v,id); }
 });
-// Comparison with release 1.6 (see load16): input preparation, every model row and column, and the simulator.
+// Comparison with release 1.6 (see load16): input preparation, every model row and column, and the simulator. Since
+// then overnight interest is counted by the day and the order rule holds at every lead; with the overnight rate at 0 on
+// both sides (zeroOv, after prepare) neither changes a figure, so everything else must still be as in 1.6, to the bit.
+const zeroOv = (p) => { p.rTG = p.rTG.map(() => 0); return p; };
 function test16(name, fn) { if (old) test(name, fn); else console.log('skip ' + name + ' (no 1.6 sources: pass a checkout of ' + REF16 + ')'); }
 const OPTS16 = [{obj:'wealth',integer:true,allowBeyond:true},{obj:'wealth',integer:true,allowBeyond:true,nativeSemi:true},{obj:'wealth',integer:false,allowBeyond:true},
   {obj:'none',integer:false,allowBeyond:false},{obj:'term',integer:true,allowBeyond:true,wealthMin:1000},{obj:'slack',integer:false},{obj:'wealth',integer:true,allowBeyond:true,maxNew:3}];
 test16('legacy presets: original and new model rows, columns and cash simulation identical',()=>{
   for(const id of ['g','ruhestand','zinsfalle']) for(const on of [false,true]){
-    const s=LP.presets[id](); s.bankCap={on,cap:100000}; const p0=old.core.prepare(copy(s)); C.syncBanks(s); const p1=C.prepare(s);
+    const s=LP.presets[id](); s.bankCap={on,cap:100000}; const p0=zeroOv(old.core.prepare(copy(s))); C.syncBanks(s); const p1=zeroOv(C.prepare(s));
     const a=old.model.buildModel(p0,11,{obj:'wealth',integer:true,allowBeyond:true}), b=M.buildModel(p1,11,{obj:'wealth',integer:true,allowBeyond:true});
     assert.deepEqual(plain(b.rows),plain(a.rows),id+' rows '+on); assert.deepEqual(plain(b.cols),plain(a.cols),id+' cols '+on); assertSame16(old.sim.run(p0,[]),S.run(p1,[]),id+' cash '+on);
   }
@@ -110,7 +113,7 @@ test16('legacy presets: original and new model rows, columns and cash simulation
 test16('legacy original inputs: model and both baseline simulators agree across scenarios, with and without global caps',()=>{
   for(const id of ['g','ruhestand','zinsfalle']) for(const scenario of old.core.scenariosFor(old.presets[id]())) for(const on of [false,true]){
     const s=old.presets[id](); s.bankCap={on,cap:100000}; const legacy=copy(s); C.syncBanks(s);
-    const p0=old.core.prepare(legacy,{rateScenario:scenario}), p1=C.prepare(s,{rateScenario:scenario});
+    const p0=zeroOv(old.core.prepare(legacy,{rateScenario:scenario})), p1=zeroOv(C.prepare(s,{rateScenario:scenario}));
     const T=Math.min(p0.H-1,36), opts={obj:'wealth',integer:true,allowBeyond:true};
     for(const nativeSemi of [false,true]){
       const a=old.model.buildModel(p0,T,{...opts,nativeSemi}),b=M.buildModel(p1,T,{...opts,nativeSemi});
@@ -127,7 +130,7 @@ test16('every shipped example, scenario and model variant: prepared inputs, mode
     if(variant==='tax and lead'){ s.tax={on:true,church:9,allowance:1000}; s.lead=2; }
     if(variant==='caps'){ s.bankCap={on:true,cap:20000}; s.pins=[{id:'pin',productId:s.products[0].id,month:s.startDate.slice(0,7),amount:1000}]; }
     const p0=old.core.prepare(copy(s),{rateScenario:scenario}), p1=C.prepare(copy(s),{rateScenario:scenario}), label=id+' '+scenario+' '+variant;
-    assertSame16(p0,p1,label+' prepare');
+    assertSame16(p0,p1,label+' prepare'); zeroOv(p0); zeroOv(p1);
     for(const T of [5,Math.min(p0.H-1,40)]) for(const o of OPTS16){
       const a=old.model.buildModel(p0,T,o), b=M.buildModel(p1,T,o);
       assert.deepEqual(plain(b.rows),plain(a.rows),label+' rows T='+T+' '+JSON.stringify(o));
@@ -344,5 +347,108 @@ test('export/import roundtrip preserves prepared model and both comparison basel
   const restored=C.importHoldings(C.importBankCatalogue(empty,cat,'replace'),h);
   assert.deepEqual(plain(C.prepare(restored)),plain(C.prepare(s)));
   for(const fn of ['allTagesgeld','naive']) assert.deepEqual(plain(S[fn](C.prepare(restored))),plain(S[fn](C.prepare(s))));
+});
+// Issue 17: with a safety lead of 0 months an order spends only what is on the current account on its order date.
+// Made-up data: the plan starts late in January, so its first month is February and the first order is given on
+// 28 January. Holding h1 arrives on 26 January, before that order; h2 on 17 February, after it.
+/* ----- a safety lead of 0 months (issue 17): the deposits the optimiser chooses for a month are paid from the liquidity
+   at the end of the month before, above its buffer; in month 0 from the opening balance plus the payouts that reach the
+   current account by the first order date (model.js, the order rows; sim.js, orderGap). Pins are not checked. ----- */
+const Z = load(root, ['src/solver/simplex.js', 'src/solver/backends.js', 'src/solver/engine.js', 'src/solver/optimize.js']);
+const zState = (o) => Object.assign({ startDate: '2027-01-04', horizon: 24, giro: 0, tg: 3000, tgRate: 1, need: 1000, needIdx: 0, needStart: '2027-02-01', buffer: 2000, lead: 0, denom: 100,
+  banks: [{ id: 'a', name: 'Bank A' }], products: [{ id: 'p1', bankId: 'a', term: 1, rate: 2.5, min: 100 }, { id: 'p3', bankId: 'a', term: 3, rate: 3, min: 100 }, { id: 'p12', bankId: 'a', term: 12, rate: 3.5, min: 100 }],
+  existing: [], pins: [], streams: [], oneoffs: [] }, o);
+const first = (pl, t = 0) => pl.filter(p => p.t === t).reduce((a, p) => a + p.amount, 0);
+// the whole search as the page runs it, with the embedded solver
+async function zSolve(s) {
+  s = plain(s); Z.core.syncBanks(s);
+  const P = Z.core.prepare(s), base = Z.sim.run(P, Z.sim.withPins(P, []));
+  const res = await Z.solve.optimize(P, { integer: true, loHint: base.Tstar, timeScale: 0.06, unlimited: false }, new Z.solve.Engine(null), () => {});
+  return { P, res, ver: Z.sim.verify(P, res), tg: base }; // tg: no deposit of the optimiser's (LP.sim.allTagesgeld, with the pins)
+}
+const failed = (res) => res.notes.some(x => x === 'lp_stage2_failed' || /^grid_/.test(x));
+async function atest(name, fn) { await fn(); n++; console.log('ok  ' + name); }
+test('lead 0: the first month spends at most the opening balance and the payouts there by the first order date, above the buffer', () => {
+  const X = load(root, ['src/solver/simplex.js', 'src/solver/backends.js']);
+  const s = { startDate: '2027-01-25', horizon: 12, giro: 0, tg: 3000, tgRate: 1, need: 500, needIdx: 0, needStart: '2027-04-01', buffer: 2500, lead: 0, denom: 100,
+    banks: [{ id: 'a', name: 'Bank A' }], products: [{ id: 'p3', bankId: 'a', term: 3, rate: 3, min: 100 }, { id: 'p12', bankId: 'a', term: 12, rate: 3.5, min: 100 }],
+    existing: [{ id: 'h1', bankId: 'a', amount: 10000, rate: 2, maturity: '2027-01-26' }, { id: 'h2', bankId: 'a', amount: 8000, rate: 2, maturity: '2027-02-17' }], pins: [], streams: [], oneoffs: [] };
+  X.core.syncBanks(s);
+  const P = X.core.prepare(s), T = P.H - 1, order = X.core.placementDates(P, 0).order;
+  assert.equal(X.core.iso(order.y, order.m, order.d), '2027-01-28');
+  assert.deepEqual(plain(P.existing.map(x => [x.t, x.early])), [[0, true], [0, false]], 'both holdings pay out in month 0; only h1 is there by the first order date');
+  const cash = P.s0 + P.existing[0].final - P.buffer; // month 0 may spend 10.500 € and a little interest
+  const m = X.model.buildModel(P, T, { obj: 'wealth', integer: true, allowBeyond: true, nativeSemi: true });
+  assert.ok(m.rows.some(r => r.name[0] === 'o'), 'order rows at lead 0');
+  const r = new X.solve.EmbeddedBackend().milp(m, { timeLimit: 0.5, relGap: 1e-3, absGap: 0.5 }), plan = X.model.placementsOf(m, r.x, true);
+  assert.ok(first(plan) > 0 && first(plan) <= cash + 1e-6, 'first month ' + first(plan) + ' within ' + cash);
+  const v0 = X.sim.verify(P, { T, integer: true, placements: plan });
+  assert.ok(v0.ok, 'the plan passes the verification');
+  for (let t = 1; t <= T; t++) assert.ok(first(plan, t) <= v0.sim.s[t - 1] - P.floor[t - 1] + 0.005, 'month ' + t + ' is paid from the month before');
+  // without the order rows the same model spends h2, which arrives only on 17 February, in month 0
+  const free = X.model.buildModel(P, T, { obj: 'wealth', integer: false, allowBeyond: true });
+  free.rows = free.rows.filter(q => q.name[0] !== 'o');
+  const lp = new X.solve.EmbeddedBackend().lp(free);
+  assert.equal(lp.status, 'optimal');
+  assert.ok(first(X.model.placementsOf(free, lp.x, false)) > cash + 1, 'without the rows month 0 spends more than ' + cash);
+  // and the verification names a plan that does
+  const over = plan.concat([{ t: 0, k: 1, amount: Math.round((cash - first(plan)) / 100) * 100 + 100 }]);
+  const v = X.sim.verify(P, { T, integer: true, placements: over }).errors.find(e => e.code === 'order');
+  assert.ok(v && v.month === 0 && Math.abs(v.gap - (first(over) - cash)) < 0.01, 'verify reports month 0');
+  // with a safety lead of 1 month the model has no order rows, row for row as before
+  const s1 = plain(s); s1.lead = 1;
+  assert.ok(!X.model.buildModel(X.core.prepare(s1), T, { obj: 'wealth', integer: true, allowBeyond: true, nativeSemi: true }).rows.some(q => q.name[0] === 'o'));
+});
+await atest('lead 0: a payout on the last business day of a month with a tight buffer still gives a plan with deposits', async () => {
+  // 30.000 € reach the account on Wed 31.03.2027, after March's penultimate business day; February ends exactly on its buffer.
+  // A failed wealth stage shows as the note lp_stage2_failed (HiGHS) or as a retry on a coarser grid (the embedded solver).
+  const { P, res, ver, tg } = await zSolve(zState({ horizon: 36, existing: [{ id: 'h', bankId: 'a', amount: 30000, rate: 2, maturity: '2027-03-31' }] }));
+  assert.ok(!failed(res), 'no failed stage: ' + res.notes);
+  assert.ok(res.placements.length > 0, 'the plan has deposits');
+  assert.ok(ver.ok, JSON.stringify(ver.errors));
+  assert.ok(ver.sim.Tstar >= tg.Tstar && tg.Tstar < P.H - 1, 'T* ' + ver.sim.Tstar + ' at least the ' + tg.Tstar + ' without deposits');
+});
+await atest('lead 0: an opening balance below the buffer and a payout later in month 0: nothing placed in month 0, the plan stands', async () => {
+  const { P, res, ver } = await zSolve(zState({ tg: 1500, existing: [{ id: 'h', bankId: 'a', amount: 20000, rate: 2, maturity: '2027-02-15' }] }));
+  assert.equal(P.existing[0].t, 0); assert.equal(P.existing[0].early, false);
+  assert.equal(first(res.placements, 0), 0, 'no deposit in month 0');
+  assert.ok(res.placements.length > 0 && !failed(res) && ver.ok, JSON.stringify({ notes: res.notes, errors: ver.errors }));
+});
+await atest('lead 0: a pin paid from a payout of its own month is accepted as before, and in month 0 it leaves the optimiser nothing to add', async () => {
+  // 20.000 € pinned for February (month 0), paid from 30.000 € that arrive on 10 February: the month end holds, so the plan
+  // stands; the pin uses up the 5.000 € on the account, so the optimiser adds no deposit of its own in month 0
+  const { P, res, ver } = await zSolve(zState({ tg: 5000, needStart: '2027-04-01', existing: [{ id: 'h', bankId: 'a', amount: 30000, rate: 2, maturity: '2027-02-10' }],
+    pins: [{ id: 'pin1', productId: 'p12', month: '2027-02-01', amount: 20000 }] }));
+  const pinsOnly = Z.sim.run(P, Z.sim.withPins(P, []));
+  assert.ok(pinsOnly.Tstar >= 0 && pinsOnly.orderGap.every(g => g === 0), 'the pin alone is judged at the month end only');
+  assert.ok(ver.ok && res.T >= pinsOnly.Tstar && ver.sim.Tstar >= pinsOnly.Tstar, JSON.stringify({ T: res.T, errors: ver.errors }));
+  assert.equal(P.pins[0].t, 0); assert.equal(first(res.placements, 0), 0, 'no deposit of the optimiser\'s in month 0');
+  assert.ok(res.placements.length > 0, 'deposits in later months');
+  const v = Z.sim.verify(P, { T: res.T, integer: true, placements: res.placements.concat([{ t: 0, k: 0, amount: 100 }]) }).errors.find(e => e.code === 'order');
+  assert.ok(v && v.month === 0 && Math.abs(v.gap - 100) < 0.01, 'verify reports 100 € added in month 0');
+  // the same pin a month later (month 1): the payout arrives after month 1's order date, so the pin is short there, and a
+  // deposit of the optimiser's in month 0 would leave it shorter still; the order rule keeps month 0 free of deposits
+  const later = await zSolve(zState({ tg: 5000, needStart: '2027-04-01', existing: [{ id: 'h', bankId: 'a', amount: 30000, rate: 2, maturity: '2027-03-10' }],
+    pins: [{ id: 'pin1', productId: 'p12', month: '2027-03-01', amount: 20000 }] }));
+  assert.ok(later.ver.ok && later.P.pins[0].t === 1 && later.ver.sim.ordPinGap[1] > 0 && first(later.res.placements, 0) === 0 && later.res.placements.length > 0,
+    JSON.stringify({ m0: first(later.res.placements, 0), short: later.ver.sim.ordPinGap[1], errors: later.ver.errors }));
+});
+await atest('lead 0, 24 random plans (payouts around month ends, late salaries, pins): verified, never below the plan without deposits, no failed stage', async () => {
+  let seed = 17; const rnd = () => (seed = (Math.imul(seed, 1103515245) + 12345) >>> 0) / 4294967296, pick = (a) => a[Math.floor(rnd() * a.length)];
+  const day = (y, m, d) => { y += Math.floor((m - 1) / 12); m = (m - 1) % 12 + 1; d = Math.min(d, new Date(Date.UTC(y, m, 0)).getUTCDate()); return y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0'); };
+  for (let i = 0; i < 24; i++) {
+    const start = day(2027, 1 + Math.floor(rnd() * 3), pick([1, 4, 15, 26, 29])), sm = +start.slice(5, 7);
+    const existing = [], nh = 1 + Math.floor(rnd() * 3);
+    for (let h = 0; h < nh; h++) existing.push({ id: 'h' + h, bankId: 'a', amount: 1000 * (5 + Math.floor(rnd() * 25)), rate: 2, maturity: day(2027, sm + Math.floor(rnd() * 6), pick([1, 2, 3, 27, 28, 29, 30, 31])) });
+    // tight: the opening balance is the buffer plus up to three months' need, so a month often ends near its buffer
+    const buffer = 500 * (1 + Math.floor(rnd() * 6)), need = 100 * (5 + Math.floor(rnd() * 15));
+    const s = zState({ startDate: start, horizon: 18, tg: buffer + 100 * Math.floor(rnd() * 3 * need / 100), buffer, need, needStart: day(2027, sm + Math.floor(rnd() * 3), 1), existing });
+    if (rnd() < 0.4) s.streams.push({ id: 'sal', name: 'Salary', kind: 'income', amount: 100 * (5 + Math.floor(rnd() * 20)), freq: 'm', start: day(2027, sm, pick([28, 29, 30, 31])), end: '', idx: 0 });
+    if (rnd() < 0.25) s.pins.push({ id: 'pin', productId: pick(['p3', 'p12']), month: day(2027, sm + 1 + Math.floor(rnd() * 2), 1), amount: 1000 * (2 + Math.floor(rnd() * 8)) });
+    const { res, ver, tg } = await zSolve(s), tag = 'plan ' + i + ' ' + JSON.stringify({ start, existing: existing.map(x => x.maturity + ' ' + x.amount), pins: s.pins.length, notes: res.notes, errors: ver.errors });
+    assert.ok(ver.ok, tag);
+    assert.ok(ver.sim.Tstar >= tg.Tstar, tag + ' T* ' + ver.sim.Tstar + ' < ' + tg.Tstar);
+    assert.ok(!failed(res), tag);
+  }
 });
 console.log(n+' checks passed.');

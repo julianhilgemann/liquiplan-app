@@ -24,6 +24,7 @@
     s.trancheCap = Object.assign({ on: false, max: 6 }, s.trancheCap || {}); // at most `max` new deposits in the plan (pinned ones count)
     s.trancheCap.on = !!s.trancheCap.on; s.trancheCap.max = isFinite(+s.trancheCap.max) && +s.trancheCap.max >= 1 ? Math.min(999, Math.round(+s.trancheCap.max)) : 6;
     s.unlimited = s.unlimited === true; // search on without a time limit after the plan of the usual budgets
+    if (String(s.placementRounding).toUpperCase() === 'CEILING') s.placementRounding = 'CEILING'; else delete s.placementRounding; // FIFORev's new deposits: rounded up to whole euros (in any case), else (absent) to the cent
     s.weekly = Object.assign({ on: +s.tg > 0 || +s.tgRate > 0, nextDate: '' }, s.weekly || {});
     ['products', 'existing', 'streams', 'oneoffs', 'pins', 'rateEvents'].forEach(function (key) { if (!Array.isArray(s[key])) s[key] = []; s[key].forEach(function (r, i) { if (!r.id) r.id = key[0] + Date.now().toString(36) + i; }); });
     ['overrides', 'stash', 'sec'].forEach(function (key) { if (!s[key] || typeof s[key] !== 'object') s[key] = {}; });

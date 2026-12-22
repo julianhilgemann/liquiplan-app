@@ -2,8 +2,6 @@
 (function () {
   'use strict';
   var LP = window.LP, A = LP.app, V = LP.views, C = LP.core, $ = A.$, el = A.el, t = A.t, esc = A.esc;
-  var trancheDates = V.trancheDates, trancheTotals = V.trancheTotals; // ladder.js
-  var trancheBank = V.trancheBank; // shared.js
 
   /* An account of a FIFORev plan in words (views/fiforev-result.js gives references, so that a change of language needs no
      new calculation): the bank, with "Tagesgeld" for its overnight account, with the product's name and term for a new deposit; the current
@@ -17,8 +15,12 @@
   }
   V.freAccount = freAccount;
 
+  /* The action list of either method, in reading order: { type, when, sort, text, amount, rate, … }. `type` is one of
+     FIFORev's kinds (place, mat, transfer, top-up, withdrawal, closure, remains); the optimiser's plan uses place, mat,
+     transfer and remains, and `income` with a neutral tag where the deposits of a month need that month's own income
+     (milpActions); with the order-date rule `income` is a pinned tranche that the money on its order date does not cover
+     (`pinGap`, a warning tag). The page groups consecutive rows with the same `when`. */
   function buildActions(v) {
-    var P = v.P, sim = v.sim, out = [];
     if (v.engine === 'fifo') return v.plannedActions.map(function (r) { // FIFORev: dated instructions; from/to keep the engine's own words for the JSON export
       var d = C.parseISO(r[0]), type = r[1] === 'placement' ? 'place' : r[1] === 'maturity' ? 'mat' : r[1] === 'top up funds' ? 'top-up' : r[1], meta = r[7] || {};
       var from = freAccount(meta.fromRef, r[2]), to = meta.external ? t('fre_outside') : freAccount(meta.toRef, r[3]), via = (meta.viaRefs || []).map(function (x) { return freAccount(x); }).join(' → ');
@@ -26,21 +28,56 @@
       return Object.assign({ type: type, action: r[1], sort: d, when: A.dateStr(d, false), date: r[0], amount: r[4], rate: r[5] == null ? null : r[5] / 100, product: to, bank: from, from: r[2], to: r[3], due: '', locked: r[6] }, meta,
         { text: t('fre_action_' + type) + ' ' + A.eur2(r[4]) + ', ' + from + (to !== '–' ? ' → ' + to : '') });
     });
-    sim.tranches.forEach(function (tr) {
-      var d = trancheDates(P, tr), tot = trancheTotals(tr);
-      if (tr.kind !== 'existing') {
-        var label = String((P.products[tr.k] || {}).label || '').trim(), name = trancheBank(P, tr); // name: bank and product name, for the sentences
-        var kind = t('fg') + ' ' + tr.term + '\u00a0' + t('months_short');
-        var prod = kind + (label ? ', ' + label : ''); // the table's Product column, beside its Bank column
-        out.push({ type: 'place', sort: d.order, pinned: tr.pinned, when: d.now ? t('a_now', { d: A.dateStr(d.order, true) }) : t('a_until', { d: A.dateStr(d.order, true) }),
-          text: t('a_place', { a: A.eur(tr.amount), L: tr.term, b: name || '–', r: A.pct(tr.rate * 100), d: A.dateStr(d.due) }),
-          amount: tr.amount, product: prod, kind: kind, label: label, bank: tr.bank, rate: tr.rate, due: A.dateStr(d.due) });
-        if (tr.due < P.H) { var pay = tr.conv === 'annual' ? tr.amount * (1 + tr.rate * (tr.term - 12 * Math.floor((tr.term - 1) / 12)) / 12) : tot.payout;
-          out.push({ type: 'mat', sort: d.due, when: A.dateStr(d.due, true), text: t('a_mature', { p: kind + ' (' + (name || '–') + ')', a: A.eur2(pay) }), amount: pay, product: prod, bank: tr.bank, rate: tr.rate, due: '' }); }
-      } else if (tr.due < P.H && d.due) out.push({ type: 'mat', sort: d.due, when: A.dateStr(d.due, true), text: t('a_matEx', { l: tr.label || t('d_existing'), b: tr.bank || '–', a: A.eur2(tr.final==null?tot.payout:tr.final) }),
-        amount: tr.final==null?tot.payout:tr.final, product: tr.label && tr.label !== tr.bank ? tr.label : t('seriesEx'), bank: tr.bank, rate: tr.rate, due: '' });
+    return milpActions(v);
+  }
+  /* The optimiser's plan as rows of the same kinds as FIFORev's (moves.js derives them from the plan and the routes of
+     the run's inputs): per order date the payouts there by then, per bank the transfer and its deposits, and what stays
+     liquid. from/to and the lines of `dates` are the table's words; product, bank and due keep their meaning from before
+     for the export. */
+  function milpActions(v) {
+    var P = v.P, M = LP.moves.derive(P, v.sim, v.routes || LP.moves.routes(A.state)), out = [], day = function (s) { return A.dateStr(C.parseISO(s)); };
+    var pool = t('mv_pool', { g: V.depName(M.pools.giro, t('fre_nameGiro')), o: V.depName(M.pools.tg, t('fre_nameSavings')) });
+    var via = function (p, list) { return list && list.length ? t('fre_via', { p: p, v: list.join(' → ') }) : p; };
+    // a new deposit as freAccount writes it, with the term kept on one line ("36 M")
+    var account = function (bank, p) { return V.depName(bank == null ? t('fre_nameGiro') : bank, p.label || t('fg')) + (p.term ? ', ' + p.term + '\u00a0' + t('months_short') : ''); };
+    var sentence = function (type, a, from, to) { return t('fre_action_' + type) + ' ' + a + ', ' + from + ' → ' + to; };
+    M.groups.forEach(function (g) {
+      var gd = C.parseISO(g.date), when = g.kind !== 'order' ? A.dateStr(gd, true) : t(g.now ? 'a_now' : 'a_until', { d: A.dateStr(gd, true) });
+      g.rows.forEach(function (r) {
+        var row = { type: r.type, sort: gd, when: when, date: g.date, amount: r.amount, rate: r.rate == null ? null : r.rate }, deposit;
+        if (r.type === 'mat') {
+          deposit = r.source === 'existing' ? V.depName(r.bank, r.label || t('d_existing')) : account(r.bank, r.product);
+          var dest = V.depName(r.toHome ? M.pools.giro : '', t('fre_nameGiro'));
+          Object.assign(row, { from: deposit, to: via(dest, r.toHome ? r.route.slice(0, -1) : r.route), via: r.toHome ? r.route.slice(0, -1) : r.route, maturity: r.maturity, arrival: r.arrival,
+            dates: [t('mv_dDue', { d: day(r.maturity) }), t('mv_dArrive', { d: day(r.arrival) })], bank: r.bank, due: '',
+            product: r.source === 'existing' ? (r.label && r.label !== r.bank ? r.label : t('seriesEx')) : t('fg') + ' ' + r.product.term + '\u00a0' + t('months_short') + (r.product.label ? ', ' + r.product.label : '') });
+          row.text = sentence('mat', A.money(r.amount), row.from, row.to);
+        } else if (r.type === 'transfer') {
+          Object.assign(row, { from: pool, to: via(r.bank || '–', r.via), via: r.via, bank: r.bank, send: r.send, by: r.by, dates: [t('mv_dSend', { d: day(r.send) }), t('mv_dBy', { d: day(r.by) })] });
+          row.text = sentence('transfer', A.eur(r.amount), row.from, row.to);
+        } else if (r.type === 'place') {
+          deposit = V.depName(r.bank, r.product.label);
+          Object.assign(row, { pinned: r.pinned, from: r.bank || '–', to: account(r.bank, r.product), order: r.order, value: r.value, maturity: r.due,
+            dates: [t('mv_dValue', { d: day(r.value) }), t('mv_dDue', { d: day(r.due) })], bank: r.bank, due: day(r.due),
+            product: t('fg') + ' ' + r.product.term + '\u00a0' + t('months_short') + (r.product.label ? ', ' + r.product.label : ''),
+            text: t('mv_place', { a: A.eur(r.amount), L: r.product.term, b: deposit || '–', r: A.pct(r.rate * 100), d: day(r.due) }) });
+        } else if (r.type === 'remains') {
+          // the money on the account at the end of the order date less the deposits (moves.js)
+          Object.assign(row, { from: pool, to: t('mv_stay'), asOf: r.asOf, buffer: r.buffer,
+            // the plan checks the buffer at the month's end, after the month's income; what stays until then may be less
+            dates: [t('mv_dOrderCash', { d: day(r.asOf) }), t('mv_dRemains')].concat(r.amount < r.buffer - 0.005 ? [t('mv_dBuffer', { b: A.eur(r.buffer) })] : []) });
+          row.text = sentence('remains', A.money(r.amount), row.from, row.to);
+        } else if (r.type === 'income') {
+          /* Only pinned tranches can cost more than the money on their order date (sim.js verify, warning 'order_pins'):
+             the user's own order, which the money on the account does not cover on that date */
+          var od = day(r.asOf);
+          Object.assign(row, { pinGap: true, from: t('mv_pinFrom', { d: od }), to: t('mv_pinTo'), asOf: r.asOf, before: r.before, pins: r.pins,
+            dates: [t('mv_pinOwn'), t('mv_pinHad', { b: A.eur2(r.before) })],
+            text: t('mv_pinText', { a: A.eur2(r.amount), d: od }) });
+        }
+        out.push(row);
+      });
     });
-    out.sort(function (a, b) { return C.cmpDate(a.sort, b.sort) || (a.type === 'mat' ? -1 : 1); });
     return out;
   }
   var shown = null; // the result whose list is on screen
@@ -49,8 +86,9 @@
     $('actNote').textContent = fifo ? t('fre_actionNote') : ''; $('actCount').textContent = ''; st.classList.toggle('hide', !v || fifo);
     if (!v) { box.appendChild(el('div', { class: 'empty', text: A.lastError ? t('v_hint') : A.busy ? V.busyText() : t('k_notRun') })); return; }
     // the one task that comes back every month, above the dated ones; FIFORev lists its transfers one by one
-    var P = v.P, prev = C.ymOf(P.idx0 - 1), d0 = C.penultimateBusinessDay(prev.y, prev.m), mi = 0;
-    if (C.cmpDate(d0, P.start) < 0) { var cur = C.ymOf(P.idx0); d0 = C.penultimateBusinessDay(cur.y, cur.m); mi = Math.min(1, P.H - 1); }
+    // on the first order date that is not "now" (core.js placementDates), with the need of that month
+    var P = v.P, pd = C.placementDates(P, 0), d0 = pd.order, mi = 0;
+    if (pd.now) { d0 = C.placementDates(P, 1).order; mi = Math.min(1, P.H - 1); }
     if (!fifo) st.appendChild(el('ul', { class: 'kvs plain lg' }, el('li', { class: 'kv' },
       el('span', { class: 'k' }, el('span', { text: t('a_standing') }), el('small', { html: esc(t('a_standingBy', { d: A.dateStr(d0, true).replace(' ', '\u00a0'), t: '{t}' })).replace('{t}', function () { return A.term('t1', t('a_takes')); }) })), // the term explains itself where the sentence uses it
       el('span', { class: 'v', text: A.eur(P.outflow[mi]) }))));
@@ -64,21 +102,22 @@
     if (n > 1) $('actCount').textContent = t('a_count', { n: n, m: A.monthLabel(end, true) }); // how far the list goes below what the frame shows
     if (!groups.length) { box.appendChild(el('div', { class: 'empty', text: t('a_none') })); return; }
     // the amount comes last, right-aligned under the sum of its group; the classes place the cells on a phone (actions.css)
-    var cols = fifo ? [['c_type', 'l'], ['fre_from', 'l'], ['fre_to', 'l'], ['c_rate', ''], ['fre_locked', ''], ['c_amount', '']]
-      : [['c_type', 'l'], ['c_product', 'l'], ['c_bank', 'l'], ['c_rate', ''], ['c_due', ''], ['c_amount', '']];
-    var tbl = el('table', { class: 'tbl acts-tbl' + (fifo ? ' fifo' : '') });
+    // The same columns for both methods; the last but one holds FIFORev's locked total or the optimiser's dates, a line each
+    var cols = [['c_type', 'l'], ['fre_from', 'l'], ['fre_to', 'l'], ['c_rate', ''], fifo ? ['fre_locked', ''] : ['mv_c_dates', 'l'], ['c_amount', '']];
+    var tbl = el('table', { class: 'tbl acts-tbl' + (fifo ? ' fifo' : ' acts-milp') });
     tbl.appendChild(el('thead', null, el('tr', null, cols.map(function (c,i) { return el('th', { class: c[1], scope: 'col', text: t(c[0]) }); }))));
     groups.forEach(function (gr) {
       var sp = 0, sm = 0, np=0, nm=0; gr.items.forEach(function (a) { if (a.type === 'place') {sp += a.amount;np++;} else if(a.type==='mat') {sm += a.amount;nm++;} });
       var sum = [(fifo?np>1:sp) ? t('sum_place', { a: A.money(sp) }) : '', (fifo?nm>1:sm) ? t('sum_mat', { a: A.money(sm) }) : ''].filter(Boolean).join(', ');
       var body = el('tbody', null, el('tr', { class: 'grp' }, el('td', { colspan: 3 }, el('span', { class: 'grp-when', text: gr.when })), el('td', { colspan: 3, text: sum })));
       gr.items.forEach(function (a) {
-        var end = fifo ? (a.locked == null ? '' : A.money(a.locked)) : a.due;
         var cell = function (cls, val) { return el('td', { class: cls + (val ? '' : ' nil'), text: val || '–' }); };
-        var last = cell('end', end); last.setAttribute('data-l', t(cols[4][0]));
+        var last = fifo ? cell('end', a.locked == null ? '' : A.money(a.locked)) : el('td', { class: 'l end dates' + (a.type === 'remains' || a.type === 'income' ? ' says' : '') }, (a.dates || ['–']).map(function (s) { return el('span', { text: s }); }));
+        last.setAttribute('data-l', t(cols[4][0]));
+        var kind = a.pinGap ? 'mv_pinShort' : a.pinned ? 't_pinned' : 'fre_action_' + a.type;
         body.appendChild(el('tr', { class: a.type },
-          el('td', { class: 'l' }, el('span', { class: a.type === 'place' && !a.pinned ? null : 'tag', text: fifo ? t('fre_action_' + a.type) : t(a.type === 'mat' ? 't_mature' : a.pinned ? 't_pinned' : 't_place') })), // the usual kind is plain text
-          cell('l p', fifo ? a.bank : a.product), cell('l to', fifo ? a.product : a.bank), cell('', a.rate ? A.pct(a.rate * 100) : ''), last,
+          el('td', { class: 'l' }, el('span', { class: a.type === 'place' && !a.pinned ? null : a.pinGap ? 'tag tag-warn' : 'tag', text: t(kind) })), // the usual kind is plain text
+          cell('l p', fifo ? a.bank : a.from), cell('l to', fifo ? a.product : a.to), cell('', a.rate ? A.pct(a.rate * 100) : ''), last,
           el('td', { class: 'amt', text: A.money(a.amount) })));
       });
       tbl.appendChild(body);

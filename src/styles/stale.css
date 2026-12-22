@@ -2,7 +2,7 @@
    One rule for all that belongs to the result, the timeline, every section, FIFORev's notes and details: the colour goes
    quiet, the text does not. A filter, so nothing changes its size or place, and text keeps its contrast on a bar or a chip too.
    (A refusal is about the inputs as they are now and keeps its colour.) */
-.main.stale :is(.kpis, #sec-zeit, #sec-ladder, #sec-waterfall, #sec-actions, #sec-comp, #freNote, #freResultLine, #freResults) { filter: var(--f-stale); }
+.main.stale :is(.kpis, #sec-zeit, #sec-ladder, #sec-waterfall, #sec-actions, #sec-comp, #freNote, #planNote, #freResultLine, #freResults) { filter: var(--f-stale); }
 /* the overview's strong tiles are quiet ones again, as before a result: the card's ground, line and text */
 .main.stale .tile:is(.hero, .inverse, .bad) { background: var(--card-bg); --ink: inherit; --ink-2: inherit; --muted: inherit; --line: inherit; --link: inherit; --focus: inherit; --hero-off: var(--field-line); }
 .main.stale .tile:is(.hero, .inverse, .bad)::before { content: ""; }

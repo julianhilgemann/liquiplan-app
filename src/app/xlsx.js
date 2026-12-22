@@ -73,7 +73,7 @@
     var T = function (a, b) { return de ? a : b; };
     var rows = ladderRows(ctx), m = mirror(ctx, rows), nT = rows.length, LE = R0 + nT + 15 - 1, LR = R0 + H - 1;
     var wb = new ExcelJS.Workbook();
-    wb.creator = 'Liquiditätsplaner'; wb.created = new Date(); wb.calcProperties.fullCalcOnLoad = true;
+    wb.creator = 'Liquiplan'; wb.created = new Date(); wb.calcProperties.fullCalcOnLoad = true;
     var BLUE = { color: { argb: 'FF0000FF' } }, GREEN = { color: { argb: 'FF006100' } }, BOLD = { bold: true };
     var EUR = '#,##0 "€"', EUR2 = '#,##0.00 "€"', DAT = 'dd.mm.yyyy', PCT = '0.00%', INT = '0';
     var HEAD = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE7EEF0' } };
@@ -90,14 +90,14 @@
 
     // ===== 1 Cover =====
     var w1 = wb.addWorksheet('Cover'); w1.getColumn(1).width = 30; w1.getColumn(2).width = 96;
-    v(w1, 'A1', T('Liquiditätsplaner – Festgeld-Leiter mit Überlebenshorizont', 'Liquidity planner – deposit ladder with survival horizon'), null, { bold: true, size: 16 });
+    v(w1, 'A1', T('Liquiplan – Festgeld-Leiter planen', 'Liquiplan – plan a deposit ladder'), null, { bold: true, size: 16 });
     var Tlab = sim.Tstar < 0 ? T('sofortiger Engpass', 'immediate shortfall') : (sim.Tstar >= H - 1 ? '≥ ' : '') + P.months[sim.Tstar].key;
     var cover = [
       [T('Zweck', 'Purpose'), T('Liquiditätsplan einer Privatperson. Hauptziel ist, dass die Liquidität möglichst lange gesichert ist: „Gesichert bis“ nennt den letzten Monat, bis zu dem jeder Monatsbedarf ohne Engpass gedeckt ist. Zinsen sind nachrangig.', 'Liquidity plan for a private person. The primary objective is to keep liquidity secured for as long as possible: “secured until” is the last month up to which every monthly need is covered. Interest is secondary.')],
       [T('Ergebnis des Web-Optimierers', 'Result of the web optimiser'), T('Liquidität gesichert bis ', 'Liquidity secured until ') + Tlab + ' (' + (sim.Tstar + 1) + T(' Monate). Solver: ', ' months). Solver: ') + (ctx.res.solver || '') + (sim.Tstar >= H - 1 ? T('. Zinsen bis Planende: ', '. Interest until plan end: ') : T('. Zinsen bis zum Engpass: ', '. Interest until shortfall: ')) + Math.round(sim.interestToT) + ' €.' + (P.trancheCap && P.trancheCap.on ? T(' Höchstens ' + P.trancheCap.max + ' neue Anlagen.', ' At most ' + P.trancheCap.max + ' new deposits.') : '')],
-      [T('Vergleich', 'Comparison'), T('Alles im Tagesgeld: ', 'All overnight: ') + (ctx.base.tg.Tstar + 1) + T(' Monate; naiv zinsmaximierend: ', ' months; naive rate maximiser: ') + (ctx.base.naive.Tstar + 1) + T(' Monate.', ' months.')],
+      [T('Vergleich', 'Comparison'), T('Alles im Tagesgeld: ', 'All overnight: ') + (ctx.base.tg.Tstar + 1) + T(' Monate; immer höchster Zins: ', ' months; always the highest rate: ') + (ctx.base.naive.Tstar + 1) + T(' Monate.', ' months.')],
       [T('Annahmen', 'Assumptions'), T('Monatsraster. Girokonto und Tagesgeld bilden eine Liquiditätsgröße und werden mit dem Tagesgeld-Zins verzinst. Festgeld ist bis zur Fälligkeit gebunden. Abgeltungsteuer wird im Dezember auf die Zinsen über dem Sparerpauschbetrag abgerechnet. Fälligkeiten zählen erst nach dem Sicherheitsvorlauf als verfügbar. Alle Zinssätze sind Beispielwerte.', 'Monthly grid. Current account and overnight money form one liquidity figure and earn the overnight rate. Deposits are locked until maturity. Tax is settled in December on interest above the allowance. Maturities only count as available after the safety lead. All rates are illustrative.')],
-      [T('So wird gerechnet', 'How it calculates'), T('Inputs → CashFlows (Monatsströme) → Ladder (Tranchen) → Liquidity (Monatswasserfall, Engpass-Flag, KPI „Erster Engpass“) → Gap (Liquiditätsablaufbilanz) → Charts. Alle Werte sind Formeln; beim Öffnen wird neu berechnet.', 'Inputs → CashFlows (monthly flows) → Ladder (tranches) → Liquidity (monthly waterfall, shortfall flag, KPI “first shortfall”) → Gap (liquidity gap analysis) → Charts. All values are formulas; the file recalculates on open.')],
+      [T('So wird gerechnet', 'How it calculates'), T('Inputs → CashFlows (Monatsströme) → Ladder (Festgelder) → Liquidity (Monatswasserfall, Engpass-Flag, KPI „Erster Engpass“) → Gap (Liquiditätsablaufbilanz) → Charts. Alle Werte sind Formeln; beim Öffnen wird neu berechnet.', 'Inputs → CashFlows (monthly flows) → Ladder (deposits) → Liquidity (monthly waterfall, shortfall flag, KPI “first shortfall”) → Gap (liquidity gap analysis) → Charts. All values are formulas; the file recalculates on open.')],
       [T('So wird es benutzt', 'How to use'), T('Blaue Zellen ändern (Inputs, Extra-Spalten in CashFlows, Beträge in Ladder). Der Plan rechnet sofort neu; rote Zeilen in Liquidity zeigen Engpässe. Zins_Shift auf Inputs verschiebt alle neuen Zinsen parallel. Blatt Solver: Neuoptimierung mit dem Excel-Solver.', 'Change blue cells (Inputs, extra columns in CashFlows, amounts in Ladder). The plan recalculates at once; red rows in Liquidity show shortfalls. Zins_Shift on Inputs shifts all new rates in parallel. Sheet Solver: re-optimise with Excel Solver.')],
       [T('Farblegende', 'Colour legend'), ''], [T('Blau', 'Blue'), T('Eingabe', 'Input')], [T('Schwarz', 'Black'), T('Formel', 'Formula')], [T('Grün', 'Green'), T('Verknüpfung auf ein anderes Blatt', 'Link to another sheet')],
       [T('Erstellt', 'Created'), new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC'],
@@ -123,9 +123,9 @@
     inp(7, T('Girokonto', 'Current account'), 'Giro', P.giro0, EUR); inp(8, T('Tagesgeld', 'Overnight money'), 'Tagesgeld', P.tg0, EUR);
     inp(9, T('Startliquidität', 'Opening liquidity'), 'Liq0', P.s0, EUR, null, 'Giro+Tagesgeld');
     inp(10, T('Monatsbedarf', 'Monthly need'), 'Bedarf', +st.need, EUR); inp(11, T('Indexierung Bedarf p. a.', 'Indexation of need p.a.'), 'Bedarf_Index', (+st.needIdx || 0) / 100, PCT);
-    inp(12, T('Sockel (Mindestliquidität)', 'Buffer (minimum liquidity)'), 'Sockel', P.buffer, EUR);
+    inp(12, T('Mindestliquidität', 'Minimum liquidity'), 'Sockel', P.buffer, EUR);
     inp(13, T('Sicherheitsvorlauf (Monate)', 'Safety lead (months)'), 'Vorlauf', P.lead, INT).dataValidation = { type: 'list', allowBlank: false, formulae: ['"0,1,3"'] };
-    inp(14, T('Stückelung', 'Denomination'), 'Stueckelung', P.denom, EUR).dataValidation = { type: 'list', allowBlank: false, formulae: ['"50,100,500,1000"'] };
+    inp(14, T('Schrittweite', 'Step size'), 'Stueckelung', P.denom, EUR).dataValidation = { type: 'list', allowBlank: false, formulae: ['"50,100,500,1000"'] };
     inp(15, T('Steuer aktiv (1/0)', 'Tax on (1/0)'), 'Steuer_Aktiv', P.tax.on ? 1 : 0, INT).dataValidation = { type: 'list', allowBlank: false, formulae: ['"0,1"'] };
     inp(16, T('Kirchensteuersatz', 'Church tax rate'), 'Kirchensteuer', (+st.tax.church || 0) / 100, PCT).dataValidation = { type: 'list', allowBlank: false, formulae: ['"0%,8%,9%"'] };
     var kk = (+st.tax.church || 0) / 100;
@@ -180,9 +180,9 @@
     var w3 = wb.addWorksheet('CashFlows', { views: [{ state: 'frozen', xSplit: 2, ySplit: R0 - 1 }] });
     v(w3, 'A1', T('Monatliche Zahlungsströme', 'Monthly cash flows'), null, { bold: true, size: 14 });
     v(w3, 'A2', T('Spalten H–J sind manuelle Überschreibungen (blau). Ab Spalte P: eine Spalte je regelmäßiger Zahlung.', 'Columns H–J are manual overrides (blue). From column P: one column per recurring payment.'));
-    var cfHead = ['n', T('Monat', 'Month'), T('Bedarf', 'Need'), T('Wiederk. Ein', 'Recurring in'), T('Wiederk. Aus', 'Recurring out'), T('Einmalig Ein', 'One-off in'), T('Einmalig Aus', 'One-off out'), T('Extra-Bedarf', 'Extra need'), T('Extra-Zufluss', 'Extra inflow'), T('Min.-Liquidität manuell', 'Min. liquidity manual'), T('Sockel wirksam', 'Buffer in force'), T('Zufluss gesamt', 'Total inflow'), T('Abfluss gesamt', 'Total outflow'), T('Netto', 'Net'), ''];
+    var cfHead = ['n', T('Monat', 'Month'), T('Bedarf', 'Need'), T('Wiederk. Ein', 'Recurring in'), T('Wiederk. Aus', 'Recurring out'), T('Einmalig Ein', 'One-off in'), T('Einmalig Aus', 'One-off out'), T('Extra-Bedarf', 'Extra need'), T('Extra-Zufluss', 'Extra inflow'), T('Min.-Liquidität manuell', 'Min. liquidity manual'), T('Min.-Liquidität wirksam', 'Min. liquidity in force'), T('Zufluss gesamt', 'Total inflow'), T('Abfluss gesamt', 'Total outflow'), T('Netto', 'Net'), ''];
     st.streams.forEach(function (s) { cfHead.push(s.name || 'Stream'); });
-    head(w3, R0 - 1, cfHead, [6, 12, 12, 13, 13, 13, 13, 13, 13, 14, 13, 14, 14, 13, 3]);
+    head(w3, R0 - 1, cfHead, [6, 12, 12, 13, 13, 13, 13, 13, 13, 14, 14, 14, 14, 13, 3]);
     var c0 = 16, cLast = colL(c0 + Math.max(1, nS) - 1), oB = 'Inputs!$B$' + OR + ':$B$' + OE, oD = 'Inputs!$D$' + OR + ':$D$' + OE, n;
     for (n = 0; n < H; n++) {
       var r = R0 + n, ov = (st.overrides || {})[P.months[n].key] || {};
@@ -207,14 +207,15 @@
 
     // ===== 4 Ladder =====
     var w4 = wb.addWorksheet('Ladder', { views: [{ state: 'frozen', xSplit: 2, ySplit: R0 - 1 }] });
-    v(w4, 'A1', T('Tranchen (Festgeld-Leiter)', 'Tranches (deposit ladder)'), null, { bold: true, size: 14 });
-    v(w4, 'A2', T('Beträge in Spalte G sind editierbar; alles rechnet neu. Konvention: E = einfach, J = jährliche Auszahlung, Z = thesaurierend. Bis Zeile ' + LE + ' können Tranchen ergänzt werden (Formeln nach unten kopieren). „Endwert“ ist der Wert im letzten gesicherten Monat.', 'Amounts in column G are editable; everything recalculates. Convention: E = simple, J = annual payout, Z = compounding. Tranches can be added down to row ' + LE + ' (copy the formulas down). “Final value” is the value in the last secured month.'));
+    v(w4, 'A1', T('Festgelder der Leiter', 'Deposits in the ladder'), null, { bold: true, size: 14 });
+    v(w4, 'A2', T('Beträge in Spalte G sind editierbar; alles rechnet neu. Konvention: E = einfach, J = jährliche Auszahlung, Z = Zinsen werden mitverzinst. Bis Zeile ' + LE + ' können Festgelder ergänzt werden (Formeln nach unten kopieren). „Endwert“ ist der Wert im letzten gesicherten Monat.', 'Amounts in column G are editable; everything recalculates. Convention: E = simple, J = annual payout, Z = interest earns interest. Deposits can be added down to row ' + LE + ' (copy the formulas down). “Final value” is the value in the last secured month.'));
     head(w4, R0 - 1, ['Nr', T('Art', 'Type'), T('Produkt-ID', 'Product ID'), 'Bank', T('Anlage-Index', 'Placement index'), T('Anlagedatum', 'Placement date'), T('Betrag (Eingabe)', 'Amount (input)'), T('Betrag wirksam', 'Amount in force'), T('Laufzeit (M)', 'Term (m)'), T('Basiszins', 'Base rate'), T('Szenario-Δ', 'Scenario Δ'), T('Zins wirksam', 'Rate in force'), T('Konv.', 'Conv.'), T('Fälligkeits-Index', 'Maturity index'), T('Fälligkeit', 'Maturity'), T('Auszahlung bei Fälligkeit', 'Payout at maturity'), T('Zinsen gesamt', 'Total interest'), T('Effektivzins p. a.', 'Effective yield p.a.'), T('Neuanlage (1/0)', 'New money (1/0)'), T('Schlusszins (steuerpfl.)', 'Final interest (taxable)'), T('Endwert inkl. Zinsen', 'Final value incl. interest')],
       [5, 9, 11, 14, 9, 12, 14, 14, 9, 10, 10, 10, 7, 10, 12, 15, 13, 11, 10, 14, 15]);
+    var artWord = { Bestand: T('Bestand', 'Existing'), Fixiert: T('Vorgabe', 'Chosen'), Neu: T('Neu', 'New') }; // the word for each kind of row
     var SR0 = 9; // first table row on the Solver sheet
     rows.forEach(function (rw, i) {
       var r = R0 + i, a = m.lad[i], ii = 'I' + r, L = 'L' + r, Hc = 'H' + r, stub = '(' + ii + '-12*INT((' + ii + '-1)/12))', yrs = 'INT((' + ii + '-1)/12)';
-      v(w4, 'A' + r, i + 1, INT); v(w4, 'B' + r, rw.art); v(w4, 'C' + r, rw.pid || rw.label || ''); v(w4, 'D' + r, (rw.art === 'Bestand' ? rw.bank : rw.name) || ''); // a holding's label stands in column C
+      v(w4, 'A' + r, i + 1, INT); v(w4, 'B' + r, artWord[rw.art]); v(w4, 'C' + r, rw.pid || rw.label || ''); v(w4, 'D' + r, (rw.art === 'Bestand' ? rw.bank : rw.name) || ''); // a holding's label stands in column C
       v(w4, 'E' + r, rw.e, INT); f(w4, 'F' + r, 'EDATE(Monat0,E' + r + ')', monthDate(rw.e), DAT);
       v(w4, 'G' + r, rw.g, EUR, BLUE);
       if (rw.art === 'Neu') f(w4, Hc, 'IF(Solver_Aktiv=1,Solver!C' + (SR0 + i) + ',G' + r + ')', a.H, EUR, GREEN); else f(w4, Hc, 'G' + r, a.H, EUR);
@@ -243,7 +244,7 @@
     var wam = 0, wsum = 0; m.lad.forEach(function (a) { wam += a.H * a.I; wsum += a.H; });
     v(w5, 'H1', T('Gewichtete Laufzeit (M)', 'Weighted avg. maturity (m)'), null, BOLD); f(w5, 'K1', 'IF(SUM(' + lr('H') + ')=0,0,SUMPRODUCT(' + lr('H') + ',' + lr('I') + ')/SUM(' + lr('H') + '))', wsum ? wam / wsum : 0, '0.0', BOLD);
     v(w5, 'H2', T('Max. gebundenes Kapital', 'Max. locked capital'), null, BOLD); f(w5, 'K2', 'MAX($S$' + R0 + ':$S$' + LR + ')', Math.max.apply(null, m.S), EUR, BOLD);
-    head(w5, R0 - 1, ['n', T('Monat', 'Month'), T('Anfangsbestand', 'Opening balance'), T('TG-Zins p. a.', 'Overnight rate'), T('+ Tagesgeld-Zinsen', '+ Overnight interest'), T('+ Zuflüsse', '+ Inflows'), T('+ Fälligkeiten', '+ Maturities'), T('+ Zinszahlungen Festgeld', '+ Deposit interest paid'), T('− Neuanlagen', '− Placements'), T('− Bedarf und Abflüsse', '− Need and outflows'), T('Steuerpfl. Zinsen', 'Taxable interest'), T('Zinsen kum. im Jahr', 'Interest YTD'), T('− Steuer', '− Tax'), T('= Endbestand', '= Closing balance'), T('Fälligkeiten im Vorlauf', 'Maturities inside lead'), T('Verfügbar', 'Available'), T('Sockel', 'Buffer'), T('Engpass (1/0)', 'Shortfall (1/0)'), T('Gebundenes Kapital', 'Locked capital'), 'Giro', T('Tagesgeld', 'Overnight'), T('Festgeld', 'Deposits'), T('Rückflüsse Festgeld', 'Deposit repayments')],
+    head(w5, R0 - 1, ['n', T('Monat', 'Month'), T('Anfangsbestand', 'Opening balance'), T('TG-Zins p. a.', 'Overnight rate'), T('+ Tagesgeld-Zinsen', '+ Overnight interest'), T('+ Zuflüsse', '+ Inflows'), T('+ Fälligkeiten', '+ Maturities'), T('+ Zinszahlungen Festgeld', '+ Deposit interest paid'), T('− Neuanlagen', '− Placements'), T('− Bedarf und Abflüsse', '− Need and outflows'), T('Steuerpfl. Zinsen', 'Taxable interest'), T('Zinsen kum. im Jahr', 'Interest YTD'), T('− Steuer', '− Tax'), T('= Endbestand', '= Closing balance'), T('Fälligkeiten im Vorlauf', 'Maturities inside lead'), T('Verfügbar', 'Available'), T('Min.-Liquidität', 'Min. liquidity'), T('Engpass (1/0)', 'Shortfall (1/0)'), T('Gebundenes Kapital', 'Locked capital'), 'Giro', T('Tagesgeld', 'Overnight'), T('Festgeld', 'Deposits'), T('Rückflüsse Festgeld', 'Deposit repayments')],
       [6, 11, 14, 9, 12, 12, 13, 13, 13, 13, 12, 12, 11, 14, 12, 13, 11, 9, 14, 11, 12, 12, 12]);
     for (n = 0; n < H; n++) {
       var q = R0 + n, A1 = 'A' + q, cond = '(' + A1 + '>' + lr('E') + ')*(' + A1 + '<' + lr('N') + ')*(MOD(' + A1 + '-' + lr('E') + ',12)=0)*' + lr('H') + '*' + lr('L');
@@ -292,7 +293,7 @@
     var w7 = wb.addWorksheet('Scenarios'), done = LP.core.scenariosFor(st).map(function (sc) { return (ctx.scen || {})[sc]; }).filter(function (s) { return s && !s.fail && s.T != null; });
     var never = done.length > 0 && done.every(function (s) { return s.T >= H - 1; }); // no scenario runs short within the horizon
     v(w7, 'A1', T('Szenarien (Werte aus dem Web-Optimierer)', 'Scenarios (values from the web optimiser)'), null, { bold: true, size: 14 });
-    head(w7, 3, [T('Zinsszenario', 'Rate scenario'), T('Optimiert (Monate)', 'Optimised (months)'), T('Alles im Tagesgeld (Monate)', 'All overnight (months)'), T('Naiv (Monate)', 'Naive (months)'), never ? T('Zinsen bis Planende', 'Interest until plan end') : T('Zinsen bis zum Engpass', 'Interest until shortfall'), T('Gewinn ggü. Tagesgeld (M)', 'Gain vs. overnight (m)'), T('Gewinn ggü. naiv (M)', 'Gain vs. naive (m)')], [34, 16, 18, 14, 16, 18, 16]);
+    head(w7, 3, [T('Zinsszenario', 'Rate scenario'), T('Optimiert (Monate)', 'Optimised (months)'), T('Alles im Tagesgeld (Monate)', 'All overnight (months)'), T('Höchster Zins (Monate)', 'Highest rate (months)'), never ? T('Zinsen bis Planende', 'Interest until plan end') : T('Zinsen bis zum Engpass', 'Interest until shortfall'), T('Gewinn ggü. Tagesgeld (M)', 'Gain vs. overnight (m)'), T('Gewinn ggü. höchstem Zins (M)', 'Gain vs. highest rate (m)')], [34, 16, 18, 16, 16, 18, 19]);
     LP.core.scenariosFor(st).forEach(function (sc, i) {
       var r = 4 + i, s = (ctx.scen || {})[sc]; v(w7, 'A' + r, (ctx.scenNames || {})[sc] || sc);
       if (s && !s.fail) { v(w7, 'B' + r, s.T + 1, INT); v(w7, 'C' + r, s.Ttg + 1, INT); v(w7, 'D' + r, s.Tnv + 1, INT); v(w7, 'E' + r, Math.round(s.interest), EUR); f(w7, 'F' + r, 'B' + r + '-C' + r, s.T - s.Ttg, INT); f(w7, 'G' + r, 'B' + r + '-D' + r, s.T - s.Tnv, INT); }
@@ -319,8 +320,8 @@
     v(w9, 'A4', T('Zielzelle: Endvermögen', 'Objective: final wealth'));
     f(w9, 'C4', 'IF(Tstar_Idx<0,0,INDEX(Liquidity!$N$' + R0 + ':$N$' + LR + ',Tstar_Idx+1)+SUM(' + lr('U') + '))', m.wealth, EUR2, BOLD).names = ['Vermoegen_Tstar'];
     v(w9, 'A5', T('Gesichert bis (Index)', 'Secured until (index)')); v(w9, 'C5', Tst, INT, BLUE).names = ['Tstar_Idx'];
-    head(w9, SR0 - 1, ['Nr', T('Art', 'Type'), T('Betrag (Entscheidungszelle)', 'Amount (decision cell)'), T('Tranche', 'Tranche'), '', T('Monats-Index', 'Month index'), T('Verfügbar − Sockel (≥ 0)', 'Available − buffer (≥ 0)')]);
-    rows.forEach(function (rw, i) { var r = SR0 + i; v(w9, 'A' + r, i + 1, INT); v(w9, 'B' + r, rw.art); v(w9, 'C' + r, rw.g, EUR, rw.art === 'Neu' ? BLUE : null); v(w9, 'D' + r, (rw.name || rw.pid || rw.label || '') + ', ' + rw.i + ' M, ' + P.months[Math.min(H - 1, rw.e)].key); });
+    head(w9, SR0 - 1, ['Nr', T('Art', 'Type'), T('Betrag (Entscheidungszelle)', 'Amount (decision cell)'), T('Festgeld', 'Deposit'), '', T('Monats-Index', 'Month index'), T('Verfügbar − Min.-Liquidität (≥ 0)', 'Available − min. liquidity (≥ 0)')]);
+    rows.forEach(function (rw, i) { var r = SR0 + i; v(w9, 'A' + r, i + 1, INT); v(w9, 'B' + r, artWord[rw.art]); v(w9, 'C' + r, rw.g, EUR, rw.art === 'Neu' ? BLUE : null); v(w9, 'D' + r, (rw.name || rw.pid || rw.label || '') + ', ' + rw.i + ' M, ' + P.months[Math.min(H - 1, rw.e)].key); });
     var nCon = Math.max(0, Tst + 1);
     for (n = 0; n < nCon; n++) { var cr = SR0 + n; v(w9, 'F' + cr, n, INT); f(w9, 'G' + cr, 'INDEX(Liquidity!$P$' + R0 + ':$P$' + LR + ',F' + cr + '+1)-INDEX(Liquidity!$Q$' + R0 + ':$Q$' + LR + ',F' + cr + '+1)', m.Pv[n] - P.floor[n], EUR2, GREEN); }
     var eng = P.tax.on ? 1 : 2, adj = firstNew >= 0 ? 'Solver!$C$' + (SR0 + firstNew) + ':$C$' + (SR0 + lastNew) : null, lhs = nCon ? 'Solver!$G$' + SR0 + ':$G$' + (SR0 + nCon - 1) : null;
@@ -334,7 +335,7 @@
       T('   Nebenbedingung: ', '   Constraint: ') + (lhs ? lhs.replace('Solver!', '') + ' >= 0' : '–'),
       T('   „Nicht eingeschränkte Variablen als nicht-negativ festlegen“ aktivieren.', '   Tick “Make unconstrained variables non-negative”.'),
       T('   Lösungsmethode: Simplex-LP (bei aktiver Steuer: GRG-Nichtlinear, weil MAX(0;…) einen Knick hat).', '   Solving method: Simplex LP (with tax on: GRG Nonlinear, because MAX(0,…) has a kink).'),
-      T('4. Lösen. Optional für die Stückelung: Hilfsspalte Betrag/Stueckelung anlegen und als „int“ einschränken.', '4. Solve. Optional for denominations: add a helper column amount/Stueckelung and constrain it to “int”.'),
+      T('4. Lösen. Optional für die Schrittweite: Hilfsspalte Betrag/Stueckelung anlegen und als „int“ einschränken.', '4. Solve. Optional for the step size: add a helper column amount/Stueckelung and constrain it to “int”.'),
       T('5. Der Excel-Solver erlaubt höchstens 200 Variablenzellen. Der letzte gesicherte Monat (C5) bleibt fest: Die Nebenbedingungen gelten für alle Monate bis dahin.', '5. Excel Solver allows at most 200 variable cells. The last secured month (C5) stays fixed: the constraints cover every month up to it.'),
       T('6. Zurück zu den eigenen Beträgen: C3 wieder auf 0 setzen.', '6. Back to your own amounts: set C3 to 0 again.')
     ];
@@ -360,8 +361,8 @@
     var chartsXml = [
       chartXml({ type: 'area', title: T('Giro, Tagesgeld und Festgeld (Monatsende)', 'Current account, overnight and deposits (month end)'), cat: cats, skip: 12,
         series: [{ name: 'Giro', nf: hd('T'), f: rg('T'), vals: r2(m.Tg), color: 'EDA100' }, { name: T('Tagesgeld', 'Overnight'), nf: hd('U'), f: rg('U'), vals: r2(m.Ut), color: '1BAF7A' }, { name: T('Festgeld', 'Deposits'), nf: hd('V'), f: rg('V'), vals: r2(m.S), color: '2A78D6' }] }),
-      chartXml({ type: 'line', title: T('Verfügbare Liquidität und Sockel', 'Available liquidity and buffer'), cat: cats, skip: 12,
-        series: [{ name: T('Verfügbar', 'Available'), nf: hd('P'), f: rg('P'), vals: r2(m.Pv), color: '2A78D6' }, { name: T('Sockel', 'Buffer'), nf: hd('Q'), f: rg('Q'), vals: r2(P.floor), color: 'D03B3B' }] }),
+      chartXml({ type: 'line', title: T('Verfügbare Liquidität und Mindestliquidität', 'Available and minimum liquidity'), cat: cats, skip: 12,
+        series: [{ name: T('Verfügbar', 'Available'), nf: hd('P'), f: rg('P'), vals: r2(m.Pv), color: '2A78D6' }, { name: T('Mindestliquidität', 'Minimum liquidity'), nf: hd('Q'), f: rg('Q'), vals: r2(P.floor), color: 'D03B3B' }] }),
       chartXml({ type: 'bar', title: T('Rückflüsse aus Festgeld je Monat', 'Deposit repayments per month'), cat: cats, skip: 12,
         series: [{ name: T('Rückflüsse Festgeld', 'Deposit repayments'), nf: hd('W'), f: rg('W'), vals: r2(m.W), color: '1C5CAB' }] }),
       chartXml({ type: 'bar', title: T('Kumulierte Liquiditätslücke je Laufzeitband', 'Cumulative liquidity gap per band'), cat: { f: 'Gap!$A$6:$A$12', str: bands.map(function (b) { return b[0]; }) }, skip: 1,

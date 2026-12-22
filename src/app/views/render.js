@@ -40,7 +40,7 @@
       row.appendChild(el('button', { type: 'button', text: t('nav_' + k), onclick: function () { $('sec-' + k).scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); } }));
     });
     watchSections();
-    $('methodBody').innerHTML = LP.i18n.method[A.lang].map(function (p) { return p.replace(/\{(\w+)\}/g, function (m, k) { return LP.i18n.gloss[k] ? A.term(k) : m; }); }).join('');
+    $('methodBody').innerHTML = LP.i18n.method[A.lang].map(function (p) { return p.replace(/\{(\w+)(?:\|([^{}]+))?\}/g, function (m, k, txt) { return LP.i18n.gloss[k] ? A.term(k, txt) : m; }); }).join('');
   };
   // the navigation names the section in view: the last one whose top has passed a line at a third of the window, or the last of
   // the page once its foot shows (it is too short to reach the line). Hidden sections (no result yet, a page mode) do not count.

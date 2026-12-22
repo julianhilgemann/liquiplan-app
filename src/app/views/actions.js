@@ -73,7 +73,7 @@
         var cell = function (cls, val) { return el('td', { class: cls + (val ? '' : ' nil'), text: val || '–' }); };
         var last = cell('end', end); last.setAttribute('data-l', t(cols[4][0]));
         body.appendChild(el('tr', { class: a.type },
-          el('td', { class: 'l' }, el('span', { class: 'tag', text: fifo ? t('fre_action_' + a.type) : t(a.type === 'mat' ? 't_mature' : 't_place') }), a.pinned ? el('span', { class: 'tag', text: t('t_pinned') }) : null),
+          el('td', { class: 'l' }, el('span', { class: 'tag', text: fifo ? t('fre_action_' + a.type) : t(a.type === 'mat' ? 't_mature' : a.pinned ? 't_pinned' : 't_place') })),
           cell('l p', fifo ? a.bank : a.product), cell('l to', fifo ? a.product : a.bank), cell('', a.rate ? A.pct(a.rate * 100) : ''), last,
           el('td', { class: 'amt', text: A.money(a.amount) })));
       });

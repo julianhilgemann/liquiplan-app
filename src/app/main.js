@@ -329,11 +329,11 @@
     function closeMenu() { menu.classList.remove('open'); $('btnMenu').setAttribute('aria-expanded', 'false'); } // the button's state follows the menu
     $('btnMenu').onclick = function (e) { e.stopPropagation(); var op = menu.classList.toggle('open'); $('btnMenu').setAttribute('aria-expanded', op); };
     document.addEventListener('click', function (e) { if (!menu.contains(e.target)) closeMenu(); });
-    $('btnDlHtml').onclick = function () { closeMenu(); A.saveFile('Liquiditaetsplaner_' + stamp() + '.html', A.buildHtml(), 'text/html'); };
+    $('btnDlHtml').onclick = function () { closeMenu(); A.saveFile('Liquiplan_' + stamp() + '.html', A.buildHtml(), 'text/html'); };
     $('btnDlXlsx').onclick = function () { closeMenu(); A.exportXlsx(); };
     $('btnDlResultJson').onclick = function () { closeMenu(); A.exportResultJson(); };
-    $('btnDlJson').onclick = function () { closeMenu(); openModal(t('stateTitle'), t('stateHint'), JSON.stringify(A.state, null, 2), 'Liquiditaetsplan_' + stamp() + '.json', null); };
-    $('btnImJson').onclick = function () { closeMenu(); openModal(t('stateTitle'), t('stateHint'), '', 'Liquiditaetsplan.json', importPlan); };
+    $('btnDlJson').onclick = function () { closeMenu(); openModal(t('stateTitle'), t('stateHint'), JSON.stringify(A.state, null, 2), 'Liquiplan_' + stamp() + '.json', null); };
+    $('btnImJson').onclick = function () { closeMenu(); openModal(t('stateTitle'), t('stateHint'), '', 'Liquiplan.json', importPlan); };
     $('btnBankMerge').onclick=function(){closeMenu();importBanks('merge');};
     $('btnBankReplace').onclick=function(){closeMenu();importBanks('replace');};
     $('btnBankExport').onclick=function(){closeMenu();exportBanks();};

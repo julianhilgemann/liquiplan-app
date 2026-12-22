@@ -4,7 +4,7 @@
   var LP = root.LP = root.LP || {};
 
   var DE = {
-    title: 'Liquiplan', subtitle: 'Festgeld-Leiter planen', inputs: 'Eingaben', close: 'Schließen', preset: 'Beispiel', rateScenario: 'Zinsszenario',
+    title: 'Liquiplan', inputs: 'Eingaben', close: 'Schließen', preset: 'Beispiel', rateScenario: 'Zinsszenario',
     optimize: 'Optimieren', exportMenu: 'Export / Import', dlHtml: 'HTML herunterladen', dlXlsx: 'Excel herunterladen', dlJson: "Gesamtplan als JSON exportieren", imJson: "Gesamtplan aus JSON importieren",
     copy: 'Kopieren', saveFile: 'Als Datei speichern', apply: 'Übernehmen',
     chartTitle: 'Liquidität und gebundenes Kapital',
@@ -359,8 +359,8 @@
     st_max: 'Höchstzahl: „{p}“ mit höchstens {n} neuen Anlagen besteht die Prüfung ({k} Anlagen, gesichert {a}; ohne Höchstzahl {f} Anlagen, gesichert {b})',
     st_maxFree: 'Höchstzahl, die nicht greift, ändert den Plan nicht (erlaubt {n}, der Plan braucht {k})',
 
-    // the toolbar's menu on a phone (toolbar.css, main.js)
-    tb_menu: 'Menü',
+    // the toolbar (toolbar.css, main.js): the name of its first group for screen readers, the menu on a phone
+    tb_modes: 'Ansichten', tb_menu: 'Menü',
     // the two segments of the appearance (with th_dark above)
     th_group: 'Erscheinungsbild', th_light: 'Heller Modus',
     // the limit of a bank in the bank editor (ui/drawer.js)

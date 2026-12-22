@@ -17,7 +17,7 @@
     "src/styles/replay.css": {"type": 3},
     "src/styles/responsive.css": {"size": 1, "type": 1},
     "src/styles/tables.css": {"type": 4},
-    "src/styles/toolbar.css": {"type": 6},
+    "src/styles/toolbar.css": {"type": 5},
     "src/styles/wizard.css": {"type": 2},
     "src/styles/zeitachse.css": {"type": 2}
   }

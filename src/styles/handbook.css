@@ -8,14 +8,6 @@
 @media (min-width: 1360px) { #handbook { --hb-top: calc(var(--top-h) - 1px); } }
 @media (pointer: coarse) { #handbook { --hb-bar: 60px; } }
 .hb .shell, .hb #wizard, .hb #replay { display: none !important; }
-/* in the handbook the toolbar keeps the way back, language and appearance; in the wizard the handbook stays reachable */
-.hb .top :is(.ctl, .dock-menu) > :not(#btnHandbook, #btnOver):not(.seg), .hb #btnInputs { display: none !important; }
-#app:is(.hb, .wiz) .top :is(.ctl, .dock-menu) > #btnHandbook { display: inline-flex !important; }
-.hb #btnHandbook svg { display: none; }
-#btnHandbook svg { width: 15px; height: 15px; flex: none; }
-/* the label needs room: an icon only where the one-row toolbar is full (measured: with both labels German needs 1588px) */
-@media (min-width: 721px) and (max-width: 1599px) { #app:not(.hb):not(.wiz):not(.blank) #btnHandbook { width: var(--h-ctl); padding: 0; } #app:not(.hb):not(.wiz):not(.blank) #btnHandbook span { display: none; } }
-@media (pointer: coarse) and (min-width: 721px) and (max-width: 1599px) { #app:not(.hb):not(.wiz):not(.blank) #btnHandbook { width: var(--h-ctl-lg); } }
 #hbTitle:focus, #hbChTitle:focus { outline: none; }
 
 /* the search: pinned at the top, so it can be reached from anywhere in a chapter. A row of its own on a phone and in a low window */

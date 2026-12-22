@@ -261,19 +261,11 @@
     $('hbQ').setAttribute('aria-expanded', res && S.hits.length ? 'true' : 'false');
     Array.prototype.forEach.call(document.querySelectorAll('#hbSteps .step'), function (a) { if (a.getAttribute('href') === '#handbuch/' + S.cur) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   }
-  function labels() { // texts that renderStatic does not set: placeholders, names, the toolbar button
+  function labels() { // texts that renderStatic does not set: placeholders, names
     var q = $('hbQ');
     q.placeholder = t('hb_ph'); q.setAttribute('aria-label', t('hb_search'));
     $('hbClear').setAttribute('aria-label', t('hb_clear')); $('hbClear').title = t('hb_clear');
     $('hbMenu').setAttribute('aria-label', t('hb_menu')); $('hbHits').setAttribute('aria-label', t('hb_results'));
-    sync();
-  }
-  function sync() { // the toolbar button: "Handbuch", or the way back while the handbook is open
-    var b = $('btnHandbook'); if (!b) return;
-    var key = S.on ? (S.overWiz ? 'wizard' : 'analysis') : 'hb_btn', lab = b.querySelector('span');
-    lab.setAttribute('data-i18n', key); lab.textContent = t(key);
-    b.setAttribute('aria-label', t(key));
-    if (S.on) b.removeAttribute('title'); else b.title = t('hb_btn');
   }
 
   // ---------- search on screen ----------
@@ -402,8 +394,8 @@
 
   // ---------- entering and leaving ----------
   function enter() {
+    if (A.replay && A.replay.isOpen && A.replay.isOpen()) A.replay.close(); // its keys would act on the hidden page; first, so that the place kept is the analysis's
     S.on = true; S.y = window.pageYOffset || 0;
-    if (A.replay && A.replay.isOpen && A.replay.isOpen()) A.replay.close(); // its keys would act on the hidden page
     S.overWiz = !!(A.wizard && A.wizard.open);
     if (A.runSheet) A.runSheet.hide();
     $('app').classList.add('hb'); $('handbook').classList.remove('hide');
@@ -415,7 +407,6 @@
     S.on = false; S.menu = false; S.hash = null; S.drawn = null;
     clearSearch();
     $('app').classList.remove('hb'); $('handbook').classList.add('hide');
-    sync();
     if (!fromHistory) setUrl('');
     if (A.busy && A.runSheet) A.runSheet.show();
     if (!S.overWiz) A.resizeCharts(); // the charts may have been drawn or resized while hidden
@@ -425,7 +416,7 @@
   // after a change of language or appearance: draw everything again in place, the section being read stays where it was
   function render() {
     foot();
-    if (!S.on) { sync(); return; }
+    if (!S.on) return;
     var c = byId(S.cur) || chapters()[0], anchor = null, top = 0;
     if (!S.menu && !S.open) {
       var lim = $('hbBody').getBoundingClientRect().top < 0 ? barBottom() + 24 : -Infinity;
@@ -478,7 +469,7 @@
   try { new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); } catch (e) { /* ignore */ }
   try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor); } catch (e2) { /* ignore */ }
 
-  foot(); sync();
+  foot();
   if (parse(location.hash)) setTimeout(route, 0); // a link into the handbook: open it once the page has started
 
   H.open = function (id) { go('#handbuch' + (id ? '/' + id : '')); };

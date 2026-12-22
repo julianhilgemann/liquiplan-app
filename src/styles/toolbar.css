@@ -1,10 +1,10 @@
 /* ---------- toolbar ----------
-   The title and the controls stand on one line at the foot of the row, the labels of the selects above it. Where the bar is
-   pinned (from 1360 px) it is one row, --top-h high, and that line has the same height in every mode, so nothing jumps
-   between the analysis and the page modes or the blank start (#app.wiz, .rp, .hb, .blank).
-   On a phone most controls are in the dock (below).
-   In the analysis the controls follow the title and the free space lies after the status, so a control that joins the row
-   (comparing two methods) moves only what stands after it; in the page modes they stand at the right. */
+   Three groups after the title. .modes: where one can go, the current page under the raised thumb (aria-current). .sets: the
+   settings, at the right edge. These two have the same place, order, width and form in every mode (#app.wiz, .rp, .hb, .blank)
+   and while two methods are compared (#app.cmp). .ctl: the analysis's own controls; in the page modes their space is empty.
+   From 1360 px the bar is pinned and one row, --top-h high, with .ctl between the other two; from 721 to 1359 px .ctl is a row
+   of its own below. All of it stands on one line at the foot of its row, the labels of the selects above that line.
+   On a phone most controls are in the dock (below). */
 .top { --switch-w: 64px; position: relative; z-index: 30; background: var(--surface); border-bottom: 1px solid var(--line); }
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
   .top { background: var(--bar); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
@@ -15,40 +15,58 @@
   .top { position: sticky; top: 0; }
   .top-in { flex-wrap: nowrap; min-height: calc(var(--top-h) - 1px); padding-top: var(--sp-1); padding-bottom: calc(var(--sp-3) + 2px); }
 }
-.brand { display: flex; align-items: center; gap: var(--sp-3); min-height: var(--h-ctl); margin-right: auto; min-width: 0; }
+.brand { display: flex; align-items: center; flex: none; min-height: var(--h-ctl); }
 /* the title is the way to the overview: a button that looks like the heading it stands in, with a touch target around it */
 .brand h1 > button { position: relative; display: block; padding: 0; border: 0; border-radius: var(--r-sm); background: none; white-space: nowrap; }
 .brand h1 > button::after { content: ""; position: absolute; inset: calc(-1 * var(--sp-3)) calc(-1 * var(--sp-2)); }
 .brand h1 > button:hover { color: var(--ink-2); }
-.brand span { font-size: var(--fs-sm); color: var(--muted); white-space: nowrap; }
-.ctl { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
-.top .ctl { align-items: flex-end; gap: var(--sp-2) var(--sp-1); }
+.modes, .sets, .ctl { display: flex; align-items: center; }
+.sets { flex: none; gap: var(--sp-1); margin-left: auto; }
+.top .ctl { align-items: flex-end; gap: var(--sp-1); min-width: 0; }
 .top .ctl label { display: flex; flex-direction: column; gap: 2px; font-size: var(--fs-xs); font-weight: 500; line-height: 1.2; color: var(--muted); }
-.top .ctl label > span { padding-left: var(--sp-2); } /* the label starts where the text of its field does */
-@media (min-width: 721px) { .top .btn, .top select, .badge { font-size: var(--fs-sm); } }
+.top .ctl label > span { padding-left: var(--sp-2); white-space: nowrap; } /* the label starts where the text of its field does */
+@media (min-width: 721px) {
+  .top .btn, .top select, .badge { font-size: var(--fs-sm); }
+  .top .ctl { flex: 1; }
+  .top .ctl > * { flex: none; }
+}
+@media (min-width: 721px) and (max-width: 1359.98px) { .top .ctl { flex-basis: 100%; } }
+#app:is(.wiz, .rp, .hb) :is(.top .ctl, .dock-menu > label, #btnInputs) { display: none; }
 .top select { color: var(--ink); } /* the value, not the colour of the label it stands in */
 .top .btn { padding: 0 var(--sp-3); }
 .top .btn.icon { padding: 0; }
 .top .btn.cta { padding: 0 var(--sp-4) 0 var(--sp-3); }
 .top .seg { width: var(--switch-w); } /* language and appearance: one part, one size */
 .top .seg button { padding: 0; }
-#btnReplay svg { width: 15px; height: 15px; flex: none; }
 
-/* The selects keep fixed widths, so nothing moves when the choice changes; their open lists show the full names. The
-   method (views/fiforev-comparison.js) and, when both are compared, the order of the two runs join the row. */
+/* where one can go: buttons in one pill of the switches' height. The current one is raised, as in every row of pills; the
+   weight never changes, so no entry moves. On a phone only "Analyse" stands here, a button, in the page modes */
 @media (min-width: 721px) {
-  #selPreset { width: 8.75rem; }
-  #selScenario { width: 11.25rem; } /* fits „Eigene Leitzinsschritte“ */
-  #freEngine { width: 11.75rem; } /* fits „FIFORev (experimentell)“ */
-  #freMode { width: 7.5rem; } /* fits „Nacheinander“ */
-  :lang(en) #freMode { width: 9.25rem; } /* fits "One after the other" */
-  /* comparing: the full name „Beide vergleichen (experimentell)“ */
-  #app.cmp #freEngine { width: 15.5rem; }
-  :lang(en) #app.cmp #freEngine { width: 14rem; }
+  .modes { flex: none; gap: 2px; padding: 2px; background: var(--fill); border-radius: var(--r-pill); }
+  .modes > .btn { min-height: var(--h-ctl-sm); background: transparent; }
+  .modes > .btn:hover:not([aria-current], [aria-disabled="true"]) { background: var(--fill); }
+  .modes > .btn:active:not([aria-current], [aria-disabled="true"]) { background: var(--fill-2); }
+  .modes > .btn[aria-current] { background: var(--thumb); box-shadow: var(--shadow-thumb); }
+  .modes > .btn[aria-disabled="true"] { background: transparent; }
 }
 
-/* solver status: a fixed slot so changing text never moves the toolbar */
-.badge { display: inline-flex; align-items: center; gap: var(--sp-2); width: 11rem; height: var(--h-ctl); padding: 0 2px; color: var(--ink-2); white-space: nowrap; flex: none; }
+/* The selects keep fixed widths, so nothing moves when the choice changes; their open lists show the full names. Where the
+   row does not hold them all they give up what is missing: --w is the width that fits a select's longest usual name, --give
+   how readily it yields (the method first: its usual name is short), and a closed field cuts a long name. The order of the
+   two runs joins the row while both methods are compared (views/fiforev-comparison.js). */
+@media (min-width: 721px) {
+  .top .ctl > label { flex: 0 var(--give, 1) var(--w); min-width: 0; }
+  .top .ctl select { width: 100%; }
+  .top .ctl > label:has(#selPreset) { --w: 8.75rem; }
+  .top .ctl > label:has(#selScenario) { --w: 11.25rem; } /* „Eigene Leitzinsschritte“ */
+  .top .ctl > #freEngineLabel { --w: 11.75rem; --give: 12; min-width: 7.25rem; } /* „FIFORev (experimentell)“, at least „Optimierung“ */
+  .top .ctl > #freModeLabel { --w: 7.5rem; --give: 0.4; } /* „Nacheinander“ */
+  :lang(en) .top .ctl > #freModeLabel { --w: 9.25rem; --give: 0.8; } /* "One after the other" */
+  #app.cmp .top .ctl > #freEngineLabel { --w: 15.5rem; --give: 1.4; min-width: 0; } /* „Beide vergleichen (experimentell)“ */
+}
+
+/* solver status: a fixed slot so changing text never moves the toolbar; two short lines, so that "Geprüft, mit Hinweisen" fits */
+.badge { display: inline-flex; align-items: center; gap: var(--sp-2); width: 7.5rem; height: var(--h-ctl); color: var(--ink-2); white-space: nowrap; flex: none; }
 .badge > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
 .badge.ok .dot { background: var(--good); } .badge.busy .dot { background: var(--warn); } .badge.err .dot { background: var(--crit); }
@@ -56,7 +74,7 @@
 
 /* Export / Import: a popover, lifted on --surface, the shadow carries the edge (and, in dark, a ring) */
 .menu { position: relative; }
-#btnMenu svg { display: none; width: var(--sp-4); height: var(--sp-4); flex: none; }
+#btnMenu svg { width: var(--sp-4); height: var(--sp-4); flex: none; }
 .menu-pop { position: absolute; right: 0; top: calc(100% + var(--sp-1)); background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--shadow-pop); padding: var(--sp-1); min-width: 260px; max-height: 65vh; overflow-y: auto; display: none; z-index: 40; }
 .menu.open .menu-pop { display: grid; gap: 1px; }
 .menu-pop button { text-align: left; border: 0; background: transparent; padding: var(--sp-2) var(--sp-3); border-radius: var(--r); font-size: var(--fs-md); }
@@ -68,58 +86,36 @@
 @media (min-width: 721px) and (pointer: fine) { .menu-pop button { padding: var(--sp-1) var(--sp-3); min-height: var(--h-ctl); } }
 @media (pointer: coarse) { .menu-pop button { padding: var(--sp-2) var(--sp-3); min-height: var(--h-ctl-lg); } }
 
-/* The analysis carries every control in one row, in German with a few pixels to spare at 1360 px: no subtitle, the title
-   on the line of the buttons, "Export / Import" and (below 1520 px) "Rechenweg" as icons. The page is at most 1680 px
-   wide, so a wider window has no more room. */
-@media (max-width: 1599px) { .brand span { display: none; } }
+/* Export / Import is an icon with a chevron from 721 px up, its name for screen readers and as the tooltip (main.js); in the
+   phone's menu it is its name */
 @media (min-width: 721px) {
-  #app:not(.wiz, .rp, .hb, .blank) .brand span { display: none; }
-  #app:not(.wiz, .rp, .hb, .blank) #btnMenu { padding: 0 var(--sp-2); gap: var(--sp-1); }
-  #app:not(.wiz, .rp, .hb, .blank) #btnMenu svg { display: block; }
-  #app:not(.wiz, .rp, .hb, .blank) #btnMenu span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  /* the status: a fixed slot of two short lines, so that "Geprüft, mit Hinweisen" and the time fit without moving anything */
-  .badge { width: 8.75rem; }
-  .badge > span:last-child { white-space: normal; line-height: 1.15; font-size: var(--fs-xs); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
-  /* while two methods are compared "Rechenweg" and "Handbuch" are icons at every width */
-  #app.cmp:not(.wiz, .rp, .hb, .blank) :is(#btnReplay, #btnHandbook) { width: var(--h-ctl); padding: 0; }
-  #app.cmp:not(.wiz, .rp, .hb, .blank) :is(#btnReplay, #btnHandbook) span { display: none; }
+  #btnMenu { padding: 0 var(--sp-2); gap: var(--sp-1); }
+  #btnMenu span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .badge > span:last-child { white-space: normal; text-wrap: balance; line-height: 1.15; font-size: var(--fs-xs); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
 }
-/* one row: the controls take the width beside the title. Comparing, the row never wraps: the method's select gives up what is
-   missing, and its closed field cuts the name as it cuts the longer examples */
-@media (min-width: 1360px) {
-  #app:not(.wiz, .rp, .hb, .blank) .brand { margin-right: 0; }
-  #app:not(.wiz, .rp, .hb, .blank) .top .ctl { flex: 1; min-width: 0; }
-  #app:not(.wiz, .rp, .hb, .blank) .badge { margin-right: auto; }
-  #app.cmp:not(.wiz, .rp, .hb, .blank) .top .ctl { flex-wrap: nowrap; }
-  #app.cmp:not(.wiz, .rp, .hb, .blank) .top .ctl > * { flex: none; }
-  #app.cmp:not(.wiz, .rp, .hb, .blank) .top .ctl > #freEngineLabel { flex: 0 1 auto; min-width: 0; }
-}
-@media (min-width: 1520px) { #app:not(.wiz, .rp, .hb, .blank) .brand { margin-right: var(--sp-3); } }
-/* below 1440 px the row does not hold the title beside the fourth select, and where the toolbar wraps the title would add a
-   third row: there it gives way while comparing */
-@media (min-width: 721px) and (max-width: 1439px) { #app.cmp:not(.wiz, .rp, .hb, .blank) .brand { display: none; } }
-@media (min-width: 721px) and (max-width: 1519px) { #app:not(.rp) #btnReplay { width: var(--h-ctl); padding: 0; } #app:not(.rp) #btnReplay span { display: none; } }
+@media (min-width: 721px) and (max-width: 1519px) { .badge { width: 6rem; } } /* there the selects need the width more */
 @media (min-width: 721px) and (max-width: 1100px) { .top-in { padding-left: var(--sp-4); padding-right: var(--sp-4); } } /* the inset of the page below it (.shell) */
 @media (pointer: coarse) { .top { --switch-w: 84px; } }
 @media (pointer: coarse) and (min-width: 721px) {
   .brand { min-height: var(--h-ctl-lg); }
   .badge { height: var(--h-ctl-lg); }
-  #app.cmp:not(.wiz, .rp, .hb, .blank) :is(#btnReplay, #btnHandbook) { width: var(--h-ctl-lg); }
+  .modes > .btn { min-height: var(--sp-10); } /* with the pill's inset the touch height, as in the switches */
 }
 @media (pointer: coarse) and (min-width: 1360px) { .top-in { padding-top: 0; padding-bottom: var(--sp-1); } } /* the touch height leaves less above and below */
-@media (pointer: coarse) and (min-width: 721px) and (max-width: 1519px) { #app:not(.rp) #btnReplay { width: var(--h-ctl-lg); } }
 
-/* Phone: the title, then Optimieren across the full width with the status as a lamp on it. Nothing here is pinned, so the
-   bar needs no blur (and without one, what is fixed inside it is fixed to the window). In a page mode the way back stands
-   beside the title. Everything else is in the dock's menu; main.js ("the toolbar on a phone") puts the elements there. */
+/* Phone: the title in a row as high in every mode, then Optimieren across the full width with the status as a lamp on it.
+   Nothing here is pinned, so the bar needs no blur (and without one, what is fixed inside it is fixed to the window). In a
+   page mode "Analyse" stands at the right of the title. Everything else is in the dock's menu; main.js ("the toolbar") puts
+   the elements there. */
 @media (max-width: 720px) {
   .top { background: var(--bar); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .top-in { padding: var(--sp-3) var(--sp-4); align-items: center; gap: var(--sp-2); }
-  .brand { flex: 1 1 0; margin-right: 0; }
+  .top-in { padding: var(--sp-2) var(--sp-4) var(--sp-3); align-items: center; gap: var(--sp-1) var(--sp-2); }
+  .brand { flex: 1 1 0; min-height: var(--h-ctl-lg); }
+  .modes > .btn { min-height: var(--h-ctl-lg); }
+  .sets, #app:not(.wiz, .rp, .hb) .modes { display: none; }
   .top .ctl { display: grid; width: 100%; align-items: center; justify-items: stretch; }
   .top .ctl > * { grid-area: 1 / 1; }
   .top .ctl > .btn { min-height: var(--h-ctl-lg); }
-  #app:is(.wiz, .rp, .hb) .top .ctl { width: auto; }
   /* the status: a lamp on the ground of the button's label, at the button's right end. Its words stay for a screen reader */
   .top .badge { justify-self: end; justify-content: center; width: var(--sp-5); height: var(--sp-5); margin-right: var(--sp-3); padding: 0; border-radius: 50%; background: var(--cta-ink); pointer-events: none; z-index: 1; }
   .top .badge > span:last-child { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
@@ -152,7 +148,7 @@
 .dock-pop { display: none; position: absolute; right: 0; bottom: calc(100% + var(--sp-2)); width: min(400px, calc(100vw - 2 * var(--sp-4))); overflow: hidden; border-radius: var(--r-xl); background: var(--surface); box-shadow: var(--shadow-pop); }
 .dock.open .dock-pop { display: block; }
 .dock-menu { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: center; gap: var(--sp-2); max-height: calc(100vh - var(--dock-b) - var(--h-ctl-lg) - var(--sp-2) - var(--sp-4)); max-height: calc(100dvh - var(--dock-b) - var(--h-ctl-lg) - var(--sp-2) - var(--sp-4)); padding: var(--sp-3); overflow-y: auto; overscroll-behavior: contain; }
-/* the pages side by side, a row per select with its name before it, language and appearance, Export / Import */
+/* the overview, the pages side by side (the current one filled), in the analysis a row per select with its name before it, language and appearance, Export / Import */
 .dock-menu > * { grid-column: 1 / -1; min-width: 0; }
 .dock-menu > .btn { grid-column: span 2; }
 .dock-menu > #btnOver { grid-column: 1 / -1; } /* first, in every mode: the way to the overview */
@@ -161,8 +157,8 @@
 .dock-menu :is(.btn, select, .menu) { width: 100%; }
 .dock-menu :is(.btn, .seg button, select) { min-height: var(--h-ctl-lg); }
 .top .dock-menu > .btn { padding: 0 var(--sp-1); }
-.dock-menu > .btn svg { display: none; }
+.dock-menu > .btn[aria-current] { background: var(--fill-3); } /* single pills on the menu's ground: a fill, as in a list */
+.dock-menu #btnMenu svg { display: none; }
 .dock-menu > label { display: grid; grid-template-columns: 6.25rem minmax(0, 1fr); align-items: center; gap: var(--sp-2); font-weight: 500; color: var(--ink-2); }
-#app:is(.wiz, .blank) .dock-menu > #btnHandbook { grid-column: 1 / -1; }
 /* Export / Import unfolds in the menu instead of lying over it */
 .dock-menu .menu.open .menu-pop { position: static; max-height: none; min-width: 0; margin-top: var(--sp-1); padding: 0; background: none; box-shadow: none; }

@@ -22,9 +22,8 @@
 .es-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); margin: var(--sp-3) 0 var(--sp-1); }
 .empty-state:not(.ready) .es-ready, .empty-state.ready .es-empty { display: none; }
 @media (max-width: 720px) { .es-acts { width: 100%; } .es-acts .btn { flex: 1 1 100%; } }
-/* blank slate (no data yet): the toolbar keeps only Optimise (inactive), the handbook, language and theme; no inputs panel, no placeholder tiles */
-#app.blank:not(.wiz) .top :is(.ctl, .dock-menu) > :not(#btnOptimize):not(#btnHandbook, #btnOver):not(.seg):not(#menuExport):not(.badge) { display: none !important; }
-@media (min-width: 721px) { #app.blank:not(.wiz) .top .badge { display: none; } } /* on a phone it is the lamp on Optimise, grey */
-#app.blank:not(.wiz, .hb) .dock-menu > #btnOver { display: none; } /* the start is all there is */
+/* blank slate (no data yet): of the analysis's own controls the toolbar keeps only Optimise (inactive); no inputs panel, no placeholder tiles */
+#app.blank :is(.top .ctl > :not(#btnOptimize, .badge), .dock-menu > label) { display: none; }
+@media (min-width: 721px) { #app.blank .top .badge { display: none; } } /* on a phone it is the lamp on Optimise, grey */
 #app.blank:not(.wiz) .shell { grid-template-columns: minmax(0, 1fr); }
 #app.blank:not(.wiz) .side, #app.blank:not(.wiz) .scrim, #app.blank:not(.wiz) .kpis { display: none !important; }

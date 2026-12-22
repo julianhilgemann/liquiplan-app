@@ -44,7 +44,9 @@
 //  12. no sideways overflow at 360, 768 and 1440 px in the analysis, the wizard, the step-by-step view, the handbook, the
 //      analysis with a FIFORev result, with FIFORev's refusal box and with the comparison's details panel open (German
 //      and English), and in the toolbar while comparing at 1280 px in both languages; the toolbar is one row from 1360
-//      to 1920 px, for one method and for two, in both languages; on a phone Optimieren is as wide as the page with the status
+//      to 1920 px and two rows from 721 to 1359 px, for one method and for two, in both languages; its navigation, its
+//      settings and the height of its first row are the same in the analysis, the handbook, the wizard, the step-by-step
+//      view and while comparing (sameBar); on a phone Optimieren is as wide as the page with the status
 //      as a lamp on it, and the inputs and a menu are two round buttons that stay at the window's bottom right; the menu
 //      opens from the keyboard, closes with Escape and returns the focus, language and appearance in it look the same, and
 //      the example's note stands below the tiles; no gap
@@ -185,6 +187,8 @@ async function inBrowser(name) {
     section(tag('Page'));
     await page.goto(url); await settle(600);
     check(await page.evaluate(() => !!(window.LP && LP.app && LP.app.handbook)), tag('dist/index.html starts from file://'));
+    const start = await page.evaluate(() => { const b = document.getElementById('btnReplay'), w = LP.app.t('rp_noData'); return { ids: Array.from(document.querySelectorAll('#modes > .btn')).filter((n) => n.offsetParent).map((n) => n.id).join(), disabled: b.disabled, aria: b.getAttribute('aria-disabled'), says: b.title === w && b.getAttribute('aria-label').includes(w) }; });
+    check(start.ids === 'btnAnalysis,btnWizard,btnReplay,btnHandbook' && !start.disabled && start.aria === 'true' && start.says, tag('on the blank start the toolbar has every entry; step by step stays reachable and says why it is not available'), JSON.stringify(start));
 
     section(tag('Bank input model UI'));
     for (const r of await page.evaluate(bankUiSmoke)) check(r.ok, tag(r.name));
@@ -285,7 +289,7 @@ async function inBrowser(name) {
     }
     await page.evaluate(() => window.scrollTo(0, 0)); await page.setViewportSize({ width: 1280, height: 900 }); await settle(200);
     check(!slits.length, tag('no gap between the pinned blocks of the handbook while a chapter scrolls'), slits.join(', '));
-    await page.click('#btnHandbook'); await settle(300); // "Analyse": back to the analysis
+    await page.click('#btnAnalysis'); await settle(300); // back to the analysis
 
     // ----- the examples: optimise, verify, compare with the baseline -----
     section(tag('Plans'));
@@ -459,10 +463,11 @@ async function inBrowser(name) {
     check(!bad.length, tag("on a phone Optimieren is as wide as the page with the status as a lamp (its words for screen readers), the inputs and the menu stay at the window's bottom right and cover nothing at the end, the menu opens, closes with Escape and returns the focus, language and appearance look the same, and the example's note stands below the tiles"), bad.join('; '));
     await page.click('#btnWizard'); await settle(300);
     await widths('the wizard');
-    await page.click('#btnWizard'); await settle(400);
+    await page.click('#btnAnalysis'); await settle(400);
     await page.click('#btnReplay'); await settle(500);
     await widths('the step-by-step view');
     await page.keyboard.press('Escape'); await settle(300);
+    await sameBar(page, tag, settle);
 
     // ----- FIFORev: every example it accepts, compared with its own baseline; the ones it refuses -----
     section(tag('FIFORev plans'));
@@ -595,24 +600,32 @@ async function inBrowser(name) {
           await page.selectOption('#freEngine', e); await settle(100);
           for (const w of [1360, 1440, 1599, 1600, 1680, 1920]) {
             await page.setViewportSize({ width: w, height: 900 }); await settle(120);
-            const g = await page.evaluate(() => { const ys = Array.from(document.querySelectorAll('.top .ctl > *')).filter((n) => n.offsetParent).map((n) => Math.round(n.getBoundingClientRect().bottom)); return { lines: new Set(ys).size, h: Math.round(document.querySelector('.top').getBoundingClientRect().height) }; });
+            const g = await page.evaluate(() => { const ys = Array.from(document.querySelectorAll('#modes, .top .ctl > *, .top .sets > *')).filter((n) => n.offsetParent).map((n) => Math.round(n.getBoundingClientRect().bottom)); return { lines: new Set(ys).size, h: Math.round(document.querySelector('.top').getBoundingClientRect().height) }; });
             if (g.lines > 1) rows.push(`${l}, ${e}, ${w} px: the controls stand on ${g.lines} lines (toolbar ${g.h} px high)`);
           }
         }
       }
       check(!rows.length, tag('the toolbar is one row from 1360 to 1920 px, for one method and for two, in German and English'), rows.join('; '));
-      // below that the toolbar wraps; while comparing (one more control) the title gives way and two rows are enough
-      const tall = [], barRows = () => page.evaluate(() => ({ lines: new Set(Array.from(document.querySelectorAll('.top .ctl > *')).filter((n) => n.offsetParent).map((n) => Math.round(n.getBoundingClientRect().bottom))).size, brand: !!document.querySelector('.top .brand').offsetParent }));
+      // below that the title, the navigation and the settings are the first row and the analysis's own controls the second,
+      // comparing included: one more select never adds a third
+      const tall = [];
       for (const l of ['de', 'en']) {
         await lang(l);
-        for (const w of [900, 1100, 1280, 1359]) {
-          await page.setViewportSize({ width: w, height: 900 });
-          await page.selectOption('#freEngine', 'both'); await settle(120); const g = await barRows();
-          if (g.lines > 2 || g.brand) tall.push(`${l}, ${w} px: the controls stand on ${g.lines} lines${g.brand ? ', below the title' : ''}`);
+        for (const e of ['both', 'milp']) {
+          await page.selectOption('#freEngine', e);
+          for (const w of [721, 768, 900, 1100, 1280, 1359]) {
+            await page.setViewportSize({ width: w, height: 900 }); await settle(120);
+            const g = await page.evaluate(() => {
+              const ends = (s) => new Set(Array.from(document.querySelectorAll(s)).filter((n) => n.offsetParent).map((n) => Math.round(n.getBoundingClientRect().bottom)));
+              const r = (s) => document.querySelector(s).getBoundingClientRect(), first = [r('.top .brand'), r('#modes'), r('.top .sets')];
+              return { one: new Set(first.map((x) => Math.round(x.bottom))).size === 1 && first.every((x) => x.width > 0), own: ends('.top .ctl > *').size, below: r('.top .ctl').top >= first[1].bottom, over: document.documentElement.scrollWidth - window.innerWidth };
+            });
+            if (!g.one || g.own !== 1 || !g.below || g.over > 0) tall.push(`${l}, ${e}, ${w} px: ${JSON.stringify(g)}`);
+          }
         }
       }
       await lang('de'); await page.selectOption('#freEngine', 'both'); await page.setViewportSize({ width: 1280, height: 900 }); await settle(200);
-      check(!tall.length, tag('from 900 to 1359 px the toolbar is at most two rows while comparing (the title gives way), in German and English'), tall.join('; '));
+      check(!tall.length, tag('from 721 to 1359 px the toolbar is two rows, the title, the navigation and the settings above the analysis\'s own controls, for one method and for two, in German and English'), tall.join('; '));
     }
     await engine('milp');
 
@@ -636,6 +649,56 @@ async function inBrowser(name) {
   } finally {
     await browser.close();
   }
+}
+
+/* The toolbar is the same in every mode: at 1440, 1024 and 390 px, in German and English, the title, the navigation and the
+   settings have the same left edge, width, place in their row and words in the analysis, the handbook, the wizard and the
+   step-by-step view (at 1440 px also while two methods are compared), and the first row is as high. The current page, and it
+   alone, is marked. On a phone these entries are in the dock's menu, which is opened for it; "Analyse" stands at the top of
+   the page modes. Needs a current result of the optimiser on screen. */
+async function sameBar(page, tag, settle) {
+  const moved = [], modes = {
+    analysis: ['', () => {}, () => {}],
+    handbook: ['btnHandbook', () => { location.hash = '#handbuch'; }, () => LP.app.handbook.close()],
+    wizard: ['btnWizard', () => document.getElementById('btnWizard').click(), () => document.getElementById('btnAnalysis').click()],
+    'step by step': ['btnReplay', () => document.getElementById('btnReplay').click(), () => LP.app.replay.close()],
+    comparing: ['', () => { const s = document.getElementById('freEngine'); s.value = 'both'; s.dispatchEvent(new Event('change')); }, () => { const s = document.getElementById('freEngine'); s.value = 'milp'; s.dispatchEvent(new Event('change')); }],
+  };
+  const look = () => page.evaluate(() => {
+    const phone = window.innerWidth <= 720, q = (id) => document.getElementById(id), px = (v) => Math.round(v * 10) / 10, out = {};
+    const row = document.querySelector('.top-in'), ctl = row.querySelector('.ctl');
+    window.scrollTo(0, 0);
+    if (phone) q('btnTools').click();
+    const from = phone ? q('toolsMenu').getBoundingClientRect() : row.getBoundingClientRect(); // on a phone the menu ends at the dock: it is higher with the selects in it
+    for (const id of (phone ? ['btnOver', 'btnWizard', 'btnReplay', 'btnHandbook'] : ['btnAnalysis', 'btnWizard', 'btnReplay', 'btnHandbook']).concat('langSeg', 'btnMenu', 'themeSwitch')) {
+      const n = q(id), r = n.getBoundingClientRect(), name = n.id === 'btnMenu' || n.classList.contains('btn') ? n.textContent.trim() : n.textContent.trim() + n.getAttribute('aria-label');
+      out[id] = [px(r.left), px(r.width), n.classList.contains('btn') && id !== 'btnMenu' || !phone ? px(r.top - from.top) : '', name, getComputedStyle(n).visibility].join(' ');
+    }
+    out.marked = Array.from(document.querySelectorAll('.top [aria-current="page"]')).filter((n) => n.offsetParent).map((n) => n.id).join();
+    if (phone) q('btnTools').click();
+    const t = q('btnHome').getBoundingClientRect(); out.title = [px(t.left), px(t.width), px(t.top)].join(' ');
+    // the first row: where the bar is two rows it ends where the second begins, else at its lower padding
+    const css = getComputedStyle(row), own = ctl.getBoundingClientRect(), box = row.getBoundingClientRect(), two = own.height > 0 && own.top >= q('btnHome').getBoundingClientRect().bottom;
+    out.row = px(two ? own.top - parseFloat(css.rowGap) - box.top : box.height - parseFloat(css.paddingBottom));
+    return out;
+  });
+  for (const lang of ['langDe', 'langEn']) {
+    await page.evaluate((id) => document.getElementById(id).click(), lang); await settle(150);
+    for (const w of [1440, 1024, 390]) {
+      await page.setViewportSize({ width: w, height: 900 }); await settle(250);
+      let first = null;
+      for (const [name, [own, enter, leave]] of Object.entries(modes)) {
+        if (name === 'comparing' && w !== 1440) continue;
+        await page.evaluate(enter); await settle(300);
+        const at = await look(); if (!first) first = at;
+        const diff = Object.keys(at).filter((k) => k !== 'marked' && at[k] !== first[k]), want = own || (w <= 720 ? 'btnOver' : 'btnAnalysis');
+        if (diff.length || at.marked !== want) moved.push(`${lang === 'langDe' ? 'de' : 'en'}, ${w} px, ${name}: ${diff.map((k) => `${k} ${at[k]}, in the analysis ${first[k]}`).concat(at.marked === want ? [] : [`marked ${at.marked || 'nothing'}`]).join('; ')}`);
+        await page.evaluate(leave); await settle(300);
+      }
+    }
+  }
+  await page.evaluate(() => document.getElementById('langDe').click()); await page.setViewportSize({ width: 1280, height: 900 }); await settle(200);
+  check(!moved.length, tag('the toolbar is the same in the analysis, the handbook, the wizard and the step-by-step view, at 1440 px also while comparing: place, width and words of every entry, the height of its first row, the current page marked; at 1440, 1024 and 390 px, in German and English'), moved.join(' | '));
 }
 
 /* Runs that end otherwise than with a result, in a page of their own (the demo, 1280 px):

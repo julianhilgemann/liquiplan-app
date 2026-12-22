@@ -221,15 +221,14 @@
     $('wizNext').textContent = W.step >= 5 ? t('w_finish') : t('w_next');
   };
   W.go = function (k) { sortRows(A.state); W.step = Math.max(0, Math.min(CH.length - 1, k)); W.seen[W.step] = true; W.render(); window.scrollTo(0, 0); };
-  function wizBtn() { var b = $('btnWizard'), k = W.open ? 'analysis' : 'wizard'; b.setAttribute('data-i18n', k); b.textContent = t(k); } // "Analyse" leads back
   W.show = function (k) {
-    W.open = true; if (k != null) W.step = k; wizBtn(); W.menu = narrow(); W.seen[W.step] = true; // phones start on the chapter list
+    W.open = true; if (k != null) W.step = k; W.menu = narrow(); W.seen[W.step] = true; // phones start on the chapter list
     if (A.runSheet) A.runSheet.hide();
     $('app').classList.add('wiz'); $('wizard').classList.remove('hide');
     W.render(); window.scrollTo(0, 0);
   };
   W.hide = function () {
-    W.open = false; wizBtn(); $('app').classList.remove('wiz'); $('wizard').classList.add('hide');
+    W.open = false; $('app').classList.remove('wiz'); $('wizard').classList.add('hide');
     if (A.busy && A.runSheet) A.runSheet.show();
     A.renderSide(); A.fillSelects(); A.renderAll(); A.resizeCharts();
   };
@@ -253,5 +252,11 @@
     A.save(); A.fillSelects(); A.renderSide(); A.markStale(); W.seen = {}; W.step = 0; W.menu = narrow(); W.render(); A.toast(t('w_exampleLoaded'));
   };
   $('wizReset').onclick = reset;
-  $('btnWizard').onclick = function () { if (W.open) W.finish(); else W.show(); };
+  /* The toolbar's entry: from the step-by-step view and the handbook it leads here, and from a handbook opened over the
+     wizard back to the chapter it was opened from. In the wizard itself it leads back to the analysis, as "Analyse" does. */
+  $('btnWizard').onclick = function () {
+    if (A.handbook.isOpen()) { A.handbook.close(); $('btnWizard').focus({ preventScroll: true }); if (W.open) return; }
+    if (A.replay.isOpen()) A.replay.close();
+    if (W.open) W.finish(); else W.show();
+  };
 })();

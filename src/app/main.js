@@ -227,15 +227,23 @@
     syncInputsBtn();
     A.resizeCharts();
   }
-  function setLang(l) { A.lang = l; A.state.lang = l; A.save(); A.renderStatic(); A.renderSide(); A.renderAll(); A.onSolverInfo(); A.wizard.render(); A.replay.render(); A.handbook.render(); syncAside(); }
-  /* ---------- the toolbar on a phone (up to 720 px, toolbar.css) ----------
-     The title, Optimieren with the status on it and, in a page mode, the way back stay at the top; the inputs and the menu
-     are the dock's two round buttons at the bottom right, and everything else is in that menu. So that Tab and a screen
-     reader meet the controls in the order they are seen in, the same elements are put there, and back into the order of the
-     markup on a wider window; the example's note goes with them (above the tiles, on a phone below them). Ids, texts and
-     events stay with the elements. */
-  var phone = window.matchMedia('(max-width: 720px)'), dock = document.querySelector('.top > .dock');
-  function pageMode() { return ['hb', 'rp', 'wiz'].filter(function (c) { return $('app').classList.contains(c); })[0] || ''; }
+  function setLang(l) { A.lang = l; A.state.lang = l; A.save(); A.renderStatic(); A.renderSide(); A.renderAll(); A.onSolverInfo(); A.wizard.render(); A.replay.render(); A.handbook.render(); syncAside(); toolbarNames(); }
+  function toolbarNames() { $('modes').setAttribute('aria-label', t('tb_modes')); $('btnMenu').title = t('exportMenu'); } // names renderStatic does not set
+  /* ---------- the toolbar (toolbar.css) ----------
+     Where one can go (.modes) and the settings (.sets) are the same in every mode; the current page is marked. The analysis's
+     own controls (.ctl) stand between them where the bar is one row (from 1360 px) and below them where it is two.
+     On a phone (up to 720 px) the title, Optimieren with the status on it and, in a page mode, "Analyse" stay at the top;
+     the inputs and the menu are the dock's two round buttons at the bottom right, and everything else is in that menu. So
+     that Tab and a screen reader meet the controls in the order they are seen in, the same elements are put there and back;
+     the example's note goes with them (above the tiles, on a phone below them). Ids, texts and events stay with the elements. */
+  var phone = window.matchMedia('(max-width: 720px)'), oneRow = window.matchMedia('(min-width: 1360px)'), dock = document.querySelector('.top > .dock');
+  function pageMode() { return ['hb', 'rp', 'wiz'].filter(function (c) { return $('app').classList.contains(c); })[0] || ''; } // the handbook can lie over the wizard
+  function markPage() { // on a phone the analysis's entry in the menu is the overview
+    var now = { hb: 'btnHandbook', rp: 'btnReplay', wiz: 'btnWizard' }[pageMode()] || 'btnAnalysis';
+    ['btnAnalysis', 'btnWizard', 'btnReplay', 'btnHandbook', 'btnOver'].forEach(function (id) {
+      if (id === now || (id === 'btnOver' && now === 'btnAnalysis')) $(id).setAttribute('aria-current', 'page'); else $(id).removeAttribute('aria-current');
+    });
+  }
   function toolsOpen(on, back) { // back: the focus returns to the button
     var b = $('btnTools'), list = $('toolsMenu'), first;
     dock.classList.toggle('open', on); b.setAttribute('aria-expanded', on ? 'true' : 'false');
@@ -246,26 +254,32 @@
     } else if (back) b.focus({ preventScroll: true });
   }
   function wireTools() {
-    var bar = document.querySelector('.top'), ctl = bar.querySelector('.ctl'), list = $('toolsMenu'), wide = Array.prototype.slice.call(ctl.children);
-    var narrow = [$('btnWizard'), $('btnReplay'), $('btnHandbook')].concat(wide.filter(function (n) { return n.tagName === 'LABEL'; }), $('langSeg'), $('themeSwitch'), $('menuExport'));
-    var ways = { hb: $('btnHandbook'), rp: $('btnReplay'), wiz: $('btnWizard') }; // the button that opened a page mode leads back
+    var bar = document.querySelector('.top'), row = bar.querySelector('.top-in'), list = $('toolsMenu');
+    var ctl = row.querySelector('.ctl'), sets = row.querySelector('.sets'), groups = [$('modes'), ctl, sets].map(function (g) { return { at: g, kids: Array.prototype.slice.call(g.children) }; });
+    var narrow = [$('btnWizard'), $('btnReplay'), $('btnHandbook')].concat(groups[1].kids.filter(function (n) { return n.tagName === 'LABEL'; }), $('langSeg'), $('themeSwitch'), $('menuExport'));
     function place() {
-      var f = document.activeElement, back = ways[pageMode()];
+      var f = document.activeElement;
       toolsOpen(false);
       if (phone.matches) {
-        ctl.append($('btnOptimize'), $('solverBadge')); if (back) ctl.append(back);
-        narrow.forEach(function (n) { if (n !== back) list.append(n); });
+        narrow.forEach(function (n) { list.append(n); });
         dock.insertBefore($('btnInputs'), $('btnTools')); $('main').insertBefore($('presetNote'), $('nav'));
       } else {
-        wide.forEach(function (n) { ctl.append(n); });
+        groups.forEach(function (g) { g.kids.forEach(function (n) { g.at.append(n); }); });
         $('main').insertBefore($('presetNote'), $('staleNote').nextSibling);
       }
+      if (oneRow.matches) row.append(ctl, sets); else row.append(sets, ctl);
       if (f && f !== document.activeElement && bar.contains(f)) f.focus({ preventScroll: true }); // an element that is moved loses it
     }
-    if (phone.matches) place();
-    phone.addEventListener('change', place);
+    place(); markPage();
+    phone.addEventListener('change', place); oneRow.addEventListener('change', place);
     LP.views.edgeCue(list);
     $('btnTools').onclick = function () { toolsOpen(!dock.classList.contains('open'), true); };
+    // the step-by-step view opens over the analysis: from the wizard, that is left first. Where the view is not available the
+    // entry says why (replay.js) and the wizard stays; sync() brings that up to date with what was just entered
+    bar.addEventListener('click', function (e) {
+      if (!A.wizard.open || A.handbook.isOpen() || !e.target.closest('#btnReplay')) return;
+      A.replay.sync(); if ($('btnReplay').getAttribute('aria-disabled') !== 'true') A.wizard.finish();
+    }, true);
     // choosing a page, the inputs, Optimieren or an export closes the menu, and so does a tap beside it (on the dimmed page,
     // which belongs to the dock); a select, the language and the appearance leave it open, and so does a page that is not
     // available (the button says why)
@@ -279,32 +293,39 @@
     // Export / Import unfolds at the menu's end: its entries come into view
     $('btnMenu').addEventListener('click', function () { if (phone.matches && $('menuExport').classList.contains('open')) list.scrollTop += $('menuExport').getBoundingClientRect().top - list.getBoundingClientRect().top - parseFloat(getComputedStyle(list).paddingTop); });
     document.addEventListener('keydown', function (e) { // Escape closes the innermost: a dialog, Export / Import, then the menu, then what the page does with it
-      if (e.key !== 'Escape' || !dock.classList.contains('open') || bar.inert) return;
+      var exp = $('menuExport').classList.contains('open');
+      if (e.key !== 'Escape' || bar.inert || !(exp || dock.classList.contains('open'))) return;
       e.stopPropagation();
-      if ($('menuExport').classList.contains('open')) { $('btnMenu').click(); $('btnMenu').focus(); } else toolsOpen(false, true);
+      if (exp) { $('btnMenu').click(); $('btnMenu').focus(); } else toolsOpen(false, true);
     }, true);
-    // entering or leaving a page mode moves the way back between the menu and the top. Left, that button is in the closed menu
-    // and cannot take the focus: the menu's button does
+    // another page: mark it. On a phone the entry pressed is in the menu that closes and cannot keep the focus: "Analyse" at
+    // the top takes it, and back in the analysis the menu's button
     var was = pageMode();
     new MutationObserver(function () {
-      var now = pageMode(), left = was && was !== now, a; if (now === was) return;
-      was = now; if (!phone.matches) return;
-      place(); a = document.activeElement;
-      if (left && (!a || a === document.body || !a.offsetParent)) $('btnTools').focus({ preventScroll: true });
+      var now = pageMode(), a; if (now === was) return;
+      was = now; markPage(); if (!phone.matches) return;
+      toolsOpen(false); a = document.activeElement;
+      if (!a || a === document.body || !a.offsetParent) $(now ? 'btnAnalysis' : 'btnTools').focus({ preventScroll: true });
     }).observe($('app'), { attributes: true, attributeFilter: ['class'] });
   }
-  /* To the overview from everywhere: the title, the first entry of a phone's menu, and .to-top (shell.css). A page mode is left through its own way out: the handbook gives its
-     address back (it can lie over the wizard), the wizard keeps what was entered. */
-  function home() {
-    var mode = pageMode(), menu = dock.classList.contains('open');
+  /* A page mode is left through its own way out: the handbook gives its address back (it can lie over the wizard), the wizard
+     keeps what was entered. In the analysis there is nothing to leave, and "Analyse" does nothing. */
+  function toAnalysis() {
+    var mode = pageMode();
     if (A.handbook.isOpen()) A.handbook.close();
     if (A.replay.isOpen()) A.replay.close();
     if (A.wizard.open) A.wizard.finish();
+    if (mode && $('btnAnalysis').offsetParent) $('btnAnalysis').focus({ preventScroll: true }); // the handbook gave it to its own entry
+    return mode;
+  }
+  // to the overview from everywhere: the title, the first entry of a phone's menu, and .to-top (shell.css)
+  function home() {
+    var menu = dock.classList.contains('open'), mode = toAnalysis();
     A.toOverview(!!mode);
     if (mode || menu) $('btnHome').focus({ preventScroll: true }); // what had it is hidden now, or it went to that mode's button
   }
   function wire() {
-    ['btnHome', 'btnOver', 'btnTop'].forEach(function (id) { $(id).onclick = home; });
+    ['btnHome', 'btnOver', 'btnTop'].forEach(function (id) { $(id).onclick = home; }); $('btnAnalysis').onclick = toAnalysis;
     if (window.IntersectionObserver) new IntersectionObserver(function (es) { $('btnTop').classList.toggle('away', !es[es.length - 1].isIntersecting); }).observe($('btnHome'));
     $('btnInputs').onclick = function () { toggleSide(); };
     $('btnCloseSide').onclick = function () { toggleSide(false); $('btnInputs').focus(); }; // the focus goes back to what opens it
@@ -391,7 +412,7 @@
   // ---------- start ----------
   wire();
   window.__echartsReady = function () { A.renderAll(); };
-  A.renderStatic(); A.renderSide(); A.renderAll(); syncAside();
+  A.renderStatic(); A.renderSide(); A.renderAll(); syncAside(); toolbarNames();
   if (isNarrow()) $('shell').classList.remove('drawer');
   syncInputsBtn(); window.addEventListener('resize', syncInputsBtn);
   A.solver.start(); // warms up the solver only; nothing is calculated until "Optimieren" is pressed

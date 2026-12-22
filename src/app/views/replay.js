@@ -506,17 +506,16 @@
     return A.engineChoice && A.engineChoice() === 'fifo' ? 'fre_rpMethod' : null;
   }
   function reason(why) { return t(why, { m: t('fre_optMilp'), b: t('fre_both'), v: t('fre_view') }); } // the option and control names as the toolbar shows them
-  function sync() { // the toolbar button, and the links with the class rp-link (result tile, handbook): label, state, what a click will do
+  function sync() { // the toolbar's entry, and the links with the class rp-link (result tile, handbook): state, what a click will do
     var b = $('btnReplay'); if (!b) return;
-    /* Not available: the button stays focusable and says why, on hover and on a tap (touch devices have no hover),
-       as the ladder's download does. Without anything to plan with the toolbar's button is disabled, like "Optimieren". */
+    /* Not available: the entry keeps its place, stays focusable and says why, on hover and on a tap (touch devices have
+       no hover), as the ladder's download does. Its word is the same in every mode (toolbar.html). */
     var why = S.on ? null : blocked();
-    var need = (!A.view || !!A.stale) && !why, lab = b.querySelector('span'), key = S.on ? 'analysis' : 'rp_btn', name = S.on ? t('analysis') : t(need ? 'rp_btnRun' : 'rp_btn');
-    lab.setAttribute('data-i18n', key); lab.textContent = t(key);
-    b.disabled = !S.on && !hasData(A.state);
+    var need = (!A.view || !!A.stale) && !why && !S.on;
     b.setAttribute('aria-disabled', why ? 'true' : 'false');
-    if (S.on) b.removeAttribute('title'); else b.title = why ? reason(why) : name;
-    b.setAttribute('aria-label', why ? name + '. ' + reason(why) : name);
+    if (why) { b.title = reason(why); b.setAttribute('aria-label', t('rp_btn') + '. ' + reason(why)); }
+    else if (need) { b.title = t('rp_btnRun'); b.setAttribute('aria-label', t('rp_btnRun')); }
+    else { b.removeAttribute('title'); b.removeAttribute('aria-label'); }
     var others = Array.prototype.slice.call(document.querySelectorAll('.rp-link'));
     others.forEach(function (n) {
       n.setAttribute('aria-disabled', why ? 'true' : 'false');

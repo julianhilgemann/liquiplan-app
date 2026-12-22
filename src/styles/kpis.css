@@ -22,7 +22,7 @@
 .ov-dots.s2, .ov-dots.s3 { --dot: var(--sp-2); --row: var(--sp-3); --col: var(--sp-5); }
 .ov-dr { display: grid; grid-template-columns: var(--sp-10) repeat(12, minmax(0, var(--col))); align-items: center; min-height: var(--row); font-size: var(--fs-xs); line-height: 1; }
 .ov-dr .d { justify-self: center; width: var(--dot); height: var(--dot); border-radius: 50%; border: 1px solid var(--hero-off); }
-.tile.bad .ov-dr .d { border-color: var(--muted); } /* no month covered: the rings stand on the pale red */
+.tile.bad .ov-dr .d.o { border-color: var(--muted); } /* no month covered: the rings stand on the pale red */
 .ov-dr .d.f { background: var(--ink); border-color: var(--ink); }
 .ov-dr .d.x { border: 2px solid var(--ink); }
 .ov-dr .d.e { visibility: hidden; }

@@ -110,6 +110,9 @@ a.btn, a.btn:hover { text-decoration: none; }
 .nav-more { display: flex; gap: 2px; min-width: 0; margin: calc(-1 * var(--sp-1)); margin-left: 0; padding: var(--sp-1); padding-left: 2px; border-radius: 0 var(--r-pill) var(--r-pill) 0; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; } /* as high as the pill: a thumb's shadow is not cut */
 .nav-more::-webkit-scrollbar { display: none; }
 .nav button, .yrs button { flex: none; border: 0; background: transparent; border-radius: var(--r-pill); padding: 0 var(--sp-4); min-height: var(--h-ctl); white-space: nowrap; font-size: var(--fs-md); font-weight: 500; color: var(--ink-2); }
+/* the years are as high as the arrows beside them (--h-ctl); on touch every year keeps the 44 px target (responsive.css) */
+.yrs { padding: 2px; }
+.yrs button { min-height: calc(var(--h-ctl) - 4px); }
 .nav button:hover, .yrs button:hover:not([aria-pressed="true"]) { background: var(--fill); color: var(--ink); }
 .nav button:active, .yrs button:active:not([aria-pressed="true"]) { background: var(--fill-2); }
 .nav button:focus-visible, .yrs button:focus-visible { outline-offset: -2px; } /* inside the pill, which clips what stands out */

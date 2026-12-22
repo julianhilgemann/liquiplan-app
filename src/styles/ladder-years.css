@@ -1,6 +1,6 @@
 /* ---------- ladder, one year per page: twelve months, one row per deposit with its caption above its bar ---------- */
 .yrs { flex: 0 1 auto; min-width: 0; } /* the years: pill tabs (controls.css) between the pager's arrows */
-.yv-head { display: grid; grid-template-columns: repeat(12, 1fr); padding: var(--sp-1) 0; border-bottom: 1px solid var(--line-2); font-size: var(--fs-xs); color: var(--ink-2); text-align: center; }
+.yv-head { display: grid; grid-template-columns: repeat(12, 1fr); padding: var(--sp-1) 0; border-bottom: 1px solid var(--line-2); color: var(--ink-2); text-align: center; }
 .yv-head span.off { color: var(--muted); opacity: 0.6; }
 .yv-head span.gap { color: var(--crit); font-weight: 600; } /* the first month not covered */
 .yv-row { display: block; width: 100%; padding: var(--sp-2) 0 var(--sp-1); position: relative; z-index: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; text-align: left; }
@@ -8,11 +8,12 @@
 .yv-row::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(-1 * var(--sp-2)); border-radius: var(--r-sm); }
 .yv-row:hover::before, .yv-row.sel::before { background: var(--fill); }
 .yv-row:focus-visible { outline-offset: -2px; }
-.yv-cap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--sp-3); font-size: var(--fs-sm); line-height: 1.35; }
-.yv-main { font-weight: 600; }
-.yv-side { color: var(--ink-2); font-size: var(--fs-xs); }
-.yv-track { display: block; position: relative; height: var(--sp-5); margin-top: var(--sp-1); background-image: linear-gradient(to right, var(--line) 1px, transparent 1px); background-size: calc(100% / 12) 100%; }
-.yv-bar { position: absolute; top: var(--sp-1); height: var(--sp-3); border-radius: var(--r-pill); min-width: var(--sp-3); }
+.yv-cap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--sp-3); line-height: 1.35; }
+.yv-main { flex: none; max-width: 100%; font-size: var(--fs-sm); font-weight: 600; }
+.yv-side { color: var(--ink-2); }
+.yv-short { display: none; }
+.yv-track { display: block; position: relative; height: var(--sp-3); margin-top: 2px; background-image: linear-gradient(to right, var(--line) 1px, transparent 1px); background-size: 25% 100%; } /* a tick per quarter */
+.yv-bar { position: absolute; top: 2px; height: var(--sp-2); border-radius: var(--r-pill); min-width: var(--sp-2); }
 .yv-bar.cut-l { border-top-left-radius: 0; border-bottom-left-radius: 0; } /* a square end: it goes on in the year before or after */
 .yv-bar.cut-r { border-top-right-radius: 0; border-bottom-right-radius: 0; }
 /* the shortfall, as V.markShort (views/shared.js) draws it in the charts */
@@ -20,3 +21,12 @@
 .yv-rows > .inset { margin: var(--sp-2) 0 var(--sp-4); }
 .yv-sum { margin: 0; padding: var(--sp-3) 0 0; }
 .yv-sum strong { color: var(--crit); font-weight: 600; white-space: nowrap; }
+/* a phone: one line per deposit. Amount and rate at the left and the month it runs until at the right are never cut; the bank between them gives way */
+@media (max-width: 520px) {
+  .yv-cap { flex-wrap: nowrap; align-items: baseline; }
+  .yv-wide { display: none; }
+  .yv-short { display: flex; gap: var(--sp-2); min-width: 0; }
+  .yv-bank { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .yv-till { flex: none; }
+}
+@media (pointer: coarse) { .yv-row { min-height: var(--h-ctl-lg); } }

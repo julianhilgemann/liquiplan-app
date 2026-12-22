@@ -262,10 +262,9 @@
       toolsOpen(false);
       if (phone.matches) {
         narrow.forEach(function (n) { list.append(n); });
-        dock.insertBefore($('btnInputs'), $('btnTools')); $('main').insertBefore($('presetNote'), $('nav'));
+        dock.insertBefore($('btnInputs'), $('btnTools'));
       } else {
         groups.forEach(function (g) { g.kids.forEach(function (n) { g.at.append(n); }); });
-        $('main').insertBefore($('presetNote'), $('staleNote').nextSibling);
       }
       if (oneRow.matches) row.append(ctl, sets); else row.append(sets, ctl);
       if (f && f !== document.activeElement && bar.contains(f)) f.focus({ preventScroll: true }); // an element that is moved loses it

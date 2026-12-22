@@ -463,6 +463,16 @@ async function inBrowser(name) {
     }
     await page.evaluate(() => window.scrollTo(0, 0)); await page.setViewportSize({ width: 1280, height: 900 }); await settle(200);
     check(!bad.length, tag("on a phone Optimieren is as wide as the page with the status as a lamp (its words for screen readers), the inputs and the menu stay at the window's bottom right and cover nothing at the end, the menu opens, closes with Escape and returns the focus, language and appearance look the same, and the example's note stands below the tiles"), bad.join('; '));
+    // the overview's tiles when the inputs drawer closes and opens again: the grid changes its columns, and every tile keeps
+    // its figure (a tile that is a container of its own is left empty by Chromium). The example's note is hidden here (own data)
+    await page.setViewportSize({ width: 1440, height: 900 }); await settle(200);
+    const tiles = [];
+    for (const step of ['before', 'after one click', 'after two clicks']) {
+      if (step !== 'before') { await page.click('#btnInputs'); await settle(300); }
+      tiles.push(await page.evaluate((step) => ({ step, kpis: document.getElementById('kpis').clientWidth, gone: Array.from(document.querySelectorAll('#kpis .tile')).filter((n) => { const v = n.querySelector('.val').getBoundingClientRect(); return !(v.width > 0 && v.height > 0); }).map((n) => n.className) }), step));
+    }
+    check(tiles.every((x) => !x.gone.length) && tiles[0].kpis !== tiles[1].kpis && tiles[0].kpis === tiles[2].kpis, tag('every tile of the overview keeps its figure when the inputs drawer is closed and opened again'), JSON.stringify(tiles));
+    await page.setViewportSize({ width: 1280, height: 900 }); await settle(200);
     await page.click('#btnWizard'); await settle(300);
     await widths('the wizard');
     await page.click('#btnAnalysis'); await settle(400);

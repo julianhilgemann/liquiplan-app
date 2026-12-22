@@ -1,24 +1,28 @@
 /* The overview at the top of the results (views/kpis.js): five tiles (.tile, organisms.css) with a .fig at the top, and the
    section navigation below them. Here is only where the tiles stand and the drawing that exists nowhere else: the month
-   dots, the interest bars, the meter and the bars of the three plans. Tone comes from the tile, text from its parts.
+   dots, the bars per calendar year and the bars of the three plans. Tone comes from the tile, text from its parts.
    #kpis is the container; the grid inside (.ov) follows its width, which changes with the inputs drawer: pairs on a phone,
-   two rows of tiles at medium widths, three columns (headline, next step, figures) when there is room. */
+   two rows at medium widths (interest and locked capital under the headline, months gained under the next step, so the
+   gutters meet), three columns (headline, next step, figures) when there is room. No tile is a container of its own: inside
+   #kpis Chromium leaves such a tile empty after the drawer was closed and opened. */
 .kpis { container-type: inline-size; min-width: 0; }
 .ov { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--stack); }
 .ov > .ov-main, .ov > .ov-next, .ov > .k-gain { grid-column: 1 / -1; }
-.ov > .ov-main:only-child { grid-column: 1 / -1; } /* the last run failed: nothing beside it */
 
 /* ---------- the headline tile ---------- */
 .ov-main > .rp-link, .ov-main > .disclosure { align-self: flex-start; }
-.ov-main > .rp-link { text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 3px; }
+.ov-main > .rp-link { margin-top: auto; text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 3px; }
 .ov-main > .disclosure > ul { margin: var(--sp-1) 0 0; padding-left: var(--sp-4); display: grid; gap: var(--sp-1); }
 
-/* one dot per month of the horizon, a row per calendar year */
-.ov-hz { display: grid; gap: var(--sp-3); padding-top: var(--sp-1); }
-.ov-dots { --dot: var(--sp-3); --row: var(--sp-5); display: grid; gap: var(--sp-1); }
-.ov-dots.s2, .ov-dots.s3 { --dot: var(--sp-2); --row: var(--sp-3); }
-.ov-dr { display: grid; grid-template-columns: var(--sp-10) repeat(12, minmax(0, 1fr)); align-items: center; min-height: var(--row); font-size: var(--fs-xs); line-height: 1; }
-.ov-dr .d { justify-self: center; width: var(--dot); height: var(--dot); border-radius: 50%; border: 1px solid var(--muted); }
+/* one dot per month of the horizon, a row per calendar year (--n of them, kpis.js). The dots stand in a nearly square raster:
+   a column is at most --col wide, and where the tile is higher than its content the rows take the room, up to the same step */
+.ov-main > .ov-hz { flex: 1 1 auto; display: flex; flex-direction: column; gap: var(--sp-3); margin-top: 0; padding-top: var(--sp-1); }
+.ov-dots { --dot: var(--sp-3); --row: var(--sp-5); --col: calc(var(--sp-6) + var(--sp-1)); flex: 0 1 auto; display: grid; gap: var(--sp-1); }
+.ov-main > .ov-hz > .ov-dots { flex-grow: 1; max-height: calc(var(--n) * (var(--col) + var(--sp-1))); }
+.ov-dots.s2, .ov-dots.s3 { --dot: var(--sp-2); --row: var(--sp-3); --col: var(--sp-5); }
+.ov-dr { display: grid; grid-template-columns: var(--sp-10) repeat(12, minmax(0, var(--col))); align-items: center; min-height: var(--row); font-size: var(--fs-xs); line-height: 1; }
+.ov-dr .d { justify-self: center; width: var(--dot); height: var(--dot); border-radius: 50%; border: 1px solid var(--hero-off); }
+.tile.bad .ov-dr .d { border-color: var(--muted); } /* no month covered: the rings stand on the pale red */
 .ov-dr .d.f { background: var(--ink); border-color: var(--ink); }
 .ov-dr .d.x { border: 2px solid var(--ink); }
 .ov-dr .d.e { visibility: hidden; }
@@ -27,34 +31,28 @@
 .ov-when { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--sp-3); }
 .ov-when > .small { font-weight: 400; }
 .ov-next > .btn { min-height: var(--h-ctl-lg); }
+.ov-next > .kvs:has(> :nth-child(5)) { flex-grow: 1; } /* a long list takes up what is left of the row's height */
+.ov-next > .kvs > .group-l { align-self: end; padding: var(--sp-3) 0 var(--sp-1); } /* a later date, over what is due then */
 
 /* ---------- the figure tiles ---------- */
 .ov-duo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .ov-duo > .fig > .val { white-space: nowrap; } /* a number keeps its unit; the figures of the step-by-step view ("a → b") may wrap */
-.ov-duo > .fig > .val > .small { letter-spacing: 0; } /* the unit; in a tile too narrow for "+44 Monate" it stands below the number */
-.k-gain { container: gain / inline-size; }
-@container gain (max-width: 210px) { .ov-duo > .fig > .val > .small { display: block; line-height: 1.4; } }
+.ov-duo > .fig > .val > .small { letter-spacing: 0; } /* the unit */
 .ov-fig > .foot { padding-top: var(--sp-1); }
 
-/* interest per calendar year */
+/* one bar per calendar year: the interest, its largest amount above it (.ov-yt); the share locked in deposits, in a column
+   that stands for all the money (.track) */
 .ov-bars { display: flex; align-items: stretch; gap: var(--sp-1); height: calc(2 * var(--sp-10)); font-size: var(--fs-xs); line-height: var(--sp-4); }
-.ov-yc { flex: 1 1 0; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; }
-.ov-yt, .ov-yl { position: relative; width: 100%; height: var(--sp-4); white-space: nowrap; }
+.ov-yc { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+.ov-yt, .ov-yl { flex: none; position: relative; width: 100%; height: var(--sp-4); white-space: nowrap; }
 .ov-yt > span, .ov-yl > span { position: absolute; left: 50%; transform: translateX(-50%); }
 .ov-yt { font-weight: 600; }
 .ov-yl { color: var(--muted); }
-.ov-yc.first .ov-yt > span { left: 0; transform: none; }
-.ov-yc.last .ov-yt > span { left: auto; right: 0; transform: none; }
-.ov-ya { width: 100%; max-width: var(--sp-5); display: flex; align-items: flex-end; }
-.ov-yb { width: 100%; border-radius: var(--r-pill) var(--r-pill) 0 0; background: var(--c-opt); }
-
-/* locked capital: the average as a bar, the peak as a mark with its value above it, the scale below */
-.ov-meter { display: grid; gap: var(--sp-1); font-size: var(--fs-xs); line-height: var(--sp-4); }
-.ov-mp { font-weight: 600; white-space: nowrap; width: max-content; }
-.ov-mt { position: relative; height: var(--sp-5); border-radius: var(--r-pill); background: var(--fill); }
-.ov-mf { position: absolute; top: 0; bottom: 0; left: 0; border-radius: var(--r-pill); background: var(--c-opt); }
-.ov-mk { position: absolute; top: calc(-1 * var(--sp-1)); bottom: calc(-1 * var(--sp-1)); width: 2px; margin-left: -1px; border-radius: var(--r-pill); background: var(--ink); }
-.ov-ms { display: flex; justify-content: space-between; color: var(--muted); }
+.ov-bars:not(.many) > .first > .ov-yt > span, .many .first > .ov-yl > span { left: 0; transform: none; }
+.ov-bars:not(.many) > .last > .ov-yt > span, .many .last > .ov-yl > span { left: auto; right: 0; transform: none; }
+.ov-ya { flex: 1 1 0; min-height: 0; width: 100%; max-width: var(--sp-5); display: flex; align-items: flex-end; }
+.ov-ya.track { border-radius: var(--sp-1) var(--sp-1) 0 0; background: var(--fill); }
+.ov-yb { width: 100%; border-radius: var(--sp-1) var(--sp-1) 0 0; background: var(--c-opt); }
 
 /* how far each plan reaches: a .kv with a bar under it, in the colour the strategy and scenario charts give the plan; the
    bar closes the row, so there is no hairline */
@@ -66,23 +64,27 @@
 .ov-rb.p-tg { background: var(--c-tg); }
 .ov-rb.p-nv { background: var(--c-naive); }
 
-/* ---------- the example's explanation above the tiles (on a phone below them, main.js places it) ----------
+/* ---------- the example's explanation between the tiles and the navigation ----------
    Its text starts on the tiles' text edge and keeps the reading measure. */
-.ov-about { box-sizing: content-box; margin: 0; padding: 0 var(--sp-5); max-width: var(--measure); text-wrap: pretty; }
+.ov-about { box-sizing: content-box; margin: 0; padding: 0 calc(var(--inset) + 1px); max-width: var(--measure); text-wrap: pretty; }
 
 /* ---------- the grid by the width it has ---------- */
 @container (min-width: 640px) {
-  .ov { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .ov > .ov-fig { grid-column: span 2; }
-  .ov > .ov-main, .ov > .ov-next { grid-column: span 3; }
+  .ov { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ov > .ov-fig { grid-column: span 1; }
+  .ov > .ov-main, .ov > .ov-next, .ov > .k-gain { grid-column: span 2; }
+  .ov > .ov-main:only-child { grid-column: 1 / -1; } /* the last run failed: nothing beside it */
+  .ov-next > .btn { align-self: flex-start; min-height: var(--h-ctl); padding: 0 var(--sp-5); } /* a way to the list below, not the page's main action */
 }
 @container (min-width: 1180px) {
   .ov { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr); }
   .ov > .ov-main { grid-column: 1; grid-row: 1 / span 3; }
   .ov > .ov-next { grid-column: 2; grid-row: 1 / span 3; }
-  .ov > .ov-fig { grid-column: 3; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); column-gap: var(--sp-5); }
-  .ov-fig > .foot { align-self: center; margin-top: 0; padding-top: 0; }
+  .ov > .ov-fig { grid-column: 3; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: var(--sp-5); }
+  .ov > .k-gain { display: flex; } /* two figures and three bars need the full width of the column */
+  .ov-fig:not(.k-gain) > .foot { align-self: center; margin-top: 0; padding-top: 0; }
   /* before a result the five placeholders stand in one row, as low as the figure tiles */
   .kpis.skeleton .ov { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .kpis.skeleton .ov > .tile { grid-column: auto; grid-row: auto; display: flex; }
 }
+@media (pointer: coarse) { .ov-next > .btn { min-height: var(--h-ctl-lg); } }

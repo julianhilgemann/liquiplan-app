@@ -32,7 +32,7 @@
       if (!cur || cur.y !== ym.y) { cur = { y: ym.y, cells: [] }; rows.push(cur); }
       cur.cells[ym.m - 1] = i <= T ? 'f' : i === T + 1 ? 'x' : 'o';
     });
-    var box = el('div', { class: 'ov-dots ' + (rows.length > 20 ? 's3' : rows.length > 12 ? 's2' : 's1'), role: 'img', 'aria-label': label });
+    var box = el('div', { class: 'ov-dots ' + (rows.length > 20 ? 's3' : rows.length > 12 ? 's2' : 's1'), role: 'img', 'aria-label': label, style: '--n:' + rows.length });
     rows.forEach(function (r) {
       var row = el('div', { class: 'ov-dr' }, el('span', { text: String(r.y) }));
       for (var c = 0; c < 12; c++) row.appendChild(el('i', { class: 'd ' + (r.cells[c] || 'e') }));
@@ -64,36 +64,44 @@
     return el('div', { class: 'tile ov-fig ' + cls }, figure('', title, val, subs), viz ? el('div', { class: 'foot' }, viz) : null);
   }
 
-  // interest per calendar year up to the last secured month, as bars; the largest carries its amount
-  function interestBars(v) {
-    var P = v.P, s = v.sim, T = s.Tstar, ys = [], cur = null, i;
-    if (T < 0 || !s.intTG || !s.intFG) return null;
-    for (i = 0; i <= T && i < P.H; i++) {
-      var y = P.months[i].y;
-      if (!cur || cur.y !== y) { cur = { y: y, v: 0 }; ys.push(cur); }
-      cur.v += (+s.intTG[i] || 0) + (+s.intFG[i] || 0);
+  // the covered months, grouped by calendar year: [{ y: 2027, at: [0, 1, …] }]
+  function coveredYears(v) {
+    var ys = [], P = v.P;
+    for (var i = 0; i <= v.sim.Tstar && i < P.H; i++) {
+      if (!ys.length || ys[ys.length - 1].y !== P.months[i].y) ys.push({ y: P.months[i].y, at: [] });
+      ys[ys.length - 1].at.push(i);
     }
-    var max = 0, best = 0; ys.forEach(function (x, k) { if (x.v > max) { max = x.v; best = k; } });
-    if (!(max > 0)) return null;
-    var few = ys.length <= 6, last = ys.length - 1;
-    var box = el('div', { class: 'ov-bars', role: 'img', 'aria-label': t(T >= P.H - 1 ? 'ov_intYearsAll' : 'ov_intYears') + ': ' + ys.map(function (x) { return x.y + ' ' + A.eur(x.v); }).join('; ') });
-    ys.forEach(function (x, k) {
-      var edge = k === 0 && last > 0 ? ' first' : k === last && last > 0 ? ' last' : '';
-      box.appendChild(el('div', { class: 'ov-yc' + edge, title: x.y + ': ' + A.eur(x.v) },
-        el('span', { class: 'ov-yt' }, k === best ? el('span', { text: A.eur(x.v) }) : null),
-        el('span', { class: 'ov-ya' }, el('i', { class: 'ov-yb' + (k === best ? ' max' : ''), style: 'height:' + Math.max(2, 100 * x.v / max).toFixed(1) + '%' })),
-        el('span', { class: 'ov-yl' }, few || k === 0 || k === last ? el('span', { text: shortYear(x.y) }) : null)));
-    });
-    return box;
+    return ys;
   }
-
-  // the share locked in deposits, on a scale from 0 to 100 %: the average as a bar, the peak as a mark with its value
-  function lockMeter(avg, peak) {
-    var at = function (x) { return Math.max(0, Math.min(100, x)).toFixed(1) + '%'; };
-    return el('div', { class: 'ov-meter', 'aria-hidden': 'true' },
-      el('span', { class: 'ov-mp', style: 'margin-left:' + at(peak) + ';transform:translateX(-' + at(peak) + ')', text: A.pct(peak, 0) }), // at 100 % it ends at the mark, at 0 % it starts there
-      el('div', { class: 'ov-mt' }, el('i', { class: 'ov-mf', style: 'width:' + at(avg) }), el('i', { class: 'ov-mk', style: 'left:' + at(peak) })),
-      el('div', { class: 'ov-ms' }, el('span', { text: A.pct(0, 0) }), el('span', { text: A.pct(100, 0) })));
+  // one bar per calendar year; o: { label (what the bars show, for a screen reader), full (the value of a bar of full height),
+  // say(value), top: write the largest value above its bar, track: draw the whole column behind the bar }. With many years
+  // only the first and the last are named, and what is written stays within the chart's edges
+  function yearBars(ys, o) {
+    var few = ys.length <= 6, last = ys.length - 1, best = 0;
+    ys.forEach(function (x, k) { if (x.v > ys[best].v) best = k; });
+    return el('div', { class: 'ov-bars' + (few ? '' : ' many'), role: 'img', 'aria-label': o.label + ': ' + ys.map(function (x) { return x.y + ' ' + o.say(x.v); }).join('; ') }, ys.map(function (x, k) {
+      var edge = k === 0 && last > 0 ? ' first' : k === last && last > 0 ? ' last' : '', h = Math.max(o.track ? 0 : 2, Math.min(100, 100 * x.v / o.full));
+      return el('div', { class: 'ov-yc' + edge, title: x.y + ': ' + o.say(x.v) },
+        o.top ? el('span', { class: 'ov-yt' }, k === best ? el('span', { text: o.say(x.v), style: few ? null : 'transform:translateX(-' + Math.round(100 * k / last) + '%)' }) : null) : null,
+        el('span', { class: 'ov-ya' + (o.track ? ' track' : '') }, el('i', { class: 'ov-yb', style: 'height:' + h.toFixed(1) + '%' })),
+        el('span', { class: 'ov-yl' }, few || k === 0 || k === last ? el('span', { text: shortYear(x.y) }) : null));
+    }));
+  }
+  // interest per calendar year up to the last secured month; the largest carries its amount
+  function interestBars(v) {
+    var s = v.sim, ys = coveredYears(v), max = 0;
+    if (!s.intTG || !s.intFG) return null;
+    ys.forEach(function (x) { x.v = x.at.reduce(function (sum, i) { return sum + (+s.intTG[i] || 0) + (+s.intFG[i] || 0); }, 0); max = Math.max(max, x.v); });
+    return max > 0 ? yearBars(ys, { label: t(s.Tstar >= v.P.H - 1 ? 'ov_intYearsAll' : 'ov_intYears'), full: max, say: A.eur, top: true }) : null;
+  }
+  // the share locked in deposits, on average per calendar year, in a column that stands for all the money
+  function lockBars(v) {
+    var s = v.sim, ys = coveredYears(v);
+    if (!ys.length || !s.locked || !s.s) return null;
+    ys.forEach(function (x) {
+      x.v = x.at.reduce(function (sum, i) { var all = s.s[i] + s.locked[i] + (s.transit ? s.transit[i] : 0); return sum + (all > 0 ? s.locked[i] / all : 0); }, 0) / x.at.length;
+    });
+    return yearBars(ys, { label: t('ov_lockYears'), full: 1, say: function (x) { return A.pct(100 * x, 0); }, track: true });
   }
 
   // how far each of the three plans reaches, as bars on the horizon, each in its plan's colour as the strategy charts draw
@@ -120,7 +128,8 @@
   }
 
   // "Als Nächstes": the first date with something to do, its sum, its placements, how many follow, the way to the list.
-  // box._rows(n) lists the first n placements of that date; fitNext() picks n by the room beside the headline tile
+  // box._rows(n) lists the first n placements, those of a later date under that date; fitNext() picks n by the room beside
+  // the headline tile. box._day: how many the first date has, box._max: all of them
   function nextTile(v) {
     var fifo = v.engine === 'fifo', box = el('div', { class: 'tile inverse ov-next' });
     var list = fifo ? V.buildActions(v).filter(function (a) {
@@ -130,7 +139,7 @@
       box.appendChild(figure('', esc(t('ov_next')), esc(t(fifo ? 'ov_noneFifo' : 'ov_none')), [esc(t(fifo ? 'ov_noneFifoSub' : 'ov_noneSub'))]));
       return box;
     }
-    var group = list.filter(function (a) { return a.when === list[0].when; }), sum = 0, k = group.length, later = list.slice(k);
+    var group = list.filter(function (a) { return a.when === list[0].when; }), sum = 0, k = group.length;
     group.forEach(function (a) { sum += +a.amount || 0; });
     var f = box.appendChild(figure('', esc(t('ov_next')), esc(fifo ? A.eur2(sum) : A.eur(sum)), [esc(fifo ? t(k === 1 ? 'ov_nextFifo1' : 'ov_nextFifo', { n: k }) : t(k === 1 ? 'ov_nextSum1' : 'ov_nextSum', { n: k }))]));
     f.firstChild.classList.add('ov-when'); f.firstChild.innerHTML = '<span>' + esc(t('ov_next')) + '</span><span class="small">' + esc(list[0].when) + '</span>'; // the date in the label's row
@@ -144,16 +153,19 @@
       } else { title = a.title; sub = a.sub; }
       return el('li', { class: 'kv' }, el('span', { class: 'k' }, title, sub ? el('small', { text: sub }) : null), el('span', { class: 'v', text: fifo ? A.eur2(a.amount) : A.eur(a.amount) }));
     }
-    box._max = k;
+    box._day = k; box._max = list.length;
     box._rows = function (n) {
-      n = Math.max(1, Math.min(k, n)); ul.innerHTML = '';
-      group.slice(0, n).forEach(function (a) { ul.appendChild(row(a)); });
-      var rest = k - n, parts = [];
+      n = Math.max(1, Math.min(list.length, n)); ul.innerHTML = '';
+      list.slice(0, n).forEach(function (a, i) {
+        if (i && a.when !== list[i - 1].when) ul.appendChild(el('li', { class: 'group-l', text: a.when }));
+        ul.appendChild(row(a));
+      });
+      var rest = k - n, later = list.slice(Math.max(k, n)), parts = [];
       if (rest > 0) parts.push(t(rest > 1 ? 'ov_sameDay' : fifo ? 'ov_sameDayFifo1' : 'ov_sameDay1', { n: rest }));
       if (later.length) parts.push(t((fifo ? 'ov_laterFifo' : 'ov_later') + (later.length === 1 ? '1' : ''), { n: later.length, d: A.dateStr(later[later.length - 1].sort, false) }));
       more.textContent = parts.join(' '); more.classList.toggle('hide', !parts.length);
     };
-    box._rows(NEXT_ROWS);
+    box._rows(Math.min(k, NEXT_ROWS));
     box.appendChild(el('button', { type: 'button', class: 'btn on-inverse foot', 'aria-controls': 'sec-actions', text: t('ov_all'), onclick: function () {
       var s = $('sec-actions'); if (s) s.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     } }));
@@ -161,7 +173,8 @@
   }
 
   // "Als Nächstes" beside the headline tile lists as many placements as the row's height has room for; its button stands at the
-  // foot (.foot), so both tiles end on one line. Under the headline tile (narrow widths) it lists NEXT_ROWS. A new width can move
+  // foot (.foot), so both tiles end on one line; when the first date has fewer, the next dates follow. Under the headline tile
+  // (narrow widths) it lists the first date's, at most NEXT_ROWS. A new width can move
   // the tiles, so the observer fits again when the width of #kpis changes.
   var fitWidth = -1, fitObs = null;
   function fitNext() {
@@ -169,11 +182,11 @@
     fitWidth = box.clientWidth;
     if (!fitObs && window.ResizeObserver) { fitObs = new ResizeObserver(function () { if (box.clientWidth !== fitWidth) fitNext(); }); fitObs.observe(box); }
     if (!h || !n || !n._rows) return;
-    n._rows(NEXT_MIN);
+    var few = Math.min(n._day, NEXT_MIN), under = Math.min(n._day, NEXT_ROWS); n._rows(few);
     var room = h.offsetHeight; // the row as high as the headline tile, or as the figures beside it, need
-    if (!room || n.offsetTop >= h.offsetTop + room) { n._rows(NEXT_ROWS); return; } // hidden, or under the headline tile
+    if (!room || n.offsetTop >= h.offsetTop + room) { n._rows(under); return; } // hidden, or under the headline tile
     n.style.alignSelf = 'start'; // measured at its own height
-    for (var k = NEXT_MIN + 1; k <= n._max; k++) { n._rows(k); if (n.offsetHeight > room) { n._rows(k - 1); break; } }
+    for (var k = few + 1; k <= n._max; k++) { n._rows(k); if (n.offsetHeight > room) { n._rows(k - 1); break; } }
     n.style.alignSelf = '';
   }
 
@@ -235,7 +248,7 @@
     add(nextTile(v));
     // the total counts overnight money and deposits; the line below says how much the deposits earn (the ladder spreadsheet holds only those)
     add(fig('k-int', esc(V.interestLabel(T, H)), esc(A.eur(v.sim.interestToT)), [esc(t('k_interestDep', { d: A.eur(v.sim.interestDepToT) })), esc(t('k_interestSub', { t: A.eur(v.sim.taxToT) }))], interestBars(v)));
-    add(fig('k-lock', esc(t('k_locked')), esc(A.pct(100 * v.sim.lockShareAvg, 0)), [esc(t(T >= H - 1 ? 'k_lockedSubAll' : 'k_lockedSub', { p: A.pct(100 * v.sim.lockSharePeak, 0).replace(' ', '\u00a0') }))], lockMeter(100 * v.sim.lockShareAvg, 100 * v.sim.lockSharePeak)));
+    add(fig('k-lock', esc(t('k_locked')), esc(A.pct(100 * v.sim.lockShareAvg, 0)), [esc(t(T >= H - 1 ? 'k_lockedSubAll' : 'k_lockedSub')), esc(t('k_lockedPeak', { p: A.pct(100 * v.sim.lockSharePeak, 0) }))], lockBars(v)));
     add(fig('k-gain', A.term('base', t('k_gain')), el('div', { class: 'figs ov-duo' }, figure('', '', monthsGained(g1), [esc(t('k_gainTG'))]), figure('', '', monthsGained(g2), [esc(t('k_gainNaive'))])),
       [fifo ? esc(t('fre_gainNote')) : ''], // FIFORev plans by date, the comparison plans by month
       runs(P, [[V.planLabel('leg_opt'), T + 1, 'opt'], [t('leg_tg'), v.base.tg.Tstar + 1, 'tg'], [t('leg_naive'), v.base.naive.Tstar + 1, 'nv']])));

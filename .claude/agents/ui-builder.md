@@ -16,6 +16,7 @@ You build one scoped piece of the Liquiplan interface. The orchestrator's task m
 - Token names are an interface between workers. Use the names in `src/styles/tokens.css`; a name you are missing is a request in your report unless your task gives you the token file.
 - The reference mockups are outside git at `/Users/admin/Downloads/Liquiplanung/design/reference/mockups-2026-12-17/` (`real/*.png` are the pictures, `tplA.mjs`, `tplB.mjs`, `tplC.mjs` and `logic.js` the source). They are a direction to translate into the app's system, with the app's type and tokens; the owner's notes in `design/DESIGN.md` say what to take from each and what to leave.
 - For charts load the `dataviz` skill before choosing a colour or a mark; for polish load `unslop`.
+- Start a headless browser only through `openBrowser` in `scripts/headless.mjs` (CLAUDE.md, "Headless browsers share the machine"), and take pictures of the views and widths you touched, not of everything.
 - Judge your work by looking at it: the `ui-change` skill's step 5 is where a piece is finished.
 - `README.md`, `CLAUDE.md`, `design/DESIGN.md`, the changelog and the handbook belong to the orchestrator. Report what they need to say.
 

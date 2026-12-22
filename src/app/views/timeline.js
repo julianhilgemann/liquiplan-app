@@ -1,10 +1,10 @@
-/* ===== views/timeline.js: main chart (month-end balances as stacked areas) ===== */
+/* ===== views/timeline.js: month-end balances as stacked areas, the chart of the step-by-step view ===== */
 (function () {
   'use strict';
   var LP = window.LP, A = LP.app, V = LP.views, $ = A.$, t = A.t, esc = A.esc;
-  var bucketOf = V.bucketOf, SERIES = V.SERIES, chart = V.chart, axisStyle = V.axisStyle, tipStyle = V.tipStyle, compact = V.compact, sw = V.sw, toggleLegend = V.toggleLegend; // shared.js
+  var bucketOf = V.bucketOf, SERIES = V.SERIES, chart = V.chart, axisStyle = V.axisStyle, tipStyle = V.tipStyle, compact = V.compact, sw = V.sw; // shared.js
 
-  // ---------- month-end balances of one simulated plan; shared by the main chart and the step-by-step view ----------
+  // ---------- month-end balances of one simulated plan ----------
   /* Legend entries: the stacked areas, the buffer line, the shortfall. With P only what that plan has: a kind of money that
      is never there, a minimum of zero and a shortfall that never comes are left out. */
   function balanceItems(sim, P) {
@@ -20,7 +20,7 @@
   }
   /* The chart parts of `sim` (a run of LP.sim): x labels (Start, then one per month), the series (stacked areas, buffer
      line, shortfall band) and the tooltip. off: the series hidden in the legend, which the tooltip leaves out. */
-  function balances(P, sim, off, chartId) { // chartId: where the chart stands, for the colour of the gaps (the main chart by default)
+  function balances(P, sim, off, chartId) { // chartId: where the chart stands, for the colour of the gaps
     var H = P.H, x = [t('start')], data = { giro: [P.giro0], tg: [P.tg0], f1: [0], f2: [0], f3: [0], f4: [0], ex: [0] }, floor = [null], i, k;
     P.existing.forEach(function (e) { data.ex[0] += e.amount; });if(sim.fifo){data.ex[0]=sim.initialLocked;data.transit=[0];}
     for (i = 0; i < H; i++) {
@@ -34,7 +34,7 @@
     }
     var areas = [], a0 = -1;
     for (i = 0; i <= H; i++) { var bad = i < H && !sim.ok[i]; if (bad && a0 < 0) a0 = i; if (!bad && a0 >= 0) { areas.push([{ xAxis: a0 }, { xAxis: i }]); a0 = -1; } }
-    var gap = V.ground(chartId || 'chartMain'), fs = V.px('--fs-xs');
+    var gap = V.ground(chartId), fs = V.px('--fs-xs');
     var seriesDefs = sim.fifo ? SERIES.concat([['transit', 'fre_seriesTransit', '--muted']]) : SERIES;
     var nameOf = function (s) { return sim.fifo && s[0] === 'giro' ? t('fre_seriesCash') : t(s[1]); };
     var series = seriesDefs.map(function (s) {
@@ -67,17 +67,5 @@
     };
   }
 
-  var mainOff = {};
-  function renderMain() {
-    var v = A.view;
-    var legendOpt = v ? toggleLegend($('chartLegend'), 'chartMain', balanceItems(v.sim, v.P), mainOff) : null; if (!v) $('chartLegend').innerHTML = '';
-    var ch = chart('chartMain'); if (!ch) return;
-    if (!v) { ch.clear(); return; }
-    var P = v.P, sim = v.sim, H = P.H, b = balances(P, sim, mainOff), zoomEnd = sim.Tstar >= 0 && sim.Tstar < H - 13 ? sim.Tstar + 13 : H;
-    V.markShort(b.series, P, sim, zoomEnd);
-    var opt = balanceOption(b, legendOpt(), zoomEnd); V.yearAxis(ch, P, opt, zoomEnd);
-    ch.setOption(opt, true);
-  }
-
-  V.renderMain = renderMain; V.balances = balances; V.balanceItems = balanceItems; V.balanceOption = balanceOption;
+  V.balances = balances; V.balanceItems = balanceItems; V.balanceOption = balanceOption;
 })();

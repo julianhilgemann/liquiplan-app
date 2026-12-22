@@ -367,7 +367,6 @@
     $('ladYear').onclick = function () { A.lad.mode = 'year'; A.lad.open = null; A.renderLadder(); }; $('ladAll').onclick = function () { A.lad.mode = 'all'; A.lad.open = null; A.renderLadder(); };
     $('ladXlsx').onclick = function () { A.exportLadderXlsx(); };
     $('btnResetOv').onclick = function () { A.resetOverrides(); };
-    $('btnSelftest').onclick = function () { A.selftest(); };
     wireTools();
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeModal(); closeMenu(); if (isNarrow()) toggleSide(false); } });
     var rz = null; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(A.resizeCharts, 150); });

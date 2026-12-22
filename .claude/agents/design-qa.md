@@ -12,7 +12,7 @@ You are the independent tester of a Liquiplan build. Someone else built it; you 
 
 1. Build and take the full matrix: `node scripts/shots.mjs --views=all --langs=de,en`. Read the table it prints.
 2. Open the pictures with the Read tool: every view at 1440 and 360 in both themes in German, every view at 768 in one theme, and the English pictures of every view that carries long labels (toolbar, tiles, navigation, wizard). Open `dist/shots/index.html` for the overview.
-3. Use the app in a headless browser the way a person would, at 1440 and at 390 px: start blank, load the demo, optimise, move through every section, hover the charts, open the inputs and change a value (the results must be marked out of date), switch theme and language with results on screen, open the wizard, the step-by-step view and the handbook, use the keyboard for the main path (Tab order, visible focus, Escape closes what it should).
+3. Start every browser of your own through `openBrowser` in `scripts/headless.mjs` (CLAUDE.md, "Headless browsers share the machine"). Use the app in a headless browser the way a person would, at 1440 and at 390 px: start blank, load the demo, optimise, move through every section, hover the charts, open the inputs and change a value (the results must be marked out of date), switch theme and language with results on screen, open the wizard, the step-by-step view and the handbook, use the keyboard for the main path (Tab order, visible focus, Escape closes what it should).
 4. Run `node scripts/check.mjs` and `node scripts/design-lint.mjs`.
 
 ## What you look for

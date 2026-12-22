@@ -24,7 +24,7 @@ A change to the look of Liquiplan goes through the design system, lowest layer f
    - German and English both fit; the longer string decides the width;
    - the one main action of the screen is the only thing in the main-action colour.
 
-6. **Check.** `node scripts/design-lint.mjs` and `node scripts/contrast.mjs` exit 0, and `node scripts/check.mjs --quick` passes. When your change makes one of the check's assertions about the interface obsolete (a width at which the toolbar is one row, a label), change that assertion to state the new behaviour and say so in your report; every other failure is yours to fix. Plans stay identical: nothing under `src/core/` or `src/solver/` changes.
+6. **Check.** `node scripts/design-lint.mjs` and `node scripts/contrast.mjs` exit 0, and `node scripts/check.mjs --quick` passes; run it once, at the end of the piece. When your change makes one of the check's assertions about the interface obsolete (a width at which the toolbar is one row, a label), change that assertion to state the new behaviour and say so in your report; every other failure is yours to fix. Plans stay identical: nothing under `src/core/` or `src/solver/` changes.
 
 7. **Report.** What changed on which layer; tokens added or renamed; the views looked at, with the paths of the pictures that show the result best; what the check said; what `design/DESIGN.md`, the handbook and the README need to say (the orchestrator writes those); what you would change next and what you were unsure about.
 

@@ -516,9 +516,8 @@
     b.setAttribute('aria-disabled', why ? 'true' : 'false');
     if (S.on) b.removeAttribute('title'); else b.title = why ? reason(why) : name;
     b.setAttribute('aria-label', why ? name + '. ' + reason(why) : name);
-    var others = [$('btnReplayM')].concat(Array.prototype.slice.call(document.querySelectorAll('.rp-link')));
+    var others = Array.prototype.slice.call(document.querySelectorAll('.rp-link'));
     others.forEach(function (n) {
-      if (!n) return;
       n.disabled = !hasData(A.state); n.setAttribute('aria-disabled', why ? 'true' : 'false');
       if (why) { n.title = reason(why); n.setAttribute('aria-label', t('rp_see') + '. ' + reason(why)); }
       else { n.removeAttribute('aria-label'); if (need) n.title = t('rp_btnRun'); else n.removeAttribute('title'); }
@@ -557,7 +556,6 @@
   }
 
   $('btnReplay').onclick = function () { if (S.on) close(); else open(); };
-  $('btnReplayM').onclick = function () { open(); };
   $('rpBack').onclick = function () { go(S.i - 1); };
   $('rpNext').onclick = function () { if (!S.steps || S.i >= S.steps.length - 1) close(); else go(S.i + 1); };
   $('rpToMenu').onclick = function () {

@@ -167,13 +167,15 @@ The system font stack (`--font`), as the live app has it. Figures are proportion
 | 2026-12-21 | Molecules and organisms are the layer views are built from (`molecules.css`, `organisms.css`); `cards.css` went into them. The polish pass used the playbooks of the `impeccable` skill (critique, layout, extract, polish). |
 | 2026-12-22 | From the owner's answers: the section navigation stays in view; the details of a comparison open by themselves, those of a single result stay folded; the phone toolbar has a menu; the example's note stands below the tiles on a phone; *Entfernen* instead of *Löschen*; T\* only in the handbook; months written out on the overview; no middle dot as a separator (see Wording). |
 | 2026-12-22 | Second round of answers: the name is Liquiplan everywhere; technical terms give way to plain ones (see Wording); blue is the brand in both themes, green means verified; inputs and menu stand in the dock on a phone; *Optimieren* takes the full width there with a lamp for the status; language and appearance are the same switch. |
+| 2026-12-22 | The owner's page: key figures, timeline, ladder, cash flow, actions, one comparison of strategies and rate scenarios, monthly grid, in this order. *Verlauf* is gone: the timeline replaces it. The methodology is a chapter of the handbook, the self-test a consistency check in the inputs drawer. The overview is one click or tap away from everywhere. |
+| 2026-12-22 | The comparison is told against a yardstick, the plan with everything in call money: how many months further a plan reaches, per strategy and per rate scenario. |
+| 2026-12-22 | The waterfall is in colour ("green is income, red is expenses"), a darker shade for a larger amount; the timeline's flows stay neutral. |
 
 ## Open
 
 For the owner to decide:
 
-- **Navigation and the toolbar.** The mockups show three views (Überblick, Leiter, Cashflow) and two controls (Eingaben, Optimieren); the app has ten sections in one row of pill tabs and a full toolbar. Controls stay at 32 px because the German toolbar has about 5 px to spare in its one row at 1360 px; mockup B's 44 px pills need 150 to 200 px more, so fewer controls in the row. On a phone the controls are in the dock's menu; which sections become primary, and whether the wide toolbar gives controls away too, is open.
-- **The timeline and *Verlauf*.** The timeline shows everything *Verlauf* shows except zooming and switching series on and off. Replace it, or keep both.
+- **Navigation and the toolbar.** The mockups show three views (Überblick, Leiter, Cashflow) and two controls (Eingaben, Optimieren); the app has the overview and six sections in one row of pill tabs, and a full toolbar. Controls stay at 32 px because the German toolbar has about 5 px to spare in its one row at 1360 px; mockup B's 44 px pills need 150 to 200 px more, so fewer controls in the row. On a phone the controls are in the dock's menu; whether the wide toolbar gives controls away too is open.
 - **The timeline's readout without a selected month:** the start of the plan (as built), the last covered month, or the first month of the shortfall.
 - **Overview tiles:** on a phone "Als Nächstes" comes second, after the headline tile (mockup B has it last); the interest bars are per calendar year, so the first and last are partial; the cost of a limit on new deposits is behind the disclosure.
 

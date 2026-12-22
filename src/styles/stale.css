@@ -1,4 +1,4 @@
-.main.stale .kpis, .main.stale #sec-chart, .main.stale #sec-strat, .main.stale #sec-ladder, .main.stale #sec-waterfall, .main.stale #sec-actions, .main.stale #sec-scen { opacity: 0.5; }
+.main.stale .kpis, .main.stale #sec-ladder, .main.stale #sec-waterfall, .main.stale #sec-actions, .main.stale #sec-comp { opacity: 0.5; }
 /* what belongs to the result on screen fades with it: FIFORev's notes, the line naming the method and the details panel
    (a refusal is about the inputs as they are now and stays at full strength) */
 .main.stale #freNote, .main.stale #freResultLine, .main.stale #freResults { opacity: 0.5; }

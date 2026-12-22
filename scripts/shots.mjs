@@ -38,11 +38,11 @@
 // network: the page loads ECharts, HiGHS and MathJax from jsDelivr. Charts are canvas: each picture waits until every
 // visible chart has no animation running.
 
-import { execSync, spawnSync } from 'node:child_process';
-import { createRequire } from 'node:module';
+import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { openBrowser } from './headless.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -80,8 +80,7 @@ if (!flag('no-build')) {
 const DIST = join(ROOT, 'dist', 'index.html');
 if (!existsSync(DIST)) fail('dist/index.html is missing: run without --no-build');
 
-const pw = loadPlaywright();
-const browser = await pw.chromium.launch({ args: ['--lang=de-DE'] }); // date fields follow the browser's language, not the context's locale
+const browser = await openBrowser('chromium', { args: ['--lang=de-DE'] }); // date fields follow the browser's language, not the context's locale
 const shots = []; // { view, width, theme, lang, file, sw, errors, note }
 let views = null; // resolved once the sections are known
 mkdirSync(OUT, { recursive: true });
@@ -103,15 +102,6 @@ console.log(`\n${shots.length} pictures in ${shown(OUT)}; contact sheet ${shown(
 process.exit(bad.length ? 1 : 0);
 
 // ==================================================================================================================
-
-function loadPlaywright() {
-  let root = '';
-  try { root = execSync('npm root -g', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { /* npm missing */ }
-  try { return createRequire(import.meta.url)(join(root, 'playwright')); } catch {
-    fail('Playwright was not found in the global node_modules (' + (root || 'npm root -g failed') + ').\n' +
-      'Install it once with:  npm install -g playwright && npx playwright install chromium');
-  }
-}
 
 function resolveViews(sectionNames) {
   const known = [...FIXED.slice(0, 1), ...sectionNames, ...FIXED.slice(1)];

@@ -4,7 +4,6 @@
   var LP = window.LP, A = LP.app, V = LP.views, C = LP.core, $ = A.$, el = A.el, t = A.t;
   var charts = V.charts, hasData = V.hasData; // shared.js
   var renderKpis = V.renderKpis; // kpis.js
-  var renderMain = V.renderMain; // timeline.js
   var renderStrat = V.renderStrat; // strategies.js
   var renderLadder = V.renderLadder; // ladder.js
   var renderWf = V.renderWf; // waterfall.js
@@ -12,7 +11,7 @@
   var renderScen = V.renderScen; // scenarios.js
   var renderGrid = V.renderGrid; // grid.js
 
-  var SECTIONS = ['zeit', 'chart', 'strat', 'ladder', 'waterfall', 'actions', 'scen', 'grid', 'method', 'test']; // in the page's order
+  var SECTIONS = ['zeit', 'ladder', 'waterfall', 'actions', 'comp', 'grid']; // in the page's order
 
   // the row of pills stands in the bar that is pinned (.nav-bar, organisms.css): the row's ends fade, the bar's ground must not
   var row = $('nav').appendChild(el('div', { class: 'nav' })); V.edgeCue(row);
@@ -40,7 +39,6 @@
       row.appendChild(el('button', { type: 'button', text: t('nav_' + k), onclick: function () { $('sec-' + k).scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); } }));
     });
     watchSections();
-    $('methodBody').innerHTML = LP.i18n.method[A.lang].map(function (p) { return p.replace(/\{(\w+)(?:\|([^{}]+))?\}/g, function (m, k, txt) { return LP.i18n.gloss[k] ? A.term(k, txt) : m; }); }).join('');
   };
   // the navigation names the section in view: the last one whose top has passed a line at a third of the window, or the last of
   // the page once its foot shows (it is too short to reach the line). Hidden sections (no result yet, a page mode) do not count.
@@ -68,7 +66,7 @@
     if (ready) { var pid = A.state.presetId; $('readyText').textContent = (LP.presetIds.indexOf(pid) >= 0 ? t('e_readyEx', { p: t('p_' + pid) }) : t('e_readyOwn')) + ' ' + t('e_readyRun'); }
     $('btnOptimize').classList.toggle('due', !A.busy && !empty && (ready || !!A.stale)); // dot = a calculation is waiting: no result yet, or one older than the inputs
     renderKpis(); if (gate) { if (!A.busy) V.badgeDone(); return; } // the result views stay hidden until there is a result
-    V.renderZeit(); renderMain(); renderStrat(); renderLadder(); renderWf(); renderActions(); renderScen(); renderGrid();
+    V.renderZeit(); renderLadder(); renderWf(); renderActions(); renderStrat(); renderScen(); renderGrid();
   }
   A.renderAll = renderAll;
   A.resizeCharts = function () { Object.keys(charts).forEach(function (k) { charts[k].resize(); }); V.renderZeit(true); if (A.view) renderLadder(); };

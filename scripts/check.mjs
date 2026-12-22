@@ -11,7 +11,7 @@
 //   1. the build (node build.mjs) succeeds;
 //   2. in Node: de.js and en.js have the same keys, and no file in src/app/views/ writes words of its own as
 //      tr('…', '…') or A.lang === 'de' ? '…' : '…' (a choice of locale such as 'de-DE' : 'en-GB' is fine);
-//   3. in Node, side by side, one line each with its count: the bank input model, the FIFORev adapter, FIFORev's
+//   3. in Node, two at a time, one line each with its count: the bank input model, the FIFORev adapter, FIFORev's
 //      reference cases, the financial checks of both methods, FIFORev's output projection and its full 120-month demo;
 //   4. in the browser: the page loads from file:// without errors; the bank input, bank editor and import suites;
 //   5. FIFORev's three browser suites (engine integration, rate comparison, the full demo through its worker), each in a
@@ -61,12 +61,12 @@
 // Needs Playwright with its browsers, installed globally (npm i -g playwright; npx playwright install). The page loads its
 // libraries (ECharts, HiGHS, MathJax, ExcelJS) from jsDelivr, so the check needs the network.
 
-import { execSync, spawn, spawnSync } from 'node:child_process';
-import { createRequire } from 'node:module';
+import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
+import { atMost, loadPlaywright, openBrowser } from './headless.mjs';
 import { bankUiSmoke } from './check-bank-ui.mjs';
 import { bankEditorSmoke } from './check-bank-editor.mjs';
 import { bankImportSmoke } from './check-bank-import.mjs';
@@ -117,12 +117,12 @@ section('Translations');
 }
 
 // ---------- 3. the Node suites (no browser) ----------
-// Run side by side; each is one line with the number of its "ok" lines. A suite that fails shows its last lines.
+// Two at a time; each is one line with the number of its "ok" lines. A suite that fails shows its last lines.
 section('Node suites');
 {
   const SUITES = [['bank input model', 'check-bank-model.mjs'], ['FIFORev adapter', 'check-fiforev-adapter.mjs'], ['FIFORev reference cases', 'check-fiforev.mjs'],
     ['financial checks of both methods','check-fre-financial.mjs'], ['FIFORev output projection', 'check-fre-output.mjs'], ['FIFORev full demo and work budgets', 'check-fiforev-performance.mjs']];
-  const results = await Promise.all(SUITES.map(([, file]) => runNode(file)));
+  const results = await atMost(2, SUITES.map(([, file]) => () => runNode(file)));
   SUITES.forEach(([label, file], i) => {
     const r = results[i], lines = r.out.split('\n'), n = lines.filter((l) => /^ok\b/.test(l)).length, skipped = lines.filter((l) => /^skip\b/.test(l)).length;
     const tail = (r.err.trim() || r.out.trim()).split('\n').slice(-4).join(' | ');
@@ -158,20 +158,10 @@ finish();
 
 // ==================================================================================================================
 
-function loadPlaywright() {
-  let root = '';
-  try { root = execSync('npm root -g', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { /* npm missing */ }
-  try { return createRequire(import.meta.url)(join(root, 'playwright')); } catch {
-    console.error('\nPlaywright was not found in the global node_modules (' + (root || 'npm root -g failed') + ').\n' +
-      'Install it once with:  npm install -g playwright && npx playwright install chromium firefox webkit');
-    process.exit(2);
-  }
-}
-
 async function inBrowser(name) {
   const tag = (s) => `${s} [${name}]`;
   let browser;
-  try { browser = await pw[name].launch(); } catch (e) { section(tag('Browser')); check(false, 'launch ' + name, e.message.split('\n')[0]); return; }
+  try { browser = await openBrowser(name, {}, pw); } catch (e) { section(tag('Browser')); check(false, 'launch ' + name, e.message.split('\n')[0]); return; }
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const page = await ctx.newPage();
   const errors = [];
@@ -679,12 +669,12 @@ async function runEnds(browser, url, tag) {
     }
 
     // step by step and the method of the next run
-    const rp = () => page.evaluate(() => { const b = document.getElementById('btnReplay'), m = document.getElementById('btnReplayM'); return { dis: b.getAttribute('aria-disabled'), title: b.title, mDis: m.getAttribute('aria-disabled'), mTitle: m.title, rp: document.getElementById('app').classList.contains('rp'), busy: LP.app.busy, open: LP.views.RS.open }; });
+    const rp = () => page.evaluate(() => { const b = document.getElementById('btnReplay'); return { dis: b.getAttribute('aria-disabled'), title: b.title, rp: document.getElementById('app').classList.contains('rp'), busy: LP.app.busy, open: LP.views.RS.open }; });
     const press = async () => { const n = await page.evaluate(() => document.querySelectorAll('.toast').length); await page.evaluate(() => document.getElementById('btnReplay').click()); await settle(300); return page.evaluate((n) => Array.from(document.querySelectorAll('.toast')).slice(n).map((x) => x.textContent).join(' | '), n); };
     const why = (key) => page.evaluate((k) => LP.app.t(k, { m: LP.app.t('fre_optMilp'), b: LP.app.t('fre_both'), v: LP.app.t('fre_view') }), key);
     bad = [];
     let s = await rp(), toast = await press(), after = await rp(), w = await why('fre_rpFifo');
-    if (!(s.dis === 'true' && s.title === w && s.mDis === 'true' && toast.includes(w) && !after.rp && !after.busy && !after.open)) bad.push(`a FIFORev result on screen: ${JSON.stringify(s)}, toast "${toast}"`);
+    if (!(s.dis === 'true' && s.title === w && toast.includes(w) && !after.rp && !after.busy && !after.open)) bad.push(`a FIFORev result on screen: ${JSON.stringify(s)}, toast "${toast}"`);
     await page.evaluate(() => LP.app.touch((st) => { st.need += 1; })); await settle(200);
     s = await rp(); toast = await press(); after = await rp(); w = await why('fre_rpMethod');
     if (!(s.dis === 'true' && s.title === w && toast.includes(w) && !after.rp && !after.busy && !after.open)) bad.push(`method FIFORev without a current result: ${JSON.stringify(s)}, toast "${toast}"`);
@@ -696,7 +686,7 @@ async function runEnds(browser, url, tag) {
     await page.keyboard.press('Escape'); await settle(300);
     await page.selectOption('#freView', 'fifo'); await settle(300);
     s = await rp(); w = await why('fre_rpSwitch');
-    if (!(s.dis === 'true' && s.title === w && s.mTitle === w)) bad.push(`FIFORev's result picked in a comparison: ${JSON.stringify(s)}`);
+    if (!(s.dis === 'true' && s.title === w)) bad.push(`FIFORev's result picked in a comparison: ${JSON.stringify(s)}`);
     check(!bad.length, tag('step by step: not for a FIFORev plan or the method FIFORev (it says why on a tap); with "both" it runs and opens on the optimiser\'s result'), bad.join('; '));
 
     // the retirement example with "both": FIFORev refuses, the optimiser runs alone, rate scenarios included

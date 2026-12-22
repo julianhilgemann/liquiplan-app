@@ -11,7 +11,7 @@
      table. T: the last secured month (0-based, -1 for none), H: the months of the horizon. A plan covered to the end of
      the horizon reaches at least that far, so a difference to it is a bound, and between two such plans it is unknown. */
   function toEnd(T, H) { return T >= H - 1; }
-  function months(n, short) { return short ? n + ' ' + t('months_short') : V.monthsText(n); }
+  function months(n, short) { return short ? n + '\u00a0' + t('months_short') : V.monthsText(n); }
   function reachText(T, H, short) { return (toEnd(T, H) ? '≥ ' : '') + months(T + 1, short); }
   // { n: signed months to draw, null when unknown; text } of a plan that reaches T beside one that reaches T0
   function diff(T, T0, H, short) {
@@ -34,7 +34,7 @@
     if (P) { // what the naive plan buys today: the highest rate above overnight money, longer term on ties (as in the simulator)
       var best = null; P.products.forEach(function (pr) { if (!best || pr.rate[0] > best.rate[0] + 1e-12 || (Math.abs(pr.rate[0] - best.rate[0]) <= 1e-12 && pr.term > best.term)) best = pr; });
       desc.opt = v.engine === 'fifo' ? t('fre_strat') : t('str_opt_d'); desc.tg = t('str_tg_d', { r: A.pct(P.rTG[0] * 100) });
-      desc.nv = t('str_nv_d', { n: P.naiveReserve, p: best && best.rate[0] > P.rTG[0] ? (V.depName(best.bank, best.label) ? V.depName(best.bank, best.label) + ', ' : '') + best.term + ' ' + t('months_short') + ', ' + A.pct(best.rate[0] * 100) : t('str_nv_none') });
+      desc.nv = t('str_nv_d', { n: P.naiveReserve, p: best && best.rate[0] > P.rTG[0] ? (V.depName(best.bank, best.label) ? V.depName(best.bank, best.label) + ', ' : '') + best.term + '\u00a0' + t('months_short') + ', ' + A.pct(best.rate[0] * 100) : t('str_nv_none') });
       if (v.engine === 'fifo') { desc.tg += ' ' + t('fre_monthlyRef'); desc.nv += ' ' + t('fre_monthlyRef'); } // the comparison plans stay monthly beside FIFORev's dated plan
     }
     $('strCaps').textContent = P && LP.core.hasBankCaps(P) ? t('bim_naiveUnconstrained') : ''; // once, in the note at the section's end

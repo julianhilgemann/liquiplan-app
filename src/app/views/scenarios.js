@@ -80,7 +80,7 @@
       label: { position: 'start', distance: 8, offset: [shift, 0], color: A.css('--ink-2'), fontFamily: font, fontSize: fs, fontWeight: 600, formatter: t('leg_tg') } };
     var series = plans.map(function (p) {
       // bars grow from zero: square there, round at the end the value is read from
-      return { name: p.name, type: 'bar', barWidth: BAR, barGap: '60%', color: p.color, data: p.d.map(function (d) { return d ? { value: d.n || 0, text: d.text, dot: d.n === 0, itemStyle: { borderRadius: d.n < 0 ? [BAR / 2, 0, 0, BAR / 2] : [0, BAR / 2, BAR / 2, 0] }, label: { position: d.n < 0 ? 'insideRight' : 'right', distance: d.n < 0 ? -gapPx : d.n === 0 ? -BAR / 2 : gapPx, align: 'left' } } : null; }),
+      return { name: p.name, type: 'bar', barWidth: BAR, barGap: '60%', color: p.color, data: p.d.map(function (d) { return d ? { value: d.n || 0, text: d.text, dot: d.n === 0, itemStyle: { borderRadius: d.n < 0 ? [BAR / 2, 0, 0, BAR / 2] : [0, BAR / 2, BAR / 2, 0] }, label: { position: d.n < 0 ? 'insideRight' : 'right', distance: d.n < 0 ? -gapPx : d.n === 0 ? -BAR / 2 : d.n == null ? BAR / 2 + gapPx : gapPx, align: 'left' } } : null; }),
         emphasis: { disabled: true }, label: { show: true, color: A.css('--ink'), fontFamily: font, fontSize: fs, rich: { dot: { width: BAR, height: BAR, borderRadius: BAR / 2, backgroundColor: p.color }, x: { padding: [0, 0, 0, gapPx], color: A.css('--ink'), fontFamily: font, fontSize: fs } },
           formatter: function (q) { return !q.data ? '' : q.data.dot ? '{dot|}{x|' + q.data.text + '}' : q.data.text; } } }; // the same length: a dot on the line
     });
@@ -88,9 +88,10 @@
     // others off the name above them
     series.unshift({ name: t('leg_tg'), type: 'bar', data: rows.map(function () { return null; }), barWidth: 2, barGap: '60%', markLine: zero, z: 4 });
     // the line of text above a row's bars, on the card's ground so that no line of the chart runs through it; in short where
-    // the longest would be cut. With no bar to the left it stands right of the benchmark's line, which stays in one piece
+    // the longest would be cut. With no bar to the left it stands right of the benchmark's line, which stays in one
+    // piece, where the text of a row without a bar starts too
     function base(x, short) { return !x.gap ? t('cmp_base', { m: reachText(x.r.Ttg, x.r.H, short) }) : x.r && x.r.workerRequired ? t('sc_notCalculated') : x.gap; } // the table says why
-    var left = pad ? Math.ceil(pad) + 8 : 0, short = rows.some(function (x) { return left + textWidth(x.name, 600) + BAR + textWidth(base(x)) > W; }), ground = { backgroundColor: V.ground('chartScen'), fontSize: fs, fontFamily: font };
+    var left = pad ? pad + BAR / 2 + gapPx : 0, short = rows.some(function (x) { return left + textWidth(x.name, 600) + BAR + textWidth(base(x)) > W; }), ground = { backgroundColor: V.ground('chartScen'), fontSize: fs, fontFamily: font };
     ch.setOption({
       animation: false, grid: { left: 0, right: 0, top: top, bottom: bottom },
       yAxis: Object.assign({ type: 'category', data: rows.map(function (x) { return x.sc; }), inverse: true, z: 6 }, ax, { axisLine: { show: false }, splitLine: { show: false }, axisLabel: Object.assign({}, ax.axisLabel, {

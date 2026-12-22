@@ -26,9 +26,15 @@
 .g-grid { position: absolute; top: var(--flag); bottom: 0; width: 0; border-left: 1px solid var(--line-2); pointer-events: none; }
 .g-grid.q { border-left-color: var(--grid); }
 /* an opened deposit's details stand under its row, over the grid and the shortfall's line, as wide as what is in view of the
-   ladder; where it scrolls sideways (.wide) they stay in view, clear of the faded edge */
+   ladder; where it scrolls sideways they stay in view, whole, above the faded edges */
 .gantt:not(.yv) > .lad-d { position: sticky; left: 0; z-index: 3; width: 100cqw; margin: var(--sp-1) 0 var(--sp-2); }
-.gantt.wide > .lad-d { width: calc(100cqw - var(--sp-10)); }
+/* the edge fades of the ladder (.more, .more-l on its frame) lie over the bars and under those details, so here they are two
+   strips of the card's ground that stay at the frame's edges, not the mask of organisms.css, which would fade the details too */
+#sec-ladder > .frame { -webkit-mask-image: none; mask-image: none; }
+.g-fade { position: absolute; inset: 0; z-index: 2; display: flex; justify-content: space-between; pointer-events: none; }
+.g-fade > i { position: sticky; left: calc(-1 * var(--sp-2)); width: var(--sp-10); visibility: hidden; background: var(--ground, var(--surface)); -webkit-mask-image: linear-gradient(to right, currentColor, transparent); mask-image: linear-gradient(to right, currentColor, transparent); }
+.g-fade > i + i { left: auto; right: calc(-1 * var(--sp-2)); -webkit-mask-image: linear-gradient(to left, currentColor, transparent); mask-image: linear-gradient(to left, currentColor, transparent); }
+.more-l > .gantt > .g-fade > :first-child, .more > .gantt > .g-fade > :last-child { visibility: visible; }
 /* the details of one deposit: what it is, its dates, what it pays, side by side where there is room; long names wrap */
 .lad-d { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--sp-3) var(--sp-8); align-items: start; }
 .lad-d > .btn { justify-self: start; align-self: end; }

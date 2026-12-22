@@ -9,6 +9,10 @@ table.tbl { border-collapse: separate; border-spacing: 0; width: 100%; font-size
 .tbl thead th { position: sticky; top: 0; z-index: 2; height: var(--row); vertical-align: bottom; background: var(--ground, var(--surface)); border-bottom-color: var(--line-2); font-size: var(--fs-xs); font-weight: 600; line-height: 1.25; color: var(--ink-2); }
 .tbl tr > :first-child { position: sticky; left: 0; z-index: 1; padding-left: 0; text-align: left; background: var(--ground, var(--surface)); }
 .tbl thead tr > :first-child { z-index: 3; } /* the header above the first column, whose group rows reach under the other headings */
+/* scrolled sideways (.more-l), what goes under the first column fades beside it. The second row of a grouped header has no first
+   column of its own */
+.more-l > .tbl tr > :first-child::after { content: ""; position: absolute; top: 0; bottom: 0; left: 100%; width: var(--sp-6); background: var(--ground, var(--surface)); -webkit-mask-image: linear-gradient(to right, currentColor, transparent); mask-image: linear-gradient(to right, currentColor, transparent); pointer-events: none; }
+.more-l > .tbl thead tr + tr > :first-child::after { content: none; }
 .tbl tr > :last-child { padding-right: 0; }
 .tbl tbody tr:last-child > * { border-bottom: 0; }
 .tbl tbody th { font-weight: 500; color: var(--ink); }

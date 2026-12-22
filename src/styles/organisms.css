@@ -85,8 +85,9 @@ details.card { display: block; }
 .frame { min-width: 0; overflow: auto; background: var(--ground, var(--surface)); }
 .frame.tall { max-height: 560px; scroll-padding: var(--sp-10); }
 /* the edge fade: whatever scrolls and goes on past an edge fades there until its end is reached: .more to the right (a frame,
-   a row of pill tabs), .more-l to the left, .more-b below (a tall frame, the drawer, a menu). The scripts set the classes: V.scrollCue
-   on a frame, V.edgeCue on the rest (both views/shared.js) */
+   a row of pill tabs), .more-l to the left, .more-b below (a tall frame, the drawer, a menu). A frame's left fade starts beside
+   what stands still there: tables.css, ladder.css. The scripts set the classes: V.scrollCue on a frame, V.edgeCue on the rest
+   (both views/shared.js) */
 .more, .more-l, .more-b {
   --cue-l: 0px; --cue-r: 0px; --cue-b: 0px;
   -webkit-mask-image: linear-gradient(to right, transparent, currentColor var(--cue-l)), linear-gradient(to left, transparent, currentColor var(--cue-r)), linear-gradient(to top, transparent, currentColor var(--cue-b)); -webkit-mask-composite: source-in;
@@ -95,6 +96,7 @@ details.card { display: block; }
 .more { --cue-r: var(--sp-10); }
 .more-l { --cue-l: var(--sp-10); }
 .more-b { --cue-b: var(--sp-10); }
+.frame.more-l { --cue-l: 0px; }
 
 /* inset: content grouped inside a card or the drawer: one entry of a list, the details of a deposit, a table of contents */
 .inset { --line: var(--line-2); min-width: 0; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-lg); background: var(--surface-2); } /* on this ground a hairline takes the stronger step */

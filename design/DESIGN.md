@@ -57,7 +57,8 @@ The whole vocabulary. When two places do the same job they use the same part.
 | `.inset` | content grouped inside a card or the drawer: an entry, a deposit's details, a table of contents | a quiet ground, no outline; never nested |
 | `.page` | a full-page mode | `.page-head`, `.page-grid` with `.page-menu` and `.page-main`, `.page-foot` (`.stay` keeps back and next in view); one width, one menu width |
 | `.sheet` (`.sm`) | a dialog | `.head`, content, `.sheet-foot` |
-| `.nav-bar` > `.nav` | the way through the sections of the analysis | stays in view under the toolbar on an opaque ground with a short fade; a jump, or Tab, stops below it (`--pin`); in a window lower than 500 px it scrolls away |
+| `.nav-bar` > `.nav` | the way through the sections of the analysis | stays in view under the toolbar on an opaque ground with a short fade; a jump, or Tab, stops below it (`--pin`); in a window lower than 500 px it scrolls away. *Überblick* stands still at its left, the sections scroll beside it (`.nav-more`) |
+| `.to-top` | the way to the overview where neither the title nor the navigation is in view | round with an arrow in a low window; a pill with the word in a page mode from 721 to 1359 px, clear of back and next |
 
 A table is `.tbl` in a `.frame`: rows of 36 px, amounts in the last column, a dash for zero (`.nil`), a group row (`tr.grp`) as a bold line with space above.
 
@@ -65,7 +66,11 @@ Whatever scrolls and is cut off fades at that edge: `.more` right, `.more-l` lef
 
 The toolbar has its title and controls on one line in every mode from 1360 px; the title gives way only while two methods are compared below 1440 px. On a phone the title and *Optimieren* across the full width are at the top, and the button's lamp is the status: green verified, orange a calculation is due, pulsing grey running, red failed, grey without data. The words of the status stay for screen readers, and a failure is explained on the page.
 
-The `.dock` is a phone's two round buttons, inputs and menu, always at the bottom right; a page mode shows the menu alone. The menu opens above it over the dimmed page, one control per row with its name before it; choosing a page closes it, a select or a switch leaves it open. A bar at the bottom (inputs changed, back and next) leaves room for the dock, and a page ends clear of it (`--dock-b`, `--dock-w`, `--end`).
+The `.dock` is a phone's two round buttons, inputs and menu, always at the bottom right; a page mode shows the menu alone. The menu opens above it over the dimmed page, *Überblick* first in every mode, then one control per row with its name before it; choosing a page closes it, a select or a switch leaves it open. A bar at the bottom (inputs changed, back and next) leaves room for the dock, and a page ends clear of it (`--dock-b`, `--dock-w`, `--end`).
+
+The title is a button that leads to the overview, from a page mode through that mode's own way out.
+
+A link to the step-by-step view (`.rp-link`) is never natively disabled: it stays focusable and says why it is not available.
 
 One of two or three options is a `.seg`, for the language as for the appearance.
 
@@ -73,7 +78,7 @@ Removing an entry is `.btn.ghost.danger`, and the word is *Entfernen* / *Remove*
 
 Selected looks one way: a raised thumb in a row of pills (segments, years, navigation), a fill in a list. Nothing changes weight or size when it is selected.
 
-Text has a reading measure (`--measure`; the handbook has its own for its larger text): a paragraph, and the line under a title, runs 62 to 85 characters, however wide its card is (the methodology sets two columns where there is room). No line of text ends on a single word where the browser can prevent it. Lists, tables, charts and figures use the full width.
+Text has a reading measure (`--measure`; the handbook has its own for its larger text): a paragraph, and the line under a title, runs 62 to 85 characters, however wide its card is. No line of text ends on a single word where the browser can prevent it. Lists, tables, charts and figures use the full width.
 
 A search field stands in the title's row, as `.tools` of its `.head`.
 
@@ -112,7 +117,8 @@ Names are an interface: stylesheets, charts and the gallery read them. Changing 
 | Card | `--card-bg`, `--card-sep` | the ground of a result section and the hairline above it: a white tile in light, no ground and a hairline in dark |
 | State | `--good`, `--warn`, `--crit` with `-bg`; `--crit-ink`; `--attention`; `--override`; `--link`, `--focus`, `--ring` | status text and its ground; text on the critical colour; a calculation is due (the dot on *Optimieren*); an overridden input; link, focus outline, focus halo |
 | Chart series | `--c-giro`, `--c-tg`, `--c-f1` … `--c-f4`, `--c-ex`, each with `-ink` | current account, call money, new deposits by term (four steps), existing holdings; `-ink` is the text colour on that fill |
-| Chart marks | `--c-opt`, `--c-tg`, `--c-naive`; `--c-crit`, `--c-crit-band`; `--c-up`, `--c-down`, `--c-tot`; `--grid`, `--axis` | the three plans (optimised, everything in call money, naive), one colour each in every view; the shortfall and its band; waterfall rise, fall and total in neutral greys; grid and axis |
+| Chart marks | `--c-opt`, `--c-tg`, `--c-naive`; `--c-crit`, `--c-crit-band`; `--c-up`, `--c-down`, `--c-tot`; `--grid`, `--axis` | the three plans (optimised, everything in call money, naive), one colour each in every view; the shortfall and its band; the timeline's flows (`-up`, `-down`) in neutral greys, the waterfall's balance (`-tot`); grid and axis |
+| Waterfall | `--c-in-1` … `-3`, `--c-out-1` … `-3`, `--c-move-1` … `-3` | income, expenses, money between the owner's accounts, each in three strengths; stronger is darker in light and brighter in dark |
 | Chips | `--chip-<kind>`, `--chip-<kind>-ink` | the kinds of action in a list |
 | Shape | `--r-sm`, `--r`, `--r-lg`, `--r-xl`, `--r-pill` | field, popover and small card, card, tile, control |
 | Space | `--inset`, `--stack`; `--sp-1` … `--sp-10` | the two distances of the page (see Parts); the 4 px grid they and everything inside a part are taken from |
@@ -145,7 +151,7 @@ The system font stack (`--font`), as the live app has it. Figures are proportion
 ## Charts
 
 - A chart shows where the money is, by kind, over time. The series order and meaning are fixed: current account, call money, new deposits by term, existing holdings.
-- The palette is one family: liquid money (current account, call money) in jade, new deposits as a cobalt ramp from light (short term) to dark (long term), existing holdings in stone, the shortfall in the critical colour and nowhere else. Flows (money back, money placed) are neutral. Neighbouring series differ in lightness as well as hue, so the stack reads in greyscale and for colour-vision deficiencies. Both themes use the same hues, adjusted in lightness for their ground.
+- The palette is one family: liquid money (current account, call money) in jade, new deposits as a cobalt ramp from light (short term) to dark (long term), existing holdings in stone, the shortfall in the critical colour and nowhere else. The timeline's flows (money back, money placed) are neutral. In the waterfall green is income, red is expenses, blue is money going into and out of deposits, which is neither; deposit interest is income and has its own row. The strength of a colour follows the amount in steps of ten on one scale for the whole plan, and the legend names the amounts. The red is a relative of the shortfall's and not the same. Neighbouring series differ in lightness as well as hue, so the stack reads in greyscale and for colour-vision deficiencies. Both themes use the same hues, adjusted in lightness for their ground.
 - Bars have round ends, grid lines are hairlines (`--grid`), axis labels are `--muted` at `--fs-xs`.
 - The timeline is the main chart: three bands on one month axis (balances, the ladder with one rung per deposit, money back and money placed), one cursor through all three, and a readout of the month under the cursor. It stands directly on the ground of its theme.
   - The flows band uses a square-root scale and its label says so; the readout carries the exact amounts.
@@ -169,7 +175,7 @@ The system font stack (`--font`), as the live app has it. Figures are proportion
 | 2026-12-22 | Second round of answers: the name is Liquiplan everywhere; technical terms give way to plain ones (see Wording); blue is the brand in both themes, green means verified; inputs and menu stand in the dock on a phone; *Optimieren* takes the full width there with a lamp for the status; language and appearance are the same switch. |
 | 2026-12-22 | The owner's page: key figures, timeline, ladder, cash flow, actions, one comparison of strategies and rate scenarios, monthly grid, in this order. *Verlauf* is gone: the timeline replaces it. The methodology is a chapter of the handbook, the self-test a consistency check in the inputs drawer. The overview is one click or tap away from everywhere. |
 | 2026-12-22 | The comparison is told against a yardstick, the plan with everything in call money: how many months further a plan reaches, per strategy and per rate scenario. |
-| 2026-12-22 | The waterfall is in colour ("green is income, red is expenses"), a darker shade for a larger amount; the timeline's flows stay neutral. |
+| 2026-12-22 | The waterfall is in colour ("green is income, red is expenses"), a stronger shade for a larger amount; the timeline's flows stay neutral. |
 
 ## Open
 

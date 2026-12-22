@@ -140,7 +140,7 @@ Two optional settings shape the search. A **limit on the number of new deposits*
 <td><img src="docs/screenshots/steps.png" alt="Step-by-step view: the list of steps, a question with its answer beside the horizon, and the progress of the integer search"><br><sub>Step by step: how the plan was found, here the integer search against the best case</sub></td>
 </tr>
 <tr>
-<td><img src="docs/screenshots/limit.png" alt="Retirement example limited to six new deposits: the setting in the inputs, and the note in the first tile saying what the limit costs"><br><sub>A simple plan: six deposits instead of 86, and what that costs</sub></td>
+<td><img src="docs/screenshots/limit.png" alt="Retirement example limited to six new deposits: the setting in the inputs, and the note in the first tile saying what the limit costs"><br><sub>A simple plan: at most six new deposits, and what that costs</sub></td>
 <td><img src="docs/screenshots/nolimit.png" alt="Progress dialog of the search without a time limit: round, search nodes, the best plan so far and the button to stop and keep it"><br><sub>Searching on without a time limit, until done or stopped</sub></td>
 </tr>
 <tr>

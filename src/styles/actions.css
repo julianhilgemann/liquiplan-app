@@ -35,6 +35,7 @@
   .acts-tbl tr > td.end { grid-column: 4; text-align: right; white-space: nowrap; }
   .acts-tbl tr > td.dates { grid-column: 3 / 5; }
   .acts-tbl tr > td.dates.says { white-space: normal; }
+  .acts-milp td.dates span { white-space: normal; } /* a long line wraps in its column instead of widening the list */
   .acts-tbl tr > td.nil { display: none; }
   .acts-tbl td.to { grid-area: 2 / 1 / 3 / 5; }
   .acts-tbl td.to::before { content: "→ "; }

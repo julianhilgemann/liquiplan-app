@@ -453,7 +453,7 @@ async function inBrowser(name) {
     // is marked, alone, and in view in its row, and the pill starts at the cards' left edge, never wider than they. From each section the first entry, the
     // overview, is whole at the pill's left end and nothing lies over it; from the last one it leads to the top and is marked
     const covered = [], away = [];
-    const stopped = async () => { let y = -1; for (let k = 0; k < 40; k++) { await settle(100); const now = await page.evaluate(() => window.scrollY); if (now === y) break; y = now; } return y; }; // until the page has stopped scrolling
+    const stopped = async () => { let y = -1, same = 0; for (let k = 0; k < 40; k++) { await settle(100); const now = await page.evaluate(() => window.scrollY); same = now === y ? same + 1 : 0; if (same === 3) break; y = now; } return y; }; // until the page has stood still for 300 ms: a smooth scroll in Firefox rests on its last pixel for about 100
     for (const [w, h] of [[360, 740], [768, 900], [1360, 768], [1440, 900]]) {
       await page.setViewportSize({ width: w, height: h }); await settle(300);
       const n = await page.evaluate(() => document.querySelectorAll('#nav button').length);

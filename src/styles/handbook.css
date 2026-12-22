@@ -9,6 +9,7 @@
 @media (pointer: coarse) { #handbook { --hb-bar: 60px; } }
 .hb .shell, .hb #wizard, .hb #replay { display: none !important; }
 #hbTitle:focus, #hbChTitle:focus { outline: none; }
+#hbChTitle { font-size: var(--fs-xl); letter-spacing: -0.02em; }
 
 /* the search: pinned at the top, so it can be reached from anywhere in a chapter. A row of its own on a phone and in a low window */
 .hb-bar { position: sticky; top: var(--hb-top); z-index: 21; display: flex; align-items: center; min-height: var(--hb-bar); margin: calc(-1 * var(--sp-2)) calc(-1 * var(--sp-5)); padding: var(--sp-2) var(--sp-5); background: var(--bg); }
@@ -38,8 +39,7 @@
 #hbBody :is(p, ul, ol, dl, .note) { max-width: var(--hb-measure); }
 #hbBody [id] { scroll-margin-top: calc(var(--hb-top) + var(--hb-head) + var(--hb-bar) + var(--sp-3)); }
 #hbBody > :last-child, #hbBody .hb-sec:last-child > :last-child { margin-bottom: 0; }
-.hb-intro { margin-bottom: var(--sp-4); color: var(--ink-2); }
-.hb-intro + .hb-sec { margin-top: var(--sp-6); }
+.hb-text > .hb-intro { margin-bottom: var(--sp-6); color: var(--ink-2); }
 .hb-text p, .hb-text dd { margin: 0 0 var(--sp-3); }
 .hb-text ul, .hb-text ol { margin: 0 0 var(--sp-3); padding-left: var(--sp-5); }
 .hb-text li { margin-bottom: var(--sp-1); }
@@ -61,7 +61,9 @@
 /* sections: a hairline between two, more space above a heading than below it */
 .hb-sec + .hb-sec { margin-top: var(--sp-6); border-top: 1px solid var(--line); padding-top: var(--sp-5); }
 .hb-sec > :last-child { margin-bottom: 0; }
-#hbBody h3 { margin: 0 0 var(--sp-2); font-size: var(--fs-read); line-height: 1.3; } /* one step below the chapter's title */
+/* chapter, section, term: three sizes. A glossary entry is a term */
+#hbBody h3 { margin: 0 0 var(--sp-2); line-height: 1.3; }
+#hbBody:not(.hb-gloss) h3 { font-size: var(--fs-lg); }
 .hb-sec > h3:focus { outline: none; }
 .hb-sec > h3:focus-visible { outline: 2px solid var(--focus); outline-offset: var(--sp-1); border-radius: var(--sp-1); }
 /* a heading is a link to itself: copy it, or open it in a new tab */
@@ -76,13 +78,21 @@
 @media (prefers-reduced-motion: reduce) { .hb-target { background: var(--override); box-shadow: 0 0 0 6px var(--override); } }
 #handbook mark { background: var(--override); color: inherit; border-radius: 2px; }
 
-/* the chapter's own table of contents, for the longer ones */
+/* the chapter's own table of contents, for the longer ones. It stands above the text, and where the page has the analysis's
+   width at the right of it, where it stays in view; there the text column grows no wider than figures and the model need */
 .hb-toc { margin: 0 0 var(--sp-6); }
 .hb-toc .group-l { margin: 0; }
 #hbBody .hb-toc ul { max-width: none; margin: var(--sp-1) 0 0; padding: 0; list-style: none; columns: 2 220px; column-gap: var(--sp-6); font-size: var(--fs-md); }
 .hb-toc li { margin: 0; padding: 2px 0; break-inside: avoid; }
 .hb-text .hb-toc a { text-decoration: none; }
 .hb-text .hb-toc a:hover { text-decoration: underline; }
+@media (min-width: 1360px) {
+  #handbook { --hb-measure: calc(40 * var(--fs-read)); }
+  #hbBody:has(> .hb-toc) { display: grid; grid-template-columns: minmax(0, calc(48 * var(--fs-read))) minmax(240px, 1fr); column-gap: var(--sp-10); align-items: start; }
+  #hbBody > * { grid-column: 1; }
+  #hbBody > .hb-toc { grid-column: 2; grid-row: 1 / span 99; position: sticky; top: calc(var(--hb-top) + var(--hb-head) + var(--hb-bar)); max-height: calc(100vh - var(--hb-top) - var(--hb-head) - var(--hb-bar) - var(--sp-5)); overflow: auto; margin: 0; }
+  #hbBody .hb-toc ul { columns: 1; }
+}
 
 /* glossary: entries close together, without the hairline of a chapter's sections */
 .hb-gloss .hb-sec + .hb-sec { margin-top: var(--sp-4); padding-top: 0; border-top: 0; }
@@ -103,8 +113,8 @@
 
 /* search results: they take the chapter's place while there is a query */
 .hb-res { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
-.hb-count { margin: 0; font-size: var(--fs-sm); color: var(--muted); }
-#hbHits { gap: 1px; margin: 0; list-style: none; }
+#hbCount { overflow-wrap: anywhere; } /* the title of the results holds what was searched for */
+#hbHits { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; margin: 0 calc(-1 * var(--sp-3)); padding: 0; list-style: none; } /* a hit's text, not its ground, stands on the title's edge */
 .hb-hit { display: grid; gap: 2px; padding: var(--sp-3); border-radius: var(--r); cursor: pointer; }
 .hb-hit:hover { background: var(--fill); }
 .hb-hit[aria-selected="true"] { background: var(--fill-2); }
@@ -112,7 +122,7 @@
 .hb-hit[aria-selected="true"] > .hb-hit-path { color: var(--ink-2); } /* as .step's .meta on this fill */
 .hb-hit-t { font-size: var(--fs-read); font-weight: 600; line-height: 1.35; }
 .hb-hit-x { max-width: var(--measure); line-height: 1.5; color: var(--ink-2); }
-#hbNone p { margin: 0; color: var(--ink-2); }
+#hbNone { margin: 0; color: var(--ink-2); }
 #hbNone a { color: var(--link); }
 
 /* the foot of the analysis: version and the way into the handbook */

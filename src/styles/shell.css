@@ -39,9 +39,14 @@ html:has(#app:not(.hb, .rp, .wiz) :is(#nav, .top) :focus) { --nav-focus: var(--p
   #app:is(.hb, .rp, .wiz) > .btn.to-top.away { display: inline-flex; width: auto; padding: 0 var(--sp-4) 0 var(--sp-3); }
   #app:is(.hb, .rp, .wiz) > .to-top span { display: inline; }
   #app:is(.rp, .wiz):not(.hb) > .btn.to-top { right: auto; left: calc(50% + (var(--page-menu) + var(--page-gap)) / 2); transform: translateX(-50%); }
-  /* the page's last line scrolls clear of it, and the foot stays at the window's edge, so the pill is always in it */
+  /* the page's last line scrolls clear of it */
   #app.hb .page { padding-bottom: calc(var(--dock-b) + var(--h-ctl-lg) + var(--sp-4)); }
-  #app:is(.rp, .wiz) .page:has(.page-foot.stay) { padding-bottom: 0; }
+}
+/* a page that is stepped through fills the window below the toolbar, whatever height that has, and its foot is the window's */
+@media (min-width: 721px) {
+  #app:is(.rp, .wiz):not(.hb) { display: flex; flex-direction: column; min-height: 100vh; }
+  #app:is(.rp, .wiz):not(.hb) > .page { flex: 1 0 auto; width: 100%; grid-template-rows: auto minmax(0, 1fr); padding-bottom: 0; }
+  #app:is(.rp, .wiz):not(.hb) .page-main { align-self: stretch; }
 }
 @media (max-width: 1100px) {
   .shell { grid-template-columns: minmax(0, 1fr); padding: var(--sp-4); }

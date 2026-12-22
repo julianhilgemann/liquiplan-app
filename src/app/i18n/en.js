@@ -179,11 +179,11 @@
     , wizard: 'Wizard', w_title: 'Setup', w_skip: 'Go straight to the projection', w_reset: 'Start over', w_back: 'Back', w_next: 'Next', w_go: 'Proceed to projection',
     w_ch1: 'Starting liquidity', w_ch2: 'Economic baseline', w_ch3: 'Anticipated central bank rate events', w_ch4: 'Ongoing deposits', w_ch5: 'Other recurring cash flows', w_ch6: 'Banks & products',
     w_req: 'required', w_opt: 'optional', yes: 'Yes', no: 'No', w_dup: 'Duplicate', w_del: 'Remove', w_clear: 'Remove all',
-    q00: 'Planning start date', q01: 'What is your current immediate liquidity (cash account)?', q01_tip: 'Money that is directly available. Example: 2,500',
+    q00: 'Planning start date', q01: 'What is your current immediate liquidity (cash account)?', q01_tip: 'Money that is directly available. Example: 2.500',
     q01a: 'Do you have a weekly-access account (easy savings)?', q01b: 'Current balance', q01c: 'Annual interest rate (%)', q01d: 'Next weekly access date',
     
     q02: 'What date will you begin with the first cash requirement?', q02_tip: 'Withdrawals begin on the first 1st of a month on or after this date. Empty = at once.', q03: 'What is the initial monthly withdrawal?',
-    q04: 'What is CPI inflation today? (%)', q04_tip: 'The withdrawal rises by this rate every year. Example: 3.0', q05: 'What is the central bank base rate today? (%)', q05_tip: 'Reference only, no effect on the calculation. Example: 2.5', q06: 'How many years into the future will we plan?',
+    q04: 'What is CPI inflation today? (%)', q04_tip: 'The withdrawal rises by this rate every year. Example: 3,0', q05: 'What is the central bank base rate today? (%)', q05_tip: 'Reference only, no effect on the calculation. Example: 2,5', q06: 'How many years should the plan cover?',
     q07: 'Are central bank rate events anticipated?', q07_tip: 'From the following month each step shifts all offer rates and the weekly-access rate by the same amount.', q07a: 'When?', q07b: 'How many percentage points?', w_addEvent: 'Add event',
     q08: 'Are there ongoing deposits that will mature?', q08n: 'Deposit name', q08a: 'When does it mature?', q08b: 'What sum becomes available?', q08c: 'Bank processing days after maturity', w_addDep: 'Add maturity',
     w_procTip: 'The money reaches the current account only after these days and the bank’s transfer days, counted as set for the bank. The optimiser works in whole months: money that arrives in the following month counts there.',
@@ -208,7 +208,7 @@
     wf_shades: 'Stronger colour from {a} and from {b}',
     th_dark: 'Dark mode', analysis: 'Analysis',
     w_lead: 'Six chapters, only the first two are required. Everything can be changed later.', w_example: 'Load Demo Scenario', w_exampleLoaded: 'Demo Scenario loaded.',
-    w_allCh: 'All chapters', w_finish: 'To the analysis', w_reqShort: 'Required', w_doneShort: 'done',
+    w_allCh: 'All chapters', w_finish: 'To the analysis', w_reqShort: 'Required', w_doneShort: 'done', w_nEvents: 'step|steps', w_nBanks: 'bank|banks', w_nDeps: 'deposit|deposits', w_nFlows: 'payment|payments',
     e_title: 'No data yet', e_text: 'Liquiplan needs starting money or a monthly need to analyse anything. Enter both in the wizard – or look at a complete example first.',
     e_wizard: 'Open the wizard', e_example: 'Load Demo Scenario', e_status: 'No data', s_notRun: 'Not calculated yet',
     e_readyTitle: 'Data loaded', e_readyEx: '“{p}” is loaded.', e_readyOwn: 'Your inputs are in.', e_readyRun: 'The model can be run now: click “Optimise” at the top. The calculation takes about 20 seconds.',
@@ -218,14 +218,14 @@
     c_type: 'Type', c_amount: 'Amount', c_product: 'Product', c_bank: 'Bank', c_rate: 'Rate p.a.', c_due: 'Matures', sum_place: 'Placements {a}', sum_mat: 'Maturities {a}'
     // step by step (views/replay.js): the steps of the last run, one at a time
     , rp_btn: 'Step by step', rp_btnRun: 'Optimise, then show step by step', rp_see: 'See how this was found', rp_title: 'Step by step: how the plan was found',
-    rp_lead: '{p} with the rate scenario “{s}”. These are the steps of the last run in their actual order.',
+    rp_lead: '{p}, rate scenario “{s}”: the steps of the last run.',
     rp_noData: 'Step by step is available once data has been entered or an example loaded.', rp_none: 'Step by step is not available for this run.', rp_all: 'All steps', rp_menu: 'Steps', rp_pos: 'Step {n} of {N}', rp_finish: 'Back to the analysis',
     rp_g_start: 'Starting point', rp_g_find: 'Finding the horizon', rp_g_build: 'Building the plan', rp_g_check: 'Checking',
     rp_l_start: 'Without new deposits', rp_l_probe: 'Does it last?', rp_l_wealthLP: 'Best case', rp_l_tieLP: 'Shorter terms', rp_l_milp: 'Whole steps', rp_l_widen: 'Wider choice',
     rp_l_ask: 'Ask HiGHS', rp_l_back: 'One month back', rp_l_tie: 'Shorter, whole steps', rp_l_slack: 'One more month?', rp_l_verify: 'Cross-check',
     rp_yes: 'Yes', rp_no: 'No', rp_notFound: 'Not found', rp_noAnswer: 'No answer', rp_same: 'Unchanged', rp_checked: 'Confirmed',
     rp_q_start: 'Starting point: what happens without any new deposit?', rp_q_probe: 'Can the money last through {m}?', rp_q_wealthLP: 'How much wealth can be left in {m}, at best?',
-    rp_q_tieLP: 'Is the same wealth possible with shorter terms?', rp_q_milp: 'Is there a plan through {m} with whole steps and minimum amounts?', rp_q_widen: 'Does a wider choice of placement months help?',
+    rp_q_tieLP: 'Is the same wealth possible with shorter terms?', rp_q_milp: 'Does it also work with whole steps and minimum amounts?', rp_q_widen: 'Does a wider choice of placement months help?',
     rp_q_ask: 'Is there any plan with whole steps through {m}?', rp_q_back: 'One month back: the target is now {m} instead of {m2}', rp_q_tie: 'Shorter terms with whole steps too?',
     rp_q_slack: 'What is missing for one more month ({m})?', rp_q_verify: 'Independent check of the final plan',
     rp_w_sockel: 'minimum liquidity', rp_w_div: 'freely divisible amounts', rp_w_denom: 'whole steps',
@@ -312,11 +312,11 @@
     lx_chk: 'Check: sum of deposits − closing balance (= 0)', lx_chk2: 'Check: closing balance − Monthly at year end (= 0)',
     lx_cash: 'Liquid accounts (current account and overnight money)', lx_cPl: 'Placements (outflow)', lx_cRep: 'Repayments (inflow)', lx_cInt: 'Interest (inflow)', lx_cNet: 'Net cash flow'
     // handbook (app/handbook.js); the long texts are in i18n/handbook-en.js
-    , hb_btn: 'Handbook', hb_title: 'Handbook', hb_lead: 'Liquiplan from the first steps to the theory. The search finds every term; the / key jumps into it.',
+    , hb_btn: 'Handbook', hb_title: 'Handbook', hb_lead: 'Liquiplan from the first steps to the theory.',
     hb_allCh: 'All chapters', hb_menu: 'Chapters', hb_ch: 'Chapter {n} of {N}', hb_toc: 'In this chapter', hb_pager: 'Previous and next chapter', hb_prev: 'Previous', hb_next: 'Next',
     hb_g_start: 'Getting started', hb_g_use: 'Using Liquiplan', hb_g_bg: 'Background', hb_g_theory: 'Theory', hb_g_ref: 'Reference',
     hb_search: 'Search the handbook', hb_ph: 'Search the handbook', hb_clear: 'Clear the search', hb_results: 'Results',
-    hb_hit1: '1 result for “{q}”', hb_hitN: '{n} results for “{q}”', hb_shown: '(the first {n} shown)', hb_none: 'No results for “{q}”.', hb_noneHint: 'A shorter word or another spelling often helps. Or look it up directly:',
+    hb_hit1: '1 result for “{q}”', hb_hitN: '{n} results for “{q}”', hb_shown: 'The first {n} are shown.', hb_none: 'No results for “{q}”.', hb_noneHint: 'A shorter word or another spelling often helps. Or look it up directly:',
     hb_version: 'Version {v}', hb_versionOf: 'Version {v}, {d}', hb_or: 'or', hb_whatsNew: 'What’s new', hb_k_new: 'New', hb_k_improved: 'Improved', hb_k_fixed: 'Fixed',
     hb_err: 'This chapter could not be shown.', hb_esLink: 'New here? The handbook explains Liquiplan step by step.'
     // limit on new deposits and search without a time limit (inputs, progress dialog, result tile, step by step, self-test)

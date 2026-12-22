@@ -93,28 +93,34 @@ details.card { display: block; }
 .inset { --line: var(--line-2); min-width: 0; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-lg); background: var(--surface-2); } /* on this ground a hairline takes the stronger step */
 
 /* page: a full-page mode (wizard, step-by-step view, handbook): its head, a menu of steps beside the content, back and
-   next at the foot. On a phone menu and content take turns (.show-menu).
+   next at the foot. On a phone menu and content take turns (.show-menu). From 1360 px it has the analysis's width and grid
+   (.shell, shell.css): the menu stands where the inputs stand, the content where the results do, so nothing moves sideways
+   between the analysis and the pages.
    <section class="page"><div class="head page-head">…</div><div class="page-grid"><nav class="card list page-menu">…</nav><div class="page-main">…<div class="page-foot">…</div></div></div></section> */
 .page { max-width: 1120px; margin: 0 auto; padding: var(--sp-6) var(--sp-5) var(--sp-10); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); }
 .page-head > h2 { font-size: var(--fs-xl); letter-spacing: -0.02em; }
 .page-head > .sub { font-size: var(--fs-md); }
 :root { --page-menu: 280px; --page-gap: var(--sp-5); } /* the menu beside the content; .to-top (shell.css) finds the middle of the content with them */
+@media (min-width: 1360px) { :root { --page-menu: 360px; } .page { max-width: 1680px; } }
 .page-grid { display: grid; grid-template-columns: var(--page-menu) minmax(0, 1fr); gap: var(--page-gap); align-items: start; }
 .page-menu { position: sticky; top: var(--sp-4); max-height: calc(100vh - var(--sp-8)); overflow: auto; overscroll-behavior: contain; }
-@media (min-width: 1360px) { .page-menu { top: calc(var(--top-h) + var(--sp-5)); max-height: calc(100vh - var(--top-h) - var(--sp-10)); } }
-.page-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--stack); min-width: 0; }
-/* the head keeps the height of a lead of two lines, so the content starts on the same line in every page mode */
-@media (min-width: 721px) { .page-head { align-content: start; min-height: calc(var(--h-ctl) + var(--sp-1) + 2 * 1.45 * var(--fs-md)); } }
+/* it ends above the window's edge where it stands below the page's head, so a long list of steps shows its end fading there */
+@media (min-width: 1360px) { .page-menu { top: calc(var(--top-h) + var(--sp-5)); max-height: calc(100vh - var(--top-h) - (var(--sp-6) + var(--h-ctl) + var(--sp-1) + 1.45 * var(--fs-md)) - var(--sp-10)); } }
+.page-main { display: flex; flex-direction: column; gap: var(--stack); min-width: 0; }
+/* the head is the title and one line about it, however wide that line gets: the content starts on the same line in every page mode */
+@media (min-width: 721px) { .page-head { align-content: start; } .page-head > .sub { max-width: none; } }
 /* the last lines of a menu card: quiet buttons whose text starts where the steps' numbers do */
-.page-menu { gap: var(--sp-2); }
+.page-menu { gap: var(--sp-2); background-image: none; } /* no hairline above it: cut by the corners it is shorter than the selected row right below */
 .menu-foot { display: flex; flex-wrap: wrap; justify-content: space-between; padding-top: var(--sp-2); border-top: 1px solid var(--line); }
 .menu-foot > a { text-decoration: none; }
 .page-foot { display: flex; justify-content: space-between; gap: var(--sp-2); }
 .page-foot > .btn { min-width: 112px; }
-/* .stay: a page that is stepped through keeps back and next at the bottom of the window, so going on never needs scrolling */
+/* .stay: a page that is stepped through keeps back and next at the bottom of the window, so going on never needs scrolling.
+   They stand there on a short page too (shell.css gives the page the window's height), so they never move under the pointer */
 .page-foot.stay { position: sticky; bottom: 0; z-index: 20; padding: var(--sp-3) 0 var(--sp-4); background: var(--bg); }
+.page-main > .page-foot.stay { margin-top: auto; }
 .page-foot.stay::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: var(--stack); background: linear-gradient(to top, var(--bg), transparent); pointer-events: none; }
-.page-back { display: none; align-items: center; gap: var(--sp-2); justify-self: start; min-height: var(--h-ctl-lg); padding: 0; border: 0; background: transparent; color: var(--link); font-size: var(--fs-read); text-decoration: none; }
+.page-back { display: none; align-items: center; gap: var(--sp-2); align-self: start; min-height: var(--h-ctl-lg); padding: 0; border: 0; background: transparent; color: var(--link); font-size: var(--fs-read); text-decoration: none; }
 @media (min-width: 721px) and (max-width: 1023px) { :root { --page-menu: 232px; --page-gap: var(--sp-4); } }
 @media (max-width: 720px) {
   .page { padding: var(--sp-4) var(--sp-4) calc(var(--end) + var(--sp-4)); gap: var(--sp-3); }

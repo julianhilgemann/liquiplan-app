@@ -13,14 +13,17 @@
     for (i = 0; i < P.H; i++) { if (!cur || cur.y !== P.months[i].y) { cur = { y: P.months[i].y, label: String(P.months[i].y), a: i, b: i }; out.push(cur); } else cur.b = i; }
     return out;
   }
-  // the money of month i by row, each amount positive in the row's own direction; FIFORev's plan counts what was paid
+  // the money of month i by row, each amount positive in the row's own direction; FIFORev's plan counts what was paid.
+  // What the deposits pay (trCash) is split into the interest (fg) and the amount that had been placed (mat). The interest
+  // counts when it is paid out: realizedInterest is the running total of all interest paid, overnight money included, so a
+  // compounding deposit's interest arrives at its maturity (intFG has it on the day it is added to the deposit)
   function wfAt(i) {
-    var P = A.view.P, sim = A.view.sim, f = sim.fifo;
-    return { in: f ? sim.actualIn[i] : P.inflow[i], int: sim.intTG[i], mat: sim.trCash[i], need: f ? sim.paidNeed[i] : P.need[i] + P.extraNeed[i],
+    var P = A.view.P, sim = A.view.sim, f = sim.fifo, fg = sim.realizedInterest[i] - (i ? sim.realizedInterest[i - 1] : 0) - sim.intTG[i];
+    return { in: f ? sim.actualIn[i] : P.inflow[i], int: sim.intTG[i], fg: fg, mat: sim.trCash[i] - fg, need: f ? sim.paidNeed[i] : P.need[i] + P.extraNeed[i],
       out: f ? sim.paidOut[i] : P.recOut[i] + P.oneOut[i], place: sim.place[i], tax: sim.tax[i], transit: f ? sim.transitChange[i] : 0 };
   }
   function wfSums(p, abs) {
-    var o = { in: 0, int: 0, mat: 0, need: 0, out: 0, place: 0, tax: 0, transit: 0 };
+    var o = { in: 0, int: 0, fg: 0, mat: 0, need: 0, out: 0, place: 0, tax: 0, transit: 0 };
     for (var i = p.a; i <= p.b; i++) { var m = wfAt(i); for (var k in o) o[k] += abs ? Math.abs(m[k]) : m[k]; }
     return o;
   }
@@ -31,7 +34,7 @@
      the same for every period, and a large deposit does not push the income and the expenses into the pale steps. */
   function wfTop(ps) {
     var max = 0, top = 100;
-    ps.forEach(function (p) { var s = wfSums(p); ['in', 'int', 'need', 'out', 'tax'].forEach(function (k) { max = Math.max(max, Math.round(Math.abs(s[k]))); }); });
+    ps.forEach(function (p) { var s = wfSums(p); ['in', 'int', 'fg', 'need', 'out', 'tax'].forEach(function (k) { max = Math.max(max, Math.round(Math.abs(s[k]))); }); });
     while (top * 10 <= max) top *= 10;
     return top;
   }
@@ -53,7 +56,7 @@
     var P = v.P, sim = v.sim, p = ps[wf.idx], open = p.a === 0 ? P.s0 : sim.s[p.a - 1], close = sim.s[p.b];
     // a row stays whenever it carries money somewhere in the horizon, so switching periods never reshuffles the chart
     var sums = wfSums(p), any = wfSums({ a: 0, b: P.H - 1 }, true), top = wfTop(ps);
-    var steps = [['wf_open', open, 'tot', 1], ['wf_in', sums.in, '', any.in], ['wf_int', sums.int, '', any.int], ['wf_mat', sums.mat, 'move', any.mat], ['wf_need', -sums.need, '', any.need],
+    var steps = [['wf_open', open, 'tot', 1], ['wf_in', sums.in, '', any.in], ['wf_int', sums.int, '', any.int], ['wf_intFG', sums.fg, '', any.fg], ['wf_mat', sums.mat, 'move', any.mat], ['wf_need', -sums.need, '', any.need],
       ['wf_out', -sums.out, '', any.out], ['wf_place', -sums.place, 'move', any.place], ['wf_tax', -sums.tax, '', any.tax], ['fre_wfTransit', sums.transit, 'move', any.transit], ['wf_close', close, 'tot', 1]].filter(function (s) { return s[3] > 0.005; });
     wfLegend(leg, any.mat + any.place + any.transit > 0.005, top);
     var rows = [], run = 0;

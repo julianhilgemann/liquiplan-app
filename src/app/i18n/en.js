@@ -139,7 +139,7 @@
     fre_badStartOpening: 'The holding “{l}” only opens on {d}. The start date must not lie before the opening date of a holding. The previous value is kept.',
     fre_badRoute: 'With this reference bank the money would travel in a circle back to “{b}”. The previous value is kept.',
     d_pin: 'Keep this deposit', d_unpin: 'Let the optimiser choose', d_pinned: 'chosen by you', d_existing: 'existing', conv_simple: 'simple, at maturity', conv_annual: 'annual payout', conv_compound: 'interest earns interest',
-    fg: 'Deposit', months_short: 'm', wf_open: 'Opening', wf_in: 'Income', wf_int: 'Overnight interest', wf_mat: 'Deposit repayments', wf_need: 'Need', wf_out: 'Other expenses', wf_place: 'Placements', wf_tax: 'Tax', wf_close: 'Closing',
+    fg: 'Deposit', months_short: 'm', wf_open: 'Opening', wf_in: 'Income', wf_int: 'Overnight interest', wf_intFG: 'Deposit interest', wf_mat: 'Deposit repayments', wf_need: 'Need', wf_out: 'Other expenses', wf_place: 'Placements', wf_tax: 'Tax', wf_close: 'Closing',
     a_standing: 'Every month by the penultimate business day: transfer next month\'s need from overnight money to the current account (takes T+1). Next date: {d}, amount {a}.',
     a_place: '{a} overnight money → {L}-month deposit ({b}, {r}), matures {d}', a_until: 'By {d}', a_now: 'Now ({d})', a_mature: '{p} matures: {a} → overnight money', a_matEx: '{l} ({b}) matures: {a} → overnight money', a_none: 'No new placements in the plan.',
     t_place: 'Placement', t_mature: 'Maturity', t_pinned: 'Chosen by you',

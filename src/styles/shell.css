@@ -18,12 +18,12 @@
    A section keeps the distance it has from the navigation in the page */
 .main > section { scroll-margin-top: calc(var(--nav-focus, 0px) + var(--sp-2)); }
 html:has(#app:not(.hb, .rp, .wiz) .main:not(.is-empty)) { scroll-padding-top: var(--pin); }
-html:has(#app:not(.hb, .rp, .wiz) #nav :focus) { --nav-focus: var(--pin); scroll-padding-top: 0; }
+html:has(#app:not(.hb, .rp, .wiz) :is(#nav, .top) :focus) { --nav-focus: var(--pin); scroll-padding-top: 0; }
 .scrim { display: none; }
 /* to-top: the way to the overview where neither the navigation nor the title is in view; it looks like the dock's buttons
    (toolbar.css). On a phone the dock's menu has the same entry.
-   In the analysis: a window lower than 500 px (a phone held sideways), where the navigation scrolls away, and up to 1439 px
-   wide the title does too or gives way to the comparison's controls. A round button at the bottom right, beside the dock
+   In the analysis: a window lower than 500 px (a phone held sideways), where the navigation scrolls away, and up to 1359 px
+   wide the title does too. A round button at the bottom right, beside the dock
    where that is shown; the bar that says the results are out of date leaves room for it there (stale.css).
    In a page mode: between the phone's layout and the pinned toolbar, once the title has scrolled away (.away, main.js). There
    it leaves the page, so it says where to: a pill with its word, in the handbook at the bottom right, in the page modes with
@@ -33,7 +33,7 @@ html:has(#app:not(.hb, .rp, .wiz) #nav :focus) { --nav-focus: var(--pin); scroll
 .btn.to-top:active { background: linear-gradient(var(--fill-3), var(--fill-3)) var(--surface); }
 .to-top svg { flex: none; width: var(--sp-5); height: var(--sp-5); }
 .to-top span { display: none; }
-@media (max-height: 499.98px) and (max-width: 1439.98px) { #app:not(.hb, .rp, .wiz) > .shell:has(.main:not(.is-empty)) ~ .btn.to-top { display: inline-flex; } }
+@media (max-height: 499.98px) and (max-width: 1359.98px) { #app:not(.hb, .rp, .wiz) > .shell:has(.main:not(.is-empty)) ~ .btn.to-top { display: inline-flex; } }
 @media (max-width: 720px) { .btn.to-top { right: calc(var(--sp-4) + 2 * var(--dock-w)); } }
 @media (min-width: 721px) and (max-width: 1359.98px) {
   #app:is(.hb, .rp, .wiz) > .btn.to-top.away { display: inline-flex; width: auto; padding: 0 var(--sp-4) 0 var(--sp-3); }
@@ -53,5 +53,5 @@ html:has(#app:not(.hb, .rp, .wiz) #nav :focus) { --nav-focus: var(--pin); scroll
   .shell.drawer::before { box-shadow: var(--shadow-pop); }
   .shell.drawer .scrim { display: block; position: fixed; inset: 0; background: var(--scrim); z-index: 45; }
 }
-@media (max-height: 499.98px) and (min-width: 721px) and (max-width: 1439.98px) { .shell { padding-bottom: calc(var(--dock-b) + var(--h-ctl-lg) + var(--sp-4)); } } /* the last line scrolls clear of .to-top */
+@media (max-height: 499.98px) and (min-width: 721px) and (max-width: 1359.98px) { .shell { padding-bottom: calc(var(--dock-b) + var(--h-ctl-lg) + var(--sp-4)); } } /* the last line scrolls clear of .to-top */
 @media (max-width: 720px) { .shell { padding: var(--sp-3) var(--sp-4) calc(var(--end) + var(--sp-4)); } } /* the last line scrolls clear of the dock */

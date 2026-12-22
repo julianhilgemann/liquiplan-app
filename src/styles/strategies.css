@@ -20,7 +20,7 @@
 }
 
 /* one legend above two charts: the chosen scenario, every scenario. Side by side where each keeps room for its head */
-.cmp { container: cmp / inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); }
+.cmp:not(#app) { container: cmp / inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); }
 .cmp-charts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--stack) var(--sp-10); }
 .cmp-part { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--sp-2); min-width: 0; }
 /* one below the other each is as tall as it needs to be (the scenarios: two lines of bars and their name, five times) */

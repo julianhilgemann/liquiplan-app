@@ -32,7 +32,7 @@
   // a text as HTML: the template is escaped, the values are inserted as given (escape them, or pass A.term(...))
   function h(key, vars) { var s = esc(t(key)); if (vars) for (var k in vars) s = s.split('{' + k + '}').join(vars[k]); return s; }
   var NF1 = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  function termFmt(v) { return v == null ? '–' : NF1.format(v) + ' ' + t('months_short'); }
+  function termFmt(v) { return v == null ? '–' : NF1.format(v) + '\u00a0' + t('months_short'); }
   // amounts next to a small best case (example G ends with about 50 €) are shown with cents, so that the figures add up
   function cents(ref) { return ref != null && Math.abs(ref) < 1000; }
   function money(x, ref) { return cents(ref == null ? x : ref) ? A.eur2(x) : A.eur(x); }

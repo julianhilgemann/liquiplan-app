@@ -122,7 +122,7 @@
     document.querySelectorAll('[data-giro-guess]').forEach(fillGuess); // a renamed bank may now be, or no longer be, the guessed one
   };
   // a product in a list: its deposit name (LP.views.depName), its term and its rate: "Bank B Premium, 36 M, 3,50 %"
-  A.productName = function (p) { return LP.views.depName(p.bank, p.label) + ', ' + p.term + ' ' + t('months_short') + ', ' + A.pct(+p.rate); };
+  A.productName = function (p) { return LP.views.depName(p.bank, p.label) + ', ' + p.term + '\u00a0' + t('months_short') + ', ' + A.pct(+p.rate); };
   // without a named bank a holding cannot be assigned to one: say where banks are added (holdings in the panel and the wizard)
   A.noBankHint = function () { return A.state.banks.some(function (b) { return b.name; }) ? null : el('p', { class: 'small muted', text: t('bim_noBankYet', { ch: t('bim_banksProducts') }) }); };
   // the bank titles show the global limit a bank falls back to: a change of the global limit updates them in place
@@ -195,7 +195,7 @@
       var inherited = C.bankLimit({ bankCap: s.bankCap }, b.name);
       return b.cap != null ? t('bim_limit', { v: A.eur(b.cap) }) : inherited === null ? t('bim_uncapped') : t('bim_inherit') + ': ' + A.eur(inherited);
     }
-    function productTitle(p) { return (p.label ? p.label + ', ' : '') + (p.term || '?') + ' ' + t('months_short') + ', ' + A.pct(+p.rate || 0) + (p.on === false ? ', ' + t('bim_inactive') : ''); }
+    function productTitle(p) { return (p.label ? p.label + ', ' : '') + (p.term || '?') + '\u00a0' + t('months_short') + ', ' + A.pct(+p.rate || 0) + (p.on === false ? ', ' + t('bim_inactive') : ''); }
     root.appendChild(el('p', { class: 'small muted', text: t('bim_hint') }));
     root.appendChild(el('div', { class: 'tools' }, key(btn(t('bim_add'), function () {
       edit(function (st) { var n = 1, name; do { name = t('f_bank') + ' ' + n++; } while (st.banks.some(function (b) { return b.name === name; })); var b = { id: nextId('bank-', st.banks), name: name }; st.banks.push(b); opened['b:' + b.id] = true; });

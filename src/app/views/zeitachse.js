@@ -123,7 +123,7 @@
     // months readable and is still clearly the largest; the band's label says so, the readout carries the amounts
     // The name of the scale follows the label, or takes a row of its own where it would run across the shortfall's line
     var flowW = arrows(t('za_bandFlow')).reduce(function (n, s) { return n + (s === '▲' || s === '▼' ? ARROW : textW(s, fs, 600) + 5); }, 0), gx = m.first >= 0 && m.first < M ? X(m.first) : -1;
-    var noteBelow = gx >= 0 && gx < flowW + textW(t('za_sqrt'), fs) + 4;
+    var noteBelow = gx >= 0 && m.up.concat(m.dn).some(function (x) { return x > 0; }) && gx < flowW + textW(t('za_sqrt'), fs) + 4;
     var t3 = b2 + (noteBelow ? 48 : 34), h3 = clamp(Math.round(W * 0.12), 64, 112), b3 = t3 + h3, Ht = b3 + 28;
     var fh = flowScale(m, h3), base3 = r1(t3 + fh.up);
 
@@ -167,7 +167,7 @@
       return '<rect class="za-rung za-k-' + r.b + '" x="' + r1(s.x0) + '" y="' + r1(t2 + s.lane * pitch) + '" width="' + r1(s.w) + '" height="' + rh + '" rx="' + r1(rh / 2) + '"/>';
     });
     out.push('<g>' + rungs.join('') + '</g>');
-    if (!nl) out.push('<text class="za-note" x="' + padX + '" y="' + (t2 + 15) + '">' + esc(m.count ? '' : t('za_noRungs')) + '</text>');
+    if (!nl) out.push('<text class="za-note" x="' + (padX + 6) + '" y="' + (t2 + 15) + '">' + esc(m.count ? '' : t('za_noRungs')) + '</text>');
 
     // band 3: per month, money back up and money placed down
     var bw = slot > 8 ? slot - 3 : slot > 4 ? slot - 2 : slot > 2 ? slot - 1 : Math.max(0.8, slot), bars = [];
@@ -180,10 +180,11 @@
     out.push('<path class="za-base" d="M' + padX + ' ' + base3 + 'H' + R + '"/>');
 
     // the shortfall's line and the cursor go below the labels: the labels' halo keeps them readable where a line crosses
-    if (gx >= 0) out.push('<rect class="za-gap-line" x="' + r1(gx - 0.75) + '" y="' + (t1 - 8) + '" width="1.5" height="' + (b3 - t1 + 12) + '"/>');
-    // the cursor: a line through each band, open between them where the bands' labels stand, and a dot on the total; a pinned
-    // month adds a head at the top and at the bottom
-    out.push('<g class="za-cur" id="zaCur">' + [[t1 - 8, b1], [t2 - 4, b2], [t3, b3 + 4]].map(function (c) { return '<rect class="za-cur-line" x="-0.75" y="' + r1(c[0]) + '" width="1.5" height="' + r1(c[1] - c[0]) + '"/>'; }).join('') +
+    // both are a line through each band, open between them where the bands' labels stand
+    var through = function (cls, x) { return [[t1 - 8, b1], [t2 - 4, b2], [t3, b3 + 4]].map(function (c) { return '<rect class="' + cls + '" x="' + r1(x - 0.75) + '" y="' + r1(c[0]) + '" width="1.5" height="' + r1(c[1] - c[0]) + '"/>'; }).join(''); };
+    if (gx >= 0) out.push(through('za-gap-line', gx));
+    // the cursor has a dot on the total; a pinned month adds a head at the top and at the bottom
+    out.push('<g class="za-cur" id="zaCur">' + through('za-cur-line', 0) +
       '<path class="za-cur-pin" d="' + pinHead(t1 - 8, 1) + pinHead(b3 + 4, -1) + '"/><circle class="za-cur-dot" id="zaCurDot" cx="0" cy="0" r="4.5"/></g>');
     // band labels, then the shortfall's label beside its line where it does not meet them
     var lab = [[t('za_bandBal'), 14], [t('za_bandLad'), t2 - 10], [t('za_bandFlow'), t3 - (noteBelow ? 24 : 10)]];

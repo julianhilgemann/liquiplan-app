@@ -4,7 +4,7 @@
   var LP = window.LP, A = LP.app, V = LP.views, C = LP.core, $ = A.$, el = A.el, t = A.t, esc = A.esc;
   var mLabel = V.mLabel, bucketOf = V.bucketOf, trancheBank = V.trancheBank; // shared.js
 
-  function trancheName(P, tr) { return tr.kind === 'existing' ? (tr.label || t('d_existing')) : t('fg') + ' ' + tr.term + ' ' + t('months_short'); }
+  function trancheName(P, tr) { return tr.kind === 'existing' ? (tr.label || t('d_existing')) : t('fg') + ' ' + tr.term + '\u00a0' + t('months_short'); }
   // the detail's Product field, beside its Bank field: a new deposit adds its product's name to the term
   function trancheProduct(P, tr) { var l = tr.kind === 'existing' ? '' : String((P.products[tr.k] || {}).label || '').trim(); return trancheName(P, tr) + (l ? ', ' + l : ''); }
   function amountAt(tr) { return t('l_at', { a: A.money(tr.amount), r: A.pct(tr.rate * 100) }); } // "3.000 € zu 3,25 %"
@@ -40,7 +40,7 @@
      opening or final payout. Empty when the spreadsheets can show the plan. */
   function xlsxPending(P) {
     var out = [], names = function (list) { return list.map(function (s) { return t('imp_q', { s: s }); }).filter(function (s, i, a) { return a.indexOf(s) === i; }).join(', '); };
-    var hold = function (x) { return x.label || t('newExist'); }, prod = function (p) { return V.depName(p.bank, p.label) || t('fg') + ' ' + p.term + ' ' + t('months_short'); };
+    var hold = function (x) { return x.label || t('newExist'); }, prod = function (p) { return V.depName(p.bank, p.label) || t('fg') + ' ' + p.term + '\u00a0' + t('months_short'); };
     var q = P.products.filter(function (p) { return p.conv === 'quarterly'; }).map(prod);
     var late = P.products.filter(function (p) { return (p.releaseOffsets || []).some(Boolean); }).map(prod).concat(P.existing.filter(function (x) { return x.contractT !== x.t; }).map(hold));
     var open = P.existing.filter(function (x) { return x.payoutMode === 'contract'; }).map(hold), paid = P.existing.filter(function (x) { return x.payoutMode === 'exact'; }).map(hold);
@@ -106,7 +106,7 @@
     while (jGap > 0 && M < H && (M - jGap) * Math.max(7, wrapW / M) < 40) M++; // as many months more as the label of that year needs
     var ppm = Math.max(7, wrapW / M), W = Math.floor(ppm * M);
     g.style.width = W + 'px';
-    g.classList.toggle('has-gap', gap >= 0); g.classList.toggle('wide', W > g.parentNode.clientWidth);
+    g.classList.toggle('has-gap', gap >= 0);
     var axis = el('div', { class: 'g-axis' }), xT = gap >= 0 ? gap * ppm : -1;
     // the shortfall as V.markShort draws it in a chart: its name stands in a row of its own above the axis, right of the line, or left of it near the end
     var flag = gap >= 0 ? gapText(P, gap) : '', flip = xT >= 0 && xT + textW(flag, 600) + 12 > W;
@@ -128,14 +128,14 @@
     }
     g.appendChild(axis);
     var own = trs.length <= ROWS, lanes = [], laneEnd = [], bars = [];
-    /* Every bar has its text, the longest of amount, rate and bank for which there is room: inside, between the round ends,
-       else beside the bar, clear of the shortfall's line and of the right edge. With a row of its own a deposit keeps the full
+    /* Every bar has its text, the longest of amount, rate and bank for which there is room: inside, 8 px from either round
+       end, else beside the bar, clear of the shortfall's line and of the right edge. With a row of its own a deposit keeps the full
        text beside a short bar; where deposits share a row only the amount stands beside it, and the row is taken up to its end. */
     var place = function (tr, x0, w) {
       var full = amountAt(tr), bank = trancheBank(P, tr), txt = [bank ? full + ', ' + bank : full, full, A.money(tr.amount)], e = x0 + w, out = null;
       var fit = function (side, s) {
         var n = textW(s, 500), a, b;
-        if (side === 'in') return n + 11 <= w && (out = { side: side, text: s, from: x0, to: e + 2 });
+        if (side === 'in') return n + 16 <= w && (out = { side: side, text: s, from: x0, to: e + 2 });
         a = side === 'r' ? e : x0 - n - 10; b = a + n + 10; // the text, its distance from the bar and its padding
         return a >= 0 && b <= W && !(xT > a - 2 && xT < b) && (out = { side: side, text: s, from: Math.min(a, x0), to: Math.max(b + 6, e + 2) });
       };
@@ -158,6 +158,7 @@
       lanes[li].appendChild(bars[ri]);
     });
     if (gap >= 0) g.appendChild(el('div', { class: 'g-line', style: 'left:' + xT + 'px' }, el('span', { class: flip ? 'flip' : null, text: flag })));
+    g.appendChild(el('div', { class: 'g-fade', 'aria-hidden': 'true' }, el('i'), el('i'))); // what scrolls fades at both edges, under the open details (ladder.css)
     showOpen();
   }
   // the selected year stands in the middle of its row, clear of both faded edges; at either end the row stops there

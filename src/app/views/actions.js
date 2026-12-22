@@ -12,7 +12,7 @@
     if (!ref) return fallback == null || fallback === '' ? '–' : String(fallback);
     var bank = ref.bank == null ? t('fre_nameGiro') : ref.bank;
     if (ref.savings) return ref.bank == null ? t('fre_nameSavings') : V.depName(bank, t('fre_nameSavings'));
-    if (ref.product) return V.depName(bank, ref.product.label) + (ref.product.term ? ', ' + ref.product.term + ' ' + t('months_short') : '');
+    if (ref.product) return V.depName(bank, ref.product.label) + (ref.product.term ? ', ' + ref.product.term + '\u00a0' + t('months_short') : '');
     return bank;
   }
   V.freAccount = freAccount;
@@ -30,7 +30,7 @@
       var d = trancheDates(P, tr), tot = trancheTotals(tr);
       if (tr.kind !== 'existing') {
         var label = String((P.products[tr.k] || {}).label || '').trim(), name = trancheBank(P, tr); // name: bank and product name, for the sentences
-        var kind = t('fg') + ' ' + tr.term + ' ' + t('months_short');
+        var kind = t('fg') + ' ' + tr.term + '\u00a0' + t('months_short');
         var prod = kind + (label ? ', ' + label : ''); // the table's Product column, beside its Bank column
         out.push({ type: 'place', sort: d.order, pinned: tr.pinned, when: d.now ? t('a_now', { d: A.dateStr(d.order, true) }) : t('a_until', { d: A.dateStr(d.order, true) }),
           text: t('a_place', { a: A.eur(tr.amount), L: tr.term, b: name || '–', r: A.pct(tr.rate * 100), d: A.dateStr(d.due) }),

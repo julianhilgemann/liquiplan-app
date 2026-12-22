@@ -48,7 +48,7 @@
     ch.setOption({
       animation: false, grid: { left: 0, right: 72, top: 0, bottom: 20, containLabel: true },
       yAxis: Object.assign({ type: 'category', data: names, inverse: true }, ax, { splitLine: { show: false }, axisLabel: Object.assign({}, ax.axisLabel, { width: 120, overflow: 'break', color: A.css('--ink-2') }) }),
-      xAxis: Object.assign({ type: 'value', splitNumber: ch.getWidth() < 480 ? 3 : 5, name: t('monthsAxis'), nameLocation: 'middle', nameGap: 24, nameTextStyle: { color: A.css('--muted'), fontFamily: A.css('--font'), fontSize: fs } }, ax, { axisLine: { show: false } }),
+      xAxis: Object.assign({ type: 'value', splitNumber: $('chartScen').clientWidth < 480 ? 3 : 5, name: t('monthsAxis'), nameLocation: 'middle', nameGap: 24, nameTextStyle: { color: A.css('--muted'), fontFamily: A.css('--font'), fontSize: fs } }, ax, { axisLine: { show: false } }),
       tooltip: Object.assign({ trigger: 'axis', axisPointer: { type: 'shadow', shadowStyle: { color: A.css('--fill') } }, formatter: function (ps) { return '<strong>' + esc(ps[0].name) + '</strong>' + ps.map(function (q) { return '<br>' + sw(q.color) + esc(q.seriesName) + ': ' + (q.value == null ? '…' : V.monthsText(q.value)); }).join(''); } }, tipStyle()),
       // bars grow from the axis: square there, round at the end the value is read from
       series: cols.map(function (c, i) { return { name: V.planLabel(c[0]), type: 'bar', data: d[i], barMaxWidth: bar, barGap: '30%', itemStyle: { color: A.css(c[1]), borderRadius: [0, bar / 2, bar / 2, 0] }, label: { show: true, position: 'right', color: A.css('--ink-2'), fontFamily: A.css('--font'), fontSize: fs, formatter: function (q) { return q.value == null ? '' : V.monthsText(q.value); } } }; })

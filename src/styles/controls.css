@@ -102,8 +102,13 @@ a.btn, a.btn:hover { text-decoration: none; }
 
 /* pill tabs: a row of options in one pill (the section navigation, the years of the ladder); B's tabs */
 .nav, .yrs { display: flex; gap: 2px; padding: var(--sp-1); background: var(--fill); border-radius: var(--r-pill); overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-.nav::-webkit-scrollbar, .yrs::-webkit-scrollbar { display: none; }
-.nav { max-width: 100%; }
+.yrs::-webkit-scrollbar { display: none; }
+/* the navigation's first entry (the overview) stands still at the pill's left end; the others are a row of their own that
+   scrolls and fades beside it (.more, .more-l), so nothing slides under the first and no entry needs a ground of its own.
+   <div class="nav"><button>…</button><div class="nav-more"><button>…</button>…</div></div> */
+.nav { gap: 0; max-width: 100%; overflow: visible; }
+.nav-more { display: flex; gap: 2px; min-width: 0; margin: calc(-1 * var(--sp-1)); margin-left: 0; padding: var(--sp-1); padding-left: 2px; border-radius: 0 var(--r-pill) var(--r-pill) 0; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; } /* as high as the pill: a thumb's shadow is not cut */
+.nav-more::-webkit-scrollbar { display: none; }
 .nav button, .yrs button { flex: none; border: 0; background: transparent; border-radius: var(--r-pill); padding: 0 var(--sp-4); min-height: var(--h-ctl); white-space: nowrap; font-size: var(--fs-md); font-weight: 500; color: var(--ink-2); }
 .nav button:hover, .yrs button:hover:not([aria-pressed="true"]) { background: var(--fill); color: var(--ink); }
 .nav button:active, .yrs button:active:not([aria-pressed="true"]) { background: var(--fill-2); }

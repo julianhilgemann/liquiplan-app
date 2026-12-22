@@ -28,3 +28,8 @@
 .bim-editor .disclosure .disclosure { padding-top: var(--sp-2); border-top: 1px solid var(--line); }
 /* narrowest phones: paired fields in an entry stack, long labels hyphenate */
 @media (max-width: 360px) { .inset .f2 { grid-template-columns: minmax(0, 1fr); } .f > span { overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; } }
+
+/* the consistency check, the drawer's last group: one row per check, its result as a pill */
+.tests { display: grid; font-size: var(--fs-sm); }
+.tests:empty { display: none; }
+.tests div { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: var(--sp-2); align-items: baseline; padding: var(--sp-2) 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }

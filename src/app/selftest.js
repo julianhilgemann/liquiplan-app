@@ -1,4 +1,4 @@
-/* ===== selftest.js: self-test (solver, simulator and Excel export checked against each other) ===== */
+/* ===== selftest.js: the consistency check (solver, simulator and Excel export checked against each other); its place is the last group of the inputs (ui/drawer.js) ===== */
 (function () {
   'use strict';
   var LP = window.LP, A = LP.app, $ = A.$, el = A.el, t = A.t;
@@ -10,7 +10,11 @@
     function line(text) { var st = el('span', { class: 'pill warn', text: t('st_run') }), tx = el('span', { text: text }), row = el('div', null, st, tx); box.appendChild(row); return { done: function (ok, txt) { total++; if (ok) pass++; st.className = 'pill ' + (ok ? 'ok' : 'bad'); st.textContent = ok ? t('st_pass') : t('st_fail'); if (txt) tx.textContent = txt; } }; }
     function lab(P, T) { return LP.views.monthsText(T + 1) + (T < 0 ? '' : ' (' + A.monthLabel(P.months[Math.min(P.H - 1, T)]) + ')'); }
     function months(r) { return LP.views.monthsText(r.sim.Tstar + 1); }
-    async function solve(state) { state = A.normalize(JSON.parse(JSON.stringify(state))); return A.solveState(state, null, 0.5); }
+    // a changed input or Optimieren stops whatever the solver is doing (cancelAll): the step that was running is done again
+    async function solve(state) {
+      state = A.normalize(JSON.parse(JSON.stringify(state)));
+      for (;;) { try { return await A.solveState(state, null, 0.5); } catch (e) { if (!e || e.message !== 'cancelled') throw e; } }
+    }
     var results = {}, id;
     try {
       for (var i = 0; i < LP.presetIds.length; i++) {
@@ -65,7 +69,7 @@
       } catch (e3) { lq.done(false, t('lx_st', { d: '–', n: String(e3 && e3.message || e3) })); }
     } catch (e2) { line(String(e2 && e2.message || e2)).done(false); }
     box.appendChild(el('div', null, el('span', { class: 'pill ' + (pass === total ? 'ok' : 'bad'), text: pass + '/' + total }), el('strong', { text: t('st_done', { p: pass, n: total }) })));
-    btn.disabled = false;
+    btn.disabled = false; A.toast(t('st_done', { p: pass, n: total }), pass !== total); // the last row can be far below the button, and the drawer closed
     return { pass: pass, total: total };
   };
 })();

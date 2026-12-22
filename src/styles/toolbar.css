@@ -16,6 +16,10 @@
   .top-in { flex-wrap: nowrap; min-height: calc(var(--top-h) - 1px); padding-top: var(--sp-1); padding-bottom: calc(var(--sp-3) + 2px); }
 }
 .brand { display: flex; align-items: center; gap: var(--sp-3); min-height: var(--h-ctl); margin-right: auto; min-width: 0; }
+/* the title is the way to the overview: a button that looks like the heading it stands in, with a touch target around it */
+.brand h1 > button { position: relative; display: block; padding: 0; border: 0; border-radius: var(--r-sm); background: none; white-space: nowrap; }
+.brand h1 > button::after { content: ""; position: absolute; inset: calc(-1 * var(--sp-3)) calc(-1 * var(--sp-2)); }
+.brand h1 > button:hover { color: var(--ink-2); }
 .brand span { font-size: var(--fs-sm); color: var(--muted); white-space: nowrap; }
 .ctl { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
 .top .ctl { align-items: flex-end; gap: var(--sp-2) var(--sp-1); }

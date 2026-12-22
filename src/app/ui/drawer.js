@@ -272,6 +272,22 @@
     return root;
   };
 
+  /* The consistency check (selftest.js), the drawer's last group. It is made once and moved back in with every redraw: a
+     check that is running writes into it, and its results stay while the inputs change. Its words follow the language
+     through data-i18n (A.renderStatic). */
+  var testGroup = null;
+  function showTest() { // it stands at the drawer's foot: opened, its content comes into view, and its title stays below the drawer's head
+    var s = $('side'), g = testGroup.getBoundingClientRect(), b = s.getBoundingClientRect(), head = s.querySelector('.side-head').offsetHeight;
+    if (testGroup.open) s.scrollTop += Math.max(0, Math.min(g.top - b.top - head, g.bottom - b.bottom));
+  }
+  function consistency() {
+    function say(tag, key, attrs) { attrs = attrs || {}; attrs['data-i18n'] = key; attrs.text = t(key); return el(tag, attrs); }
+    if (!testGroup) testGroup = el('details', { class: 'disclosure row', id: 'grp-selftest', ontoggle: showTest }, say('summary', 'testTitle'),
+      el('div', { class: 'fields' }, say('p', 'testHint', { class: 'small muted' }), say('button', 'testRun', { class: 'btn sm', type: 'button', id: 'btnSelftest', onclick: function () { A.selftest(); } }),
+        el('div', { class: 'tests', id: 'tests' })));
+    return testGroup;
+  }
+
   A.renderSide = function () {
     var s = A.state, body = $('sideBody'), openMap = {};
     Array.prototype.forEach.call(body.querySelectorAll('details[id^="grp-"]'), function (d) { openMap[d.id] = d.open; });
@@ -410,6 +426,7 @@
       field({ id: 'in-naive', label: A.term('base', t('f_naive')), value: s.naiveReserve, min: 0, max: 24, step: 1, set: function (v) { touch(function (st) { st.naiveReserve = v; }); } }),
       el('div', { class: 'small muted', id: 'chainInfo' })
     ]));
+    body.appendChild(consistency());
     $('side').scrollTop = scroll;
     A.renderChainInfo();
   };

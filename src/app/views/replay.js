@@ -1,12 +1,15 @@
 /* ===== views/replay.js: "Rechenweg", a page mode (like the wizard) that replays the steps the optimiser took for the plan on screen =====
    The steps are the trace of the run (A.view.res.trace, written by solver/optimize.js). Two steps are added here: the
    path without new deposits first, and the final plan as the independent simulator recomputed it last. The balances
-   of a step's plan are simulated here with LP.sim, once per step. */
+   of a step's plan are simulated here with LP.sim, once per step.
+   The page holds still from step to step: reserve() measures what changes over all steps of the plan and keeps the largest
+   height for each part, the chart keeps one plot and one value axis (drawPlan, fitAxis), and hold() keeps the page long
+   enough for the scroll position when a step's last card is shorter. */
 (function () {
   'use strict';
   var LP = window.LP, A = LP.app, V = LP.views, SIM = LP.sim, $ = A.$, el = A.el, t = A.t, esc = A.esc;
   var hasData = V.hasData, mLabel = V.mLabel, chart = V.chart, axisStyle = V.axisStyle, tipStyle = V.tipStyle, compact = V.compact, toggleLegend = V.toggleLegend; // shared.js
-  var balances = V.balances, balanceItems = V.balanceItems, balanceOption = V.balanceOption; // timeline.js
+  var SERIES = V.SERIES, balances = V.balances, balanceItems = V.balanceItems, balanceOption = V.balanceOption; // timeline.js
 
   /* With a limit on new deposits the trace has two more kinds: 'limit' (the plan found holds more deposits than allowed;
      it carries that plan) and 'cap' (is there a plan up to a month within the limit?). Steps with `limit` belong to the
@@ -15,8 +18,10 @@
   var NO_PLAN = { probe: 1, back: 1, slack: 1 }; // kinds that never carry a plan of their own
   var TARGET = { wealthLP: 1, tieLP: 1, milp: 1, widen: 1, back: 1, tie: 1 }; // kinds whose month is the month being planned for
   // on: the page is shown; i: current step; view: the result the steps were built from; menu: phone list view;
-  // y: page scroll when entering; want: run id to open after; mode: 'search' | 'plan' for this step; off: hidden legend series
-  var S = { on: false, i: 0, view: null, steps: null, menu: false, y: 0, want: null, mode: null, off: {}, drawn: null, w: 0 };
+  // y: page scroll when entering; listY: page scroll when the phone list was opened; want: run id to open after;
+  // mode: 'search' | 'plan' for this step; off: hidden legend series; zoom: the reader's part of the time axis;
+  // stacks: balances of every plan among the steps; keys: legend entries any step needs; kept: what reserve() measured for
+  var S = { on: false, i: 0, view: null, steps: null, menu: false, y: 0, listY: 0, want: null, mode: null, off: {}, drawn: null, zoom: null, stacks: null, keys: null, kept: '', w: 0 };
   var R = A.replay = {};
 
   function narrow() { return window.matchMedia('(max-width: 720px)').matches; }
@@ -157,18 +162,10 @@
           pill = YES;
           var bd = bound(s), w = num(s.obj), g = bd != null && w != null ? Math.max(0, bd - w) : null, tiny = cents(bd) ? 0.005 : 0.5;
           if (w == null) w = 0;
+          var tl = Array.isArray(s.trail) && s.trail.length;
           a.push(g == null ? h('rp_a_milpYesB', { a: eur(w) }) : g < tiny ? h('rp_a_milpYes0', { a: eur(w, bd) }) : h('rp_a_milpYes', { a: eur(w, bd), g: eur(g, bd) }));
-          var tl = Array.isArray(s.trail) && s.trail.length ? s.trail : null;
-          if (tl) {
-            var lt = tl[tl.length - 1], N = num(s.nodes) != null ? Math.max(s.nodes, lt.n) : lt.n;
-            if (lt.n === 0) a.push(N > 0 ? h('rp_a_trail0', { N: esc(A.n0(N)) }) : h('rp_a_trailRoot'));
-            else a.push(h(tl.length === 1 ? 'rp_a_trail1' : 'rp_a_trailN', { n: esc(A.n0(tl.length)), k: esc(A.n0(lt.n)), N: esc(A.n0(N)) }));
-          }
-          var sd = s.seeded ? seedOf(s) : null;
-          if (sd != null) a.push(h(tl ? 'rp_a_seeded' : 'rp_a_seededKept', { n: String(sd + 1) }));
           if (s.status === 'optimal' && tl) a.push(h('rp_a_optimal'));
-          else if (s.status === 'feasible' && g != null && g >= tiny) a.push(h(tl ? 'rp_a_feasible' : 'rp_a_feasibleKept', { g: eur(g, bd) }));
-          if (s.limit && g != null && g >= tiny) a.push(h('rp_a_milpLimit'));
+          else if (s.status === 'feasible' && g != null && g >= tiny) a.push(h('rp_a_feasible', { g: eur(g, bd) }));
         } else {
           pill = s.status === 'unknown' ? { cls: 'warn', text: t('rp_notFound') } : NO;
           a.push(s.status === 'infeasible' ? (s.limit ? h('rp_a_capNo', { m: m, n: capN }) : h('rp_a_milpNo', { m: m, denom: A.term('denom', t('rp_w_denom')) })) : h('rp_a_milpUnknown', { m: m }));
@@ -213,6 +210,21 @@
     }
     return { q: q, a: a.join(' '), pill: pill };
   }
+  // what the search went through, for the card below the chart: longer than an answer, and not needed to follow the steps
+  function story(s) {
+    if (s.kind === 'wealthLP' && num(s.obj) != null) return h('rp_h_wealth');
+    if (s.kind !== 'milp' || !s.ok) return '';
+    var a = [], bd = bound(s), tl = Array.isArray(s.trail) && s.trail.length ? s.trail : null, sd = s.seeded ? seedOf(s) : null;
+    if (tl) {
+      var lt = tl[tl.length - 1], N = num(s.nodes) != null ? Math.max(s.nodes, lt.n) : lt.n;
+      if (lt.n === 0) a.push(N > 0 ? h('rp_a_trail0', { N: esc(A.n0(N)) }) : h('rp_a_trailRoot'));
+      else a.push(h(tl.length === 1 ? 'rp_a_trail1' : 'rp_a_trailN', { n: esc(A.n0(tl.length)), k: esc(A.n0(lt.n)), N: esc(A.n0(N)) }));
+    }
+    if (sd != null) a.push(h(tl ? 'rp_a_seeded' : 'rp_a_seededKept', { n: String(sd + 1) }));
+    if (s.status === 'feasible' && tl) a.push(h('rp_a_budget'));
+    if (s.limit && bd != null && num(s.obj) != null && bd - s.obj >= (cents(bd) ? 0.005 : 0.5)) a.push(h('rp_a_milpLimit'));
+    return a.join(' ');
+  }
 
   // ---------- rendering ----------
   function renderMenu() {
@@ -220,7 +232,7 @@
     S.steps.forEach(function (s, i) {
       if (s.group !== grp) { grp = s.group; ol.appendChild(el('li', { class: 'group-l', text: t('rp_g_' + grp) })); }
       var mk = markOf(s);
-      ol.appendChild(el('li', null, el('button', { type: 'button', class: 'step', id: 'rpStep' + i, 'aria-current': i === S.i ? 'step' : null, onclick: function () { S.menu = false; go(i, true); } },
+      ol.appendChild(el('li', null, el('button', { type: 'button', class: 'step', id: 'rpStep' + i, 'aria-current': i === S.i ? 'step' : null, onclick: function () { go(i); } },
         el('span', { class: 'no', text: String(i + 1) }), el('span', { class: 'tt', text: t('rp_l_' + s.kind) }),
         el('span', { class: 'meta' }, el('span', { text: s.T == null ? '' : mon(s.T) }),
           mk ? el('span', { class: 'mark ' + mk[0], title: mk[1] }, el('span', { class: 'sr', text: mk[1] })) : el('span', { class: 'mark' })), // without a mark: its place, so the months line up
@@ -232,13 +244,21 @@
     var mr = menu.getBoundingClientRect(), cr = cur.getBoundingClientRect();
     if (cr.top < mr.top + 8) menu.scrollTop -= mr.top + 8 - cr.top; else if (cr.bottom > mr.bottom - 8) menu.scrollTop += cr.bottom - mr.bottom + 8;
   }
-  function renderQ(s) {
-    var box = $('rpQ'), x = qa(s); box.innerHTML = '';
+  function renderQ(box, s) {
+    var x = qa(s); box.innerHTML = '';
     box.appendChild(el('div', { class: 'head' }, el('h2', { text: x.q }), el('p', { class: 'sub', text: t('rp_pos', { n: s.i + 1, N: S.steps.length }) })));
     box.appendChild(el('p', { class: 'rp-answer' }, x.pill ? el('span', { class: 'pill ' + x.pill.cls, text: x.pill.text }) : null, el('span', { html: x.a })));
   }
-  function renderStrip(s) {
-    var box = $('rpHz'), P = S.view.P, H = P.H, T0 = S.steps[0].T, lo = S.lo, hi = S.hi, n = hi - lo + 1, hz = horizon(s.known, T0);
+  function reachText(s) { // what the strip shows, in one sentence; .rp-open is left to the strip on a phone
+    var H = S.view.P.H, hz = horizon(s.known, S.steps[0].T), gap = hz.notFrom != null ? hz.notFrom - hz.reach - 1 : 0, p = el('p', { class: 'sub' });
+    p.textContent = hz.notFrom != null ? (hz.reach >= 0 ? t('rp_z_both', { a: mon(hz.reach), b: mon(hz.notFrom) }) : t('rp_z_noOnly', { b: mon(hz.notFrom) }))
+      : hz.reach >= H - 1 ? t('rp_z_all') : hz.reach < 0 ? t('rp_z_noneYet') : t('rp_z_yesOnly', { a: mon(hz.reach) });
+    if (gap > 0) p.appendChild(el('span', { class: 'rp-open', text: ' ' + (gap === 1 ? t('rp_z_open1', { c: mon(hz.reach + 1) }) : t('rp_z_openN', { n: A.n0(gap) })) }));
+    return p;
+  }
+  function hzHead(s) { return el('div', { class: 'head' }, el('h2', { text: t('rp_z_label', { n: s.i + 1 }) }), reachText(s)); }
+  function renderStrip(box, s) {
+    var P = S.view.P, H = P.H, T0 = S.steps[0].T, lo = S.lo, hi = S.hi, n = hi - lo + 1, hz = horizon(s.known, T0);
     var at = function (m) { return ((m - lo + 0.5) / n * 100).toFixed(3) + '%'; };
     box.innerHTML = '';
     var leg = el('div', { class: 'legend' });
@@ -260,46 +280,84 @@
       if (n <= 72) ax.appendChild(el('i', { style: 'left:' + at(m) }));
       if (tickAt(m, stp)) ax.appendChild(el('span', { style: 'left:' + at(m), text: m < 0 ? t('start') : stp >= 12 ? String(P.months[m].y) : A.monthLabel(P.months[m]) }));
     }
-    var txt;
-    if (hz.notFrom != null) {
-      txt = hz.reach >= 0 ? t('rp_z_both', { a: mon(hz.reach, true), b: mon(hz.notFrom, true) }) : t('rp_z_noOnly', { b: mon(hz.notFrom, true) });
-      var gap = hz.notFrom - hz.reach - 1;
-      if (gap === 1) txt += ' ' + t('rp_z_open1', { c: mon(hz.reach + 1, true) }); else if (gap > 1) txt += ' ' + t('rp_z_openN', { n: A.n0(gap) });
-    } else if (hz.reach >= H - 1) txt = t('rp_z_all', { a: mon(hz.reach, true) });
-    else if (hz.reach < 0) txt = t('rp_z_noneYet');
-    else txt = t('rp_z_yesOnly', { a: mon(hz.reach, true) });
-    box.appendChild(el('div', { class: 'head' }, el('h2', { text: t('rp_z_label') }), el('p', { class: 'sub', text: txt })));
+    box.appendChild(hzHead(s));
     box.appendChild(leg);
     box.appendChild(el('div', null, track, ax));
   }
   function canSearch(s) { return s.kind === 'milp' && s.ok === true && Array.isArray(s.trail) && s.trail.length >= 3 && num(s.obj) != null; }
+  function searchMode(s) { return canSearch(s) && S.mode !== 'plan'; }
   function renderVisual(s) {
-    var ok = canSearch(s);
-    if (S.mode == null) S.mode = ok ? 'search' : 'plan';
-    var mode = ok ? S.mode : 'plan';
-    $('rpSeg').classList.toggle('hide', !ok);
-    $('rpSegSearch').setAttribute('aria-pressed', mode === 'search' ? 'true' : 'false'); $('rpSegPlan').setAttribute('aria-pressed', mode === 'plan' ? 'true' : 'false');
-    if (mode === 'search') drawSearch(s); else drawPlan(s);
-    renderFigs(s);
+    var ok = canSearch(s), search = searchMode(s), x = visHead(s, search);
+    $('rpVis').classList.toggle('two', ok); // two views to choose from: their names stand where the title stands on a narrow page
+    $('rpSegSearch').setAttribute('aria-pressed', search ? 'true' : 'false'); $('rpSegPlan').setAttribute('aria-pressed', search ? 'false' : 'true');
+    $('rpVisTitle').textContent = x[0]; $('rpCap').textContent = x[1];
+    if (search) drawSearch(s); else drawPlan(s);
+    renderFigs($('rpFigs'), s);
   }
-  var TITLE = { start: 'rp_v_start', wealthLP: 'rp_v_lp', tieLP: 'rp_v_lp', milp: 'rp_v_plan', tie: 'rp_v_plan', widen: 'rp_v_found', ask: 'rp_v_found', limit: 'rp_v_free', cap: 'rp_v_found', verify: 'rp_v_final' };
-  function drawPlan(s) {
-    var P = S.view.P, H = P.H, st = S.steps, T0 = st[0].T, src = s, faded = false, cap = '';
-    if (s.kind === 'probe') { src = st[0]; cap = t('rp_v_probe'); }
-    else if (!s.own) { src = st[s.prev]; faded = true; cap = t('rp_v_faded', { n: s.prev + 1 }); }
-    $('rpVisTitle').textContent = t(s.kind === 'probe' ? 'rp_v_start' : faded ? 'rp_v_last' : TITLE[s.kind] || 'rp_v_plan');
-    $('rpCap').textContent = cap; $('rpVis').classList.toggle('faded', faded);
-    $('chartReplay').setAttribute('aria-label', t('chartTitle'));
-    var sim = simOf(src), b = balances(P, sim, S.off, 'chartReplay'), shortName = t('shortfall'), ask = s.kind === 'probe' && s.T != null, first = ask ? -1 : sim.firstShort;
-    // the legend lists what the chart shows: a kind of deposit the plan does not hold, or a shortfall it does not have, is left out
-    var items = balanceItems(sim).filter(function (it) {
-      if (it.key === 'floor') return true;
-      if (it.key === 'short') return first >= 0;
-      return b.series.some(function (se) { return se.name === it.name && se.data.some(function (x) { return x > 0; }); });
+  var TITLE = { start: 'rp_v_start', probe: 'rp_v_start', widen: 'rp_v_found', ask: 'rp_v_found', cap: 'rp_v_found', verify: 'rp_v_final' };
+  var CAPTION = { start: 'rp_v_startCap', probe: 'rp_v_probe', wealthLP: 'rp_v_lpCap', tieLP: 'rp_v_lpCap', milp: 'rp_v_planCap', tie: 'rp_v_planCap', widen: 'rp_v_foundCap', ask: 'rp_v_foundCap', cap: 'rp_v_foundCap', limit: 'rp_v_freeCap', verify: 'rp_v_finalCap' };
+  function faded(s) { return !s.own && s.kind !== 'probe'; } // no plan of its own: the last one, pale
+  function visHead(s, search) { // the chart's title and the line about it, in every step
+    if (search) return [t('rp_v_search'), t('rp_v_searchCap')];
+    if (faded(s)) return [t('rp_v_last'), t('rp_v_faded', { n: s.prev + 1 })];
+    return [t(TITLE[s.kind] || 'rp_v_plan'), t(CAPTION[s.kind])];
+  }
+  /* The balances of every plan among the steps (a step without one shows another step's), and the legend entries any of
+     them needs: the value axis and the legend are those of the whole plan, so neither changes from step to step. */
+  function survey() {
+    var P = S.view.P, any = {}; S.stacks = [];
+    S.steps.forEach(function (s) {
+      if (!s.own) return;
+      var sim = simOf(s), rows = balances(P, sim, {}, 'chartReplay').series; s.has = { floor: true, short: sim.firstShort >= 0 };
+      S.stacks.push(SERIES.map(function (d, k) { s.has[d[0]] = rows[k].data.some(function (x) { return x > 0; }); return rows[k].data; }));
+      Object.keys(s.has).forEach(function (k) { if (s.has[k]) any[k] = true; });
     });
-    var legendOpt = toggleLegend($('rpLegend'), 'chartReplay', items, S.off);
-    var ch = chart('chartReplay'); if (!ch) return;
-    if (faded) b.series.forEach(function (se) { if (se.areaStyle) se.areaStyle.opacity = 0.3; });
+    S.keys = any;
+  }
+  function entries() { return balanceItems().filter(function (it) { return S.keys[it.key]; }); }
+  // a value axis between round numbers: { min, max, interval, label(v) }
+  function axisFor(lo, hi) {
+    var step = V.niceStep(Math.max(0.01, (hi - lo) / 6)), a = Math.floor(lo / step + 1e-9) * step, b = Math.max(a + step, Math.ceil(hi / step - 1e-9) * step);
+    var short = step % 1000 === 0 || (step % 1 === 0 && b < 10000), dec = step % 1 === 0 ? 0 : 2;
+    return { min: a, max: b, interval: step, label: function (v) { return short ? compact(v) : dec ? A.numStr(v, dec) : A.n0(v); } };
+  }
+  function planAxis(from, to) { // over the months from … to, for all steps and the series that are switched on
+    var P = S.view.P, hi = 0, lo = 0;
+    S.stacks.forEach(function (st) {
+      for (var i = from; i <= to; i++) { var sum = 0; for (var k = 0; k < st.length; k++) if (!S.off[SERIES[k][0]]) sum += st[k][i] || 0; if (sum > hi) hi = sum; if (sum < lo) lo = sum; }
+    });
+    if (!S.off.floor) for (var i = Math.max(1, from); i <= to; i++) hi = Math.max(hi, P.floor[i - 1] || 0);
+    return axisFor(lo, hi || 1);
+  }
+  function searchAxis(s) { var bd = bound(s), v = s.trail.map(function (p) { return p.v; }).concat(bd == null ? [] : [bd]); return axisFor(Math.min.apply(null, v), Math.max.apply(null, v)); }
+  var pen = null;
+  function textWidth(x) { if (!pen) pen = document.createElement('canvas').getContext('2d'); pen.font = A.css('--fs-xs') + ' ' + A.css('--font'); return pen.measureText(x).width; }
+  function widest(ax) { var w = 0; for (var v = ax.min; v <= ax.max + ax.interval / 2; v += ax.interval) w = Math.max(w, textWidth(ax.label(v))); return w; }
+  /* The plot: the same rectangle for the balances and for the search. Left, room for the widest value of any axis; above, the
+     name of a mark; at the right, half of the last month's name; below, the axis' names and the slider. */
+  function plot(ax) {
+    var w = widest(ax); if (S.full == null) { S.full = widest(planAxis(0, S.view.P.H)); S.steps.forEach(function (s) { if (canSearch(s)) S.full = Math.max(S.full, widest(searchAxis(s))); }); }
+    return { left: Math.ceil(Math.max(w, S.full)) + V.px('--sp-3'), right: 28, top: 28, bottom: 68, containLabel: false };
+  }
+  function yAxis(ax) { var st = axisStyle(); return Object.assign({ type: 'value', min: ax.min, max: ax.max, interval: ax.interval }, st, { axisLine: { show: false }, axisLabel: Object.assign({}, st.axisLabel, { formatter: ax.label }) }); }
+  function keepZoom() { // the reader's zoom, kept over all steps, also over one that shows the search
+    var ch = V.charts.chartReplay; if (!ch || S.drawn !== 'plan') return;
+    try { var z = ch.getOption().dataZoom[0]; if (z && z.start != null) S.zoom = { start: z.start, end: z.end, from: z.startValue, to: z.endValue }; } catch (e) { /* default zoom */ }
+  }
+  function canvas() { // the chart at its present width: it may have been hidden while the window changed, and the years to name depend on the width
+    var ch = chart('chartReplay'); if (ch && ch.getWidth() !== $('chartReplay').clientWidth) ch.resize();
+    return ch;
+  }
+  function drawPlan(s) {
+    var P = S.view.P, H = P.H, st = S.steps, T0 = st[0].T, pale = faded(s), src = s.kind === 'probe' ? st[0] : pale ? st[s.prev] : s;
+    $('rpVis').classList.toggle('faded', pale);
+    $('chartReplay').setAttribute('aria-label', t('chartTitle'));
+    var sim = simOf(src), b = balances(P, sim, S.off, 'chartReplay'), shortName = t('shortfall'), ask = s.kind === 'probe' && s.T != null;
+    // every step has the same legend; what this step's chart does not hold keeps its place, pale
+    var items = entries(), legendOpt = toggleLegend($('rpLegend'), 'chartReplay', items, S.off), lg = $('rpLegend').querySelectorAll('.lg');
+    items.forEach(function (it, i) { lg[i].disabled = !src.has[it.key] || (it.key === 'short' && ask); });
+    var ch = canvas(); if (!ch) return;
+    if (pale) b.series.forEach(function (se) { if (se.areaStyle) se.areaStyle.opacity = 0.3; });
     // the month a step asks about: a line drawn like the shortfall's (V.markShort), its answer above it, the months tinted
     var mark = function (name, x, ink, text, area) {
       return { name: name, type: 'line', symbol: 'none', data: b.none, silent: true, z: 6, markArea: area,
@@ -312,23 +370,30 @@
       b.series.push(mark('__probe', s.T + 1, A.css(good ? '--good' : '--c-crit'), t(good ? 'rp_t_yes' : 'rp_t_no', { m: mon(s.T) }),
         { silent: true, itemStyle: { color: A.css('--fill'), opacity: 1 }, data: [[{ xAxis: Math.max(0, T0 + 1) }, { xAxis: s.T + 1 }]] }));
     } else V.markShort(b.series, P, sim, S.zoomEnd);
-    var opt = balanceOption(b, legendOpt(), S.zoomEnd);
-    opt.grid.top = 28; opt.grid.right = 28; // room for the mark's name above the plot and for the last month's label
-    if (S.drawn === 'plan') { // keep the reader's zoom from one step to the next
-      try { var dz = ch.getOption().dataZoom; if (dz && dz[0] && dz[0].start != null) opt.dataZoom.forEach(function (d) { delete d.startValue; delete d.endValue; d.start = dz[0].start; d.end = dz[0].end; }); } catch (e) { /* default zoom */ }
-    }
+    var opt = balanceOption(b, legendOpt(), S.zoomEnd), z = S.zoom, ax = planAxis(z ? z.from : 0, z ? z.to : Math.min(H, S.zoomEnd));
+    if (z) opt.dataZoom.forEach(function (d) { delete d.startValue; delete d.endValue; d.start = z.start; d.end = z.end; });
+    opt.yAxis = yAxis(ax); opt.grid = plot(ax);
     V.yearAxis(ch, P, opt, S.zoomEnd);
-    var axis = ch.lpZoom; ch.lpZoom = function () { axis(); V.fitMark(ch, b.series, ask ? '__probe' : shortName); };
-    ch.setOption(opt, true); ch.lpZoom(); S.drawn = 'plan'; // the kept zoom decides between years and months, and on which side of its line the mark's name stands
+    var years = ch.lpZoom; ch.lpZoom = function () { // after a zoom and after a series was switched: the months' names, the value axis, the mark's name
+      if (S.drawn !== 'plan') return;
+      years(); keepZoom();
+      var now = S.zoom ? planAxis(S.zoom.from, S.zoom.to) : ax;
+      if (now.max !== ax.max || now.min !== ax.min) { ax = now; ch.setOption({ yAxis: yAxis(ax), grid: plot(ax) }); }
+      V.fitMark(ch, b.series, ask ? '__probe' : shortName);
+    };
+    S.drawn = 'plan'; ch.setOption(opt, true); ch.lpZoom(); // the kept zoom decides between years and months, and on which side of its line the mark's name stands
+  }
+  function searchLegend(box, s) {
+    var key = function (cls, color, name) { box.appendChild(el('span', null, el('i', { class: 'key ln' + cls, style: 'border-top-color:' + color }), name)); };
+    box.innerHTML = ''; key('', A.css('--c-opt'), t('rp_s_best')); if (bound(s) != null) key(' dash', A.css('--ink'), t('rp_s_bound'));
   }
   function drawSearch(s) { // wealth of the best plan so far over the search nodes, against the best case
-    var tl = s.trail, bd = bound(s), lt = tl[tl.length - 1], N = Math.max(1, num(s.nodes) || 0, lt.n), c = A.css('--c-opt'), ink = A.css('--ink'), ax = axisStyle(), surface = A.css('--surface');
-    $('rpVisTitle').textContent = t('rp_v_search'); $('rpCap').textContent = t('rp_v_searchCap'); $('rpVis').classList.remove('faded');
+    var tl = s.trail, bd = bound(s), lt = tl[tl.length - 1], N = Math.max(1, num(s.nodes) || 0, lt.n), c = A.css('--c-opt'), ink = A.css('--ink'), ax = axisStyle(), surface = A.css('--surface'), val = searchAxis(s);
+    keepZoom();
+    $('rpVis').classList.remove('faded');
     $('chartReplay').setAttribute('aria-label', t('rp_v_search'));
-    var lg = $('rpLegend'); lg.innerHTML = '';
-    lg.appendChild(el('span', null, el('i', { class: 'key ln', style: 'border-top-color:' + c }), t('rp_s_best')));
-    if (bd != null) lg.appendChild(el('span', null, el('i', { class: 'key ln dash', style: 'border-top-color:' + ink }), t('rp_s_bound')));
-    var ch = chart('chartReplay'); if (!ch) return;
+    searchLegend($('rpLegend'), s);
+    var ch = canvas(); if (!ch) return;
     var data = tl.map(function (p) { return { value: [Math.max(1, p.n), p.v] }; });
     if (N > data[data.length - 1].value[0]) data.push({ value: [N, lt.v], symbol: 'none' });
     var series = [{ name: t('rp_s_best'), type: 'line', step: 'end', data: data, symbol: 'circle', symbolSize: 7, showSymbol: true, z: 4,
@@ -340,17 +405,17 @@
         markLine: { silent: true, symbol: 'none', lineStyle: { color: ink, width: 1.5, type: 'dashed' }, label: { position: 'insideEndTop', color: A.css('--ink-2'), fontFamily: A.css('--font'), fontSize: V.px('--fs-xs'), fontWeight: 600, formatter: gap >= (cents(bd) ? 0.005 : 0.5) ? t('rp_s_gap', { g: money(gap, bd) }) : t('rp_s_atBound') }, data: [{ yAxis: bd }] } });
     }
     ch.setOption({
-      animation: false, grid: { left: 6, right: 28, top: 22, bottom: 34, containLabel: true },
+      animation: false, grid: plot(val),
       xAxis: Object.assign({ type: 'log', logBase: 10, min: 1, max: N, name: t('rp_s_axis'), nameLocation: 'middle', nameGap: 28, nameTextStyle: { color: A.css('--muted'), fontFamily: A.css('--font'), fontSize: V.px('--fs-xs') } }, ax,
         { splitLine: { show: false }, axisLabel: Object.assign({}, ax.axisLabel, { formatter: function (x) { return A.n0(x); } }) }),
-      yAxis: Object.assign({ type: 'value', scale: true }, ax, { axisLine: { show: false }, axisLabel: Object.assign({}, ax.axisLabel, { formatter: compact }) }),
+      yAxis: yAxis(val),
       tooltip: Object.assign({ trigger: 'item', formatter: function (p) { var i = p.dataIndex; if (p.seriesIndex !== 0 || i >= tl.length) return ''; return esc(t('rp_s_tip', { n: A.n0(tl[i].n), v: money(tl[i].v, bd != null ? bd : tl[i].v) })); } }, tipStyle()),
       series: series
     }, true);
     S.drawn = 'search';
   }
-  function renderFigs(s) {
-    var box = $('rpFigs'), st = S.steps, v = S.view, P = v.P, H = P.H, T0 = st[0].T, f = [], E = A.eur, L = function (k, vars) { return esc(t(k, vars)); };
+  function renderFigs(box, s) {
+    var st = S.steps, v = S.view, P = v.P, H = P.H, T0 = st[0].T, f = [], E = A.eur, L = function (k, vars) { return esc(t(k, vars)); };
     var arrow = function (a, b) { return a === b ? b : a + ' → ' + b; }, bd, b0, b1;
     switch (s.kind) {
       case 'start':
@@ -362,11 +427,11 @@
         if (s.T != null && s.T > T0) f.push([L('rp_f_beyond'), '+' + months(s.T - T0)]);
         break;
       case 'wealthLP':
-        if (num(s.obj) != null) f.push([A.term('lprel', t('rp_f_best')), money(s.obj), t('rp_f_bestSub')]);
+        if (num(s.obj) != null) f.push([A.term('lprel', t('rp_f_best')), money(s.obj)]);
         if (s.own) { b1 = termOf(s.plan); f.push([L('rp_f_tr'), A.n0(b1.n)]); f.push([L('rp_f_term'), termFmt(b1.avg)]); }
         break;
       case 'tieLP':
-        bd = bound(s); if (bd != null) f.push([A.term('lprel', t('rp_f_best')), money(bd), t('rp_f_bestSub')]);
+        bd = bound(s); if (bd != null) f.push([A.term('lprel', t('rp_f_best')), money(bd)]);
         if (s.own) { b0 = termOf(st[s.prev].plan); b1 = termOf(s.plan); f.push([L('rp_f_term'), arrow(termFmt(b0.avg), termFmt(b1.avg))]); f.push([L('rp_f_tr'), arrow(A.n0(b0.n), A.n0(b1.n))]); }
         break;
       case 'milp':
@@ -374,11 +439,9 @@
         if (s.ok && num(s.obj) != null) {
           f.push([L('rp_f_wealth'), money(s.obj, bd)]);
           if (bd != null) { var g = Math.max(0, bd - s.obj); f.push([A.term('lprel', t('rp_f_best')), money(bd)]); f.push([L('rp_f_gap'), money(g, bd), bd > 0 ? A.pct(100 * g / bd, 2) : null]); }
-        } else if (bd != null) f.push([A.term('lprel', t('rp_f_best')), money(bd), t('rp_f_bestSub')]);
+        } else if (bd != null) f.push([A.term('lprel', t('rp_f_best')), money(bd)]);
         if (s.own) f.push([L('rp_f_tr'), A.n0(termOf(s.plan).n)]);
-        if (num(s.nodes) != null) f.push([L('rp_f_nodes'), A.n0(s.nodes)]);
-        if (Array.isArray(s.trail) && s.trail.length) f.push([L('rp_f_impr'), A.n0(s.trail.length)]);
-        break;
+        break; // the search nodes and the plans found on the way are below, under the hood
       case 'widen':
         if (!s.ok && num(s.obj) != null && s.obj > 0.005) f.push([L('rp_f_short2', { m: mon(s.T) }), E(s.obj)]);
         if (s.own) f.push([L('rp_f_tr'), A.n0(termOf(s.plan).n)]);
@@ -416,7 +479,7 @@
         f.push([A.term('tstar', V.interestLabel(s.T, H)), E(s.sim.interestToT)]);
         break;
     }
-    box.innerHTML = ''; box.classList.toggle('hide', !f.length);
+    box.innerHTML = '';
     f.forEach(function (x) { box.appendChild(el('div', { class: 'fig sm' }, el('span', { class: 'lab', html: x[0] }), el('span', { class: 'val', text: x[1] }), x[2] ? el('span', { class: 'sub', text: x[2] }) : null)); });
   }
   function solverName(n) { return /^Eingebettet/.test(n || '') ? t('rp_emb') : (n || '–'); }
@@ -435,10 +498,11 @@
     return out.join(', ');
   }
   function renderHood(s) {
-    var box = $('rpHood'), sv = Array.isArray(s.solves) ? s.solves.filter(Boolean) : [];
+    var box = $('rpHood'), sv = Array.isArray(s.solves) ? s.solves.filter(Boolean) : [], more = story(s);
     box.innerHTML = ''; box.classList.remove('hide');
     box.appendChild(el('div', { class: 'head' }, el('h2', { text: t('rp_h_title') }), el('p', { class: 'sub', text: sv.length ? t('rp_h_explain') : s.kind === 'back' ? t('rp_h_back') : t('rp_h_sim') })));
     if (s.kind === 'start' || s.kind === 'verify') return;
+    if (more) box.appendChild(el('p', { class: 'rp-answer', html: more }));
     if (!sv.length) { box.classList.toggle('hide', s.kind !== 'back'); return; }
     // one block per kind of call (LP, search, yes/no question); repeated calls of one kind (bank caps added on demand) show the last
     var groups = [];
@@ -465,13 +529,47 @@
     $('rpNext').textContent = last ? t('rp_finish') : t('w_next');
   }
   function lead() { var pid = A.state.presetId; return t('rp_lead', { p: LP.presetIds.indexOf(pid) >= 0 ? t('p_' + pid) : t('p_custom'), s: t('sc_' + A.state.rateScenario) }); }
+  /* Room for the longest content of all steps, so that nothing moves from one step to the next: every step's texts, legend
+     and figures are laid out once in a hidden copy of the cards at the present width and language, and the largest height
+     of each part becomes the part's least height (custom properties on #replay, used in replay.css). */
+  function reserve() {
+    var main = $('rpMain'), key = [main.clientWidth, A.lang, SERIES.map(function (d) { return S.off[d[0]] ? 1 : 0; }).join(''), S.off.floor, S.off.short].join();
+    if (!main.clientWidth || S.kept === key) return;
+    var box = el('div', { class: 'rp-gauge', 'aria-hidden': 'true' }), parts = { q: [], a: [], z: [], t: [], c: [], leg: [], figs: [] };
+    var card = function (cls) { return box.appendChild(el('div', { class: 'card ' + cls })); }, put = function (k, n) { parts[k].push(n); return n; };
+    var vis = card('rp-vis'), leg = put('leg', vis.appendChild(el('div', { class: 'legend' })));
+    toggleLegend(leg, '', entries(), S.off);
+    S.steps.forEach(function (s) {
+      var q = card('rp-q'), z = card('rp-hz').appendChild(hzHead(s)), ok = canSearch(s);
+      renderQ(q, s); put('q', q.querySelector('h2')); put('a', q.querySelector('.rp-answer')); put('z', z.querySelector('.sub'));
+      (ok ? [false, true] : [false]).forEach(function (search) {
+        var x = visHead(s, search), c = card('rp-vis' + (ok ? ' two' : ''));
+        c.appendChild(el('div', { class: 'head' }, put('t', el('h2', { text: x[0] })), put('c', el('p', { class: 'sub', text: x[1] })), el('div', { class: 'tools' }, $('rpSeg').cloneNode(true))));
+        if (search) searchLegend(put('leg', c.appendChild(el('div', { class: 'legend' }))), s);
+      });
+      renderFigs(put('figs', card('rp-vis').appendChild(el('div', { class: 'figs' }))), s);
+    });
+    main.appendChild(box);
+    var css = $('replay').style, tall = {};
+    Object.keys(parts).forEach(function (k) { tall[k] = Math.max.apply(null, parts[k].map(function (n) { return n.getBoundingClientRect().height; })); });
+    main.removeChild(box);
+    Object.keys(tall).forEach(function (k) { css.setProperty('--rp-' + k, tall[k].toFixed(2) + 'px'); });
+    S.kept = key;
+  }
+  /* The last card's length differs from step to step. Where it leaves the page too short for the scroll position, #rpRest
+     makes up the difference, so the browser does not move the page; it goes again as the reader scrolls up. */
+  function hold(y, spare) {
+    var n = $('rpRest'), doc = document.documentElement, now = n.offsetHeight;
+    var need = Math.max(0, y > 0 ? Math.ceil(y + Math.max(window.innerHeight, doc.clientHeight) - (doc.scrollHeight - now)) : 0) + (spare || 0);
+    if (need !== now) n.style.height = need + 'px';
+  }
   function render() {
     if (!S.on) return;
     if (S.view !== A.view || S.res !== (A.view && A.view.res)) { // a new result: build its steps (a result without a trace, or a broken one, gets the note instead)
-      S.view = A.view; S.res = A.view && A.view.res; S.i = 0; S.mode = null; S.drawn = null;
-      try { S.steps = A.view ? build(A.view) : null; } catch (e) { S.steps = null; }
+      S.view = A.view; S.res = A.view && A.view.res; S.i = 0; S.mode = null; S.drawn = null; S.zoom = null; S.kept = ''; S.full = null;
+      try { S.steps = A.view ? build(A.view) : null; if (S.steps) survey(); } catch (e) { S.steps = null; }
     }
-    var ok = !!(S.steps && S.steps.length), rp = $('replay');
+    var ok = !!(S.steps && S.steps.length), rp = $('replay'), y = window.pageYOffset || 0;
     rp.classList.toggle('rp-empty', !ok); rp.classList.toggle('show-menu', ok && S.menu && narrow());
     $('rpMenu').setAttribute('aria-label', t('rp_menu'));
     $('rpLead').textContent = A.view ? lead() : '';
@@ -479,20 +577,21 @@
     S.w = window.innerWidth;
     renderFoot();
     if (!ok) return;
+    if (y) hold(y, $('replay').offsetHeight); // while the cards are redrawn the page must not get shorter than it was
     var s = S.steps[S.i];
-    renderMenu(); renderQ(s); renderStrip(s); renderVisual(s); renderHood(s);
-    menuToCurrent();
+    reserve();
+    renderMenu(); renderStrip($('rpHz'), s); renderQ($('rpQ'), s); renderVisual(s); renderHood(s);
+    menuToCurrent(); hold(y);
   }
-  function reveal() { // after a step change: bring the question into view when it has scrolled away
-    if (S.menu && narrow()) return;
-    var q = $('rpQ'), r = q.getBoundingClientRect(), bar = document.querySelector('.top'), top = bar && getComputedStyle(bar).position === 'sticky' ? bar.getBoundingClientRect().bottom : 0;
-    if (r.top < top || r.top > window.innerHeight - 120) q.scrollIntoView({ block: 'start' });
-  }
-  function go(i, fromMenu) {
+  function go(i) { // the page stays where it is; from the phone's list it goes back to where it was, if the question is in view there
     if (!S.steps) return;
-    S.i = Math.max(0, Math.min(S.steps.length - 1, i)); S.mode = null;
+    var back = S.menu && narrow();
+    S.menu = false; S.i = Math.max(0, Math.min(S.steps.length - 1, i)); S.mode = null;
     render();
-    if (fromMenu && narrow()) window.scrollTo(0, 0); else reveal();
+    if (!back) return;
+    var bar = document.querySelector('.top'), top = bar && getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight : 0, q = $('rpQ').getBoundingClientRect(), y = S.listY, d = window.pageYOffset - y;
+    if (q.bottom + d <= top || q.top + d >= $('rpFoot').getBoundingClientRect().top) y = 0;
+    hold(y); window.scrollTo(0, y);
   }
 
   // ---------- entering and leaving ----------
@@ -525,7 +624,7 @@
   }
   function show() {
     if (!S.on) { S.y = window.pageYOffset || 0; S.on = true; }
-    S.menu = false; S.i = 0; S.mode = null; S.drawn = null;
+    S.menu = false; S.i = 0; S.mode = null; S.drawn = null; S.zoom = null;
     $('app').classList.add('rp'); $('replay').classList.remove('hide');
     sync(); render(); window.scrollTo(0, 0);
     var ch = V.charts.chartReplay; if (ch) ch.resize();
@@ -562,9 +661,13 @@
   $('rpBack').onclick = function () { go(S.i - 1); };
   $('rpNext').onclick = function () { if (!S.steps || S.i >= S.steps.length - 1) close(); else go(S.i + 1); };
   $('rpToMenu').onclick = function () {
-    S.menu = true; render(); window.scrollTo(0, 0);
+    S.listY = window.pageYOffset || 0; S.menu = true; render(); window.scrollTo(0, 0);
     var cur = $('rpStep' + S.i); if (cur && cur.getBoundingClientRect().bottom > window.innerHeight) cur.scrollIntoView({ block: 'center' });
   };
+  $('rpLegend').addEventListener('click', function () { // a series was switched: "show all" may need a line of its own, and the value axis follows what is shown
+    var ch = V.charts.chartReplay; if (!S.on || !S.steps || S.drawn !== 'plan') return;
+    reserve(); if (ch && ch.lpZoom) ch.lpZoom();
+  });
   $('rpSegSearch').onclick = function () { S.mode = 'search'; renderVisual(S.steps[S.i]); };
   $('rpSegPlan').onclick = function () { S.mode = 'plan'; renderVisual(S.steps[S.i]); };
   document.addEventListener('keydown', function (e) {
@@ -576,8 +679,9 @@
     if (tg && tg.closest && tg.closest('input, select, textarea, [contenteditable], [role="slider"], [role="listbox"], [role="menu"], [role="tablist"]')) return; // controls that use the arrows themselves
     e.preventDefault();
     var to = k === 'ArrowLeft' ? S.i - 1 : k === 'ArrowRight' ? S.i + 1 : k === 'Home' ? 0 : n - 1;
-    if (to >= 0 && to < n && to !== S.i) { S.menu = false; go(to); }
+    if (to >= 0 && to < n && to !== S.i) go(to);
   });
+  window.addEventListener('scroll', function () { if (S.on && $('rpRest').offsetHeight) hold(window.pageYOffset || 0); }, { passive: true });
   var rz = null;
   window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { if (S.on && window.innerWidth !== S.w) render(); }, 160); }); // the strip's labels and the phone list follow the width
 

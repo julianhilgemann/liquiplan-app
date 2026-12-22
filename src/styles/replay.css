@@ -1,8 +1,20 @@
 /* ---------- Rechenweg: the steps of the last run, a page mode (.page; what the page modes share is in wizard.css) ---------- */
 .rp .shell { display: none; }
 #rpTitle:focus, #rpQ:focus { outline: none; }
-#rpQ { scroll-margin-top: var(--sp-4); }
-@media (min-width: 1360px) { #rpQ { scroll-margin-top: calc(var(--top-h) + var(--sp-4)); } }
+/* nothing moves from step to step: what changes keeps the height of its longest content over all steps of the plan, at the
+   present width and language. replay.js measures it in .rp-gauge, a hidden copy of the cards, and sets the --rp-… here;
+   .rp-rest is the space below the last card that keeps the scroll position when that card is shorter than the one before */
+#replay { overflow-anchor: none; }
+#rpMain { position: relative; }
+#rpHz .sub { min-height: var(--rp-z); }
+#rpQ h2 { min-height: var(--rp-q); }
+#rpQ .rp-answer { min-height: var(--rp-a); }
+#rpVisTitle { min-height: var(--rp-t); }
+#rpCap { min-height: var(--rp-c); }
+#rpLegend { min-height: var(--rp-leg); align-content: flex-start; }
+#rpFigs { min-height: var(--rp-figs); align-content: start; }
+.rp-gauge { position: absolute; top: 0; left: 0; right: 0; height: 0; overflow: hidden; visibility: hidden; }
+.rp-rest { margin-top: calc(-1 * var(--stack)); }
 /* a step's month and its mark: the marks stand in a column of their own */
 #rpSteps .meta { display: grid; grid-template-columns: auto var(--sp-4); align-items: center; gap: var(--sp-2); }
 @media (min-width: 721px) and (max-width: 1023px) { /* the narrow menu: the month below the step's name */
@@ -20,11 +32,20 @@
 #replay.rp-empty .page-head { display: grid; }
 .rp-empty #rpBack { visibility: hidden; }
 
-/* 1 · the answer below the question */
+/* the question and its answer: which step it is stands above on a narrow page, at the right in the title's row on a wide one */
+@media (max-width: 1159px) {
+  .rp-q > .head { grid-template-rows: auto; }
+  .rp-q > .head > .sub { grid-row: 1; }
+  .rp-q > .head > h2 { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (min-width: 1160px) { /* from here on the page has its full width, and the horizon's longest sentence fits beside its title */
+  :is(.rp-q, .rp-hz) > .head > .sub { grid-column: 2; grid-row: 1; justify-self: end; max-width: none; }
+}
 .rp-answer { margin: 0; max-width: var(--measure); font-size: var(--fs-read); line-height: 1.55; }
 .rp-answer .pill { margin-right: var(--sp-2); vertical-align: 1px; }
 
-/* 2 · the horizon strip: what is known about the months so far. The same marks stand in the legend (.key.rp-mk) and on the track */
+/* the horizon strip: what is known about the months so far. A low card, so that the question below it is in view on a phone. The same marks stand in the legend (.key.rp-mk) and on the track */
+.rp-hz { gap: var(--sp-3); }
 .rp-mk.start { border: 2px solid var(--muted); background: var(--ground, var(--surface)); }
 .rp-mk.yes { background: var(--good); }
 .rp-mk.no { position: relative; border-radius: 0; }
@@ -43,10 +64,27 @@
 .rp-hz-ax span { position: absolute; bottom: 0; transform: translateX(-50%); white-space: nowrap; }
 .rp-hz-ax i { position: absolute; top: 0; height: 4px; border-left: 1px solid var(--axis); }
 
-/* 3 · the chart: a legend whose entries switch series has round grounds that stand out by their own padding */
-#rpLegend:has(.lg) { gap: 2px; margin-left: calc(-1 * var(--sp-2)); }
+@media (max-width: 720px) {
+  .rp-hz { gap: var(--sp-2); }
+  .rp-hz .legend { row-gap: 0; }
+  .rp-open { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } /* the strip shows it; for screen readers (as .sr in base.css) */
+}
 
-/* 4 · under the hood: values are words here, so they wrap */
+/* the chart: a legend whose entries switch series has round grounds that stand out by their own padding; an entry this
+   step's chart does not hold keeps its place, pale */
+.rp-vis > .legend:has(.lg) { gap: 2px; margin-left: calc(-1 * var(--sp-2)); }
+.rp-vis > .legend .lg:disabled { opacity: var(--o-disabled); background: transparent; cursor: default; }
+/* the choice between the search and the balances keeps its place in every step. Beside the title where there is room; on a
+   narrower page it stands in the title's row in place of the title, which it says itself (screen readers keep the title) */
+.rp-vis:not(.two) .seg { visibility: hidden; }
+@media (max-width: 1023px) {
+  .rp-vis > .head { grid-template-columns: minmax(0, 1fr); }
+  .rp-vis > .head > h2, .rp-vis > .head > .tools { grid-area: 1 / 1; }
+  .rp-vis > .head > .tools { justify-content: flex-start; margin-top: 0; }
+  .rp-vis.two > .head > h2 { opacity: 0; }
+}
+
+/* under the hood: values are words here, so they wrap */
 .rp-facts .v { margin: 0; flex: 2; white-space: normal; font-weight: 500; }
 
 /* the KPI tile's way in */

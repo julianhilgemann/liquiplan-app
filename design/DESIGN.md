@@ -178,6 +178,7 @@ The system font stack (`--font`), as the live app has it. Figures are proportion
 | 2026-12-22 | The comparison is told against a benchmark, the plan with everything in call money: how many months further a plan reaches, per strategy and per rate scenario. *Always the highest rate* starts switched off in both charts, so that differences of a month or two stay readable; the legend brings it in. |
 | 2026-12-22 | The waterfall is in colour ("green is income, red is expenses"), a stronger shade for a larger amount; the timeline's flows stay neutral. |
 | 2026-12-22 | Nothing jumps between the pages ("Navbar looks shifty … needs to be consistent"): one toolbar with the pages after the title and the settings at the right, in the same place and width in every mode; the current page is marked instead of its button being renamed. |
+| 2026-12-22 | A page that is stepped through holds still ("the eyes have to catch up with the changes"): the drawing that stays comes first, everything whose length changes has the room of its longest content over all steps (measured in a hidden copy, never a fixed number), a chart keeps its plot, its value axis and the reader's zoom, a legend keeps all its entries and pales the absent ones, and the page never scrolls by itself. |
 
 ## Open
 

@@ -614,7 +614,7 @@ async function inBrowser(name) {
         for (const e of ['both', 'milp']) {
           await page.selectOption('#freEngine', e);
           for (const w of [721, 768, 900, 1100, 1280, 1359]) {
-            await page.setViewportSize({ width: w, height: 900 }); await settle(120);
+            await page.setViewportSize({ width: w, height: 900 }); await settle(350); // the charts follow the window 150 ms later
             const g = await page.evaluate(() => {
               const ends = (s) => new Set(Array.from(document.querySelectorAll(s)).filter((n) => n.offsetParent).map((n) => Math.round(n.getBoundingClientRect().bottom)));
               const r = (s) => document.querySelector(s).getBoundingClientRect(), first = [r('.top .brand'), r('#modes'), r('.top .sets')];

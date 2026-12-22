@@ -89,15 +89,19 @@
   function yearAxis(ch, P, opt, zoomEnd) {
     var line = axisStyle().splitLine, years = zoomEnd > 30;
     function jan(i) { var m = P.months[i]; return !!m && (m.m === 1 || (i === 0 && m.m <= 8)); } // index i = the start of month i
+    // every year is named, or every second, third …, so that the names keep a gap at the width and zoom at hand
+    var y0 = P.months[0].y;
+    function every(span) { var w = ch.getWidth ? ch.getWidth() : 0; return w > 0 ? Math.max(1, Math.ceil(span / 12 * 4 * px('--fs-xs') / Math.max(1, w - 80))) : 1; }
+    var nth = every(zoomEnd);
     function part(on) {
-      return on ? { axisLabel: { interval: jan, hideOverlap: true, formatter: function (s, i) { return P.months[i] ? String(P.months[i].y) : ''; } }, splitLine: Object.assign({}, line, { show: true, interval: function (i) { return i > 0 && jan(i); } }) }
+      return on ? { axisLabel: { interval: function (i) { return jan(i) && (P.months[i].y - y0) % nth === 0; }, hideOverlap: true, formatter: function (s, i) { return P.months[i] ? String(P.months[i].y) : ''; } }, splitLine: Object.assign({}, line, { show: true, interval: function (i) { return i > 0 && jan(i); } }) }
         : { axisLabel: { interval: 'auto', hideOverlap: true, formatter: function (s) { return s; } }, splitLine: { show: false } };
     }
     var p = part(years); Object.assign(opt.xAxis, { axisLabel: Object.assign({}, opt.xAxis.axisLabel, p.axisLabel), splitLine: p.splitLine });
     if (!ch.lpZoom && ch.on) ch.on('datazoom', function () { ch.lpZoom(); });
     ch.lpZoom = function () {
-      var z = ch.getOption().dataZoom[0], on = z.endValue - z.startValue > 30;
-      if (on !== years) { years = on; ch.setOption({ xAxis: part(on) }); }
+      var z = ch.getOption().dataZoom[0], span = z.endValue - z.startValue, on = span > 30, n = every(span);
+      if (on !== years || n !== nth) { years = on; nth = n; ch.setOption({ xAxis: part(on) }); }
     };
   }
   // tooltip key, as in the legends: a short stroke for a line, a round key for an area or a bar (with a hairline ring, so

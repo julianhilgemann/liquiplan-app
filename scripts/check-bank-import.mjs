@@ -91,9 +91,9 @@ export async function bankImportSmoke() {
       ['product processing days 1.5 (tester: proc15)', (f) => { f.products[0].procDays = 1.5; }, ['Banktage', ...PROD, '0 bis 365']],
       ['product processing days -2', (f) => { f.products[0].procDays = -2; }, ['Banktage', ...PROD, '0 bis 365']],
       ['parked offer processing days 400', (f) => { f.stash.offers[0].procDays = 400; }, ['Banktage', 'Alpha Bank', 'Parkzins', '6 Monate']],
-      ['product convention monthly', (f) => { f.products[0].conv = 'monthly'; }, ['Zinskonvention', ...PROD, '„Zinsen werden vierteljährlich mitverzinst“']],
+      ['product convention monthly', (f) => { f.products[0].conv = 'monthly'; }, ['Zinszahlung', ...PROD, '„Zinsen werden vierteljährlich mitverzinst“']],
       ['holding processing days 400 (tester: hproc400)', (f) => { f.existing[0].procDays = 400; }, ['Banktage', ...HOLD, '0 bis 365']],
-      ['holding convention monthly', (f) => { f.existing[0].conv = 'monthly'; }, ['Zinskonvention', ...HOLD]],
+      ['holding convention monthly', (f) => { f.existing[0].conv = 'monthly'; }, ['Zinszahlung', ...HOLD]],
       ['final payout -1', (f) => { f.existing[0].maturityValue = -1; }, ['Endauszahlung', ...HOLD, 'ab 0 €']],
       ['notice days 1000 (tester: notice1000)', (f) => { f.withdrawalDays = 1000; }, ['Kündigungsfrist', '0 bis 365']],
       ['next credit on 30 February', (f) => { f.nextCreditDate = '2027-02-30'; }, ['nächsten Zinsgutschrift']],
@@ -111,7 +111,7 @@ export async function bankImportSmoke() {
       ['opening after the start date', (f) => { f.existing[0].startDate = '2026-02-01'; }, ['Vertragsbeginn', ...HOLD, '05.01.2026']],
       ['holding processing days 400', (f) => { f.existing[0].procDays = 400; }, ['Banktage', ...HOLD]],
       ['final payout -1', (f) => { f.existing[0].maturityValue = -1; }, ['Endauszahlung', ...HOLD]],
-      ['holding convention monthly', (f) => { f.existing[0].conv = 'monthly'; }, ['Zinskonvention', ...HOLD]],
+      ['holding convention monthly', (f) => { f.existing[0].conv = 'monthly'; }, ['Zinszahlung', ...HOLD]],
       ['notice days 3.5', (f) => { f.withdrawalDays = 3.5; }, ['Kündigungsfrist']],
       ['credit frequency WEEKLY', (f) => { f.payoutFrequency = 'WEEKLY'; }, ['Zinsintervall']],
       ['next credit on 30 February', (f) => { f.nextCreditDate = '2027-02-30'; }, ['nächsten Zinsgutschrift']],
@@ -124,7 +124,7 @@ export async function bankImportSmoke() {
     }
     for (const mode of ['btnBankMerge', 'btnBankReplace']) for (const [name, mut, words] of [
       ['processing days -2', (f) => { f.products[0].procDays = -2; }, ['Banktage', ...PROD, '0 bis 365']],
-      ['convention monthly', (f) => { f.products[0].conv = 'monthly'; }, ['Zinskonvention', ...PROD]],
+      ['convention monthly', (f) => { f.products[0].conv = 'monthly'; }, ['Zinszahlung', ...PROD]],
       ['parked offer processing days 1.5', (f) => { f.parkedProducts[0].procDays = 1.5; }, ['Banktage', 'Alpha Bank', 'Parkzins', '6 Monate']]]) {
       const f = clone(bankFile); mut(f);
       r = await via(mode, f);

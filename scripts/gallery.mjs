@@ -147,7 +147,7 @@ function tokenPart() {
   }
   h += '<h3>Radius</h3><div class="gx-row">' + by('radius').map((t) => `<div class="gx-item gx-tok"><i class="gx-shape" style="border-radius: var(${t.name})"></i><b>${esc(t.name)}</b>${val(t.name)}</div>`).join('') + '</div>';
   h += '<h3>Spacing</h3><div class="gx-bars">' + by('space').map((t) => `<div class="gx-bar"><b>${esc(t.name)}</b><i style="width: var(${t.name})"></i>${val(t.name)}</div>`).join('') + '</div>';
-  h += '<h3>Type</h3><div class="gx-types">' + by('type').map((t) => `<div class="gx-type"><b>${esc(t.name)}</b>${val(t.name)}<span style="font-size: var(${t.name})">Liquidität gesichert bis April 2031 · 5.043 €</span></div>`).join('') + '</div>';
+  h += '<h3>Type</h3><div class="gx-types">' + by('type').map((t) => `<div class="gx-type"><b>${esc(t.name)}</b>${val(t.name)}<span style="font-size: var(${t.name})">Liquidität gesichert bis März 2031, 4.946 €</span></div>`).join('') + '</div>';
   h += '<h3>Control heights</h3><div class="gx-row">' + by('height').map((t) => `<div class="gx-item gx-tok"><i class="gx-hbar" style="height: var(${t.name})"></i><b>${esc(t.name)}</b>${val(t.name)}</div>`).join('') + '</div>';
   h += '<h3>Fonts</h3><div class="gx-types">' + by('font').map((t) => `<div class="gx-type"><b>${esc(t.name)}</b><span class="gx-long" style="font-family: var(${t.name}); font-size: var(--fs-lg, 17px)">Festgeld-Leiter 0123456789 € % → ·</span><code class="gx-val gx-long" data-tok="${esc(t.name)}"></code></div>`).join('') + '</div>';
   h += '<h3>Shadows</h3><div class="gx-row">' + by('shadow').map((t) => `<div class="gx-item gx-tok"><i class="gx-shadow" style="box-shadow: var(${t.name})"></i><b>${esc(t.name)}</b></div>`).join('') + '</div>';

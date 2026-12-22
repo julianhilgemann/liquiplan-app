@@ -8,7 +8,7 @@ One system, two themes, one timeline. The owner chose from three mockups (2026-1
 
 | Taken from | What | The owner's words |
 | --- | --- | --- |
-| A | The dark theme: black page, content straight on it, few surfaces, one green main action | "clean and minimalistic", "I like how the Optimieren button stands out in Green" |
+| A | The dark theme: black page, content straight on it, few surfaces, one main action in a strong colour (green in the mockup; blue since 2026-12-22) | "clean and minimalistic", "I like how the Optimieren button stands out in Green" |
 | B | The light theme and the shape of every UI element: borderless white tiles with a large radius, pill buttons and tabs, the blue, bars with round ends, compact tiles such as "Als Nächstes" and "Liquidität gesichert bis" | "very round corners", "compactness of displayed informations", "the visual appeal of the UI Elements" |
 | C | The timeline: balances, ladder and cash flow on one month axis with one cursor; the ladder and cash-flow pages | "the interactive timeline seems the most interesting feature" |
 | The live app | Type, consistency, the full set of features | "Typography closer to what we currently have", "stay somewhat in that level of consistency" |
@@ -63,7 +63,11 @@ A table is `.tbl` in a `.frame`: rows of 36 px, amounts in the last column, a da
 
 Whatever scrolls and is cut off fades at that edge: `.more` right, `.more-l` left, `.more-b` below. It is one fade, on frames, the navigation, the years, the drawer and a page's menu.
 
-The toolbar has its title and controls on one line in every mode from 1360 px; the title gives way only while two methods are compared below 1440 px. On a phone it is two rows: title, inputs and menu, then *Optimieren* and the status. Everything else is in the menu, one control per row with its name before it; choosing a page closes it, a select or a switch leaves it open.
+The toolbar has its title and controls on one line in every mode from 1360 px; the title gives way only while two methods are compared below 1440 px. On a phone the title and *Optimieren* across the full width are at the top, and the button's lamp is the status: green verified, orange a calculation is due, pulsing grey running, red failed, grey without data. The words of the status stay for screen readers, and a failure is explained on the page.
+
+The `.dock` is a phone's two round buttons, inputs and menu, always at the bottom right; a page mode shows the menu alone. The menu opens above it over the dimmed page, one control per row with its name before it; choosing a page closes it, a select or a switch leaves it open. A bar at the bottom (inputs changed, back and next) leaves room for the dock, and a page ends clear of it (`--dock-b`, `--dock-w`, `--end`).
+
+One of two or three options is a `.seg`, for the language as for the appearance.
 
 Removing an entry is `.btn.ghost.danger`, and the word is *Entfernen* / *Remove*, never *Löschen*. A dialog reports its own errors in a `.note.err` under the field they concern, not in a toast.
 
@@ -84,6 +88,7 @@ Three rules keep them together:
 A reader understands every label without knowing the method.
 
 - **T\* is a term of the handbook.** The app says *Gesichert bis Juni 2030* / *Secured until* for the last covered month, *Engpass ab Juli 2030* / *Shortfall from* for the first one that is not, and *Zinsen bis zum Engpass*.
+- **One plain word for one thing:** *Mindestliquidität* / *minimum liquidity* (not Sockel, buffer), *Festgeld* / *deposit* (not Tranche; *Anlage* where existing holdings are meant too), *Schrittweite* / *step size* (not Stückelung), *Immer höchster Zins* / *Always the highest rate* (not naiv zinsmaximierend), *Optimierung* / *Optimiser* (not MILP). The technical terms are explained in the handbook, and the glossary names them so that a search finds them.
 - **Units are written out where a figure is read:** *44 Monate* on the overview. *Festgeld 6 M* stays, because it is a product's short name, repeated in tables and legends.
 - **No middle dot between two pieces of text,** and no other sign in its place (a bullet, a bar, a slash). A name is one name (*Bank B Premium*), a term follows a comma (*Festgeld 6 M, Flex*), two facts are a sentence or two elements with space between them. The dot is the multiplication sign in formulas. `scripts/design-lint.mjs` checks it.
 
@@ -100,6 +105,7 @@ Names are an interface: stylesheets, charts and the gallery read them. Changing 
 | Fills | `--fill`, `--fill-2`, `--fill-3`, `--thumb` | resting, hover and pressed ground of a neutral control; the raised thumb of a switch or segment |
 | Brand | `--brand`, `--brand-ink`, `--brand-muted`, `--brand-text`, `--brand-soft` | the brand colour as a ground, text on it, secondary text on it, the brand as text on a surface, a tint |
 | Main action | `--cta`, `--cta-hover`, `--cta-active`, `--cta-ink` | *Optimieren* and nothing else on a screen |
+| Lamp | `--lamp-ok`, `--lamp-due`, `--lamp-err`, `--lamp-idle` | the status on *Optimieren* on a phone: a small light on `--cta-ink`, one value in both themes |
 | Neutral action | `--accent`, `--accent-hover`, `--accent-ink` | the strongest neutral control (`.btn.primary`), a checked box |
 | Headline tile | `--hero-bg`, `--hero-ink`, `--hero-muted`, `--hero-line` | "Liquidität gesichert bis": a brand tile in light, plain text on black in dark; `-line` is a quiet mark on it |
 | Opposite tile | `--inverse`, `--inverse-ink`, `--inverse-muted`, `--inverse-line` | one tile per screen in the opposite tone ("Als Nächstes") |
@@ -110,14 +116,14 @@ Names are an interface: stylesheets, charts and the gallery read them. Changing 
 | Chips | `--chip-<kind>`, `--chip-<kind>-ink` | the kinds of action in a list |
 | Shape | `--r-sm`, `--r`, `--r-lg`, `--r-xl`, `--r-pill` | field, popover and small card, card, tile, control |
 | Space | `--inset`, `--stack`; `--sp-1` … `--sp-10` | the two distances of the page (see Parts); the 4 px grid they and everything inside a part are taken from |
-| Layout (`organisms.css`, `shell.css`) | `--measure`; `--pin-top`, `--nav-h`, `--pin` | the width of running text; where the pinned navigation starts, its height, and where what is pinned below it starts |
+| Layout (`organisms.css`, `shell.css`) | `--measure`; `--dock-b`, `--dock-w`, `--end`; `--pin-top`, `--nav-h`, `--pin` | the width of running text; the dock's distance from the edge, the width a bar leaves for it, and how far up the bottom of a phone is taken; where the pinned navigation starts, its height, and where what is pinned below it starts |
 | Type | `--fs-xs`, `-sm`, `-md`, `-read`, `-lg`, `-xl`, `-2xl`, `--fs-hero`; `--font`, `--mono` | label, small, body, long text and lists tapped on a phone, title, figure, large figure, headline figure |
 | Controls | `--h-ctl-sm`, `--h-ctl`, `--h-ctl-lg` | control heights; `-lg` is the touch size |
 | Depth | `--shadow-pop`, `--shadow-thumb`, `--o-disabled` | a popover, a raised thumb; tiles carry no shadow; the opacity of a disabled control |
 
 ## Themes
 
-- **Dark** is the black of A. Content stands on `--bg`; `--surface` appears only where something has to lift (a popover, the opposite tile, a field). Separation comes from space and hairlines. The brand and the main action are green.
+- **Dark** is the black of A. Content stands on `--bg`; `--surface` appears only where something has to lift (a popover, the opposite tile, a field). Separation comes from space and hairlines. The brand and the main action are blue, a step brighter than in light.
 - **Light** is the tile board of B. `--bg` is a light neutral, tiles are white without an outline, the headline tile is brand blue with white text, the opposite tile is near-black. The brand and the main action are blue.
 - Both themes share every shape, size and position: switching the theme changes colour and nothing else.
 - Before a result every overview tile is quiet (`.kpis.skeleton`: card ground, no brand or opposite tone, no dots). The brand headline tile and the opposite tile appear with a result.
@@ -129,7 +135,7 @@ The system font stack (`--font`), as the live app has it. Figures are proportion
 
 ## Shape and controls
 
-- Controls are pills (`--r-pill`): buttons, the segmented control, tabs, chips, the theme switch. Icon buttons are circles.
+- Controls are pills (`--r-pill`): buttons, the segmented control, tabs, chips. Icon buttons are circles.
 - Tiles take `--r-xl`, cards inside a view `--r-lg`, popovers and dialogs `--r-lg`, fields `--r-sm`.
 - One main action per screen carries `--cta`. Every other button is neutral (`--fill` or `--accent`), and so are the progress bar and the spinner.
 - A button on the opposite tile is `.btn.on-inverse`. A field that stands alone (the handbook search) is a pill. `details > summary` is `.disclosure`, with a chevron that turns.
@@ -160,13 +166,13 @@ The system font stack (`--font`), as the live app has it. Figures are proportion
 | 2026-12-19 | The timeline draws its three bands as one SVG on one scale; its readout is the legend; its layout follows the width of its section, not of the window. |
 | 2026-12-21 | Molecules and organisms are the layer views are built from (`molecules.css`, `organisms.css`); `cards.css` went into them. The polish pass used the playbooks of the `impeccable` skill (critique, layout, extract, polish). |
 | 2026-12-22 | From the owner's answers: the section navigation stays in view; the details of a comparison open by themselves, those of a single result stay folded; the phone toolbar has a menu; the example's note stands below the tiles on a phone; *Entfernen* instead of *Löschen*; T\* only in the handbook; months written out on the overview; no middle dot as a separator (see Wording). |
+| 2026-12-22 | Second round of answers: the name is Liquiplan everywhere; technical terms give way to plain ones (see Wording); blue is the brand in both themes, green means verified; inputs and menu stand in the dock on a phone; *Optimieren* takes the full width there with a lamp for the status; language and appearance are the same switch. |
 
 ## Open
 
 For the owner to decide:
 
-- **Brand hue.** Green in dark and blue in light (as built, and what the colour worker recommends: on black the green button is the one saturated accent and a blue one would blend with the blue chart; in light a green headline tile reads like a status colour), or one hue in both themes. The tokens allow either.
-- **Navigation and the toolbar.** The mockups show three views (Überblick, Leiter, Cashflow) and two controls (Eingaben, Optimieren); the app has ten sections in one row of pill tabs and a full toolbar. Controls stay at 32 px because the German toolbar has about 5 px to spare in its one row at 1360 px; mockup B's 44 px pills need 150 to 200 px more, so fewer controls in the row. On a phone the controls are in a menu; which sections become primary, and whether the wide toolbar gives controls away too, is open.
+- **Navigation and the toolbar.** The mockups show three views (Überblick, Leiter, Cashflow) and two controls (Eingaben, Optimieren); the app has ten sections in one row of pill tabs and a full toolbar. Controls stay at 32 px because the German toolbar has about 5 px to spare in its one row at 1360 px; mockup B's 44 px pills need 150 to 200 px more, so fewer controls in the row. On a phone the controls are in the dock's menu; which sections become primary, and whether the wide toolbar gives controls away too, is open.
 - **The timeline and *Verlauf*.** The timeline shows everything *Verlauf* shows except zooming and switching series on and off. Replace it, or keep both.
 - **The timeline's readout without a selected month:** the start of the plan (as built), the last covered month, or the first month of the shortfall.
 - **Overview tiles:** on a phone "Als Nächstes" comes second, after the headline tile (mockup B has it last); the interest bars are per calendar year, so the first and last are partial; the cost of a limit on new deposits is behind the disclosure.

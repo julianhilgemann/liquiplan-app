@@ -4,7 +4,7 @@
   var LP = root.LP;
 
   var EN = {
-    title: 'Liquiplan', subtitle: 'Plan a deposit ladder', inputs: 'Inputs', close: 'Close', preset: 'Example', rateScenario: 'Rate scenario',
+    title: 'Liquiplan', inputs: 'Inputs', close: 'Close', preset: 'Example', rateScenario: 'Rate scenario',
     optimize: 'Optimise', exportMenu: 'Export / import', dlHtml: 'Download HTML', dlXlsx: 'Download Excel', dlJson: "Export complete plan (JSON)", imJson: "Import complete plan (JSON)",
     copy: 'Copy', saveFile: 'Save as file', apply: 'Apply',
     chartTitle: 'Liquidity and locked capital',
@@ -357,8 +357,8 @@
     st_max: 'Limit: “{p}” with at most {n} new deposits passes the verification ({k} deposits, secured {a}; without the limit {f} deposits, secured {b})',
     st_maxFree: 'A limit that does not bind leaves the plan unchanged (allowed {n}, the plan needs {k})',
 
-    // the toolbar's menu on a phone (toolbar.css, main.js)
-    tb_menu: 'Menu',
+    // the toolbar (toolbar.css, main.js): the name of its first group for screen readers, the menu on a phone
+    tb_modes: 'Views', tb_menu: 'Menu',
     // the two segments of the appearance (with th_dark above)
     th_group: 'Appearance', th_light: 'Light mode',
     // the limit of a bank in the bank editor (ui/drawer.js)

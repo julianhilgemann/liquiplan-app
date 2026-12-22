@@ -49,7 +49,7 @@
     st.classList.remove('hide');
     var P = v.P, prev = C.ymOf(P.idx0 - 1), d0 = C.penultimateBusinessDay(prev.y, prev.m), mi = 0;
     if (C.cmpDate(d0, P.start) < 0) { var cur = C.ymOf(P.idx0); d0 = C.penultimateBusinessDay(cur.y, cur.m); mi = Math.min(1, P.H - 1); }
-    st.innerHTML = esc(t('a_standing', { d: A.dateStr(d0, true), a: A.eur(P.outflow[mi]) })).replace('T+1', function (s) { return A.term('t1', s); }); // the term explains itself where the sentence uses it
+    st.innerHTML = esc(t('a_standing', { d: A.dateStr(d0, true).replace(' ', '\u00a0'), a: A.eur(P.outflow[mi]) })).replace('T+1', function (s) { return A.term('t1', s); }); // the term explains itself where the sentence uses it
     if(v.engine==='fifo')st.textContent=t('fre_actionNote');
     // one table, grouped by date: a header row per date with its sums, then one row per action in fixed columns
     var groups = [], g = null, showMat = $('actShowMat').checked;

@@ -24,6 +24,7 @@
 .inset.disclosure { padding-block: 0; }
 .inset.disclosure > .fields { padding-bottom: var(--sp-4); }
 .inset.disclosure > summary > span, .fields .disclosure > summary > span { min-width: 0; overflow-wrap: anywhere; }
+.inset.disclosure > summary small { font-weight: 400; } /* the bank's limit under its name */
 .bim-editor .disclosure .disclosure { padding-top: var(--sp-2); border-top: 1px solid var(--line); }
 /* narrowest phones: paired fields in an entry stack, long labels hyphenate */
 @media (max-width: 360px) { .inset .f2 { grid-template-columns: minmax(0, 1fr); } .f > span { overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; } }

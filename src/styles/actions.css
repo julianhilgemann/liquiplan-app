@@ -52,5 +52,6 @@
 .fre-cmp td { white-space: normal; min-width: 8.5rem; }
 .fre-cmp tbody th { min-width: 7.5rem; }
 @media (max-width: 720px) { .fre-cmp { table-layout: fixed; } .fre-cmp td, .fre-cmp tbody th { min-width: 0; overflow-wrap: anywhere; } .fre-cmp th:first-child { width: 40%; } } /* both methods in view */
-#frePanels ul, #freRefusal ul { display: grid; gap: var(--sp-1); margin: var(--sp-2) 0 0; padding-left: var(--sp-5); max-width: var(--measure); font-size: var(--fs-sm); text-align: left; }
+#frePanels ul, #freRefusal ul { display: grid; gap: var(--sp-1); margin: var(--sp-2) 0 0; padding-left: var(--sp-5); max-width: var(--measure); text-align: left; }
+#frePanels ul { font-size: var(--fs-sm); }
 #freRefusal p, #freNote p { margin: var(--sp-1) 0 0; }

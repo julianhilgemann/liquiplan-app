@@ -63,7 +63,7 @@
 .ov-runs { gap: var(--sp-2); }
 .ov-runs > .kv { flex-wrap: wrap; gap: var(--sp-1) var(--sp-2); min-height: 0; padding: 0; border-top: 0; }
 .ov-runs .k { overflow-wrap: break-word; hyphens: auto; } /* a long name in a narrow tile breaks at a syllable */
-.ov-rh { flex: 1 0 100%; border-radius: var(--r-pill); background: var(--fill); } /* the horizon, all planned months: the bar's own line under the row */
+.ov-rh { flex: 1 0 100%; height: var(--sp-2); border-radius: var(--r-pill); background: var(--fill); } /* the horizon, all planned months: the bar's own line under the row */
 .ov-rb { display: block; height: var(--sp-2); min-width: var(--sp-1); border-radius: var(--r-pill); background: var(--c-opt); }
 .ov-rb.p-tg { background: var(--c-tg); }
 .ov-rb.p-nv { background: var(--c-naive); }
@@ -73,19 +73,28 @@
 .ov-about { box-sizing: content-box; margin: 0; padding: 0 calc(var(--inset) + 1px); max-width: var(--measure); text-wrap: pretty; }
 
 /* ---------- the grid by the width it has ---------- */
+/* interest and locked capital stand side by side there and share their rows (label, value, two lines, chart): where one label
+   or line takes two rows of text, the figure beside it stands on the same line all the same */
+@container (max-width: 1179.98px) {
+  .ov > :is(.k-int, .k-lock) { grid-row: span 5; display: grid; grid-template: subgrid / minmax(0, 1fr); row-gap: 0; }
+  .ov > :is(.k-int, .k-lock) > .fig { grid-row: span 4; grid-template-rows: subgrid; row-gap: var(--sp-1); }
+  .ov > :is(.k-int, .k-lock) > .foot { grid-row: 5; align-self: end; padding-top: var(--sp-4); }
+}
 @container (min-width: 640px) {
   .ov { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ov:has(> .k-gain) { grid-template-rows: repeat(5, auto) 1fr; } /* the first row, then the five; what the months gained need more goes to the charts' row */
   .ov > .ov-fig { grid-column: span 1; }
   .ov > .ov-main, .ov > .ov-next, .ov > .k-gain { grid-column: span 2; }
+  .ov > .k-gain { grid-row: span 5; }
   .ov > .ov-main:only-child { grid-column: 1 / -1; } /* the last run failed: nothing beside it */
   .ov-next > .btn { align-self: flex-start; min-height: var(--h-ctl); padding: 0 var(--sp-5); } /* a way to the list below, not the page's main action */
 }
 @container (min-width: 1180px) {
-  .ov { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr); }
+  .ov, .ov:has(> .k-gain) { grid-template: none / minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr); }
   .ov > .ov-main { grid-column: 1; grid-row: 1 / span 3; }
   .ov > .ov-next { grid-column: 2; grid-row: 1 / span 3; }
   .ov > .ov-fig { grid-column: 3; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: var(--sp-5); }
-  .ov > .k-gain { display: flex; } /* two figures and three bars need the full width of the column */
+  .ov > .k-gain { grid-row: auto; display: flex; } /* two figures and three bars need the full width of the column */
   .ov-fig:not(.k-gain) > .foot { align-self: center; margin-top: 0; padding-top: 0; }
   /* before a result the five placeholders stand in one row, as low as the figure tiles */
   .kpis.skeleton .ov { grid-template-columns: repeat(5, minmax(0, 1fr)); }

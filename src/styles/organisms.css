@@ -104,10 +104,11 @@ details.card { display: block; }
    (.shell, shell.css): the menu stands where the inputs stand, the content where the results do, so nothing moves sideways
    between the analysis and the pages.
    <section class="page"><div class="head page-head">…</div><div class="page-grid"><nav class="card list page-menu">…</nav><div class="page-main">…<div class="page-foot">…</div></div></div></section> */
-.page { max-width: 1120px; margin: 0 auto; padding: var(--sp-6) var(--sp-5) var(--sp-10); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); }
+.page { max-width: 1120px; margin: 0 auto; padding: var(--sp-6) var(--page-in) var(--sp-10); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); }
 .page-head > h2 { font-size: var(--fs-xl); letter-spacing: -0.02em; }
 .page-head > .sub { font-size: var(--fs-md); }
-:root { --page-menu: 280px; --page-gap: var(--sp-5); } /* the menu beside the content; .to-top (shell.css) finds the middle of the content with them */
+:root { --page-menu: 280px; --page-gap: var(--sp-5); --page-in: var(--sp-5); } /* the menu beside the content; .to-top (shell.css) finds the middle of the content with them; the page's inset at the sides */
+@media (max-width: 1100px) { :root { --page-in: var(--sp-4); } } /* as the analysis has it there (.shell) */
 @media (min-width: 1360px) { :root { --page-menu: 360px; } .page { max-width: 1680px; } }
 .page-grid { display: grid; grid-template-columns: var(--page-menu) minmax(0, 1fr); gap: var(--page-gap); align-items: start; }
 .page-menu { position: sticky; top: var(--sp-4); max-height: calc(100vh - var(--sp-8)); overflow: auto; overscroll-behavior: contain; }

@@ -115,8 +115,8 @@
  }
 
  // ---------- the result line and the details panel ----------
- function fifoSentences(v){
-   const n=v.diagnostics.notes,out=capNotes(v),s=n.search;
+ function fifoSentences(v){ // without the limits while the plan on screen is this one: the box above the tiles (drawNotes) names them
+   const n=v.diagnostics.notes,out=v===A.view?[]:capNotes(v),s=n.search;
    const c=n.checkpoints,r=n.reserve; // a single payment or day has sentences of its own
    if(c.missed)out.push(c.applicable===1?t(c.missedCovered?'fre_checkpoints1':'fre_checkpoints1Out'):t('fre_checkpoints',{m:A.n0(c.missed),n:A.n0(c.applicable),k:A.n0(c.missedCovered)}));
    if(r.days){const b=r.bank==null?t('fre_nameGiro'):r.bank;out.push(r.days===1?t(r.daysAfter?'fre_reserveDays1After':'fre_reserveDays1',{b:b,a:A.eur(r.amount)}):t('fre_reserveDays',{n:A.n0(r.days),b:b,a:A.eur(r.amount),k:A.n0(r.daysAfter)}));}
@@ -159,7 +159,7 @@
    const fifo=good.find(s=>s.kind==='fifo');
    if(fifo){
      main.append(el('p',{class:'small muted',text:t('fre_ownNote')}));
-     const side=el('div',{class:'fre-part'},el('section',{},el('h3',{text:t('fre_notesTitle')}),el('ul',{},fifoSentences(fifo.view).map(s=>el('li',{text:s})))));
+     const side=el('div',{class:'fre-part'},el('section',{},el('h3',{text:t(fifo.view===A.view&&fifo.view.diagnostics.notes.caps.length?'fre_notesMore':'fre_notesTitle')}),el('ul',{},fifoSentences(fifo.view).map(s=>el('li',{text:s})))));
      const d=el('details',{class:'disclosure'},el('summary',{text:t('fre_compat')}));
      d.append(el('ul',{},fifo.view.compatibility.issues.map(i=>el('li',{},el('strong',{text:t('fre_sev_'+i.severity)+': '}),document.createTextNode(issueText(i))))));
      side.append(d);host.append(side);

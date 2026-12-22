@@ -30,8 +30,9 @@
 //      ended by hand and must keep a verified plan;
 //   9. FIFORev (#freEngine "fifo"): every example it accepts is planned with it and must equal its entry under "fifo" in
 //      scripts/baseline.json (T*, its own count, new deposits, digest, interest up to T* in cents) with a monthly waterfall
-//      that reconciles; an example it refuses yields no result, a refusal box with the reasons in German and English, and
-//      a badge that shows no failure;
+//      that reconciles, and the amount of "Als Nächstes" must be what the action list places on that date (nextStep,
+//      dayCounts); an example it refuses yields no result, a refusal box with the reasons in German and English, and a
+//      badge that shows no failure;
 //  10. the comparison ("both") on the demo: both results arrive, the picker switches without a new calculation, the
 //      details panel is open by itself and shows the months of each single run and FIFORev's own count, and both plans
 //      equal their single runs;
@@ -604,7 +605,11 @@ async function inBrowser(name) {
       single[id] = r;
       check(r.reconciles, tag(`${id} (${r.scenario}): FIFORev's monthly waterfall reconciles; ${r.Tstar + 1} months by the app's rule, ${r.nativeRunway} by its own count, ${r.placements} new deposits, interest ${(r.interestCents / 100).toFixed(2)}`));
       baselineFifo(id, { rateScenario: r.scenario, Tstar: r.Tstar, nativeRunway: r.nativeRunway, placements: r.placements, digest: r.digest, interestCents: r.interestCents });
+      const step = await nextStep(page);
+      check(!step.bad.length, tag(`${id}: "Als Nächstes" and the action list agree: ${step.when}, ${step.val}, ${step.sub}; the same count on all ${step.days} dates of the plan`), step.bad.slice(0, 5).join('; '));
     }
+    const counts = await dayCounts(page);
+    check(!counts.length, tag('"Als Nächstes" counts no money twice: deposits with the transfers that bring the money, transfers alone, a chain through a third account, a transfer there and back, a closure'), counts.join('; '));
     // with a FIFORev result on screen; then with the refusal box (the example FIFORev refuses, loaded and run again)
     if (!await page.evaluate(() => !!(LP.app.view && LP.app.view.engine === 'fifo' && !LP.app.stale))) { await load(presets.find((id) => single[id]) || 'demo'); await runAll(); await settle(300); }
     await widths('the analysis with a FIFORev result');
@@ -730,6 +735,50 @@ async function inBrowser(name) {
   } finally {
     await browser.close();
   }
+}
+
+/* The tile "Als Nächstes" of the FIFORev result on screen against the action list, both read from the page: where the first
+   date places deposits, the tile's amount is the sum of the list's deposits of that date (its "Anlagen", where it writes
+   one) and its sentence names as many. The count behind the tile (LP.views.dayMoney) is compared on every date of the plan. */
+function nextStep(page) {
+  return page.evaluate(() => {
+    const A = LP.app, bad = [], tile = document.querySelector('#kpis .ov-next'), text = (s) => tile.querySelector(s).textContent;
+    const val = text('.val'), sub = text('.fig > .sub'), when = text('.ov-when > .small'), num = (s) => Math.round(100 * Number(s.replace(/[^\d,]/g, '').replace(',', '.')));
+    const body = Array.from(document.querySelectorAll('#acts tbody')).find((b) => b.querySelector('.grp-when').textContent === when);
+    const listed = body ? Array.from(body.querySelectorAll('tr.place .amt')).map((n) => num(n.textContent)) : [], sum = listed.reduce((n, x) => n + x, 0), head = body ? body.querySelector('.grp').lastElementChild.textContent : '';
+    if (!body) bad.push(`the list has no ${when}`);
+    if (listed.length) {
+      if (num(val) !== sum) bad.push(`${when}: the tile says ${val}, the list places ${A.eur2(sum / 100)}`);
+      if (listed.length > 1 && !head.includes(A.t('sum_place', { a: A.money(num(val) / 100) }))) bad.push(`${when}: the tile says ${val}, the list's head "${head}"`);
+      if (sub !== A.t(listed.length === 1 ? 'ov_nextFifo1' : 'ov_nextFifo', { n: listed.length })) bad.push(`${when}: ${listed.length} deposits in the list, the tile says "${sub}"`);
+    }
+    const days = {}, cents = (l) => l.reduce((n, a) => n + Math.round(100 * a.amount), 0);
+    for (const a of A.buildActions(A.view)) if (['place', 'transfer', 'top-up', 'closure'].includes(a.type) && a.role !== 'automatic-interest') (days[a.date] = days[a.date] || []).push(a);
+    for (const [d, l] of Object.entries(LP.views.dayMoney ? days : {})) {
+      const m = LP.views.dayMoney(l), got = Math.round(100 * m.sum), made = l.filter((a) => a.type === 'place');
+      if (made.length ? got !== cents(made) || m.deposits !== made.length : got > cents(l) || l.some((a) => cents([a]) > got) || m.deposits) bad.push(`${d}: ${JSON.stringify(m)}, the list ${l.map((a) => a.type + ' ' + a.amount).join(', ')}`);
+    }
+    return { val, sub, when, bad, days: Object.keys(days).length };
+  });
+}
+/* The same count on made-up dates, one for each kind of first date the examples do not have. */
+function dayCounts(page) {
+  return page.evaluate(() => {
+    if (!LP.views.dayMoney) return ['LP.views.dayMoney is missing'];
+    const move = (fromId, toId, amount, debitDate = '2027-01-07', settlementDate = debitDate, type = 'transfer') => ({ type, fromId, toId, amount, debitDate, settlementDate }), place = (amount) => ({ type: 'place', amount });
+    return [
+      ['a transfer and the two deposits made from it', [move('s', 'b', 21068.62), place(9306.36), place(11762.26)], 21068.62, 2],
+      ['a deposit beside a transfer that has nothing to do with it', [move('s', 'g', 300), place(1000)], 1000, 1],
+      ['one transfer', [move('s', 'g', 300)], 300, 0],
+      ['two transfers from two accounts, a top-up among them', [move('s', 'g', 300.1), move('a', 's2', 50.2, undefined, undefined, 'top-up')], 350.3, 0],
+      ['a chain through a third account, listed backwards', [move('b', 'c', 100), move('a', 'b', 100)], 100, 0],
+      ['a chain in which the third account adds money of its own', [move('a', 'b', 100), move('b', 'c', 150)], 150, 0],
+      ['a closed account whose rest is passed on in two parts', [move('a', 'b', 100, undefined, undefined, 'closure'), move('b', 'c', 60), move('b', 'd', 40)], 100, 0],
+      ['a transfer that arrives only after the next account has paid', [move('a', 'b', 100, '2027-01-07', '2027-01-12'), move('b', 'c', 100, '2027-01-08')], 200, 0],
+      ['a transfer there and back', [move('a', 'b', 100), move('b', 'a', 40)], 100, 0],
+      ['an account that is closed empty', [{ type: 'closure', amount: 0 }], 0, 0],
+    ].map(([name, day, sum, deposits]) => { const m = LP.views.dayMoney(day); return m.sum === sum && m.deposits === deposits ? '' : `${name}: ${JSON.stringify(m)} instead of ${sum}`; }).filter(Boolean);
+  });
 }
 
 /* The toolbar is the same in every mode: at 1440, 1024 and 390 px, in German and English, the title, the navigation and the

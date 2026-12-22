@@ -5,8 +5,7 @@
 }
 /* touch: controls reach the 44 pt target */
 @media (pointer: coarse) {
-  .btn, .nav button, .yrs button, select, input[type="text"], input[type="number"], input[type="date"], input[type="month"] { min-height: var(--h-ctl-lg); }
-  .btn.sm { min-height: var(--sp-10); }
+  .btn, .btn.sm, .nav button, .yrs button, select, input[type="text"], input[type="number"], input[type="date"], input[type="month"] { min-height: var(--h-ctl-lg); }
   .btn.icon, .btn.sm.icon { width: var(--h-ctl-lg); }
   .seg button { min-height: var(--sp-10); }
 }

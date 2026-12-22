@@ -12,7 +12,7 @@
 #hbChTitle { font-size: var(--fs-xl); letter-spacing: -0.02em; }
 
 /* the search: pinned at the top, so it can be reached from anywhere in a chapter. A row of its own on a phone and in a low window */
-.hb-bar { position: sticky; top: var(--hb-top); z-index: 21; display: flex; align-items: center; min-height: var(--hb-bar); margin: calc(-1 * var(--sp-2)) calc(-1 * var(--sp-5)); padding: var(--sp-2) var(--sp-5); background: var(--bg); }
+.hb-bar { position: sticky; top: var(--hb-top); z-index: 21; display: flex; align-items: center; min-height: var(--hb-bar); margin: calc(-1 * var(--sp-2)) calc(-1 * var(--page-in)); padding: var(--sp-2) var(--page-in); background: var(--bg); }
 .hb-field { position: relative; flex: 1; display: flex; align-items: center; }
 .hb-field > svg { position: absolute; left: var(--sp-3); width: var(--sp-4); height: var(--sp-4); color: var(--muted); pointer-events: none; }
 /* a field standing alone above the page takes the shape of a control, a pill */
@@ -28,7 +28,7 @@
 @media (min-width: 721px) and (min-height: 520px) {
   #handbook { --hb-head: var(--hb-head-h, 120px); --hb-bar: 0px; }
   .hb-head, .hb-bar { grid-area: 1 / 1; }
-  .hb-head { position: sticky; top: var(--hb-top); z-index: 20; margin: calc(-1 * var(--sp-6)) calc(-1 * var(--sp-5)) calc(-1 * var(--sp-5)); padding: var(--sp-6) var(--sp-5) var(--sp-5); background: var(--bg); box-sizing: content-box; }
+  .hb-head { position: sticky; top: var(--hb-top); z-index: 20; margin: calc(-1 * var(--sp-6)) calc(-1 * var(--page-in)) calc(-1 * var(--sp-5)); padding: var(--sp-6) var(--page-in) var(--sp-5); background: var(--bg); box-sizing: content-box; }
   .hb-bar { top: calc(var(--hb-top) + var(--sp-6)); place-self: start end; width: 320px; min-height: 0; margin: 0; padding: 0; background: none; }
   .hb-field #hbQ { min-height: var(--h-ctl); }
 }
@@ -139,7 +139,6 @@
   .hb-clear { width: var(--sp-10); height: var(--sp-10); right: 2px; }
 }
 @media (max-width: 720px) {
-  .hb-bar { margin: calc(-1 * var(--sp-2)) calc(-1 * var(--sp-4)); padding: var(--sp-2) var(--sp-4); }
   .hb-key, .searching .page-back { display: none; }
   /* the chapter runs from edge to edge, so that its text column keeps the full width (288px on a 320px screen) */
   #hbArt { margin: 0 calc(-1 * var(--sp-4)); border-radius: 0; border-left: 0; border-right: 0; }

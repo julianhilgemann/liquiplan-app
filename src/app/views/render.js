@@ -82,7 +82,7 @@
     V.renderZeit(); renderLadder(); renderWf(); renderActions(); renderStrat(); renderScen(); renderGrid();
   }
   A.renderAll = renderAll;
-  A.resizeCharts = function () { Object.keys(charts).forEach(function (k) { charts[k].resize(); }); V.renderZeit(true); if (A.view) renderLadder(); };
+  A.resizeCharts = function () { Object.keys(charts).forEach(function (k) { var c = charts[k]; c.resize(); if (c.lpZoom && (c.getOption() || {}).dataZoom) c.lpZoom(); }); V.renderZeit(true); if (A.view) renderLadder(); };
 
   V.renderAll = renderAll;
 })();

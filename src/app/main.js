@@ -372,7 +372,7 @@
     };
     $('modalText').addEventListener('input', function () { modalError(''); });
     $('modalFile').onchange = function () { var f = $('modalFile').files[0]; if (!f) return; modalError(''); var rd = new FileReader(); rd.onload = function () { $('modalText').value = String(rd.result || ''); }; rd.readAsText(f); };
-    $('wfYear').onclick = function () { A.wf.mode = 'y'; A.wf.idx = 0; A.renderWf(); }; $('wfMonth').onclick = function () { A.wf.mode = 'm'; A.wf.idx = 0; A.renderWf(); };
+    $('wfYear').onclick = function () { A.wfMode('y'); }; $('wfMonth').onclick = function () { A.wfMode('m'); };
     $('wfSel').onchange = function () { A.wf.idx = +$('wfSel').value; A.renderWf(); };
     $('wfPrev').onclick = function () { A.wf.idx = Math.max(0, A.wf.idx - 1); A.renderWf(); }; $('wfNext').onclick = function () { A.wf.idx++; A.renderWf(); };
     $('actShowMat').onchange = function () { A.renderActions(); };

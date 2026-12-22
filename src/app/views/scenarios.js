@@ -32,7 +32,7 @@
     // the interest column is named for a shortfall as soon as one row runs into one
     var never = done.length > 0 && done.every(function (x) { return x.r.T >= x.r.H - 1; }), plan = V.planLabel('sc_T');
     // the differences lead, then the months they come from
-    var head = el('tr', null, [t('sc_col'), t('sc_gTG', { p: plan }), t('sc_gNv', { p: plan }), plan, t('sc_Ttg'), t('sc_Tnv'), V.interestLabel(never ? P.H : -1, P.H)].map(function (h, i) { return el('th', { class: ['l', 'lead', 'lead'][i] || '', scope: 'col', text: h }); }));
+    var head = el('tr', null, [t('sc_col'), t('sc_gTG', { p: plan }), t('sc_gNv', { p: plan }), plan, t('sc_Ttg'), t('sc_Tnv'), t('sc_int', { i: V.interestLabel(never ? P.H : -1, P.H), p: plan })].map(function (h, i) { return el('th', { class: ['l', 'lead', 'lead'][i] || '', scope: 'col', text: h }); }));
     tb.appendChild(el('thead', null, head));
     tb.appendChild(el('tbody', null, rows.map(function (x) {
       var r = x.r, name = el('td', null, x.name + ' ', x.here ? el('span', { class: 'pill neutral', text: t('f_on') }) : null); // the scenario the page is calculated with is marked

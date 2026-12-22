@@ -17,3 +17,8 @@
 /* a key in a chart's tooltip: a hairline ring, so the lightest series still shows on the tooltip's ground */
 .tip-k { margin-right: var(--sp-2); vertical-align: -1px; box-shadow: inset 0 0 0 1px var(--line); }
 .tip-k.ln { vertical-align: middle; box-shadow: none; }
+/* a tooltip's line: name and amount on one row; a long name wraps, the amount does not */
+.tip-row { display: flex; align-items: baseline; }
+.tip-row > .tip-k { flex: none; align-self: center; }
+.tip-row > span { color: var(--ink-2); }
+.tip-row > strong { margin-left: auto; padding-left: var(--sp-4); white-space: nowrap; }

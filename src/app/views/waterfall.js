@@ -83,7 +83,7 @@
       yAxis: Object.assign({ type: 'category', inverse: true, data: rows.map(function (r) { return r.name; }) }, ax, { axisLine: { show: false }, splitLine: { show: false },
         axisLabel: Object.assign({}, ax.axisLabel, { color: ink2, fontSize: fs, lineHeight: 15 }, narrow ? { width: 84, overflow: 'break' } : { width: 150, overflow: 'truncate' }) }),
       xAxis: Object.assign({ type: 'value', boundaryGap: [neg ? '18%' : 0, narrow ? '30%' : '18%'] /* room for the amount beside the bar that reaches furthest */, splitNumber: narrow ? 2 : 5 }, ax, { axisLine: { show: false }, axisLabel: Object.assign({}, ax.axisLabel, { formatter: compact, hideOverlap: true }) }),
-      tooltip: Object.assign({ trigger: 'item', confine: true, formatter: function (q) { var r = rows[q.dataIndex]; return '<strong>' + esc(lab(r)) + '</strong><br><span style="color:' + ink2 + '">' + esc(r.name) + ', ' + esc(p.label) + (r.zero || r.kind === 'tot' ? '' : '<br><i class="key" style="background:' + r.fill + '"></i> ' + esc(t(KIND[r.flow]))) + '</span>'; } }, tipStyle()),
+      tooltip: Object.assign({ trigger: 'item', formatter: function (q) { var r = rows[q.dataIndex]; return '<strong>' + esc(lab(r)) + '</strong><br><span style="color:' + ink2 + '">' + esc(r.name) + ', ' + esc(p.label) + (r.zero || r.kind === 'tot' ? '' : '<br><i class="key" style="background:' + r.fill + '"></i> ' + esc(t(KIND[r.flow]))) + '</span>'; } }, tipStyle()),
       series: [{
         type: 'custom', encode: { x: [0, 1], y: 2 }, data: rows.map(function (r, k) { return [r.lo, r.hi, k]; }),
         renderItem: function (params, api) {
@@ -99,6 +99,13 @@
     }, true);
   }
 
+  // the switch between years and months keeps the time on screen: a year opens its first month, a month its year
+  A.wfMode = function (mode) {
+    if (wf.mode === mode) return;
+    var at = A.view ? wfPeriods()[wf.idx] : null; wf.mode = mode; wf.idx = 0;
+    if (at) wfPeriods().some(function (p, i) { if (at.a < p.a || at.a > p.b) return false; wf.idx = i; return true; });
+    renderWf();
+  };
   A.renderWf = renderWf; A.wf = wf;
 
   V.renderWf = renderWf;

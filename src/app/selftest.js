@@ -7,6 +7,7 @@
   A.selftest = async function () {
     var box = $('tests'), btn = $('btnSelftest'), pass = 0, total = 0;
     box.innerHTML = ''; btn.disabled = true;
+    setTimeout(function () { btn.scrollIntoView({ block: 'start' }); }, 0); // the rows appear below the button
     /* A row: its state and its words. The words are functions, so that the rows on screen can be written again in the other
        language (A.selftest.words). Texts are taken from t() inside them, never before. */
     var rows = [];

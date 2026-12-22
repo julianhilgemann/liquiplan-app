@@ -43,8 +43,10 @@
     return { axisLine: { lineStyle: { color: A.css('--axis'), width: 1 } }, axisTick: { show: false }, axisLabel: { color: A.css('--muted'), fontFamily: A.css('--font'), fontSize: px('--fs-xs') }, splitLine: { lineStyle: { color: A.css('--grid'), width: 1, type: 'solid' } } };
   }
   // the tooltip: a popover (surface, popover radius and shadow), text at the small size
+  // one line of a tooltip: key and name, the amount at the right, never apart
+  function tipRow(key, name, amount) { return '<div class="tip-row">' + key + '<span>' + esc(name) + '</span><strong>' + amount + '</strong></div>'; }
   function tipStyle() {
-    return { transitionDuration: 0, padding: [px('--sp-2'), px('--sp-3')], backgroundColor: A.css('--surface'), borderWidth: 0, textStyle: { color: A.css('--ink'), fontFamily: A.css('--font'), fontSize: px('--fs-sm') },
+    return { transitionDuration: 0, confine: true, padding: [px('--sp-2'), px('--sp-3')], backgroundColor: A.css('--surface'), borderWidth: 0, textStyle: { color: A.css('--ink'), fontFamily: A.css('--font'), fontSize: px('--fs-sm') },
       extraCssText: 'border-radius:' + A.css('--r') + ';box-shadow:' + A.css('--shadow-pop') + ';max-width:300px;white-space:normal;' };
   }
   // the zoom slider under a time chart: a quiet track with the series' outline, the window in the neutral fill, round handles
@@ -91,7 +93,7 @@
     function jan(i) { var m = P.months[i]; return !!m && (m.m === 1 || (i === 0 && m.m <= 8)); } // index i = the start of month i
     // every year is named, or every second, third …, so that the names keep a gap at the width and zoom at hand
     var y0 = P.months[0].y;
-    function every(span) { var w = ch.getWidth ? ch.getWidth() : 0; return w > 0 ? Math.max(1, Math.ceil(span / 12 * 4 * px('--fs-xs') / Math.max(1, w - 80))) : 1; }
+    function every(span) { var w = ch.getWidth ? ch.getWidth() : 0; return w > 0 ? Math.max(1, Math.ceil(span / 12 * 5 * px('--fs-xs') / Math.max(1, w - 80))) : 1; }
     var nth = every(zoomEnd);
     function part(on) {
       return on ? { axisLabel: { interval: function (i) { return jan(i) && (P.months[i].y - y0) % nth === 0; }, hideOverlap: true, formatter: function (s, i) { return P.months[i] ? String(P.months[i].y) : ''; } }, splitLine: Object.assign({}, line, { show: true, interval: function (i) { return i > 0 && jan(i); } }) }
@@ -171,7 +173,7 @@
   }
   V.scrollCue = scrollCue; V.edgeCue = edgeCue;
   V.charts = charts; V.hasData = hasData; V.mLabel = mLabel; V.bucketOf = bucketOf; V.SERIES = SERIES; V.chart = chart; V.axisStyle = axisStyle;
-  V.tipStyle = tipStyle; V.zoomSlider = zoomSlider; V.ground = ground; V.px = px; V.compact = compact; V.niceStep = niceStep; V.floorLine = floorLine; V.markShort = markShort; V.fitMark = fitMark; V.yearAxis = yearAxis; V.sw = sw; V.solverNote = solverNote; V.gridNote = gridNote; V.toggleLegend = toggleLegend;
+  V.tipStyle = tipStyle; V.tipRow = tipRow; V.zoomSlider = zoomSlider; V.ground = ground; V.px = px; V.compact = compact; V.niceStep = niceStep; V.floorLine = floorLine; V.markShort = markShort; V.fitMark = fitMark; V.yearAxis = yearAxis; V.sw = sw; V.solverNote = solverNote; V.gridNote = gridNote; V.toggleLegend = toggleLegend;
   V.depName = depName; V.trancheBank = trancheBank;
   /* The plan on screen in legends, cards and columns: the optimiser's words for its own plans, the method's for a plan
      from FIFORev ("Optimiert" → "FIFORev", also as a column of the scenario table; the scenario card's hint). */

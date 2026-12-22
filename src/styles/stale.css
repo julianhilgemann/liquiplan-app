@@ -1,4 +1,8 @@
 .main.stale .kpis, .main.stale #sec-ladder, .main.stale #sec-waterfall, .main.stale #sec-actions, .main.stale #sec-comp { opacity: 0.5; }
+/* the month grid keeps its fields at full strength, they are inputs; its figures are the old result. A colour, not an opacity
+   on the cells, which would break the rows' hairlines into pieces */
+.main.stale #gridTable td:not(.in):not(:first-child) { color: var(--muted); }
+.main.stale #gridTable .pill { opacity: 0.5; }
 /* what belongs to the result on screen fades with it: FIFORev's notes, the line naming the method and the details panel
    (a refusal is about the inputs as they are now and stays at full strength) */
 .main.stale #freNote, .main.stale #freResultLine, .main.stale #freResults { opacity: 0.5; }

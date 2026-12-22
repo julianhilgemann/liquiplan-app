@@ -74,11 +74,12 @@ details.card { display: block; }
 .tile.hero::before, .tile.inverse::before, .tile.bad::before { content: none; }
 
 /* frame: what scrolls on its own inside a card: a table, the ladder, the action list. No outline (a box in a box): its rows'
-   hairlines reach from edge to edge of the card's content, and .tall, which cuts its content off, ends in a hairline */
+   hairlines reach from edge to edge of the card's content. .tall cuts its content off below, where it fades (.more-b); what
+   Tab reaches in it stops clear of the fade */
 .frame { min-width: 0; overflow: auto; background: var(--ground, var(--surface)); }
-.frame.tall { max-height: 560px; border-bottom: 1px solid var(--line); }
+.frame.tall { max-height: 560px; scroll-padding: var(--sp-10); }
 /* the edge fade: whatever scrolls and goes on past an edge fades there until its end is reached: .more to the right (a frame,
-   a row of pill tabs), .more-l to the left, .more-b below (the drawer, a menu). The scripts set the classes: V.scrollCue
+   a row of pill tabs), .more-l to the left, .more-b below (a tall frame, the drawer, a menu). The scripts set the classes: V.scrollCue
    on a frame, V.edgeCue on the rest (both views/shared.js) */
 .more, .more-l, .more-b {
   --cue-l: 0px; --cue-r: 0px; --cue-b: 0px;

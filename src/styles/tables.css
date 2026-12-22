@@ -6,9 +6,9 @@
 table.tbl { border-collapse: separate; border-spacing: 0; width: 100%; font-size: var(--fs-sm); --row: calc(var(--h-ctl) + var(--sp-1)); }
 .tbl th, .tbl td { padding: var(--sp-1) var(--sp-2); text-align: right; border-bottom: 1px solid var(--line); }
 .tbl td { height: var(--row); white-space: nowrap; }
-.tbl thead th { position: sticky; top: 0; z-index: 1; height: var(--row); vertical-align: bottom; background: var(--ground, var(--surface)); border-bottom-color: var(--line-2); font-size: var(--fs-xs); font-weight: 600; line-height: 1.25; color: var(--ink-2); }
+.tbl thead th { position: sticky; top: 0; z-index: 2; height: var(--row); vertical-align: bottom; background: var(--ground, var(--surface)); border-bottom-color: var(--line-2); font-size: var(--fs-xs); font-weight: 600; line-height: 1.25; color: var(--ink-2); }
 .tbl tr > :first-child { position: sticky; left: 0; z-index: 1; padding-left: 0; text-align: left; background: var(--ground, var(--surface)); }
-.tbl thead tr > :first-child { z-index: 2; }
+.tbl thead tr > :first-child { z-index: 3; } /* the header above the first column, whose group rows reach under the other headings */
 .tbl tr > :last-child { padding-right: 0; }
 .tbl tbody tr:last-child > * { border-bottom: 0; }
 .tbl tbody th { font-weight: 500; color: var(--ink); }
@@ -18,17 +18,26 @@ table.tbl { border-collapse: separate; border-spacing: 0; width: 100%; font-size
 .tbl tr.grp > td { height: auto; padding-top: var(--sp-6); padding-bottom: var(--sp-2); vertical-align: bottom; font-weight: 500; color: var(--ink-2); }
 .tbl thead + tbody > tr.grp > td { padding-top: var(--sp-3); }
 .tbl tr.grp > td:first-child { font-size: var(--fs-md); font-weight: 600; color: var(--ink); }
-/* the month grid: colour marks what needs a look, the last covered month carries a line */
-.tbl tr.short > :first-child, .tbl tr.short > .liq { color: var(--crit); font-weight: 600; }
+/* the month grid: colour marks the figure that needs a look and its status, the last covered month carries a line */
+.tbl tr.short > .liq { color: var(--crit); font-weight: 600; }
 .tbl tr.tstar > td { border-bottom: 2px solid var(--accent); }
-/* a cell with a field */
-.tbl td.in { padding: 0 var(--sp-1); position: relative; }
-.tbl td.in input { width: 78px; min-height: var(--h-ctl-sm); padding: 0 var(--sp-2); text-align: right; color: var(--input); border-color: var(--line-2); font-size: var(--fs-sm); }
+.tbl td.last { position: relative; } /* holds its words for screen readers inside the frame */
+.tbl td.last > .sr { right: 0; }
+/* a cell with a field: a quiet ground, no outline until it is pointed at, reached or filled in, so that a column of empty
+   fields does not outshout the figures. The heading ends on the figures' edge, inside the field's own padding, and the
+   next column keeps its distance from the field */
+.tbl td.in { --field: 78px; padding: 0 var(--sp-1); position: relative; }
+.tbl th.in { padding-right: calc(var(--sp-1) + var(--sp-2) + 1px); }
+.tbl .in + :not(.in) { padding-left: var(--sp-5); }
+.tbl td.in input { width: var(--field); min-height: var(--h-ctl-sm); padding: 0 var(--sp-2); text-align: right; color: var(--input); background: var(--surface-2); border-color: transparent; font-size: var(--fs-sm); }
+@media (prefers-contrast: more) { .tbl td.in input { border-color: var(--field-line); } }
 .tbl td.in input:hover { border-color: var(--field-line); }
-@media (max-width: 720px) { .tbl td.in input { width: 104px; } } /* its text is 16px there (responsive.css) */
+.tbl td.in input:focus-visible { border-color: var(--focus); }
+@media (max-width: 720px) { .tbl td.in { --field: 104px; } } /* its text is 16px there (responsive.css) */
 @media (pointer: coarse) { .tbl td.in input { min-height: 36px; } }
 .tbl td.in.is-set input { background: var(--override); border-color: var(--warn); padding-left: var(--sp-6); }
-.tbl td.in .rs { position: absolute; left: var(--sp-2); top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: var(--sp-6); height: var(--sp-6); padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink-2); visibility: hidden; }
+.tbl td.in input[aria-invalid="true"] { border-color: var(--crit); background: var(--crit-bg); }
+.tbl td.in .rs { position: absolute; right: calc(var(--field) - var(--sp-6)); /* inside the field, however wide the column is */ top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: var(--sp-6); height: var(--sp-6); padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink-2); visibility: hidden; }
 .tbl td.in .rs:hover { background: var(--fill-2); }
 .tbl td.in.is-set .rs { visibility: visible; }
 /* the scenario table: names in full on a phone too, so that the first figure stands beside them */

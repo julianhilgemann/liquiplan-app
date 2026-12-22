@@ -150,17 +150,23 @@
     return function () { var sel = {}; items.forEach(function (it) { sel[it.name] = !off[it.key]; }); return { show: false, data: items.map(function (it) { return it.name; }), selected: sel }; };
   }
 
-  /* A frame that holds more to the right than it shows fades at that edge (.more, organisms.css) until it is scrolled to
-     its end: on a phone the only sign that the month grid goes on. Follows scrolling and changes of size. */
+  /* A frame that holds more than it shows, to the right or below, fades at that edge (.more, .more-b, organisms.css) until it
+     is scrolled to its end: the only sign that the month grid and the action list go on. Follows scrolling, changes of size
+     and new content (the action list replaces its table). */
   function scrollCue(frame) {
-    var sync = function () { frame.classList.toggle('more', frame.scrollWidth - frame.clientWidth - frame.scrollLeft > 2); };
+    var sync = function () {
+      frame.classList.toggle('more', frame.scrollWidth - frame.clientWidth - frame.scrollLeft > 2);
+      frame.classList.toggle('more-b', frame.scrollHeight - frame.clientHeight - frame.scrollTop > 2);
+    };
+    var ro = window.ResizeObserver ? new ResizeObserver(sync) : null;
+    var watch = function () { if (ro) { ro.disconnect(); ro.observe(frame); if (frame.firstElementChild) ro.observe(frame.firstElementChild); } sync(); };
     frame.addEventListener('scroll', sync, { passive: true });
-    if (window.ResizeObserver) { var ro = new ResizeObserver(sync); ro.observe(frame); if (frame.firstElementChild) ro.observe(frame.firstElementChild); }
-    return frame;
+    if (window.MutationObserver) new MutationObserver(watch).observe(frame, { childList: true });
+    watch(); return frame;
   }
   /* The edge fade (.more, .more-l, .more-b in organisms.css) on what scrolls outside a card's frame: a row of pill tabs to
-     both sides, the drawer and a page's menu below. scrollCue does the same for a frame, whose first
-     column stays at the left edge. Follows scrolling, changes of size and new content. */
+     both sides, the drawer and a page's menu below. scrollCue does the same for a frame, to the right and below: its
+     first column stays at the left edge. Follows scrolling, changes of size and new content. */
   function edgeCue(box) {
     var sync = function () {
       box.classList.toggle('more', box.scrollWidth - box.clientWidth - box.scrollLeft > 2); box.classList.toggle('more-l', box.scrollLeft > 2);

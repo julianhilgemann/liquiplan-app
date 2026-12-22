@@ -43,24 +43,28 @@
     out.sort(function (a, b) { return C.cmpDate(a.sort, b.sort) || (a.type === 'mat' ? -1 : 1); });
     return out;
   }
+  var shown = null; // the result whose list is on screen
   function renderActions() {
-    var v = A.view, box = $('acts'), st = $('actStanding'); box.innerHTML = ''; st.innerHTML = '';
-    if (!v) { st.classList.add('hide'); box.appendChild(el('div', { class: 'empty', text: A.lastError ? t('v_hint') : A.busy ? V.busyText() : t('k_notRun') })); return; }
-    st.classList.remove('hide');
+    var v = A.view, box = $('acts'), st = $('actStanding'), fifo = !!v && v.engine === 'fifo'; box.innerHTML = ''; st.innerHTML = '';
+    $('actNote').textContent = fifo ? t('fre_actionNote') : ''; $('actCount').textContent = ''; st.classList.toggle('hide', !v || fifo);
+    if (!v) { box.appendChild(el('div', { class: 'empty', text: A.lastError ? t('v_hint') : A.busy ? V.busyText() : t('k_notRun') })); return; }
+    // the one task that comes back every month, above the dated ones; FIFORev lists its transfers one by one
     var P = v.P, prev = C.ymOf(P.idx0 - 1), d0 = C.penultimateBusinessDay(prev.y, prev.m), mi = 0;
     if (C.cmpDate(d0, P.start) < 0) { var cur = C.ymOf(P.idx0); d0 = C.penultimateBusinessDay(cur.y, cur.m); mi = Math.min(1, P.H - 1); }
-    st.innerHTML = esc(t('a_standing', { d: A.dateStr(d0, true).replace(' ', '\u00a0'), a: A.eur(P.outflow[mi]) })).replace('T+1', function (s) { return A.term('t1', s); }); // the term explains itself where the sentence uses it
-    if(v.engine==='fifo')st.textContent=t('fre_actionNote');
+    if (!fifo) st.appendChild(el('ul', { class: 'kvs plain lg' }, el('li', { class: 'kv' },
+      el('span', { class: 'k' }, el('span', { text: t('a_standing') }), el('small', { html: esc(t('a_standingBy', { d: A.dateStr(d0, true).replace(' ', '\u00a0') })).replace('T+1', function (s) { return A.term('t1', s); }) })), // the term explains itself where the sentence uses it
+      el('span', { class: 'v', text: A.eur(P.outflow[mi]) }))));
     // one table, grouped by date: a header row per date with its sums, then one row per action in fixed columns
-    var groups = [], g = null, showMat = $('actShowMat').checked;
+    var groups = [], g = null, n = 0, end = null, showMat = $('actShowMat').checked;
     buildActions(v).forEach(function (a) {
       if (a.type === 'mat' && !showMat) return;
       if (!g || g.when !== a.when) { g = { when: a.when, items: [] }; groups.push(g); }
-      g.items.push(a);
+      g.items.push(a); n++; end = a.sort;
     });
+    if (n > 1) $('actCount').textContent = t('a_count', { n: n, m: A.monthLabel(end, true) }); // how far the list goes below what the frame shows
     if (!groups.length) { box.appendChild(el('div', { class: 'empty', text: t('a_none') })); return; }
     // the amount comes last, right-aligned under the sum of its group; the classes place the cells on a phone (actions.css)
-    var fifo = v.engine === 'fifo', cols = fifo ? [['c_type', 'l'], ['fre_from', 'l'], ['fre_to', 'l'], ['c_rate', ''], ['fre_locked', ''], ['c_amount', '']]
+    var cols = fifo ? [['c_type', 'l'], ['fre_from', 'l'], ['fre_to', 'l'], ['c_rate', ''], ['fre_locked', ''], ['c_amount', '']]
       : [['c_type', 'l'], ['c_product', 'l'], ['c_bank', 'l'], ['c_rate', ''], ['c_due', ''], ['c_amount', '']];
     var tbl = el('table', { class: 'tbl acts-tbl' + (fifo ? ' fifo' : '') });
     tbl.appendChild(el('thead', null, el('tr', null, cols.map(function (c,i) { return el('th', { class: c[1], scope: 'col', text: t(c[0]) }); }))));
@@ -73,13 +77,14 @@
         var cell = function (cls, val) { return el('td', { class: cls + (val ? '' : ' nil'), text: val || '–' }); };
         var last = cell('end', end); last.setAttribute('data-l', t(cols[4][0]));
         body.appendChild(el('tr', { class: a.type },
-          el('td', { class: 'l' }, el('span', { class: 'tag', text: fifo ? t('fre_action_' + a.type) : t(a.type === 'mat' ? 't_mature' : a.pinned ? 't_pinned' : 't_place') })),
+          el('td', { class: 'l' }, el('span', { class: a.type === 'place' && !a.pinned ? null : 'tag', text: fifo ? t('fre_action_' + a.type) : t(a.type === 'mat' ? 't_mature' : a.pinned ? 't_pinned' : 't_place') })), // the usual kind is plain text
           cell('l p', fifo ? a.bank : a.product), cell('l to', fifo ? a.product : a.bank), cell('', a.rate ? A.pct(a.rate * 100) : ''), last,
           el('td', { class: 'amt', text: A.money(a.amount) })));
       });
       tbl.appendChild(body);
     });
     box.appendChild(tbl);
+    if (shown !== v) { shown = v; box.scrollTop = 0; } // a new plan is read from its first date
   }
 
   A.renderActions = renderActions; A.buildActions = buildActions;

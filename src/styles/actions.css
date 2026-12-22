@@ -1,25 +1,26 @@
 /* ---------- actions: what the action list adds to the table (tables.css): the chips, and two lines per entry on a phone ---------- */
 .acts-tbl td.p, .acts-tbl td.to { white-space: normal; } /* a long name wraps before the amount leaves the card */
+#actCount { margin-right: var(--sp-3); } /* a fact about the list, not a label of the switch beside it */
 .acts-tbl td.amt { font-weight: 600; }
 .acts-tbl tr.mat td:not(.nil) { color: var(--ink-2); }
 .acts-tbl tr.mat td.amt { font-weight: 400; }
-/* the kind of an action: a chip in the colour of its kind */
+/* the kind of an action: a chip in the colour of its kind. A placement, the usual kind, is plain text, so that what differs
+   stands out; one the reader has set by hand (t_pinned) keeps the neutral chip */
+.acts-tbl tr.place > td:first-child { color: var(--ink-2); }
 .acts-tbl .tag { display: inline-block; font-size: var(--fs-xs); font-weight: 500; padding: 0 var(--sp-2); line-height: var(--sp-5); border-radius: var(--r-pill); background: var(--fill); color: var(--ink-2); }
-.acts-tbl .tag + .tag { margin-left: var(--sp-1); }
-.acts-tbl tr.place .tag:first-child { background: var(--chip-place); color: var(--chip-place-ink); }
-.acts-tbl tr.mat .tag:first-child { background: var(--chip-mat); color: var(--chip-mat-ink); }
+.acts-tbl tr.mat .tag { background: var(--chip-mat); color: var(--chip-mat-ink); }
 /* FIFORev's further kinds of action: chips like the others */
-.acts-tbl tr.withdrawal .tag:first-child { background: var(--chip-withdrawal); color: var(--chip-withdrawal-ink); }
-.acts-tbl tr.transfer .tag:first-child { background: var(--chip-transfer); color: var(--chip-transfer-ink); }
-.acts-tbl tr.top-up .tag:first-child { background: var(--chip-top-up); color: var(--chip-top-up-ink); }
-.acts-tbl tr.closure .tag:first-child { background: var(--chip-closure); color: var(--chip-closure-ink); }
+.acts-tbl tr.withdrawal .tag { background: var(--chip-withdrawal); color: var(--chip-withdrawal-ink); }
+.acts-tbl tr.transfer .tag { background: var(--chip-transfer); color: var(--chip-transfer-ink); }
+.acts-tbl tr.top-up .tag { background: var(--chip-top-up); color: var(--chip-top-up-ink); }
+.acts-tbl tr.closure .tag { background: var(--chip-closure); color: var(--chip-closure-ink); }
 /* the phone: product and amount on the first line; kind, bank, rate and the date it runs to on the second. A FIFORev entry
    has an account on either side: from and amount, then to, then kind, rate and what is locked. The header row stays for
    screen readers */
 @media (max-width: 720px) {
   .acts-tbl thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .acts-tbl, .acts-tbl tbody { display: block; }
-  .acts-tbl tr { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: var(--sp-1) var(--sp-2); padding: var(--sp-3) 0; border-bottom: 1px solid var(--line); }
+  .acts-tbl tr { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: var(--sp-1) var(--sp-3); padding: var(--sp-3) 0; border-bottom: 1px solid var(--line); }
   .acts-tbl tbody tr:last-child { border-bottom: 0; }
   .acts-tbl tr > td, .acts-tbl tr > td:first-child { position: static; height: auto; padding: 0; border: 0; white-space: normal; text-align: left; background: none; color: var(--ink-2); }
   .acts-tbl tr > :is(td.p, td.amt) { font-size: var(--fs-md); }

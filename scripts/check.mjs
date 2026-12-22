@@ -38,7 +38,7 @@
 //  11. runs that end otherwise, in a page of their own: a cancel (button and Escape) for each method, with and without an
 //      earlier result, shows no error and puts the badge back; inputs prepare() refuses end every method's run with the
 //      holding named in German and English, the earlier result kept, and the next press calculating; an out-of-date
-//      FIFORev result fades with its notes; step by step (the toolbar's button and the link in the handbook's methodology
+//      FIFORev result goes quiet with its notes, in colour only, and nothing moves; step by step (the toolbar's button and the link in the handbook's methodology
 //      chapter) says why it is not available for a FIFORev plan or the method FIFORev, and with "both" runs and opens on the optimiser's result; the retirement example with "both" (FIFORev
 //      refuses it) is the optimiser's run with its rate scenarios;
 //  12. no sideways overflow at 360, 768 and 1440 px in the analysis, the wizard, the step-by-step view, the handbook, the
@@ -57,6 +57,7 @@
 //      below it; its first entry, the overview, is in view from the last section and leads to the top of the page at every
 //      width, and so does the title, out of the handbook too, and the round button of a window lower than 500 px; from a
 //      scrolled handbook chapter the first entry of the menu (390 px) and the button at the bottom (1024 px) lead there;
+//      up to 1100 px the inputs drawer keeps the focus and the page behind it is out of reach only while it is open;
 //  13. the in-app consistency check (the last group of the inputs) passes every line;
 //  14. README links into the code such as [`name()`](src/app/x.js#L42) point at a line that contains the name;
 //  15. CHANGELOG.md and the README's "What's new" are what scripts/changelog.mjs writes from the app's changelog.
@@ -73,7 +74,7 @@ import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from '
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
-import { atMost, loadPlaywright, openBrowser } from './headless.mjs';
+import { atMost, loadPlaywright, openBrowser, still } from './headless.mjs';
 import { bankUiSmoke } from './check-bank-ui.mjs';
 import { bankEditorSmoke } from './check-bank-editor.mjs';
 import { bankImportSmoke } from './check-bank-import.mjs';
@@ -175,7 +176,7 @@ async function inBrowser(name) {
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|net::ERR/.test(m.text())) errors.push(m.text()); });
   const url = pathToFileURL(DIST).href;
-  const settle = (ms = 150) => page.waitForTimeout(ms);
+  const settle = async (ms = 150) => { await page.waitForTimeout(ms); await still(page); }; // and no transition half way
   const typeset = () => page.waitForFunction(() => { const b = document.querySelector('#hbBody .th-body'); return !b || !b.classList.contains('th-wait'); }, null, { timeout: 30000 }).catch(() => {});
   const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   const widths = async (what, prepare) => {
@@ -472,6 +473,39 @@ async function inBrowser(name) {
       tiles.push(await page.evaluate((step) => ({ step, kpis: document.getElementById('kpis').clientWidth, gone: Array.from(document.querySelectorAll('#kpis .tile')).filter((n) => { const v = n.querySelector('.val').getBoundingClientRect(); return !(v.width > 0 && v.height > 0); }).map((n) => n.className) }), step));
     }
     check(tiles.every((x) => !x.gone.length) && tiles[0].kpis !== tiles[1].kpis && tiles[0].kpis === tiles[2].kpis, tag('every tile of the overview keeps its figure when the inputs drawer is closed and opened again'), JSON.stringify(tiles));
+    // the inputs drawer over the page (up to 1100 px): it takes the focus, the page behind it is out of reach, and however it
+    // closes the page is within reach again and the focus is not lost: by its button, a tap beside it, Escape, a wider
+    // window (and back), another page, and with a dialog opened and closed over it
+    const stuck = [];
+    for (const w of [1024, 390]) {
+      const reach = () => page.evaluate(() => { const f = document.activeElement; return { inert: ['.top', '#main', '#shell', '#wizard', '#btnTop'].filter((s) => document.querySelector(s).inert).join(' '), open: document.getElementById('shell').classList.contains('drawer'), focus: f === document.body ? '' : f.id, inside: document.getElementById('side').contains(f) }; });
+      const ways = {
+        'its button': ['btnInputs', () => page.click('#btnCloseSide')],
+        'a tap beside it': ['btnInputs', () => page.mouse.click(w - 4, 450)],
+        Escape: ['btnInputs', () => page.keyboard.press('Escape')],
+        'a wider window': [null, async () => { await page.setViewportSize({ width: 1280, height: 900 }); await settle(200); }],
+        'the handbook': [null, () => page.evaluate(() => { location.hash = '#handbuch'; })],
+        'a dialog over it, then Escape twice': ['btnInputs', async () => {
+          await page.evaluate(() => LP.app.openJsonModal('x', '', '{}', 'x.json', null)); await settle(100);
+          const s = await reach(); if (s.inert !== '.top #main #shell #wizard #btnTop') stuck.push(`${w}px, a dialog over the drawer: ${JSON.stringify(s)}`);
+          await page.evaluate(() => document.getElementById('modalClose').click()); await settle(100);
+          const b = await reach(); if (b.inert !== '.top #main #btnTop' || !b.open) stuck.push(`${w}px, the dialog closed again: ${JSON.stringify(b)}`);
+          await page.keyboard.press('Escape');
+        }],
+      };
+      for (const [how, [focus, close]] of Object.entries(ways)) {
+        await page.setViewportSize({ width: w, height: 900 }); await settle(200);
+        await page.click('#btnInputs'); await settle(300);
+        const s = await reach(); if (s.inert !== '.top #main #btnTop' || s.focus !== 'btnCloseSide' || !s.open) stuck.push(`${w}px, open: ${JSON.stringify(s)}`);
+        await page.keyboard.press('Shift+Tab'); await page.keyboard.press('Tab'); await page.keyboard.press('Tab');
+        const k = await reach(); if (!k.inside) stuck.push(`${w}px: Tab leaves the drawer for ${k.focus || 'the page'}`);
+        await close(); await settle(300);
+        if (how === 'a wider window') { await page.setViewportSize({ width: w, height: 900 }); await settle(200); }
+        const c = await reach(); if (c.inert || c.open || (focus && c.focus !== focus)) stuck.push(`${w}px, closed by ${how}: ${JSON.stringify(c)}`);
+        if (how === 'the handbook') { await page.evaluate(() => LP.app.handbook.close()); await settle(200); const h = await reach(); if (h.inert || h.open) stuck.push(`${w}px, back from the handbook: ${JSON.stringify(h)}`); }
+      }
+    }
+    check(!stuck.length, tag('up to 1100 px the inputs drawer takes the focus and keeps Tab, the page behind it is out of reach, and it is within reach again however the drawer closes: its button, a tap beside it, Escape, a wider window, the handbook, a dialog in between; at 1024 and 390 px'), stuck.join('; '));
     await page.setViewportSize({ width: 1280, height: 900 }); await settle(200);
     await page.click('#btnWizard'); await settle(300);
     await widths('the wizard');
@@ -751,7 +785,7 @@ async function sameBar(page, tag, settle) {
 /* Runs that end otherwise than with a result, in a page of their own (the demo, 1280 px):
    - cancel (Abbrechen, and Escape for a comparison) for each method, without and with an earlier result: no error box,
      the badge as before the run, the earlier result still on screen;
-   - an out-of-date FIFORev result: its notes fade with the tiles;
+   - an out-of-date FIFORev result: all of it, its notes included, goes quiet by one rule, and nothing moves;
    - inputs prepare() refuses (a holding whose contract opening lies after its maturity), for each method: the run ends,
      not busy, no dialog, the badge says it failed, the box names the holding in German and in English, the earlier
      result stays; once the inputs are corrected the next press calculates;
@@ -766,7 +800,7 @@ async function runEnds(browser, url, tag) {
   const page = await ctx.newPage(), errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|net::ERR/.test(m.text())) errors.push(m.text()); });
-  const settle = (ms = 150) => page.waitForTimeout(ms);
+  const settle = async (ms = 150) => { await page.waitForTimeout(ms); await still(page); }; // and no transition half way
   const idle = (ms = 120000) => page.waitForFunction(() => !LP.app.busy && !LP.views.RS.open, null, { timeout: ms, polling: 100 }).then(() => true, () => false);
   const engine = async (kind, mode) => { await page.selectOption('#freEngine', kind); if (mode) await page.selectOption('#freMode', mode); await settle(100); };
   const pick = (kind) => page.click(`#freView button[value="${kind}"]`); // which of two results is on screen
@@ -801,10 +835,19 @@ async function runEnds(browser, url, tag) {
       for (const [k, h] of runs) { const r = await cancel(k, h); if (!r.ok) bad.push(r.detail); }
       check(!bad.length, tag('a cancelled run with a result on screen (optimiser, FIFORev, both, both by Escape): no error, the badge as before, the result stays'), bad.join('; '));
 
-      // an out-of-date FIFORev result: its notes fade with the tiles
+      // an out-of-date result: the colour goes quiet by one rule for everything that belongs to it, FIFORev's notes and the
+      // timeline included, the text keeps its strength, the two strong tiles are quiet ones, and nothing moves
+      const places = () => page.evaluate(() => Array.from(document.querySelectorAll('#main *')).filter((n) => n.offsetParent && !n.closest('#staleNote, .sr')).map((n) => { const r = n.getBoundingClientRect(); return [(n.id || n.className || n.tagName) + '', ...[r.left, r.top, r.width, r.height].map((v) => Math.round(v * 2) / 2)].join(' '); }));
+      const before = await places();
       await page.evaluate(() => LP.app.touch((st) => { st.need += 1; })); await settle(200);
-      const fade = await page.evaluate(() => { const o = (id) => { const n = document.getElementById(id); return n.classList.contains('hide') ? null : +getComputedStyle(n).opacity; }; return { note: o('freNote'), line: o('freResultLine'), kpis: +getComputedStyle(document.getElementById('kpis')).opacity }; });
-      check(fade.note != null && fade.note < 1 && fade.note === fade.kpis && (fade.line == null || fade.line === fade.kpis), tag('an out-of-date FIFORev result: its notes and the line naming the method fade with the tiles'), JSON.stringify(fade));
+      const after = await places(), shifted = after.filter((x, i) => x !== before[i]);
+      check(before.length > 100 && before.length === after.length && !shifted.length, tag('changing an input moves nothing in the results'), `${before.length} parts before, ${after.length} after; ${shifted.slice(0, 4).join('; ')}`);
+      const quiet = await page.evaluate(() => {
+        const css = (n) => getComputedStyle(n), seen = ['kpis', 'sec-zeit', 'sec-ladder', 'sec-waterfall', 'sec-actions', 'sec-comp', 'freNote', 'freResultLine', 'freResults'].map((id) => document.getElementById(id)).filter((n) => !n.classList.contains('hide'));
+        const pale = Array.from(document.querySelectorAll('#main > :not(#staleNote), #main .tile, #main .tile > *')).filter((n) => n.offsetParent && +css(n).opacity < 1).map((n) => n.id || n.className);
+        return { rule: [...new Set(seen.map((n) => css(n).filter))], note: seen.some((n) => n.id === 'freNote'), pale, tiles: [...new Set(Array.from(document.querySelectorAll('#kpis .tile')).map((n) => css(n).backgroundColor))] };
+      });
+      check(quiet.rule.length === 1 && quiet.rule[0] !== 'none' && quiet.note && !quiet.pale.length && quiet.tiles.length === 1, tag("an out-of-date FIFORev result: the tiles, the timeline, every section and FIFORev's notes go quiet by one rule, in colour and not in opacity, and the tiles have one ground"), JSON.stringify(quiet));
       await page.evaluate(() => LP.app.touch((st) => { st.need -= 1; })); await settle(200);
 
       // inputs that prepare() refuses

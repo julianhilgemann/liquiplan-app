@@ -9,7 +9,6 @@
 }
 .za-hint-touch { display: none; }
 @media (pointer: coarse) { .za-hint-fine { display: none; } .za-hint-touch { display: inline; } }
-.main.stale #sec-zeit { opacity: 0.5; }
 
 /* the bands: one SVG drawn at the width of its box, so every band shares the same month positions */
 .za-plot { position: relative; min-width: 0; touch-action: pan-y; cursor: crosshair; border-radius: var(--r-sm); -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
@@ -39,7 +38,7 @@
 .za-cur-pin { display: none; fill: var(--ink); }
 .za-svg.pin .za-cur-pin { display: inline; }
 /* with a cursor, what is not part of that month steps back */
-.za-rung, .za-bar { transition: opacity 0.12s; }
+.za-rung, .za-bar { transition: opacity var(--t-fast); }
 .za-svg.on .za-rung:not(.at), .za-svg.on .za-bar:not(.at) { opacity: 0.3; }
 @media (prefers-reduced-motion: reduce) { .za-rung, .za-bar { transition: none; } }
 

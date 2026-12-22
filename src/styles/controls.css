@@ -4,7 +4,7 @@
 
 /* fields */
 select, input[type="text"], input[type="number"], input[type="date"], input[type="month"], textarea {
-  background-color: var(--surface); border: 1px solid var(--field-line); border-radius: var(--r-sm); padding: var(--sp-1) var(--sp-2); min-height: var(--h-ctl); max-width: 100%; font-size: var(--fs-md);
+  background-color: var(--surface); border: 1px solid var(--field-line); border-radius: var(--r-sm); padding: var(--sp-1) var(--sp-2); min-height: var(--h-ctl); max-width: 100%; font-size: var(--fs-md); transition: background-color var(--t-fast), border-color var(--t-fast);
 }
 /* the chevrons are an image: a data URI cannot read a custom property, so its grey is written out (it reads on both grounds) */
 select { -webkit-appearance: none; appearance: none; padding-right: calc(var(--sp-6) + var(--sp-1)); text-overflow: ellipsis; overflow: hidden; /* without it WebKit lets a long option spill out and widen the page */
@@ -22,7 +22,7 @@ input[type="range"] { width: 100%; margin: var(--sp-1) 0; accent-color: var(--ac
 textarea { width: 100%; min-height: 110px; font: var(--fs-sm)/1.5 var(--mono); }
 
 /* buttons: a pill on a neutral fill; hover, pressed and focus change the ground, never the size */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); min-height: var(--h-ctl); padding: 0 var(--sp-4); border: 0; border-radius: var(--r-pill); background: var(--fill); color: var(--ink); font-size: var(--fs-md); font-weight: 500; white-space: nowrap; transition: background-color 0.12s ease-out; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); min-height: var(--h-ctl); padding: 0 var(--sp-4); border: 0; border-radius: var(--r-pill); background: var(--fill); color: var(--ink); font-size: var(--fs-md); font-weight: 500; white-space: nowrap; transition: background-color var(--t-fast), color var(--t-fast); }
 .btn:hover:not([disabled]) { background: var(--fill-2); }
 .btn:active:not([disabled]) { background: var(--fill-3); }
 .btn[disabled], .btn[aria-disabled="true"] { opacity: var(--o-disabled); cursor: default; }
@@ -95,7 +95,7 @@ a.btn, a.btn:hover { text-decoration: none; }
 
 /* segmented control: equal segments in a pill, a raised thumb marks the selection, the label weight never changes */
 .seg { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 2px; background: var(--fill); border-radius: var(--r-pill); flex: none; }
-.seg button { border: 0; background: transparent; border-radius: var(--r-pill); padding: 0 var(--sp-3); min-height: var(--h-ctl-sm); font-size: var(--fs-sm); font-weight: 500; color: var(--ink); white-space: nowrap; }
+.seg button { border: 0; background: transparent; border-radius: var(--r-pill); padding: 0 var(--sp-3); min-height: var(--h-ctl-sm); font-size: var(--fs-sm); font-weight: 500; color: var(--ink); white-space: nowrap; transition: background-color var(--t-fast), box-shadow var(--t-fast); }
 .seg button:hover:not([aria-pressed="true"]) { background: var(--fill); }
 .seg button:active:not([aria-pressed="true"]) { background: var(--fill-2); }
 .seg button[aria-pressed="true"] { background: var(--thumb); box-shadow: var(--shadow-thumb); }
@@ -112,7 +112,7 @@ a.btn, a.btn:hover { text-decoration: none; }
 .nav { gap: 0; max-width: 100%; overflow: visible; }
 .nav-more { display: flex; gap: 2px; min-width: 0; margin: calc(-1 * var(--sp-1)); margin-left: 0; padding: var(--sp-1); padding-left: 2px; border-radius: 0 var(--r-pill) var(--r-pill) 0; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; } /* as high as the pill: a thumb's shadow is not cut */
 .nav-more::-webkit-scrollbar { display: none; }
-.nav button, .yrs button { flex: none; border: 0; background: transparent; border-radius: var(--r-pill); padding: 0 var(--sp-4); min-height: var(--h-ctl); white-space: nowrap; font-size: var(--fs-md); font-weight: 500; color: var(--ink-2); }
+.nav button, .yrs button { flex: none; border: 0; background: transparent; border-radius: var(--r-pill); padding: 0 var(--sp-4); min-height: var(--h-ctl); white-space: nowrap; font-size: var(--fs-md); font-weight: 500; color: var(--ink-2); transition: background-color var(--t-fast), color var(--t-fast), box-shadow var(--t-fast); }
 /* the years are as high as the arrows beside them (--h-ctl); on touch every year keeps the 44 px target (responsive.css) */
 .yrs { padding: 2px; }
 .yrs button { min-height: calc(var(--h-ctl) - 4px); }

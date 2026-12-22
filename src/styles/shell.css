@@ -56,7 +56,8 @@ html:has(#app:not(.hb, .rp, .wiz) :is(#nav, .top) :focus) { --nav-focus: var(--p
   .shell::before { content: ""; z-index: 49; background: var(--surface); }
   .shell.drawer .side, .shell.drawer::before { transform: none; visibility: visible; transition: transform 0.22s ease-out, visibility 0s; }
   .shell.drawer::before { box-shadow: var(--shadow-pop); }
-  .shell.drawer .scrim { display: block; position: fixed; inset: 0; background: var(--scrim); z-index: 45; }
+  .shell.drawer .scrim { display: block; position: fixed; inset: 0; background: var(--scrim); z-index: 45; transition: opacity var(--t-pop); }
+  @starting-style { .shell.drawer .scrim { opacity: 0; } }
 }
 @media (max-height: 499.98px) and (min-width: 721px) and (max-width: 1359.98px) { .shell { padding-bottom: calc(var(--dock-b) + var(--h-ctl-lg) + var(--sp-4)); } } /* the last line scrolls clear of .to-top */
 @media (max-width: 720px) { .shell { padding: var(--sp-3) var(--sp-4) calc(var(--end) + var(--sp-4)); } } /* the last line scrolls clear of the dock */

@@ -86,9 +86,10 @@
 /* Export / Import: a popover, lifted on --surface, the shadow carries the edge (and, in dark, a ring) */
 .menu { position: relative; }
 #btnMenu svg { width: var(--sp-4); height: var(--sp-4); flex: none; }
-.menu-pop { position: absolute; right: 0; top: calc(100% + var(--sp-1)); background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--shadow-pop); padding: var(--sp-1); width: max-content; min-width: 260px; max-width: 340px; max-height: 65vh; overflow-y: auto; display: none; z-index: 40; }
+.menu-pop { position: absolute; right: 0; top: calc(100% + var(--sp-1)); background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--shadow-pop); padding: var(--sp-1); width: max-content; min-width: 260px; max-width: 340px; max-height: 65vh; overflow-y: auto; display: none; z-index: 40; transition: opacity var(--t-pop); }
 .menu.open .menu-pop { display: grid; gap: 1px; }
-.menu-pop button { text-align: left; border: 0; background: transparent; padding: var(--sp-2) var(--sp-3); border-radius: var(--r); font-size: var(--fs-md); }
+@starting-style { .menu.open .menu-pop { opacity: 0; } }
+.menu-pop button { text-align: left; border: 0; background: transparent; padding: var(--sp-2) var(--sp-3); border-radius: var(--r); font-size: var(--fs-md); transition: background-color var(--t-fast); }
 .menu-pop button:hover { background: var(--fill); }
 .menu-pop button:active { background: var(--fill-2); }
 .menu-pop button:focus-visible { background: var(--fill); outline: 2px solid var(--focus); outline-offset: -2px; }
@@ -157,6 +158,8 @@
 .dock.open::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--scrim); }
 .dock-pop { display: none; position: absolute; right: 0; bottom: calc(100% + var(--sp-2)); width: min(400px, calc(100vw - 2 * var(--sp-4))); overflow: hidden; border-radius: var(--r-xl); background: var(--surface); box-shadow: var(--shadow-pop); }
 .dock.open .dock-pop { display: block; }
+.dock-pop, .dock::before { transition: opacity var(--t-pop); }
+@starting-style { .dock.open .dock-pop, .dock.open::before { opacity: 0; } }
 .dock-menu { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: center; gap: var(--sp-2); max-height: calc(100vh - var(--dock-b) - var(--h-ctl-lg) - var(--sp-2) - var(--sp-4)); max-height: calc(100dvh - var(--dock-b) - var(--h-ctl-lg) - var(--sp-2) - var(--sp-4)); padding: var(--sp-3); overflow-y: auto; overscroll-behavior: contain; }
 /* the overview, the pages side by side (the current one filled), in the analysis a row per select with its name before it, language and appearance, Export / Import */
 .dock-menu > * { grid-column: 1 / -1; min-width: 0; }

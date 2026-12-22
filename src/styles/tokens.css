@@ -34,6 +34,8 @@
   --scrim:         var(--if-light, rgba(0, 0, 0, 0.32)) var(--if-dark, rgba(0, 0, 0, 0.55));
   /* a disabled control is drawn at this opacity: its label keeps 3:1, legible and visibly off */
   --o-disabled:    0.55;
+  /* a result older than the inputs: its colours step back, its text keeps its contrast */
+  --f-stale:       grayscale(0.9);
 
   /* the strongest neutral control, links and focus */
   --accent:        var(--if-light, #1d1d1f) var(--if-dark, #f5f5f7);
@@ -161,11 +163,13 @@
   --r-xl: 22px; --r-lg: 16px; --r: 12px; --r-sm: 8px; --r-pill: 999px; --radius: var(--r-lg);
   /* spacing steps (4 px grid) */
   --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px; --sp-8: 32px; --sp-10: 40px;
-  /* type steps: label, small, body, reading (the handbook, a list tapped on a phone), title, figure, large figure, headline figure */
-  --fs-xs: 11.5px; --fs-sm: 12.5px; --fs-md: 14px; --fs-read: 15px; --fs-lg: 17px; --fs-xl: 24px; --fs-2xl: 36px; --fs-hero: clamp(36px, 4.4vw, 52px);
+  /* type steps: label, small, body, reading (the handbook, a list tapped on a phone), small figure and app name, title of a card or a dialog, figure, large figure, headline figure */
+  --fs-xs: 11.5px; --fs-sm: 12.5px; --fs-md: 14px; --fs-read: 15px; --fs-lg: 17px; --fs-title: 20px; --fs-xl: 24px; --fs-2xl: 36px; --fs-hero: clamp(36px, 4.4vw, 52px);
   /* control heights: small, default, touch */
   --h-ctl-sm: 28px; --h-ctl: 32px; --h-ctl-lg: 44px;
   --top-h: 68px;
+  /* motion: a ground or a colour that answers the pointer; what opens over the page (by opacity, it never moves) */
+  --t-fast: 120ms ease-out; --t-pop: 160ms ease-out;
 }
 /* Increase Contrast: stronger separators, secondary text at full strength */
 @media (prefers-contrast: more) {

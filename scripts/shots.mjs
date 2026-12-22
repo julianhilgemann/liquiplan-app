@@ -41,7 +41,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { openBrowser } from './headless.mjs';
+import { openBrowser, still } from './headless.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -120,7 +120,7 @@ async function inContext(dpr, widths) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|net::ERR/.test(m.text())) errors.push(m.text()); });
-  const settle = (ms = 150) => page.waitForTimeout(ms);
+  const settle = async (ms = 150) => { await page.waitForTimeout(ms); await still(page); }; // and no transition half way
   // a click in the page (not through the pointer: an open drawer or dialog would take a pointer click)
   const press = (id) => page.evaluate((x) => document.getElementById(x).click(), id);
   const appClass = (c, on) => page.waitForFunction(([c, on]) => document.getElementById('app').classList.contains(c) === on, [c, on], { timeout: 15000 }).catch(() => {});
@@ -189,7 +189,7 @@ async function inContext(dpr, widths) {
       const s = { view, width, theme, lang, file: '', sw: 0, errors: errors.slice(from), note: 'TOOL FAILED: ' + e.message.split('\n')[0], failed: true };
       shots.push(s); line(s);
       await page.setViewportSize({ width, height: HEIGHT }).catch(() => {});
-      await page.evaluate(() => { const a = document.getElementById('app'), A = LP.app; if (a.classList.contains('wiz')) document.getElementById('btnWizard').click(); if (a.classList.contains('rp')) A.replay.close(); if (a.classList.contains('hb')) A.handbook.close(); document.getElementById('shell').classList.remove('drawer'); }).catch(() => {});
+      await page.evaluate(() => { const a = document.getElementById('app'), A = LP.app; if (a.classList.contains('wiz')) document.getElementById('btnWizard').click(); if (a.classList.contains('rp')) A.replay.close(); if (a.classList.contains('hb')) A.handbook.close(); if (document.getElementById('shell').classList.contains('drawer')) document.getElementById('btnCloseSide').click(); }).catch(() => {});
       await settle(300);
     }
   }
@@ -213,7 +213,7 @@ async function inContext(dpr, widths) {
       await page.setViewportSize({ width, height: Math.min(12000, Math.max(HEIGHT, h)) }); await settle(350);
     }
     await page.evaluate(() => { if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); }); // no focus ring left by the last step
-    await chartsDrawn(page);
+    await chartsDrawn(page); await still(page);
     const sw = await page.evaluate(() => document.documentElement.scrollWidth);
     const file = `${view}-${width}-${theme}-${lang}.png`, path = join(OUT, file);
     if (kind === 'full' || kind === 'inputs' || kind === 'viewport') await page.screenshot({ path, fullPage: kind === 'full' });
@@ -267,7 +267,7 @@ async function gallery() {
     try {
       for (const theme of THEMES) {
         await page.emulateMedia({ colorScheme: theme });
-        await page.goto(url + '#' + theme); await page.waitForTimeout(250);
+        await page.goto(url + '#' + theme); await page.waitForTimeout(250); await still(page);
         const from = errors.length, sw = await page.evaluate(() => document.documentElement.scrollWidth);
         const file = `gallery-${width}-${theme}-${lang}.png`;
         await page.screenshot({ path: join(OUT, file), fullPage: true });

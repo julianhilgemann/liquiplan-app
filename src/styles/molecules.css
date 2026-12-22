@@ -10,6 +10,7 @@ p, li, dd { text-wrap: pretty; }
    first row is as tall as a control, so a title stands at the same height with tools beside it and without.
    <div class="head"><h2>…</h2><p class="sub">…</p><div class="tools">…</div></div> */
 .head { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(var(--h-ctl), auto); align-items: center; gap: var(--sp-1) var(--sp-4); }
+.card > .head > h2, .sheet > .head > h2 { font-size: var(--fs-title); letter-spacing: -0.015em; }
 .head > .sub { margin: 0; max-width: var(--measure); font-size: var(--fs-sm); color: var(--muted); }
 .head > .sub:empty { display: none; }
 .tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
@@ -74,7 +75,7 @@ p, li, dd { text-wrap: pretty; }
 .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; }
 .steps .group-l { padding: var(--sp-3) var(--sp-3) var(--sp-1); }
 .steps > .group-l:first-child, .steps > li:first-child > .group-l { padding-top: var(--sp-1); }
-.step { width: 100%; display: grid; grid-template-columns: var(--sp-6) minmax(0, 1fr) auto; align-items: center; column-gap: var(--sp-2); min-height: var(--sp-10); padding: var(--sp-1) var(--sp-3); border: 0; border-radius: var(--r); background: transparent; color: var(--ink); font-size: var(--fs-md); line-height: 1.35; text-align: left; text-decoration: none; }
+.step { width: 100%; display: grid; grid-template-columns: var(--sp-6) minmax(0, 1fr) auto; align-items: center; column-gap: var(--sp-2); min-height: var(--sp-10); padding: var(--sp-1) var(--sp-3); border: 0; border-radius: var(--r); background: transparent; color: var(--ink); font-size: var(--fs-md); line-height: 1.35; text-align: left; text-decoration: none; transition: background-color var(--t-fast); }
 .step:hover { background: var(--fill); }
 .step:active { background: var(--fill-2); }
 .step:focus-visible { outline-offset: -2px; }

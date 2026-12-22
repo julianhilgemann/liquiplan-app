@@ -32,5 +32,4 @@
 /* the details of one deposit: what it is, its dates, what it pays, side by side where there is room; long names wrap */
 .lad-d { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--sp-3) var(--sp-8); align-items: start; }
 .lad-d > .btn { justify-self: start; align-self: end; }
-.main.stale .btn[aria-disabled="true"] { opacity: 0.6; } /* the section is dimmed already: a little fainter than the switch beside it */
 @media (max-width: 359px) { #sec-ladder .seg button { padding: 0 var(--sp-2); } } /* switch and Download stay on one row at 320px */

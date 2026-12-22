@@ -32,7 +32,7 @@
       if (!cur || cur.y !== ym.y) { cur = { y: ym.y, cells: [] }; rows.push(cur); }
       cur.cells[ym.m - 1] = i <= T ? 'f' : i === T + 1 ? 'x' : 'o';
     });
-    var box = el('div', { class: 'ov-dots ' + (rows.length > 20 ? 's3' : rows.length > 12 ? 's2' : 's1'), role: 'img', 'aria-label': label, style: '--n:' + rows.length });
+    var box = el('div', { class: 'ov-dots ' + (rows.length > 20 ? 's3' : rows.length > 12 ? 's2' : 's1'), role: 'img', 'aria-label': label, style: '--n:' + rows.length + ';--half:' + Math.ceil(rows.length / 2) });
     rows.forEach(function (r) {
       var row = el('div', { class: 'ov-dr' }, el('span', { text: String(r.y) }));
       for (var c = 0; c < 12; c++) row.appendChild(el('i', { class: 'd ' + (r.cells[c] || 'e') }));
@@ -135,7 +135,8 @@
     var list = fifo ? V.buildActions(v).filter(function (a) {
       return ['place', 'transfer', 'withdrawal', 'top-up', 'closure'].indexOf(a.type) >= 0 && ['automatic-interest', 'external-payment'].indexOf(a.role) < 0;
     }) : placements(v);
-    if (!list.length) { // nothing to place (FIFORev: no instruction at all): say so, and offer no way to an empty list
+    if (!list.length) { // nothing to place (FIFORev: no instruction at all): say so, on a quiet tile, and offer no way to an empty list
+      box.classList.remove('inverse');
       box.appendChild(figure('', esc(t('ov_next')), esc(t(fifo ? 'ov_noneFifo' : 'ov_none')), [esc(t(fifo ? 'ov_noneFifoSub' : 'ov_noneSub'))]));
       return box;
     }

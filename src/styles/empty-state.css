@@ -2,7 +2,6 @@
 .main.is-empty > .card:not(#emptyState), .main.is-empty #nav, .main.is-empty #presetNote { display: none !important; }
 .kpis.skeleton .tile { --ink: var(--muted); } /* quiet: labels in the third tone, no figures yet */
 .main.is-empty #emptyState { order: -1; } /* the explanation comes first, the skeleton below */
-.main.is-empty.stale .kpis { opacity: 1; }
 .sk { display: inline-block; max-width: 100%; height: 0.7em; border-radius: var(--r-pill); background: var(--fill); vertical-align: middle; }
 .kpis.skeleton .sub .sk { height: 0.6em; }
 .empty-state { display: grid; justify-items: center; text-align: center; gap: var(--sp-2); padding: var(--sp-10) var(--sp-6) var(--sp-8); }

@@ -316,7 +316,7 @@
     hb_search: 'Im Handbuch suchen', hb_ph: 'Handbuch durchsuchen', hb_clear: 'Suche leeren', hb_results: 'Treffer',
     hb_hit1: '1 Treffer für „{q}“', hb_hitN: '{n} Treffer für „{q}“', hb_shown: '(die ersten {n} angezeigt)', hb_none: 'Keine Treffer für „{q}“.', hb_noneHint: 'Ein kürzeres Wort oder eine andere Schreibweise hilft oft. Oder direkt nachschlagen:',
     hb_version: 'Version {v}', hb_versionOf: 'Version {v} vom {d}', hb_or: 'oder', hb_whatsNew: 'Was ist neu', hb_k_new: 'Neu', hb_k_improved: 'Verbessert', hb_k_fixed: 'Behoben',
-    hb_err: 'Dieses Kapitel konnte nicht angezeigt werden.', hb_more: 'Im Handbuch erklärt', hb_esLink: 'Neu hier? Das Handbuch erklärt Liquiplan Schritt für Schritt.'
+    hb_err: 'Dieses Kapitel konnte nicht angezeigt werden.', hb_esLink: 'Neu hier? Das Handbuch erklärt Liquiplan Schritt für Schritt.'
     // Höchstzahl neuer Anlagen und Suche ohne Zeitlimit (inputs, progress dialog, result tile, Rechenweg, self-test)
     , f_maxOn: 'Zahl neuer Anlagen begrenzen', f_maxN: 'Höchstens so viele neue Anlagen',
     f_maxHint: 'Wenige Anlagen machen den Plan leichter zu befolgen, können aber Monate oder Zinsen kosten. Vorgegebene Anlagen zählen mit, bestehende nicht.',

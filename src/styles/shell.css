@@ -20,16 +20,29 @@
 html:has(#app:not(.hb, .rp, .wiz) .main:not(.is-empty)) { scroll-padding-top: var(--pin); }
 html:has(#app:not(.hb, .rp, .wiz) #nav :focus) { --nav-focus: var(--pin); scroll-padding-top: 0; }
 .scrim { display: none; }
-/* to-top: in a window lower than 500 px (a phone held sideways) the navigation scrolls away, and up to 1439 px wide the title
-   does too or gives way to the comparison's controls (toolbar.css): a round button at the bottom right leads to the overview from anywhere in the results. It looks like the dock's
-   buttons (toolbar.css) and stands beside them where they are shown; a bar that says the results are out of date leaves room
-   for it there (stale.css) */
-.btn.to-top { display: none; position: fixed; z-index: 26; right: var(--sp-4); bottom: var(--dock-b); width: var(--h-ctl-lg); min-height: var(--h-ctl-lg); background: var(--surface); box-shadow: var(--shadow-pop); }
+/* to-top: the way to the overview where neither the navigation nor the title is in view; it looks like the dock's buttons
+   (toolbar.css). On a phone the dock's menu has the same entry.
+   In the analysis: a window lower than 500 px (a phone held sideways), where the navigation scrolls away, and up to 1439 px
+   wide the title does too or gives way to the comparison's controls. A round button at the bottom right, beside the dock
+   where that is shown; the bar that says the results are out of date leaves room for it there (stale.css).
+   In a page mode: between the phone's layout and the pinned toolbar, once the title has scrolled away (.away, main.js). There
+   it leaves the page, so it says where to: a pill with its word, in the handbook at the bottom right, in the page modes with
+   a foot (.page-foot.stay) in that foot, in the middle between back and next */
+.btn.to-top { display: none; position: fixed; z-index: 26; right: var(--sp-4); bottom: var(--dock-b); width: var(--h-ctl-lg); min-height: var(--h-ctl-lg); padding: 0; background: var(--surface); box-shadow: var(--shadow-pop); }
 .btn.to-top:hover { background: linear-gradient(var(--fill), var(--fill)) var(--surface); }
 .btn.to-top:active { background: linear-gradient(var(--fill-3), var(--fill-3)) var(--surface); }
-.to-top svg { width: var(--sp-5); height: var(--sp-5); }
-@media (max-height: 499.98px) and (max-width: 1439.98px) { .main:not(.is-empty) > .btn.to-top { display: inline-flex; } }
+.to-top svg { flex: none; width: var(--sp-5); height: var(--sp-5); }
+.to-top span { display: none; }
+@media (max-height: 499.98px) and (max-width: 1439.98px) { #app:not(.hb, .rp, .wiz) > .shell:has(.main:not(.is-empty)) ~ .btn.to-top { display: inline-flex; } }
 @media (max-width: 720px) { .btn.to-top { right: calc(var(--sp-4) + 2 * var(--dock-w)); } }
+@media (min-width: 721px) and (max-width: 1359.98px) {
+  #app:is(.hb, .rp, .wiz) > .btn.to-top.away { display: inline-flex; width: auto; padding: 0 var(--sp-4) 0 var(--sp-3); }
+  #app:is(.hb, .rp, .wiz) > .to-top span { display: inline; }
+  #app:is(.rp, .wiz):not(.hb) > .btn.to-top { right: auto; left: calc(50% + (var(--page-menu) + var(--page-gap)) / 2); transform: translateX(-50%); }
+  /* the page's last line scrolls clear of it, and the foot stays at the window's edge, so the pill is always in it */
+  #app.hb .page { padding-bottom: calc(var(--dock-b) + var(--h-ctl-lg) + var(--sp-4)); }
+  #app:is(.rp, .wiz) .page:has(.page-foot.stay) { padding-bottom: 0; }
+}
 @media (max-width: 1100px) {
   .shell { grid-template-columns: minmax(0, 1fr); padding: var(--sp-4); }
   /* over the page: the panel's ground is drawn once more right behind it, so its faded edge (.more-b) ends on that ground and

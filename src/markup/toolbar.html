@@ -37,7 +37,7 @@
   <!--# On a phone (up to 720 px): the round buttons at the bottom right. main.js puts the inputs' button before the menu's -->
   <!--# and the rest of the toolbar into #toolsMenu; on a wider window the dock is not shown. -->
   <div class="dock">
-    <div class="dock-pop"><div class="dock-menu" id="toolsMenu"></div></div>
+    <div class="dock-pop"><div class="dock-menu" id="toolsMenu"><button class="btn" id="btnOver" type="button" data-i18n="nav_over">Überblick</button></div></div>
     <button class="btn icon" id="btnTools" type="button" aria-expanded="false" aria-controls="toolsMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="tb-lines" d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path class="tb-x" d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="sr" data-i18n="tb_menu">Menü</span></button>
   </div>
   <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>

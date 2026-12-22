@@ -155,6 +155,7 @@
 /* the pages side by side, a row per select with its name before it, language and appearance, Export / Import */
 .dock-menu > * { grid-column: 1 / -1; min-width: 0; }
 .dock-menu > .btn { grid-column: span 2; }
+.dock-menu > #btnOver { grid-column: 1 / -1; } /* first, in every mode: the way to the overview */
 .dock-menu > .seg { grid-column: span 3; }
 .top .dock-menu > .seg { width: auto; }
 .dock-menu :is(.btn, select, .menu) { width: 100%; }

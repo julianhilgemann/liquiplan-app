@@ -2,7 +2,7 @@
 .wiz .shell { display: none; }
 /* in the wizard the toolbar keeps only what the wizard needs: the way back, the handbook, language, appearance, Export / Import
    (#btnHandbook is excluded here, not only shown in handbook.css: two ids in this selector outrank that rule) */
-.wiz .top :is(.ctl, .dock-menu) > :not(#btnWizard):not(#btnHandbook):not(.seg):not(#menuExport), .wiz #btnInputs { display: none !important; }
+.wiz .top :is(.ctl, .dock-menu) > :not(#btnWizard, #btnOver):not(#btnHandbook):not(.seg):not(#menuExport), .wiz #btnInputs { display: none !important; }
 /* the questions of a chapter: one per row under a hairline, its text at the left, its field at the right. --q-field is the
    width of the field column; a question that belongs to the one above indents its text only, and an entry takes its own
    inset off the column, so all fields of a chapter start on one line */

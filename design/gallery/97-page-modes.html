@@ -54,7 +54,7 @@
   </div>
 </section></div>
 
-<h3>Handbook: a search with its results, no result; the changelog's kinds; the model as text (.prose, pre.lp)</h3>
+<h3>Handbook: a search with its results, no result; the changelog's kinds; the model as text (pre.lp: each line hangs, .in is a line that belongs to the one above)</h3>
 <div id="handbook" class="hb-res">
   <div class="has-q"><div class="hb-field"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.8" cy="6.8" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.3 10.3l3.9 3.9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><input type="text" id="hbQ" class="is-focus" value="Mindestliquidität"><kbd class="hb-key" aria-hidden="true">/</kbd><button type="button" class="hb-clear" aria-label="Leeren"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div></div>
   <p class="hb-count">19 Treffer für „Mindestliquidität“</p>
@@ -66,5 +66,7 @@
   <div class="card" id="hbNone"><div class="head"><h2>Keine Treffer für „xyzzy“.</h2></div><p>Ein kürzeres Wort hilft oft. Oder direkt nachschlagen: <a href="#g-97-page-modes">Glossar</a></p></div>
 </div>
 <div class="card"><div id="hbBody" class="hb-text"><section class="hb-sec"><h3>1.7 Zwei Rechenverfahren</h3><p class="hb-date">Version 1.7 17. Dezember 2026</p><ul class="hb-log"><li><span class="pill hb-kind new">Neu</span><span>Zwei Rechenverfahren nebeneinander.</span></li><li><span class="pill hb-kind improved">Verbessert</span><span>Banken und Produkte getrennt.</span></li><li><span class="pill hb-kind fixed">Behoben</span><span>Ein Spalt unter dem Titel.</span></li></ul></section></div>
-<div class="prose"><h3>Das Modell</h3><p>Was der Optimierer sucht, als Text.</p><pre class="lp">max  T*
-s.t. Liquidität(t) ≥ Mindestliquidität(t)   für alle t ≤ T*</pre></div></div>
+<div class="hb-text"><h3>Das Modell</h3><p>Was der Optimierer sucht, als Text.</p><pre class="lp"><span>max  T*
+</span><span>s.t. Liquidität(t) ≥ Mindestliquidität(t)   für alle t ≤ T*
+</span><span class="in">Liquidität(t) = Girokonto(t) + Tagesgeld(t)
+</span></pre></div></div>

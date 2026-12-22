@@ -51,7 +51,8 @@
 //      between the handbook's pinned title and search
 //      while a chapter scrolls; a click on an entry of the pinned section navigation brings that section's title into view
 //      below it; its first entry, the overview, is in view from the last section and leads to the top of the page at every
-//      width, and so does the title, out of the handbook too, and the round button of a window lower than 500 px;
+//      width, and so does the title, out of the handbook too, and the round button of a window lower than 500 px; from a
+//      scrolled handbook chapter the first entry of the menu (390 px) and the button at the bottom (1024 px) lead there;
 //  13. the in-app consistency check (the last group of the inputs) passes every line;
 //  14. README links into the code such as [`name()`](src/app/x.js#L42) point at a line that contains the name;
 //  15. CHANGELOG.md and the README's "What's new" are what scripts/changelog.mjs writes from the app's changelog.
@@ -403,9 +404,24 @@ async function inBrowser(name) {
       const seen = await page.locator('#btnTop').isVisible(); if (seen) await page.locator('#btnTop').click(); const y = await stopped();
       if (!seen || y !== 0) away.push(`${w} x ${h}px: the round button ${seen ? 'stopped at ' + y : 'is not shown'}`);
     }
+    // a handbook chapter scrolled so far that the title is out of view: on a phone the first entry of the menu, up to the width
+    // at which the toolbar is pinned the button at the bottom, which is not there before
+    for (const [w, h] of [[390, 844], [1024, 768]]) {
+      await page.setViewportSize({ width: w, height: h }); await settle(200);
+      await page.evaluate(() => { document.querySelector('#main > section[id^="sec-"]:last-of-type').scrollIntoView(); location.hash = '#handbuch/results'; });
+      await page.waitForFunction(() => document.getElementById('app').classList.contains('hb') && document.getElementById('hbBody').offsetHeight > 2000, null, { timeout: 5000 }); await settle(200);
+      const early = await page.locator('#btnTop').isVisible();
+      await page.evaluate(() => window.scrollTo(0, 1500)); await settle(250);
+      const at = await page.evaluate(() => ({ title: document.getElementById('btnHome').getBoundingClientRect().bottom > 0, over: document.querySelector('#toolsMenu').firstElementChild.id }));
+      if (w <= 720) await page.click('#btnTools');
+      const way = page.locator(w <= 720 ? '#btnOver' : '#btnTop'), seen = await way.isVisible(), name = seen ? (await way.innerText()).trim() : '';
+      if (seen) await way.click(); const y = await stopped();
+      const s = await page.evaluate(() => ({ hb: document.getElementById('app').classList.contains('hb'), hash: location.hash, focus: document.activeElement.id, menu: document.querySelector('.dock').classList.contains('open'), word: LP.app.t('nav_over') }));
+      if (early || at.title || at.over !== 'btnOver' || !seen || name !== s.word || y !== 0 || s.hb || s.hash || s.menu || s.focus !== 'btnHome') { away.push(`${w}px, a scrolled handbook chapter: ${JSON.stringify({ early, ...at, seen, name, y, ...s })}`); await page.evaluate(() => LP.app.handbook.close()); }
+    }
     await page.evaluate(() => window.scrollTo(0, 0)); await page.setViewportSize({ width: 1280, height: 900 }); await settle(200);
     check(!covered.length, tag('the section navigation stays in view, the overview first and whole in it, and covers no section title after a click, at 360, 768, 1360 and 1440 px'), covered.join('; '));
-    check(!away.length, tag('the overview is one click away: its entry in the navigation from the last section, the title from there and from the handbook, at 360, 768, 1360 and 1440 px, and the round button in a window lower than 500 px'), away.join('; '));
+    check(!away.length, tag('the overview is one click away: its entry in the navigation from the last section, the title from there and from the handbook, at 360, 768, 1360 and 1440 px, the round button in a window lower than 500 px, and from a scrolled handbook chapter the first entry of the menu at 390 px and the button at the bottom at 1024 px'), away.join('; '));
     // the phone: the title and Optimieren across the width at the top, the status a lamp on it whose words stay in the
     // accessibility tree; the inputs and the menu in the dock at the window's bottom right, wherever the page stands; the
     // keyboard opens and closes the menu. The note is hidden with own data (g is loaded here); its place in the document is
@@ -421,7 +437,7 @@ async function inBrowser(name) {
         return { top: Math.round(r(document.querySelector('.top')).height), wide: Math.abs(o.width - (window.innerWidth - 2 * pad)) < 1 && o.height >= 44, right: Math.round(window.innerWidth - d.right), bottom: Math.round(window.innerHeight - d.bottom),
           size: ['btnInputs', 'btnTools'].every((id) => dock.contains(q(id)) && r(q(id)).width >= 44 && r(q(id)).height >= 44), under, exp: q('btnTools').getAttribute('aria-expanded'), focus: f && f.id,
           words: !!q('solverText').textContent && words.width <= 1 && words.height <= 1 && getComputedStyle(q('solverBadge')).visibility === 'visible', sideways: document.documentElement.scrollWidth - window.innerWidth,
-          menu: ['btnWizard', 'btnReplay', 'btnHandbook', 'selPreset', 'selScenario', 'freEngine', 'langSeg', 'themeSwitch', 'btnMenu'].filter((id) => q(id).offsetParent).length, segs: look('langSeg') === look('themeSwitch'),
+          menu: ['btnOver', 'btnWizard', 'btnReplay', 'btnHandbook', 'selPreset', 'selScenario', 'freEngine', 'langSeg', 'themeSwitch', 'btnMenu'].filter((id) => q(id).offsetParent).length, segs: look('langSeg') === look('themeSwitch'),
           inside: ((m) => !m.width || (m.left >= 0 && m.right <= window.innerWidth && m.top >= 0 && m.bottom <= d.top))(r(document.querySelector('.dock-pop'))),
           note: (!q('presetNote').offsetParent || r(q('presetNote')).top >= r(q('kpis')).bottom) && !!(q('kpis').compareDocumentPosition(q('presetNote')) & 4) && !!(q('presetNote').compareDocumentPosition(q('nav')) & 4) };
       });
@@ -433,7 +449,7 @@ async function inBrowser(name) {
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight / 2)); await settle(150);
       s = await at(); say(inCorner(s), 'in the middle of the page', s);
       await page.focus('#btnTools'); await page.keyboard.press('Enter'); await settle(100);
-      s = await at(); say(s.menu === 9 && s.exp === 'true' && s.focus === 'btnWizard' && s.segs && s.inside && inCorner(s), 'open', s);
+      s = await at(); say(s.menu === 10 && s.exp === 'true' && s.focus === 'btnOver' && s.segs && s.inside && inCorner(s), 'open', s);
       await page.keyboard.press('Escape'); await settle(100);
       s = await at(); say(s.menu === 0 && s.exp === 'false' && s.focus === 'btnTools', 'after Escape', s);
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)); await settle(150);

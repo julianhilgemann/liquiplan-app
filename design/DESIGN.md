@@ -52,7 +52,7 @@ The whole vocabulary. When two places do the same job they use the same part.
 | Organism | Job | Rule |
 | --- | --- | --- |
 | `.card` (`.list`) | one section, one chapter, one menu | `--inset` on all sides, `--stack` between its parts; `.parts`: a card of several parts (the comparison) has `--part` between them, and the head stays with the first |
-| `.tile` (`.hero`, `.inverse`, `.bad`) | one answer of the overview | `.fig` at the top, `.foot` (a small chart) at the bottom; tiles in a row have one height; same inset as a card, so its text stands on one edge with the sections below |
+| `.tile` (`.hero`, `.inverse`, `.bad`) | one answer of the overview | `.fig` at the top, `.foot` (a small chart) at the bottom; tiles in a row have one height; same inset as a card, so its text stands on one edge with the sections below; "Als Nächstes" takes the opposite tone only when there is something to do; from 13 years on the month dots stand in two columns of years where there is room |
 | `.frame` (`.tall`) | what scrolls on its own inside a card: table, ladder, action list | no outline: hairlines between rows; `.tall` cuts its content off below and fades there (`.more-b`), with no line at its end |
 | `.inset` | content grouped inside a card or the drawer: an entry, a deposit's details, a table of contents | a quiet ground, no outline; never nested |
 | `.page` | a full-page mode | `.page-head`, `.page-grid` with `.page-menu` and `.page-main`, `.page-foot` (`.stay` keeps back and next in view); from 1360 px it has the analysis's width and columns, the menu where the inputs stand and the content where the results stand; the head is the title and one line; a page that is stepped through fills the window, so back and next always stand at its bottom edge |
@@ -67,6 +67,8 @@ Whatever scrolls and is cut off fades at that edge: `.more` right, `.more-l` lef
 The toolbar is the same in every mode, so nothing jumps between the analysis and the pages: the title, then the pages (`.modes`: *Analyse*, *Assistent*, *Rechenweg*, *Handbuch*, the current one under a raised thumb, a label never changes with the mode), at the right edge the settings (`.sets`: language, export, appearance). The analysis's own controls (`.ctl`) stand between them; on the other pages their room stays empty. From 1360 px it is one pinned row, from 721 px the analysis's controls are a second row, never a third; comparing two methods narrows the selects and moves nothing else. A select in the toolbar is a pill on a fill, 40 px high, with its name inside above the value; in the phone's menu the name stands before it. Everything in a row is centred on one line, and the gear is filled while the drawer is open. On a phone the first row is the same everywhere, with *Analyse* at its right on the other pages; the title and *Optimieren* across the full width are at the top, and the button's lamp is the status: green verified, orange a calculation is due, pulsing grey running, red failed, grey without data. The words of the status stay for screen readers, and a failure is explained on the page.
 
 The `.dock` is a phone's two round buttons, inputs and menu, always at the bottom right; a page mode shows the menu alone. The menu opens above it over the dimmed page, *Überblick* first in every mode, the current page marked, then one control per row with its name before it; choosing a page closes it, a select or a switch leaves it open. A bar at the bottom (inputs changed, back and next) leaves room for the dock, and a page ends clear of it (`--dock-b`, `--dock-w`, `--end`).
+
+The inputs drawer takes the focus up to 1100 px, and the page behind it is out of reach until it closes.
 
 The title is a button that leads to the overview, from a page mode through that mode's own way out.
 
@@ -123,8 +125,9 @@ Names are an interface: stylesheets, charts and the gallery read them. Changing 
 | Shape | `--r-sm`, `--r`, `--r-lg`, `--r-xl`, `--r-pill` | field, popover and small card, card, tile, control |
 | Space | `--inset`, `--stack`, `--part`; `--sp-1` … `--sp-10` | the two distances of the page (see Parts) and the distance between the parts of a card that holds several; the 4 px grid they and everything inside a part are taken from |
 | Layout (`organisms.css`, `shell.css`) | `--measure`; `--dock-b`, `--dock-w`, `--end`; `--pin-top`, `--nav-h`, `--pin` | the width of running text; the dock's distance from the edge, the width a bar leaves for it, and how far up the bottom of a phone is taken; where the pinned navigation starts, its height, and where what is pinned below it starts |
-| Type | `--fs-xs`, `-sm`, `-md`, `-read`, `-lg`, `-xl`, `-2xl`, `--fs-hero`; `--font`, `--mono` | label, small, body, long text and lists tapped on a phone, title, figure, large figure, headline figure |
+| Type | `--fs-xs`, `-sm`, `-md`, `-read`, `-lg`, `--fs-title`, `-xl`, `-2xl`, `--fs-hero`; `--font`, `--mono` | label, small, body, long text and lists tapped on a phone, the app's name and small figures, the title of a card or a dialog, figure, large figure, headline figure |
 | Controls | `--h-ctl-sm`, `--h-ctl`, `--h-ctl-lg` | control heights; `-lg` is the touch size |
+| Motion | `--t-fast`, `--t-pop` | a ground or colour that answers the pointer; what opens over the page, by opacity only. Nothing moves, and Reduce Motion turns both off |
 | Depth | `--shadow-pop`, `--shadow-thumb`, `--o-disabled` | a popover, a raised thumb; tiles carry no shadow; the opacity of a disabled control |
 
 ## Themes
@@ -133,6 +136,7 @@ Names are an interface: stylesheets, charts and the gallery read them. Changing 
 - **Light** is the tile board of B. `--bg` is a light neutral, tiles are white without an outline, the headline tile is brand blue with white text, the opposite tile is near-black. The brand and the main action are blue.
 - Both themes share every shape, size and position: switching the theme changes colour and nothing else.
 - Before a result every overview tile is quiet (`.kpis.skeleton`: card ground, no brand or opposite tone, no dots). The brand headline tile and the opposite tile appear with a result.
+- A result older than the inputs loses its colour and keeps its text: one filter (`--f-stale`) on everything that belongs to it, the strong tiles as quiet ones, and nothing moves. The example's note stays with its result.
 - Increase Contrast (`prefers-contrast: more`) strengthens lines and secondary text through tokens, in both themes.
 
 ## Typography
@@ -185,7 +189,7 @@ The system font stack (`--font`), as the live app has it. Figures are proportion
 | 2026-12-22 | The waterfall is in colour ("green is income, red is expenses"), a stronger shade for a larger amount; the timeline's flows stay neutral. |
 | 2026-12-22 | Nothing jumps between the pages ("Navbar looks shifty … needs to be consistent"): one toolbar with the pages after the title and the settings at the right, in the same place and width in every mode; the current page is marked instead of its button being renamed. |
 | 2026-12-22 | A page that is stepped through holds still ("the eyes have to catch up with the changes"): the drawing that stays comes first, everything whose length changes has the room of its longest content over all steps (measured in a hidden copy, never a fixed number), a chart keeps its plot, its value axis and the reader's zoom, a legend keeps all its entries and pales the absent ones (where the horizon's card is narrow its legend leaves out the frame of the current month, the same in every step), and the page never scrolls by itself. |
-| 2026-12-22 | Sweep with the `impeccable` skill, asked for by the owner ("looks kinda goof … fix what comes up without asking me"): one row per deposit, monthly steps in the timeline, one bar shape in the waterfall, tiles in balance with one small chart per figure, a calm month grid, plain step names. The example's note stands below the tiles at every width, and *Als Nächstes* fills its room with the next dates. Wizard, step-by-step view and handbook stand on the analysis's grid; horizon and question stand side by side so that the chart is in view; the wizard's questions carry no numbers, and what a menu counts is named where there is room. |
+| 2026-12-22 | Sweep with the `impeccable` skill, asked for by the owner ("looks kinda goof … fix what comes up without asking me"): one row per deposit, monthly steps in the timeline, one bar shape in the waterfall, tiles in balance with one small chart per figure, a calm month grid, plain step names. The example's note stands below the tiles at every width, and *Als Nächstes* fills its room with the next dates. Wizard, step-by-step view and handbook stand on the analysis's grid; horizon and question stand side by side so that the chart is in view; the wizard's questions carry no numbers, and what a menu counts is named where there is room. Titles of cards and dialogs are one step larger (20 px); body sizes are unchanged. |
 
 ## Open
 

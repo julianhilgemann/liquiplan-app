@@ -115,7 +115,7 @@
 .hb-res { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
 #hbCount { overflow-wrap: anywhere; } /* the title of the results holds what was searched for */
 #hbHits { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; margin: 0 calc(-1 * var(--sp-3)); padding: 0; list-style: none; } /* a hit's text, not its ground, stands on the title's edge */
-.hb-hit { display: grid; gap: 2px; padding: var(--sp-3); border-radius: var(--r); cursor: pointer; }
+.hb-hit { display: grid; gap: 2px; padding: var(--sp-3); border-radius: var(--r); cursor: pointer; transition: background-color var(--t-fast); }
 .hb-hit:hover { background: var(--fill); }
 .hb-hit[aria-selected="true"] { background: var(--fill-2); }
 .hb-hit-path { font-size: var(--fs-xs); color: var(--muted); }

@@ -23,7 +23,8 @@
 .za-svg .za-note { fill: var(--muted); font-size: var(--fs-sm); }
 .za-grid-l { stroke: var(--grid); stroke-width: 1; fill: none; shape-rendering: crispEdges; }
 .za-base { stroke: var(--axis); stroke-width: 1; fill: none; shape-rendering: crispEdges; }
-.za-area { stroke: var(--za-ground); stroke-width: 1.5; stroke-linejoin: round; }
+.za-edge { fill: none; stroke: var(--za-ground); stroke-width: 0.75; }
+.za-edge.fine { stroke-width: 0.4; }
 .za-floor { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 4 3; } /* the dashes of V.floorLine (shared.js) */
 .za-gap { fill: var(--c-crit-band); }
 .za-gap-line { fill: var(--c-crit); }
@@ -62,10 +63,10 @@
 #zaUnpin { --row: calc(1.45 * var(--fs-md) + var(--sp-1) + var(--h-ctl-sm) / 2); position: absolute; right: 0; top: var(--row); transform: translateY(-50%); }
 #zaUnpin svg { width: 14px; height: 14px; margin-right: calc(-1 * var(--sp-1)); }
 @media (pointer: coarse) { #zaUnpin::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: var(--h-ctl-lg); transform: translateY(-50%); } }
-/* beside the bands: as tall as they are, the balances beside the balances and the flows at the foot, beside the flows */
+/* beside the bands: one list from the top, what room is left stands at its foot */
 @container za (min-width: 860px) {
   .za-read { display: flex; flex-direction: column; gap: var(--stack); }
-  .za-r-more { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: var(--stack); }
+  .za-r-more { display: grid; gap: var(--stack); }
 }
 /* above the bands stands only the key; it keeps its height from month to month, so the bands never move under the finger, and
    it stays below what is pinned (--pin, organisms.css) while the section is in view, so a finger dragging on the lower bands still sees it.

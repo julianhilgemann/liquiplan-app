@@ -14,7 +14,7 @@ You build one scoped piece of the Liquiplan interface. The orchestrator's task m
 - You are in your own git worktree. Create the branch your task names, commit there, and leave pushing to the orchestrator.
 - You own the files your task lists. A change you need in a file outside that list goes into your report as a request, with the exact lines, so that two workers never edit the same place.
 - Token names are an interface between workers. Use the names in `src/styles/tokens.css`; a name you are missing is a request in your report unless your task gives you the token file.
-- The reference mockups are outside git at `/Users/admin/Downloads/Liquiplanung/design/reference/mockups-2026-12-17/` (`real/*.png` are the pictures, `tplA.mjs`, `tplB.mjs`, `tplC.mjs` and `logic.js` the source). They are a direction to translate into the app's system, with the app's type and tokens; the owner's notes in `design/DESIGN.md` say what to take from each and what to leave.
+- The reference mockups are outside git in the main checkout at `design/reference/mockups-2026-12-17/` (`real/*.png` are the pictures, `tplA.mjs`, `tplB.mjs`, `tplC.mjs` and `logic.js` the source). They are a direction to translate into the app's system, with the app's type and tokens; the owner's notes in `design/DESIGN.md` say what to take from each and what to leave.
 - For charts load the `dataviz` skill before choosing a colour or a mark; for polish load `unslop`.
 - Start a headless browser only through `openBrowser` in `scripts/headless.mjs` (CLAUDE.md, "Headless browsers share the machine"), and take pictures of the views and widths you touched, not of everything.
 - Judge your work by looking at it: the `ui-change` skill's step 5 is where a piece is finished.

@@ -11,5 +11,6 @@
   .stale-note { z-index: 25; left: var(--sp-2); right: var(--sp-2); bottom: calc(var(--dock-b) - var(--sp-2)); width: auto; max-width: none; transform: none; display: grid; gap: var(--sp-2); padding: var(--sp-3) var(--sp-2) var(--sp-2); border-radius: calc(var(--h-ctl-lg) / 2 + var(--sp-2)); }
   .stale-note > span { padding: 0 var(--sp-3); }
   .stale-note > .btn { min-height: var(--h-ctl-lg); margin-right: calc(2 * var(--dock-w)); }
+  @media (max-height: 499.98px) { .stale-note > .btn { margin-right: calc(3 * var(--dock-w)); } } /* .to-top stands beside the dock */
   .toasts { bottom: calc(var(--end) + var(--sp-3)); left: var(--sp-4); max-width: none; justify-items: end; }
 }

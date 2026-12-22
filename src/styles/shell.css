@@ -20,6 +20,16 @@
 html:has(#app:not(.hb, .rp, .wiz) .main:not(.is-empty)) { scroll-padding-top: var(--pin); }
 html:has(#app:not(.hb, .rp, .wiz) #nav :focus) { --nav-focus: var(--pin); scroll-padding-top: 0; }
 .scrim { display: none; }
+/* to-top: in a window lower than 500 px (a phone held sideways) the navigation scrolls away, and up to 1439 px wide the title
+   does too or gives way to the comparison's controls (toolbar.css): a round button at the bottom right leads to the overview from anywhere in the results. It looks like the dock's
+   buttons (toolbar.css) and stands beside them where they are shown; a bar that says the results are out of date leaves room
+   for it there (stale.css) */
+.btn.to-top { display: none; position: fixed; z-index: 26; right: var(--sp-4); bottom: var(--dock-b); width: var(--h-ctl-lg); min-height: var(--h-ctl-lg); background: var(--surface); box-shadow: var(--shadow-pop); }
+.btn.to-top:hover { background: linear-gradient(var(--fill), var(--fill)) var(--surface); }
+.btn.to-top:active { background: linear-gradient(var(--fill-3), var(--fill-3)) var(--surface); }
+.to-top svg { width: var(--sp-5); height: var(--sp-5); }
+@media (max-height: 499.98px) and (max-width: 1439.98px) { .main:not(.is-empty) > .btn.to-top { display: inline-flex; } }
+@media (max-width: 720px) { .btn.to-top { right: calc(var(--sp-4) + 2 * var(--dock-w)); } }
 @media (max-width: 1100px) {
   .shell { grid-template-columns: minmax(0, 1fr); padding: var(--sp-4); }
   /* over the page: the panel's ground is drawn once more right behind it, so its faded edge (.more-b) ends on that ground and
@@ -30,4 +40,5 @@ html:has(#app:not(.hb, .rp, .wiz) #nav :focus) { --nav-focus: var(--pin); scroll
   .shell.drawer::before { box-shadow: var(--shadow-pop); }
   .shell.drawer .scrim { display: block; position: fixed; inset: 0; background: var(--scrim); z-index: 45; }
 }
+@media (max-height: 499.98px) and (min-width: 721px) and (max-width: 1439.98px) { .shell { padding-bottom: calc(var(--dock-b) + var(--h-ctl-lg) + var(--sp-4)); } } /* the last line scrolls clear of .to-top */
 @media (max-width: 720px) { .shell { padding: var(--sp-3) var(--sp-4) calc(var(--end) + var(--sp-4)); } } /* the last line scrolls clear of the dock */

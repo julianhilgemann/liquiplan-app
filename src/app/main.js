@@ -293,7 +293,18 @@
       if (left && (!a || a === document.body || !a.offsetParent)) $('btnTools').focus({ preventScroll: true });
     }).observe($('app'), { attributes: true, attributeFilter: ['class'] });
   }
+  /* The title leads to the overview from everywhere. A page mode is left through its own way out: the handbook gives its
+     address back (it can lie over the wizard), the wizard keeps what was entered. */
+  function home() {
+    var mode = pageMode();
+    if (A.handbook.isOpen()) A.handbook.close();
+    if (A.replay.isOpen()) A.replay.close();
+    if (A.wizard.open) A.wizard.finish();
+    A.toOverview(!!mode);
+    if (mode) $('btnHome').focus({ preventScroll: true }); // leaving a mode puts the focus on that mode's button
+  }
   function wire() {
+    $('btnHome').onclick = home; $('btnTop').onclick = function () { A.toOverview(); };
     $('btnInputs').onclick = function () { toggleSide(); };
     $('btnCloseSide').onclick = function () { toggleSide(false); $('btnInputs').focus(); }; // the focus goes back to what opens it
     $('scrim').onclick = function () { toggleSide(false); };

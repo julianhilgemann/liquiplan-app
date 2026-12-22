@@ -1,8 +1,14 @@
 <!-- Shows src/styles/controls.css: the controls that choose or open: .nav-bar with .nav, .seg, .yrs in a .pager, .disclosure -->
 <h2>Switches and disclosures</h2>
 
-<h3>.nav-bar &gt; .nav: the sections of the analysis, pinned under the toolbar; the current one on a raised thumb</h3>
-<nav class="nav-bar" id="nav" aria-label="Abschnitte"><div class="nav"><button type="button">Überblick</button><button type="button" aria-current="true">Zeitachse</button><button type="button">Bausteine</button><button type="button">Cashflow</button><button type="button">Aktionen</button><button type="button">Vergleich</button><button type="button">Monatsraster</button></div></nav>
+<h3>.nav-bar &gt; .nav: the overview and the sections of the analysis, pinned under the toolbar; the current one on a raised thumb. The overview stands still, the sections beside it (.nav-more) scroll and fade where the pill is too narrow</h3>
+<nav class="nav-bar" id="nav" aria-label="Abschnitte"><div class="nav"><button type="button" aria-current="true">Überblick</button><div class="nav-more"><button type="button">Zeitachse</button><button type="button">Bausteine</button><button type="button">Cashflow</button><button type="button">Aktionen</button><button type="button">Vergleich</button><button type="button">Monatsraster</button></div></div></nav>
+<div class="gx-row">
+  <div class="gx-item" data-label="narrow, a section current, hover on the overview"><div class="nav" style="width: 300px"><button type="button" class="is-hover">Überblick</button><div class="nav-more more"><button type="button" aria-current="true">Zeitachse</button><button type="button">Bausteine</button><button type="button">Cashflow</button><button type="button">Aktionen</button></div></div></div>
+  <div class="gx-item" data-label="scrolled, focus on the overview"><div class="nav" style="width: 300px"><button type="button" class="is-focus">Überblick</button><div class="nav-more more more-l"><button type="button">Bausteine</button><button type="button" aria-current="true">Cashflow</button><button type="button">Aktionen</button><button type="button">Vergleich</button></div></div></div>
+</div>
+<h3>.to-top: the way to the overview in a window too low for the pinned navigation; the shape of the dock's buttons</h3>
+<div class="gx-row"><div class="gx-stage" style="width: 328px; height: 84px"><button class="btn icon to-top" type="button" aria-label="Überblick" title="Überblick" style="display: inline-flex"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5.5m0 0L6 11.5M12 5.5l6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
 
 <h3>.seg, two or three options, with words or with icons (the appearance); .yrs in a .pager, one of many</h3>
 <div class="gx-row">

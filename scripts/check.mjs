@@ -3,7 +3,7 @@
 //
 //   node scripts/check.mjs                     Chromium, everything
 //   node scripts/check.mjs --browser=webkit    or firefox, or all (one after the other)
-//   node scripts/check.mjs --quick             without the in-app self-test
+//   node scripts/check.mjs --quick             without the in-app consistency check
 //   node scripts/check.mjs --update-baseline   write the plans of this build to scripts/baseline.json
 //   node scripts/check.mjs --strict-links      README links that miss their symbol fail the check (otherwise warnings)
 //
@@ -50,8 +50,9 @@
 //      the example's note stands below the tiles; no gap
 //      between the handbook's pinned title and search
 //      while a chapter scrolls; a click on an entry of the pinned section navigation brings that section's title into view
-//      below it;
-//  13. the in-app self-test passes every line;
+//      below it; its first entry, the overview, is in view from the last section and leads to the top of the page at every
+//      width, and so does the title, out of the handbook too, and the round button of a window lower than 500 px;
+//  13. the in-app consistency check (the last group of the inputs) passes every line;
 //  14. README links into the code such as [`name()`](src/app/x.js#L42) point at a line that contains the name;
 //  15. CHANGELOG.md and the README's "What's new" are what scripts/changelog.mjs writes from the app's changelog.
 //
@@ -363,25 +364,48 @@ async function inBrowser(name) {
     // ----- layout of the analysis, the wizard and the step-by-step view (with a result on screen) -----
     section(tag('Layout'));
     await widths('the analysis');
-    // the section navigation stays in view: after a click on each entry the section's title stands below it, the entry is
-    // marked and in view in its row, and the row is as wide as the cards
-    const covered = [];
+    // the section navigation stays in view: after a click on each section's entry the section's title stands below it, the entry
+    // is marked, alone, and in view in its row, and the pill is as wide as the cards. From each section the first entry, the
+    // overview, is whole at the pill's left end and nothing lies over it; from the last one it leads to the top and is marked
+    const covered = [], away = [];
+    const stopped = async () => { let y = -1; for (let k = 0; k < 40; k++) { await settle(100); const now = await page.evaluate(() => window.scrollY); if (now === y) break; y = now; } return y; }; // until the page has stopped scrolling
     for (const [w, h] of [[360, 740], [768, 900], [1360, 768], [1440, 900]]) {
       await page.setViewportSize({ width: w, height: h }); await settle(300);
       const n = await page.evaluate(() => document.querySelectorAll('#nav button').length);
-      for (let i = 0; i < n; i++) {
-        await page.evaluate(() => window.scrollTo(0, 0)); await page.locator('#nav button').nth(i).click();
-        let y = -1; for (let k = 0; k < 40; k++) { await settle(100); const now = await page.evaluate(() => window.scrollY); if (now === y) break; y = now; } // until the page has stopped scrolling
+      const secs = await page.evaluate(() => document.querySelectorAll('#main > section[id^="sec-"]').length);
+      if (n !== secs + 1) covered.push(`${w}px: ${n} entries for the overview and ${secs} sections`);
+      for (let i = 1; i < n; i++) {
+        await page.evaluate(() => window.scrollTo(0, 0)); await page.locator('#nav button').nth(i).click(); await stopped();
         const r = await page.evaluate((i) => {
-          const b = document.querySelectorAll('#nav button')[i], row = b.parentElement.getBoundingClientRect(), q = b.getBoundingClientRect(), s = document.querySelectorAll('#main > section[id^="sec-"]')[i], t = s.querySelector('h2').getBoundingClientRect();
-          return { name: b.textContent, title: t.top >= row.bottom && t.bottom <= window.innerHeight, pinned: row.top >= 0 && row.top < 100, marked: b.hasAttribute('aria-current'), inRow: q.left >= row.left - 1 && q.right <= row.right + 1, wide: Math.abs(row.width - s.getBoundingClientRect().width) < 1 };
+          const all = document.querySelectorAll('#nav button'), b = all[i], o = all[0].getBoundingClientRect(), pill = document.querySelector('#nav .nav').getBoundingClientRect(), row = b.parentElement.getBoundingClientRect(), q = b.getBoundingClientRect(), s = document.querySelectorAll('#main > section[id^="sec-"]')[i - 1], t = s.querySelector('h2').getBoundingClientRect();
+          return { name: b.textContent, title: t.top >= pill.bottom && t.bottom <= window.innerHeight, pinned: pill.top >= 0 && pill.top < 100, marked: b.hasAttribute('aria-current') && document.querySelectorAll('#nav [aria-current]').length === 1, inRow: q.left >= row.left - 1 && q.right <= row.right + 1, wide: Math.abs(pill.width - s.getBoundingClientRect().width) < 1,
+            overview: o.left >= pill.left && o.right <= row.left + 1 && [0.05, 0.5, 0.95].every((k) => document.elementFromPoint(o.left + o.width * k, o.top + o.height / 2) === all[0]) };
         }, i);
-        const miss = ['title', 'pinned', 'marked', 'inRow', 'wide'].filter((k) => !r[k]);
+        const miss = ['title', 'pinned', 'marked', 'inRow', 'wide', 'overview'].filter((k) => !r[k]);
         if (miss.length) covered.push(`${w}px, ${r.name}: not ${miss.join(', ')}`);
       }
+      const from = await page.evaluate(() => window.scrollY); await page.locator('#nav button').first().click(); const to = await stopped();
+      const marked = await page.evaluate(() => { const c = document.querySelectorAll('#nav [aria-current]'); return c.length === 1 && c[0] === document.querySelector('#nav button') && c[0].textContent === LP.app.t('nav_over'); });
+      if (!(from > 500 && to === 0 && marked)) away.push(`${w}px: the overview's entry, from ${from} to ${to}, marked ${marked}`);
+      // the title: a button in the heading; from the last section, and out of the handbook opened there, to the top of the analysis
+      for (const hb of [false, true]) {
+        await page.evaluate(() => document.querySelector('#main > section[id^="sec-"]:last-of-type').scrollIntoView()); await settle(150);
+        if (hb) { await page.evaluate(() => { location.hash = '#handbuch'; }); await page.waitForFunction(() => document.getElementById('app').classList.contains('hb'), null, { timeout: 5000 }); await settle(150); }
+        await page.focus('#btnHome'); await page.keyboard.press('Enter'); const y = await stopped();
+        const s = await page.evaluate(() => ({ mode: ['hb', 'rp', 'wiz'].filter((c) => document.getElementById('app').classList.contains(c)).join(), hash: location.hash, shown: !!document.getElementById('kpis').offsetParent, heading: !!document.querySelector('h1 > #btnHome') }));
+        if (y !== 0 || s.mode || s.hash || !s.shown || !s.heading) away.push(`${w}px: the title${hb ? ' in the handbook' : ''}, at ${y}, ${JSON.stringify(s)}`);
+      }
+    }
+    // a phone held sideways, below and above the width of the phone's layout: the navigation is not pinned, the button is
+    for (const [w, h] of [[667, 375], [844, 390]]) {
+      await page.setViewportSize({ width: w, height: h }); await settle(300);
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)); await settle(150);
+      const seen = await page.locator('#btnTop').isVisible(); if (seen) await page.locator('#btnTop').click(); const y = await stopped();
+      if (!seen || y !== 0) away.push(`${w} x ${h}px: the round button ${seen ? 'stopped at ' + y : 'is not shown'}`);
     }
     await page.evaluate(() => window.scrollTo(0, 0)); await page.setViewportSize({ width: 1280, height: 900 }); await settle(200);
-    check(!covered.length, tag('the section navigation stays in view and covers no section title after a click, at 360, 768, 1360 and 1440 px'), covered.join('; '));
+    check(!covered.length, tag('the section navigation stays in view, the overview first and whole in it, and covers no section title after a click, at 360, 768, 1360 and 1440 px'), covered.join('; '));
+    check(!away.length, tag('the overview is one click away: its entry in the navigation from the last section, the title from there and from the handbook, at 360, 768, 1360 and 1440 px, and the round button in a window lower than 500 px'), away.join('; '));
     // the phone: the title and Optimieren across the width at the top, the status a lamp on it whose words stay in the
     // accessibility tree; the inputs and the menu in the dock at the window's bottom right, wherever the page stands; the
     // keyboard opens and closes the menu. The note is hidden with own data (g is loaded here); its place in the document is
@@ -579,14 +603,16 @@ async function inBrowser(name) {
     // ----- runs that are cancelled, that fail, and step by step with each method: a page of their own -----
     await runEnds(browser, url, tag);
 
-    // ----- the in-app self-test -----
-    if (flag('quick')) note(tag('self-test skipped (--quick)'));
+    // ----- the in-app consistency check: the last group of the inputs, closed until it is opened -----
+    if (flag('quick')) note(tag('consistency check skipped (--quick)'));
     else {
-      section(tag('Self-test'));
-      await page.evaluate(() => document.getElementById('btnSelftest').click());
+      section(tag('Consistency check'));
+      if (!await page.locator('#side').isVisible()) { await page.click('#btnInputs'); await settle(300); }
+      check(await page.evaluate(() => { const g = document.getElementById('grp-selftest'); return g === document.getElementById('sideBody').lastElementChild && !g.open; }), tag('the consistency check is the last group of the inputs, closed'));
+      await page.click('#grp-selftest > summary'); await settle(200); await page.click('#btnSelftest');
       const done = await page.waitForFunction(() => { const b = document.getElementById('tests'), l = b.lastElementChild; return l && /^\d+\/\d+$/.test((l.querySelector('.pill') || {}).textContent || ''); }, null, { timeout: 400000 }).then(() => true, () => false);
       const r = await page.evaluate(() => { const rows = Array.from(document.getElementById('tests').children); const sum = rows.pop(); return { sum: sum ? sum.textContent : '', bad: rows.filter((n) => !n.querySelector('.pill.ok')).map((n) => n.textContent) }; });
-      check(done && !r.bad.length, tag('in-app self-test: ' + (/(\d+\/\d+)/.exec(r.sum) || ['', 'did not finish'])[1]), r.bad.join('; '));
+      check(done && !r.bad.length, tag('in-app consistency check: ' + (/(\d+\/\d+)/.exec(r.sum) || ['', 'did not finish'])[1]), r.bad.join('; '));
     }
     check(!errors.length, tag('no page errors'), errors.slice(0, 5).join(' | '));
   } catch (e) {

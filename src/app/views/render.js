@@ -13,8 +13,15 @@
 
   var SECTIONS = ['zeit', 'ladder', 'waterfall', 'actions', 'comp', 'grid']; // in the page's order
 
-  // the row of pills stands in the bar that is pinned (.nav-bar, organisms.css): the row's ends fade, the bar's ground must not
-  var row = $('nav').appendChild(el('div', { class: 'nav' })); V.edgeCue(row);
+  // the pill stands in the bar that is pinned (.nav-bar, organisms.css). Its first entry, the overview, never moves; the
+  // sections beside it are a row of their own (.nav-more), which scrolls and fades at its ends where the pill is too narrow
+  var over = el('button', { type: 'button', onclick: function () { toOverview(); } }), row = el('div', { class: 'nav-more' });
+  $('nav').appendChild(el('div', { class: 'nav' }, over, row)); V.edgeCue(row);
+  function glide() { return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'; }
+  /* To the top of the page, where the overview is: the navigation's first entry, the title (main.js) and, in a low window,
+     the round button (.to-top). `atOnce`: without the way there, when the reader comes from another page. */
+  function toOverview(atOnce) { window.scrollTo({ top: 0, behavior: atOnce ? 'auto' : glide() }); }
+  A.toOverview = toOverview;
 
   A.fillSelects = function () {
     var sp = $('selPreset'), ss = $('selScenario'); sp.innerHTML = ''; ss.innerHTML = '';
@@ -34,18 +41,23 @@
     [['themeLight', 'th_light'], ['themeDark', 'th_dark']].forEach(function (x) { $(x[0]).setAttribute('aria-label', t(x[1])); $(x[0]).title = t(x[1]); });
     $('btnInputs').setAttribute('aria-label', t('inputs')); $('btnInputs').title = t('inputs');
     A.fillSelects();
-    row.innerHTML = '';
+    [$('btnHome'), $('btnTop')].forEach(function (b) { b.title = t('nav_over'); }); $('btnTop').setAttribute('aria-label', t('nav_over'));
+    over.textContent = t('nav_over'); row.innerHTML = '';
     SECTIONS.forEach(function (k) {
-      row.appendChild(el('button', { type: 'button', text: t('nav_' + k), onclick: function () { $('sec-' + k).scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); } }));
+      row.appendChild(el('button', { type: 'button', text: t('nav_' + k), onclick: function () { $('sec-' + k).scrollIntoView({ behavior: glide(), block: 'start' }); } }));
     });
     watchSections();
   };
-  // the navigation names the section in view: the last one whose top has passed a line at a third of the window, or the last of
-  // the page once its foot shows (it is too short to reach the line). Hidden sections (no result yet, a page mode) do not count.
-  var spy = null;
+  // the navigation names what is in view: the last section whose top has passed a line at a third of the window, or the last of
+  // the page once its foot shows (it is too short to reach the line); before the first section, and always at the very top of the
+  // page, the overview. Hidden sections (no result yet, a page mode) do not count.
+  var spy = null, top = true;
+  function atTop() { return window.pageYOffset <= 1; }
   function markSection() {
-    var cur = null, foot = $('appFoot').getBoundingClientRect(), end = foot.height > 0 && foot.bottom <= window.innerHeight + 1;
-    SECTIONS.forEach(function (k) { var s = $('sec-' + k), r = s.getBoundingClientRect(); if (r.height > 0 && (end || r.top <= window.innerHeight / 3 + 1)) cur = k; });
+    var cur = null, start = atTop(), foot = $('appFoot').getBoundingClientRect(), end = foot.height > 0 && foot.bottom <= window.innerHeight + 1;
+    if (!start) SECTIONS.forEach(function (k) { var s = $('sec-' + k), r = s.getBoundingClientRect(); if (r.height > 0 && (end || r.top <= window.innerHeight / 3 + 1)) cur = k; });
+    if (cur) over.removeAttribute('aria-current');
+    else if (!over.hasAttribute('aria-current')) { over.setAttribute('aria-current', 'true'); row.scrollLeft = 0; }
     Array.prototype.forEach.call(row.children, function (b, i) {
       if (SECTIONS[i] !== cur) b.removeAttribute('aria-current');
       else if (!b.hasAttribute('aria-current')) { b.setAttribute('aria-current', 'true'); row.scrollLeft = b.offsetLeft - row.offsetLeft - (row.clientWidth - b.offsetWidth) / 2; } // in view where the row is wider than the page
@@ -55,6 +67,7 @@
     if (window.IntersectionObserver && !spy) {
       spy = [new IntersectionObserver(markSection, { rootMargin: '-33.3% 0px -66.6% 0px' }), new IntersectionObserver(markSection, { threshold: 1 })];
       SECTIONS.forEach(function (k) { spy[0].observe($('sec-' + k)); }); spy[1].observe($('appFoot'));
+      window.addEventListener('scroll', function () { if (atTop() !== top) { top = !top; markSection(); } }, { passive: true }); // in a tall window the first section has passed the line before the page moves
     }
     if (spy) markSection();
   }

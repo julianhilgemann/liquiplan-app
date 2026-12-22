@@ -35,12 +35,14 @@
 /* nav-bar: the section navigation (.nav, controls.css) with the ground it needs while pinned. It takes in the space around
    the row, so it is pinned exactly where it stands and nothing shifts; the ground is the page's, invisible until something
    scrolls under it, a little wider than the cards, and ends in a fade (as .page-foot.stay does). The ground is not on .nav
-   itself, whose ends fade where the row goes on (.more).
+   itself, whose own is a translucent fill.
    <nav class="nav-bar"><div class="nav">…</div></nav> */
 .nav-bar { position: sticky; top: var(--pin-top); z-index: 20; min-width: 0; margin: calc(-1 * var(--sp-2)) calc(-1 * var(--sp-2)) calc(-1 * var(--sp-4)); padding: var(--sp-2) var(--sp-2) var(--sp-4); background: linear-gradient(to top, transparent, var(--bg) var(--sp-2)); pointer-events: none; }
 .nav-bar > .nav { pointer-events: auto; }
-.nav-bar > .nav > button { flex: 1 0 auto; }
-@media (max-height: 499.98px) { .nav-bar { position: static; } }
+/* a wide pill: every entry gives itself the same part of what is left over (six sections beside the overview) */
+.nav-bar > .nav > button, .nav-more > button { flex: 1 0 auto; }
+.nav-bar > .nav > .nav-more { flex: 6 1 auto; }
+@media (max-height: 499.98px) { .nav-bar { position: static; } } /* .to-top (shell.css) leads to the overview there */
 
 /* card: one result section, a chapter, a list in a page mode.
    Light: a white tile without an outline (--card-bg). Dark: no ground, the content stands on black with a hairline

@@ -120,7 +120,7 @@ details.card { display: block; }
   .page-menu { position: static; max-height: none; overflow: visible; }
   .page-back { display: inline-flex; }
   .page-foot > .btn { flex: 1; min-width: 0; }
-  .page-foot.stay > .btn { padding: 0 var(--sp-2); }
+  .page-foot.stay > .btn { flex: 1 1 0; min-width: max-content; padding: 0 var(--sp-2); } /* equal, unless a label needs more (the last step's way back) */
   /* at the thumb: a bar across the window, translucent like the toolbar, with the dock's menu button at its right end. It is
      fixed, so it stands there on a short page too */
   .page:not(.show-menu):has(.page-foot.stay) { padding-bottom: calc(var(--end) + var(--sp-3) + var(--sp-4)); }

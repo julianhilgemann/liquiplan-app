@@ -10,7 +10,7 @@
     return s;
   }
   A.t = t;
-  A.term = function (key, text) { var g = LP.i18n.gloss[key]; return '<span class="term" tabindex="0" data-term="' + key + '">' + esc(text || (g ? g[A.lang === 'de' ? 0 : 2] : key)) + '</span>'; };
+  A.term = function (key, text) { var g = LP.i18n.gloss[key]; return '<span class="term" role="button" tabindex="0" data-term="' + key + '">' + esc(text || (g ? g[A.lang === 'de' ? 0 : 2] : key)) + '</span>'; };
   var NF0 = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 }), NF2 = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   // for reading: a minus sign (U+2212) as wide as the plus and the digits, and none before a value that rounds to zero.
   // Values inside fields go through A.numStr and keep the keyboard's hyphen; A.parseNum reads both

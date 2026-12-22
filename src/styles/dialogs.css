@@ -2,6 +2,9 @@
 /* the scrim behind a dialog (the JSON dialog, the progress dialog); the dialog itself is a .sheet, on a phone at the bottom edge */
 .modal, .run-sheet { position: fixed; inset: 0; z-index: 110; display: flex; align-items: center; justify-content: center; padding: var(--sp-4); background: var(--scrim); }
 .modal:not(.open) { display: none; }
+/* what opens over the page comes in by opacity alone, nothing moves: dialogs, toasts, the tooltip, the menus (toolbar.css) */
+.modal, .run-sheet, .toast, .tip { transition: opacity var(--t-pop); }
+@starting-style { .modal.open, .run-sheet, .toast, .tip { opacity: 0; } }
 .run-sheet { z-index: 125; }
 @media (max-width: 720px) { .modal, .run-sheet { align-items: flex-end; padding: 0; } }
 #modalText { min-height: 220px; }

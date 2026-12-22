@@ -52,7 +52,7 @@
     var P = v.P, prev = C.ymOf(P.idx0 - 1), d0 = C.penultimateBusinessDay(prev.y, prev.m), mi = 0;
     if (C.cmpDate(d0, P.start) < 0) { var cur = C.ymOf(P.idx0); d0 = C.penultimateBusinessDay(cur.y, cur.m); mi = Math.min(1, P.H - 1); }
     if (!fifo) st.appendChild(el('ul', { class: 'kvs plain lg' }, el('li', { class: 'kv' },
-      el('span', { class: 'k' }, el('span', { text: t('a_standing') }), el('small', { html: esc(t('a_standingBy', { d: A.dateStr(d0, true).replace(' ', '\u00a0') })).replace('T+1', function (s) { return A.term('t1', s); }) })), // the term explains itself where the sentence uses it
+      el('span', { class: 'k' }, el('span', { text: t('a_standing') }), el('small', { html: esc(t('a_standingBy', { d: A.dateStr(d0, true).replace(' ', '\u00a0'), t: '{t}' })).replace('{t}', function () { return A.term('t1', t('a_takes')); }) })), // the term explains itself where the sentence uses it
       el('span', { class: 'v', text: A.eur(P.outflow[mi]) }))));
     // one table, grouped by date: a header row per date with its sums, then one row per action in fixed columns
     var groups = [], g = null, n = 0, end = null, showMat = $('actShowMat').checked;

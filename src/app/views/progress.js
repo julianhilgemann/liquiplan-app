@@ -132,7 +132,7 @@
     if (!RS.open || RS.hidden || RS.visible || (A.wizard && A.wizard.open)) return;
     RS.visible = true; RS.back = document.activeElement; RS.last = 0;
     $('runSheet').classList.remove('hide');
-    [document.querySelector('.top'), $('wizard'), $('shell'), $('btnTop')].forEach(function (n) { if (n) n.inert = true; });
+    A.syncInert(); // main.js
     paintRun(); $('runIn').focus();
     cancelAnimationFrame(RS.raf); RS.raf = requestAnimationFrame(frame);
   }
@@ -140,7 +140,7 @@
     if (!RS.visible) return;
     RS.visible = false; cancelAnimationFrame(RS.raf);
     $('runSheet').classList.add('hide');
-    [document.querySelector('.top'), $('wizard'), $('shell'), $('btnTop')].forEach(function (n) { if (n) n.inert = false; });
+    A.syncInert();
     if (RS.back && RS.back.focus && document.contains(RS.back)) { try { RS.back.focus(); } catch (e) { /* ignore */ } }
   }
   function runOpen(token, nScen, o) { // o: { cap, more: the two settings of this run, P: its prepared inputs (for month names) }

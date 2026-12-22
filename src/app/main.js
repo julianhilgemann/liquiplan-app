@@ -11,7 +11,7 @@
     $('modalBankSelect').classList.add('hide'); $('modalTitle').textContent = title; $('modalHint').textContent = hint; $('modalText').value = text; modalApply = onApply; modalName = fileName;
     $('modalApply').classList.toggle('hide', !onApply); $('modalFile').classList.toggle('hide', !onApply); $('modalFile').value = ''; modalError('');
     $('modalCopy').classList.toggle('hide', !!onApply); $('modalSave').classList.toggle('hide', !!onApply);
-    behind(true); $('modal').classList.add('open'); $(onApply ? 'modalFile' : 'modalText').focus();
+    $('modal').classList.add('open'); syncInert(); $(onApply ? 'modalFile' : 'modalText').focus();
   }
   A.openJsonModal = openModal;
   // why the text was not taken, below it; '' takes the message away (on typing, with a new file, on closing)
@@ -45,10 +45,18 @@
     before = s.slice(0, at).split(/\r\n|\r|\n/);
     return { l: before.length, c: before[before.length - 1].length + 1 };
   }
-  function behind(on) { [document.querySelector('.top'), $('wizard'), $('shell'), $('btnTop')].forEach(function (n) { if (n) n.inert = on; }); } // as the progress dialog does
+  /* What lies behind is out of reach (inert): everything behind a dialog (this one, or the progress dialog), and up to 1100 px
+     the toolbar and the results behind the inputs drawer. Worked out from what is open now, never remembered: whoever opens
+     or closes one of them calls this, and nothing can stay out of reach once it is closed. */
+  function syncInert() {
+    var dialog = $('modal').classList.contains('open') || !$('runSheet').classList.contains('hide'), drawer = drawerOpen();
+    document.querySelector('.top').inert = $('btnTop').inert = dialog || drawer;
+    $('wizard').inert = $('shell').inert = dialog; $('main').inert = drawer;
+  }
+  A.syncInert = syncInert;
   function closeModal() {
     if (!$('modal').classList.contains('open')) return;
-    $('modal').classList.remove('open'); behind(false); modalError('');
+    $('modal').classList.remove('open'); syncInert(); modalError('');
     try { ($('btnMenu').offsetParent ? $('btnMenu') : $('btnTools')).focus(); } catch (e) { /* ignore */ } // back to where the dialog was opened from (on a phone the menu around that button is closed)
   }
   /* ---------- why an import was refused, in the reader's language ----------
@@ -220,12 +228,19 @@
   }
 
   // ---------- events ----------
-  function isNarrow() { return window.matchMedia('(max-width: 1100px)').matches; }
+  var NARROW = '(max-width: 1100px)'; // the inputs lie over the page (shell.css)
+  function isNarrow() { return window.matchMedia(NARROW).matches; }
+  function drawerOpen() { return isNarrow() && $('shell').classList.contains('drawer') && !pageMode() && !$('app').classList.contains('blank'); }
+  // the drawer goes without a word from the reader: the window has become wide (there it stands beside the results), another
+  // page opened, or the last input was cleared
+  function dropDrawer() { $('shell').classList.remove('drawer'); syncInert(); syncInputsBtn(); }
   function syncInputsBtn() { var sh = $('shell'), open = isNarrow() ? sh.classList.contains('drawer') : !sh.classList.contains('side-off'); $('btnInputs').setAttribute('aria-expanded', open ? 'true' : 'false'); }
   function toggleSide(force) {
-    var sh = $('shell');
-    if (isNarrow()) sh.classList.toggle('drawer', force != null ? force : !sh.classList.contains('drawer'));
-    else sh.classList.toggle('side-off', force != null ? !force : !sh.classList.contains('side-off'));
+    var sh = $('shell'), was = drawerOpen(), on;
+    if (isNarrow()) { // over the page: it takes the focus, and gives it back to the button that opens it
+      on = force != null ? force : !was; sh.classList.toggle('drawer', on); syncInert();
+      if (on !== was) $(on ? 'btnCloseSide' : 'btnInputs').focus({ preventScroll: true });
+    } else sh.classList.toggle('side-off', force != null ? !force : !sh.classList.contains('side-off'));
     syncInputsBtn();
     A.resizeCharts();
   }
@@ -329,8 +344,13 @@
     ['btnHome', 'btnOver', 'btnTop'].forEach(function (id) { $(id).onclick = home; }); $('btnAnalysis').onclick = toAnalysis;
     if (window.IntersectionObserver) new IntersectionObserver(function (es) { $('btnTop').classList.toggle('away', !es[es.length - 1].isIntersecting); }).observe($('btnHome'));
     $('btnInputs').onclick = function () { toggleSide(); };
-    $('btnCloseSide').onclick = function () { toggleSide(false); $('btnInputs').focus(); }; // the focus goes back to what opens it
+    $('btnCloseSide').onclick = function () { toggleSide(false); $('btnInputs').focus({ preventScroll: true }); }; // the focus goes back to what opens it
     $('scrim').onclick = function () { toggleSide(false); };
+    window.matchMedia(NARROW).addEventListener('change', function () {
+      var had = $('shell').classList.contains('drawer'); dropDrawer();
+      if (had && $('shell').classList.contains('side-off')) $('btnInputs').focus({ preventScroll: true }); // the panel is closed there
+    });
+    new MutationObserver(function () { if ($('shell').classList.contains('drawer') && !drawerOpen()) dropDrawer(); }).observe($('app'), { attributes: true, attributeFilter: ['class'] });
     $('selPreset').onchange = function () {
       var id = $('selPreset').value; if (LP.presetIds.indexOf(id) < 0) return;
       var keep = { lang: A.lang, done: A.state.wizDone };

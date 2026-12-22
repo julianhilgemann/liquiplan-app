@@ -132,7 +132,8 @@
 .app-foot a:empty { display: none; }
 
 @media (pointer: coarse) {
-  .hb-toc li { padding: var(--sp-2) 0; }
+  .hb-toc li { padding: 0; }
+  .hb-toc a { display: flex; align-items: center; min-height: var(--h-ctl-lg); }
   .app-foot a { display: inline-flex; align-items: center; min-height: var(--h-ctl-lg); }
   .hb-field #hbQ { min-height: var(--h-ctl-lg); }
   .hb-clear { width: var(--sp-10); height: var(--sp-10); right: 2px; }

@@ -11,7 +11,8 @@
 //   - slots: at most SLOTS scripts have a browser open at once on this machine, over all worktrees. The next one waits and
 //     says so. A slot is a folder in the system's temporary directory that names its process; one whose process is gone is
 //     taken over;
-//   - atMost(n, jobs): the same for work without a browser: n at a time.
+//   - atMost(n, jobs): the same for work without a browser: n at a time;
+//   - still(page): waits for the end of the page's transitions, before a picture or a look at computed styles.
 //
 // LIQUIPLAN_SLOTS=1 (or more) changes the number of slots for a run; every run on the machine should use the same number.
 // A scratch script outside scripts/ imports this file by its absolute path.
@@ -75,6 +76,19 @@ export async function openBrowser(name = 'chromium', options = {}, pw = loadPlay
     browser.once('disconnected', done);
     return browser;
   } catch (e) { done(); throw e; }
+}
+
+/** Waits until no CSS transition runs on the page: a picture or a computed colour taken before shows a half-faded state.
+ *  Animations that repeat (the progress dialog's mark) are not waited for; after 3 seconds it gives up and goes on. */
+export function still(page) {
+  return page.evaluate(async () => {
+    const running = () => document.getAnimations().filter((a) => a instanceof CSSTransition && a.playState !== 'finished');
+    for (const end = performance.now() + 3000; performance.now() < end;) {
+      const now = running(); if (!now.length) return;
+      await Promise.race([Promise.all(now.map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, 500))]);
+      await new Promise((r) => requestAnimationFrame(r)); // one that ends can start the next
+    }
+  });
 }
 
 /** Runs the jobs (functions that return a promise), at most n at a time; the results in the jobs' order. */

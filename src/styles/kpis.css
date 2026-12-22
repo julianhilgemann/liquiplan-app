@@ -20,6 +20,10 @@
 .ov-dots { --dot: var(--sp-3); --row: var(--sp-5); --col: calc(var(--sp-6) + var(--sp-1)); flex: 0 1 auto; display: grid; gap: var(--sp-1); }
 .ov-main > .ov-hz > .ov-dots { flex-grow: 1; max-height: calc(var(--n) * (var(--col) + var(--sp-1))); }
 .ov-dots.s2, .ov-dots.s3 { --dot: var(--sp-2); --row: var(--sp-3); --col: var(--sp-5); }
+/* from 13 years on, where the tile has the room, two columns of years: one would leave the right of the tile empty */
+@container (min-width: 940px) {
+  .ov-main > .ov-hz > :is(.s2, .s3) { grid-template: repeat(var(--half), auto) / repeat(2, minmax(0, 1fr)); grid-auto-flow: column; column-gap: var(--sp-5); max-height: calc(var(--half) * (var(--col) + var(--sp-1))); }
+}
 .ov-dr { display: grid; grid-template-columns: var(--sp-10) repeat(12, minmax(0, var(--col))); align-items: center; min-height: var(--row); font-size: var(--fs-xs); line-height: 1; }
 .ov-dr .d { justify-self: center; width: var(--dot); height: var(--dot); border-radius: 50%; border: 1px solid var(--hero-off); }
 .tile.bad .ov-dr .d.o { border-color: var(--muted); } /* no month covered: the rings stand on the pale red */

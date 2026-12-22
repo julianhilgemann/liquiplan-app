@@ -30,9 +30,17 @@
     sp.value = LP.presetIds.indexOf(A.state.presetId) < 0 ? 'custom' : A.state.presetId;
     C.scenariosFor(A.state).forEach(function (sc) { ss.appendChild(el('option', { value: sc, text: t('sc_' + sc) })); });
     ss.value = A.state.rateScenario;
-    var note = $('presetNote');
-    if (LP.presetIds.indexOf(A.state.presetId) >= 0) { note.classList.remove('hide'); note.textContent = t('note_' + A.state.presetId) + (A.state.presetId === 'ruhestand' ? ' ' + t('examplesOnly') : ''); } else note.classList.add('hide');
+    syncNote(!!A.view);
   };
+  /* The example's note stands above the navigation. With the first change the inputs are the reader's own, but the results on
+     screen are still the example's: the note stays with them (keep), so that changing an input moves nothing, and goes with
+     the next result. */
+  var noteOf = '';
+  function syncNote(keep) {
+    var pid = A.state.presetId, note = $('presetNote');
+    if (LP.presetIds.indexOf(pid) >= 0) noteOf = pid; else if (!keep) noteOf = '';
+    note.classList.toggle('hide', !noteOf); note.textContent = noteOf ? t('note_' + noteOf) + (noteOf === 'ruhestand' ? ' ' + t('examplesOnly') : '') : '';
+  }
   A.renderStatic = function () {
     document.documentElement.lang = A.lang;
     Array.prototype.forEach.call(document.querySelectorAll('[data-i18n]'), function (n) { n.textContent = t(n.getAttribute('data-i18n')); });
@@ -76,6 +84,7 @@
     $('main').classList.toggle('is-empty', gate); $('emptyState').classList.toggle('hide', !gate); $('emptyState').classList.toggle('ready', ready);
     $('app').classList.toggle('blank', empty); $('btnOptimize').disabled = empty; // blank slate: only the (inactive) Optimise, language and theme stay up top
     if (A.replay) A.replay.sync();
+    syncNote(!!A.view && !!A.stale);
     if (ready) { var pid = A.state.presetId; $('readyText').textContent = (LP.presetIds.indexOf(pid) >= 0 ? t('e_readyEx', { p: t('p_' + pid) }) : t('e_readyOwn')) + ' ' + t('e_readyRun'); }
     $('btnOptimize').classList.toggle('due', !A.busy && !empty && (ready || !!A.stale)); // dot = a calculation is waiting: no result yet, or one older than the inputs
     renderKpis(); if (gate) { if (!A.busy) V.badgeDone(); return; } // the result views stay hidden until there is a result

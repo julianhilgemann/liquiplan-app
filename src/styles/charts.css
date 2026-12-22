@@ -6,14 +6,14 @@
 /* a legend whose entries switch a series on and off: each entry a pill button. Its padding takes the place of the row's
    gap, so the names stand where they stand in a legend without buttons */
 .legend:has(> .lg) { column-gap: 0; margin: 0 calc(-1 * var(--sp-2)); }
-.legend .lg, .legend .lg-all { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: var(--sp-6); padding: 0 var(--sp-2); border: 0; border-radius: var(--r-pill); background: transparent; color: inherit; }
+.legend .lg, .legend .lg-all { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: var(--sp-6); padding: 0 var(--sp-2); border: 0; border-radius: var(--r-pill); background: transparent; color: inherit; transition: background-color var(--t-fast); }
 .legend .lg:hover, .legend .lg-all:hover { background: var(--fill); }
 .legend .lg[aria-pressed="false"] { color: var(--muted); }
 .legend .lg[aria-pressed="false"] span { text-decoration: line-through; text-decoration-color: var(--muted); }
 .legend .lg[aria-pressed="false"] .key:not(.ln) { background: transparent !important; box-shadow: inset 0 0 0 1.5px var(--muted); }
 .legend .lg[aria-pressed="false"] .key.ln { border-top-color: var(--muted) !important; }
 .legend .lg-all { color: var(--link); }
-@media (pointer: coarse) { .legend .lg, .legend .lg-all { min-height: var(--h-ctl); } }
+@media (pointer: coarse) { .legend:has(> .lg) { row-gap: 0; } .legend .lg, .legend .lg-all { min-height: var(--h-ctl-lg); } }
 /* a key in a chart's tooltip: a hairline ring, so the lightest series still shows on the tooltip's ground */
 .tip-k { margin-right: var(--sp-2); vertical-align: -1px; box-shadow: inset 0 0 0 1px var(--line); }
 .tip-k.ln { vertical-align: middle; box-shadow: none; }

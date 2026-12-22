@@ -1,4 +1,4 @@
-/* ===== views/scenarios.js: every rate scenario against the yardstick, the plan with everything in overnight money: chart and table ===== */
+/* ===== views/scenarios.js: every rate scenario against the benchmark, the plan with everything in overnight money: chart and table ===== */
 (function () {
   'use strict';
   var LP = window.LP, A = LP.app, V = LP.views, C = LP.core, $ = A.$, el = A.el, t = A.t, esc = A.esc;
@@ -43,9 +43,9 @@
     drawScen(rows);
   }
 
-  /* The chart: zero is the yardstick in the same scenario, one bar per plan, to the right for months more, to the left for
+  /* The chart: zero is the benchmark in the same scenario, one bar per plan, to the right for months more, to the left for
      months fewer, all on one linear axis. A gain of a month can stand beside a loss of forty, so the plot takes the whole
-     width: the name of a scenario, and how far the yardstick reaches in it, stand above its bars, and every value stands at
+     width: the name of a scenario, and how far the benchmark reaches in it, stand above its bars, and every value stands at
      the right of its bar, where a bar to the left leaves the room free. A plan switched off in the legend gives its part
      of the axis to the others. */
   var BAR = 10, pen = null, drawnW = 0, drawnH = 0;
@@ -70,7 +70,7 @@
     var ticks = []; for (var n = Math.ceil(lo / step) * step; n <= max; n += step) ticks.push(n || 0); // zero is always one of them
     function signed(n) { return (n > 0 ? '+' : n < 0 ? '\u2212' : '') + Math.abs(n); }
     function fits(n) { var x = (n - lo) * k, w = textWidth(signed(n)) / 2; return x >= w && x + w <= W; }
-    // the yardstick's name over its line, moved in from the edge where it would be cut
+    // the benchmark's name over its line, moved in from the edge where it would be cut
     var x0 = -lo * k, half = textWidth(t('leg_tg'), 600) / 2, shift = Math.max(0, half - x0) - Math.max(0, x0 + half - W);
     var zero = { silent: true, symbol: 'none', animation: false, lineStyle: { color: A.css(off.tg ? '--muted' : '--c-tg'), width: 2, type: 'solid' }, data: [{ xAxis: 0 }],
       label: { position: 'start', distance: 6, offset: [shift, 0], color: A.css('--ink-2'), fontFamily: font, fontSize: fs, fontWeight: 600, formatter: t('leg_tg') } };
@@ -80,7 +80,7 @@
         emphasis: { disabled: true }, label: { show: true, color: A.css('--ink'), fontFamily: font, fontSize: fs, rich: { dot: { width: BAR, height: BAR, borderRadius: BAR / 2, backgroundColor: p.color }, x: { padding: [0, 0, 0, gapPx], color: A.css('--ink'), fontFamily: font, fontSize: fs } },
           formatter: function (q) { return !q.data ? '' : q.data.dot ? '{dot|}{x|' + q.data.text + '}' : q.data.text; } } }; // the same length: a dot on the line
     });
-    // the yardstick's line hangs on a series of its own, so it stays with both plans switched off; its empty bar moves the
+    // the benchmark's line hangs on a series of its own, so it stays with both plans switched off; its empty bar moves the
     // others off the name above them
     series.unshift({ name: t('leg_tg'), type: 'bar', data: rows.map(function () { return null; }), barWidth: 2, barGap: '60%', markLine: zero, z: 4 });
     // the line of text above a row's bars, on the card's ground so that no line of the chart runs through it; in short where the longest would be cut

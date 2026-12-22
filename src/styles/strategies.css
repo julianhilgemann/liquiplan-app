@@ -5,7 +5,7 @@
 .strat + .strat::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(-1 * var(--sp-5)); border-left: 1px solid var(--line); }
 .strat p { margin: 0; }
 .strat .lab { display: flex; align-items: center; gap: var(--sp-2); }
-/* the difference to the yardstick beside the reach; below it where both do not fit */
+/* the difference to the benchmark beside the reach; below it where both do not fit */
 .strat .val { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-2); }
 .strat .val > .pill { letter-spacing: 0; line-height: 1.45; }
 @media (max-width: 900px) {

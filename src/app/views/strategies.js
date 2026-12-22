@@ -1,13 +1,13 @@
-/* ===== views/strategies.js: strategy comparison (the optimised ladder and the naive rate maximiser against the yardstick, "all in overnight money") ===== */
+/* ===== views/strategies.js: strategy comparison (the optimised ladder and the naive rate maximiser against the benchmark, "all in overnight money") ===== */
 (function () {
   'use strict';
   var LP = window.LP, A = LP.app, V = LP.views, $ = A.$, el = A.el, t = A.t, esc = A.esc;
   var mLabel = V.mLabel, chart = V.chart, axisStyle = V.axisStyle, tipStyle = V.tipStyle, compact = V.compact, sw = V.sw, toggleLegend = V.toggleLegend; // shared.js
 
-  var strat = { mode: 'liq' }, stratOff = {};
+  var strat = { mode: 'liq' }, stratOff = { nv: true }; // the naive plan starts switched off: its loss of many months would press the small differences flat
   var STRATS = [['opt', 'leg_opt', '--c-opt', 'str_opt_d'], ['tg', 'leg_tg', '--c-tg', 'str_tg_d'], ['nv', 'leg_naive', '--c-naive', 'str_nv_d']];
 
-  /* How far a plan reaches and how that compares with the yardstick, the same words in the columns, the chart and the
+  /* How far a plan reaches and how that compares with the benchmark, the same words in the columns, the chart and the
      table. T: the last secured month (0-based, -1 for none), H: the months of the horizon. A plan covered to the end of
      the horizon reaches at least that far, so a difference to it is a bound, and between two such plans it is unknown. */
   function toEnd(T, H) { return T >= H - 1; }

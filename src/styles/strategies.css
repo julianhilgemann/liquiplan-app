@@ -6,7 +6,7 @@
 .strat p { margin: 0; }
 .strat .lab { display: flex; align-items: center; gap: var(--sp-2); }
 /* the difference to the benchmark beside the reach; below it where both do not fit */
-.strat .val { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-2); }
+.strat .val { font-variant-numeric: proportional-nums; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-2); }
 .strat .val > .pill { letter-spacing: 0; line-height: 1.45; }
 @media (max-width: 900px) {
   .strats { grid-template-columns: minmax(0, 1fr); gap: var(--sp-8); }
@@ -39,7 +39,7 @@
 .tbl.grouped thead th { height: var(--head); white-space: nowrap; }
 /* a group's name in the middle of a hairline as wide as its columns */
 .tbl.grouped thead [scope="colgroup"] { border-bottom: 0; text-align: center; background: linear-gradient(var(--line-2), var(--line-2)) right var(--sp-2) bottom / calc(100% - var(--sp-6) - var(--sp-2)) 1px no-repeat, var(--ground, var(--surface)); }
-.tbl.grouped thead tr + tr > th { top: var(--head); left: auto; z-index: 1; padding-right: var(--sp-2); padding-left: var(--sp-2); text-align: right; }
+.tbl.grouped thead tr + tr > th { top: var(--head); left: auto; z-index: 2; padding-right: var(--sp-2); padding-left: var(--sp-2); text-align: right; }
 .tbl.grouped tr > .g { padding-left: var(--sp-6); }
 .tbl.grouped thead tr + tr > .g { padding-left: var(--sp-6); }
 /* up to a tablet the month goes (the chart names it), and a long name takes two lines so that the first figure is in view */

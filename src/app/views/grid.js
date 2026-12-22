@@ -7,7 +7,7 @@
      results come first, so that a month, its liquidity and its status are seen without scrolling, on a phone too. */
   var FLOW = ['g_month', 'g_recIn', 'g_recOut', 'g_one', 'g_mat', 'g_need', 'g_xNeed', 'g_xIn', 'g_min', 'g_net', 'g_liq', 'g_lock', 'g_status'];
   var RESULT = ['g_month', 'g_liq', 'g_status', 'g_lock', 'g_net', 'g_need', 'g_mat', 'g_xNeed', 'g_xIn', 'g_min', 'g_recIn', 'g_recOut', 'g_one'];
-  var FIELDS = ['g_xNeed', 'g_xIn', 'g_min'], FITS = 960; // px: the width all columns need
+  var FIELDS = ['g_xNeed', 'g_xIn', 'g_min'], FITS = 720; // px of the table's frame: below it the results come first. Only narrow screens: opening the drawer must not reorder the columns
   var frame = $('gridTable').parentNode, narrow = false;
   function isNarrow() { return frame.clientWidth ? frame.clientWidth < FITS : narrow; } // no width while a page mode hides the section
 

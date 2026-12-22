@@ -44,7 +44,7 @@
 
 /* ---------- the comparison of both methods (views/fiforev-comparison.js; markup in sections/overview.html) ---------- */
 /* one card (#freCard): which result is on screen in its head, the details folded below it */
-.fre-result-details > p, #frePanels { margin: var(--stack) 0 0; }
+#frePanels { margin: var(--stack) 0 0; }
 #frePanels { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--stack); }
 #frePanels p { margin: 0; }
 #freDisclaimer, #frePanels p, #freRefusal p, #freNote p { max-width: var(--measure); }

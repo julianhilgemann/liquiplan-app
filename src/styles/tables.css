@@ -42,6 +42,5 @@ table.tbl { border-collapse: separate; border-spacing: 0; width: 100%; font-size
 .tbl td.in.is-set .rs { visibility: visible; }
 /* the scenario table: names in full on a phone too, so that the first figure stands beside them */
 #scenTable td:first-child { font-weight: 500; }
-@media (max-width: 720px) { #scenTable td:first-child { white-space: normal; min-width: 116px; } }
 /* a table's note reads from the left edge and stays in view while a narrow table scrolls sideways */
 .tbl > caption { position: sticky; left: 0; padding: 0 0 var(--sp-2); text-align: left; max-width: calc(100vw - 2 * (var(--sp-4) + var(--inset))); } /* no wider than the card on a phone */

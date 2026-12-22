@@ -67,7 +67,7 @@ details.card { display: block; }
 /* tile: one answer of the overview. Same ground and radius as a card, same inset, so its text stands on one edge with the
    sections below; its last part (a small chart) stands at its foot, so tiles in a row end on one line. Its figures stand still
    and take proportional numerals: in a large figure a tabular 1 leaves a hole */
-.tile { position: relative; display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; padding: var(--inset); border: 1px solid var(--card-line); border-radius: var(--r-xl); background: var(--card-bg); color: var(--ink); }
+.tile { text-wrap: pretty; position: relative; display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; padding: var(--inset); border: 1px solid var(--card-line); border-radius: var(--r-xl); background: var(--card-bg); color: var(--ink); }
 .tile > * { min-width: 0; }
 .tile > .foot { margin-top: auto; }
 .tile .fig > .val { font-variant-numeric: proportional-nums; }

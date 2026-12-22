@@ -12,6 +12,7 @@
 #rpVisTitle { min-height: var(--rp-t); }
 #rpCap { min-height: var(--rp-c); }
 #rpLegend { min-height: var(--rp-leg); align-content: flex-start; }
+@media (min-width: 1360px) { #chartReplay { height: calc(320px + var(--sp-6) - var(--rp-leg, var(--sp-6))); } } /* a second row of the legend comes off the chart, so that its years stay above back and next */
 #rpFigs { min-height: var(--rp-figs); align-content: start; }
 .rp-gauge { position: absolute; top: 0; left: 0; right: 0; height: 0; overflow: hidden; visibility: hidden; }
 .rp-rest { flex: 1 0 auto; margin-top: calc(-1 * var(--stack)); } /* on a page shorter than the window it is the room above back and next */
@@ -51,7 +52,7 @@
 }
 @media (min-width: 721px) {
   .rp-q > .head { grid-template-columns: minmax(0, 1fr); align-items: start; }
-  .rp-q > .head > h2 { padding-top: calc((var(--h-ctl) - 1.25 * var(--fs-lg)) / 2); } /* its first line on the line of the horizon's title */
+  .rp-q > .head > h2 { padding-top: calc((var(--h-ctl) - 1.25 * var(--fs-title)) / 2); } /* its first line on the line of the horizon's title */
   .rp-q > .head > .sub { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* as .sr in base.css */
 }
 .rp-answer { margin: 0; max-width: var(--measure); font-size: var(--fs-read); line-height: 1.55; }

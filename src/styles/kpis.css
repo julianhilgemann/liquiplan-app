@@ -63,7 +63,7 @@
 .ov-runs { gap: var(--sp-2); }
 .ov-runs > .kv { flex-wrap: wrap; gap: var(--sp-1) var(--sp-2); min-height: 0; padding: 0; border-top: 0; }
 .ov-runs .k { overflow-wrap: break-word; hyphens: auto; } /* a long name in a narrow tile breaks at a syllable */
-.ov-rh { flex: 1 0 100%; } /* the horizon: the bar's own line under the row */
+.ov-rh { flex: 1 0 100%; border-radius: var(--r-pill); background: var(--fill); } /* the horizon, all planned months: the bar's own line under the row */
 .ov-rb { display: block; height: var(--sp-2); min-width: var(--sp-1); border-radius: var(--r-pill); background: var(--c-opt); }
 .ov-rb.p-tg { background: var(--c-tg); }
 .ov-rb.p-nv { background: var(--c-naive); }

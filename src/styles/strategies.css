@@ -59,4 +59,5 @@
 .fre-part { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--stack); min-width: 0; }
 @container fre (min-width: 940px) {
   #frePanels { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--sp-10); }
+  .fre-part > section > h3 { min-height: calc(var(--h-ctl) + var(--sp-1)); display: flex; align-items: flex-end; padding-bottom: var(--sp-1); } /* on the line of the table's head beside it */
 }

@@ -80,7 +80,7 @@ Removing an entry is `.btn.ghost.danger`, and the word is *Entfernen* / *Remove*
 
 Selected looks one way: a raised thumb in a row of pills (segments, years, navigation), a fill in a list. Nothing changes weight or size when it is selected.
 
-Text has a reading measure (`--measure`; the handbook has its own for its larger text, 40 times its size from 1360 px, with the chapter's contents beside the text and in view while reading): a paragraph, and the line under a title, runs 62 to 85 characters, however wide its card is. No line of text ends on a single word where the browser can prevent it. Lists, tables, charts and figures use the full width.
+Text has a reading measure (`--measure`; the handbook has its own for its larger text, 38 times its size from 1360 px, with the chapter's contents beside the text and in view while reading): a paragraph, and the line under a title, runs 62 to 85 characters, however wide its card is. No line of text ends on a single word where the browser can prevent it. Lists, tables, charts and figures use the full width.
 
 A search field stands in the title's row, as `.tools` of its `.head`.
 

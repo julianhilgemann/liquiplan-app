@@ -61,8 +61,8 @@
     STRATS.forEach(function (s) { last = Math.max(last, sims[s[0]].Tstar); });
     var zoomEnd = last >= 0 && last < H - 13 ? last + 13 : H, top = 0, low = 0;
     STRATS.forEach(function (s) { data[s[0]].forEach(function (y) { if (y > top) top = y; if (y < low) low = y; }); });
-    // a plan that runs far into the red would press the rest flat: the axis ends at half the top value below zero, on a value line
-    var cut = top > 0 && low < -0.5 * top, step = cut ? V.niceStep(1.5 * top / 5) : null, yMin = cut ? -Math.ceil(0.5 * top / step) * step : null;
+    // a plan that runs far into the red would press the rest flat: the axis ends at most half the top value below zero, on a value line
+    var cut = top > 0 && low < -0.5 * top, step = cut ? V.niceStep(1.5 * top / 5) : null, yMin = cut ? -Math.max(1, Math.floor(0.5 * top / step)) * step : null;
     var series = STRATS.map(function (s, si) {
       var c = A.css(s[2]), fs = sims[s[0]].firstShort;
       return { name: V.planLabel(s[1]), type: 'line', symbol: 'none', data: data[s[0]], z: 4 - si, lineStyle: { width: 2, color: c, cap: 'round', join: 'round' }, itemStyle: { color: c }, emphasis: { disabled: true },

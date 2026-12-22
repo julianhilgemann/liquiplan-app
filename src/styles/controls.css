@@ -14,7 +14,8 @@ input[type="date"], input[type="month"] { padding-top: 2px; padding-bottom: 2px;
 input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--crit); background-color: var(--crit-bg); } /* a number that could not be read: the last valid value stays in force */
 select:hover:not(:disabled), input[type="text"]:hover:not(:disabled), input[type="number"]:hover:not(:disabled), input[type="date"]:hover:not(:disabled), input[type="month"]:hover:not(:disabled), textarea:hover:not(:disabled) { border-color: var(--ink-2); }
 select:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--ring); outline-offset: 0; border-color: var(--focus); }
-input:is([type="checkbox"], [type="range"]):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; } /* without a border the pale ring alone would not be seen */
+input[type="file"] { border-radius: var(--r-pill); }
+input:is([type="checkbox"], [type="range"], [type="file"]):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; } /* without a border the pale ring alone would not be seen */
 select:disabled, input:disabled, textarea:disabled { background-color: var(--fill); border-color: var(--line-2); color: var(--muted); cursor: default; }
 input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 input[type="checkbox"] { width: var(--sp-4); height: var(--sp-4); margin: 0; accent-color: var(--accent); flex: none; }

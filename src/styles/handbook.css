@@ -87,7 +87,7 @@
 .hb-text .hb-toc a { text-decoration: none; }
 .hb-text .hb-toc a:hover { text-decoration: underline; }
 @media (min-width: 1360px) {
-  #handbook { --hb-measure: calc(40 * var(--fs-read)); }
+  #handbook { --hb-measure: calc(38 * var(--fs-read)); }
   #hbBody:has(> .hb-toc) { display: grid; grid-template-columns: minmax(0, calc(48 * var(--fs-read))) minmax(240px, 1fr); column-gap: var(--sp-10); align-items: start; }
   #hbBody > * { grid-column: 1; }
   #hbBody > .hb-toc { grid-column: 2; grid-row: 1 / span 99; position: sticky; top: calc(var(--hb-top) + var(--hb-head) + var(--hb-bar)); max-height: calc(100vh - var(--hb-top) - var(--hb-head) - var(--hb-bar) - var(--sp-5)); overflow: auto; margin: 0; }

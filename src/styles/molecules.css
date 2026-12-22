@@ -88,7 +88,7 @@ p, li, dd { text-wrap: pretty; }
 .step > .chev { display: none; }
 @media (pointer: coarse) { .step { min-height: var(--h-ctl-lg); } }
 @media (max-width: 720px) {
-  .step { min-height: 48px; grid-template-columns: var(--sp-6) minmax(0, 1fr) auto auto; font-size: var(--fs-read); }
+  .step { min-height: 48px; padding-block: var(--sp-2); grid-template-columns: var(--sp-6) minmax(0, 1fr) auto auto; font-size: var(--fs-read); }
   .step > .chev { display: inline-block; }
 }
 /* the mark of a finished, refused or unchanged step: a disc with a tick, a disc with a cross, a dash */

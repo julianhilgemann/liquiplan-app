@@ -94,9 +94,10 @@
   // {key} or {key|text}: a glossary term with its tooltip; an element with data-needs="<chapter id>" is left out while
   // that chapter does not exist (the theory chapters are optional). Titles may hold [[key]] too.
   var UI = /\[\[(\w+)\]\]/g, LINK = /\[\[#([a-z0-9-]+)\]\]/g, TERM = /\{(\w+)(?:\|([^{}]+))?\}/g, NEEDS = /<(p|div|li)\b[^>]*\sdata-needs="([a-z0-9-]+)"[^>]*>[\s\S]*?<\/\1>/g;
+  A.nbsp = function (s) { return s.replace(/(\d) (?=[%€])/g, '$1\u00a0'); }; // a number and its % or € stay on one line (the theory chapters too)
   function lab(s) { return String(s || '').replace(UI, function (m, k) { return t(k); }); }
   function rich(html) {
-    return String(html || '').replace(NEEDS, function (m, tag, id) { return has(id) ? m : ''; })
+    return A.nbsp(String(html || '')).replace(NEEDS, function (m, tag, id) { return has(id) ? m : ''; })
       .replace(LINK, function (m, id) { return '<a href="#handbuch/' + id + '">' + esc(titleOf(id) || id) + '</a>'; })
       .replace(UI, function (m, k) { return '<b class="hb-ui">' + esc(t(k)) + '</b>'; })
       .replace(TERM, function (m, k, txt) { return LP.i18n.gloss[k] ? A.term(k, txt) : m; });
@@ -227,6 +228,7 @@
     // the chapter's own table of contents, for the longer text and theory chapters
     var toc = (c.kind === 'text' || c.kind === 'extra') && c.toc !== false && c.sections.length >= 4 ? el('nav', { class: 'inset hb-toc', 'aria-label': t('hb_toc') }, el('p', { class: 'group-l', 'aria-hidden': 'true', text: t('hb_toc') }),
       el('ul', null, c.sections.map(function (s) { return el('li', null, el('a', { href: '#handbuch/' + c.id + '/' + s.id, text: s.title })); }))) : null;
+    if (toc) LP.views.edgeCue(toc); // beside the text it stays in view and scrolls when it is taller than the window
     if (c.kind === 'extra') {
       if (toc) body.appendChild(toc);
       var box = el('div', { class: 'prose' }); body.appendChild(box);
@@ -252,14 +254,14 @@
     if (next) pg.appendChild(link(next, true));
     S.cur = c.id; S.last = c.id; S.drawn = A.lang + ':' + c.id + ':' + HB.extra.length;
   }
-  function paint() { // what is visible: phone list or chapter, search results or chapter
+  function paint() { // what is visible: phone list or chapter, search results or chapter; the menu marks a chapter only while one is shown
     var hb = $('handbook'), res = S.open;
     hb.classList.toggle('show-menu', S.menu && !res);
     hb.classList.toggle('searching', res);
     $('hbRes').classList.toggle('hide', !res);
     $('hbArt').classList.toggle('hide', res); $('hbPager').classList.toggle('hide', res);
     $('hbQ').setAttribute('aria-expanded', res && S.hits.length ? 'true' : 'false');
-    Array.prototype.forEach.call(document.querySelectorAll('#hbSteps .step'), function (a) { if (a.getAttribute('href') === '#handbuch/' + S.cur) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    Array.prototype.forEach.call(document.querySelectorAll('#hbSteps .step'), function (a) { if (!res && a.getAttribute('href') === '#handbuch/' + S.cur) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   }
   function labels() { // texts that renderStatic does not set: placeholders, names
     var q = $('hbQ');
@@ -283,15 +285,15 @@
         e.text ? el('span', { class: 'hb-hit-x', html: snippet(e.text, tms) }) : null));
     });
     var n = all.length, none = $('hbNone');
-    $('hbCount').textContent = n ? t(n === 1 ? 'hb_hit1' : 'hb_hitN', { n: n, q: tq }) + (n > hits.length ? ' ' + t('hb_shown', { n: hits.length }) : '') : '';
+    $('hbCount').textContent = t(n > 1 ? 'hb_hitN' : n ? 'hb_hit1' : 'hb_none', { n: n, q: tq }); // the card's title, with hits and without
+    $('hbShown').textContent = n > hits.length ? t('hb_shown', { n: hits.length }) : '';
     none.classList.toggle('hide', !!n); ol.classList.toggle('hide', !n);
     if (!n) {
       none.innerHTML = '';
-      none.appendChild(el('div', { class: 'head' }, el('h2', { text: t('hb_none', { q: tq }) })));
-      none.appendChild(el('p', null, t('hb_noneHint') + ' ', el('a', { href: '#handbuch/glossary', text: byId('glossary') ? byId('glossary').title : '' }), ' ' + t('hb_or') + ' ', el('a', { href: '#handbuch/faq', text: byId('faq') ? byId('faq').title : '' })));
+      [t('hb_noneHint') + ' ', el('a', { href: '#handbuch/glossary', text: byId('glossary') ? byId('glossary').title : '' }), ' ' + t('hb_or') + ' ', el('a', { href: '#handbuch/faq', text: byId('faq') ? byId('faq').title : '' })].forEach(function (x) { none.append(x); });
     }
     paint();
-    if (announce !== false) say(n ? $('hbCount').textContent : t('hb_none', { q: tq }));
+    if (announce !== false) say(($('hbCount').textContent + ' ' + $('hbShown').textContent).trim());
   }
   function say(text) { // the result count for screen readers, once typing pauses
     clearTimeout(S.live);

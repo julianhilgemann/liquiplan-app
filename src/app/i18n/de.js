@@ -185,7 +185,7 @@
     q01a: 'Haben Sie ein Konto mit wöchentlichem Zugriff (Tagesgeld)?', q01b: 'Aktueller Kontostand', q01c: 'Zinssatz pro Jahr (%)', q01d: 'Nächster Zugriffstermin',
     
     q02: 'Ab welchem Datum beginnt der erste Bargeldbedarf?', q02_tip: 'Die Entnahmen beginnen am ersten Monatsersten ab diesem Datum. Leer = sofort.', q03: 'Wie hoch ist die erste monatliche Entnahme?',
-    q04: 'Wie hoch ist die Inflation (VPI) heute? (%)', q04_tip: 'Die Entnahme steigt jährlich um diesen Satz. Beispiel: 3,0', q05: 'Wie hoch ist der Leitzins heute? (%)', q05_tip: 'Nur Referenzwert, ohne Einfluss auf die Rechnung. Beispiel: 2,5', q06: 'Wie viele Jahre planen wir?',
+    q04: 'Wie hoch ist die Inflation (VPI) heute? (%)', q04_tip: 'Die Entnahme steigt jährlich um diesen Satz. Beispiel: 3,0', q05: 'Wie hoch ist der Leitzins heute? (%)', q05_tip: 'Nur Referenzwert, ohne Einfluss auf die Rechnung. Beispiel: 2,5', q06: 'Für wie viele Jahre wird geplant?',
     q07: 'Werden Leitzinsschritte erwartet?', q07_tip: 'Jeder Schritt verschiebt ab dem Folgemonat alle Angebotszinsen und den Tagesgeld-Zins um denselben Betrag.', q07a: 'Wann?', q07b: 'Um wie viele Prozentpunkte?', w_addEvent: 'Zinsschritt hinzufügen',
     q08: 'Gibt es laufende Anlagen, die fällig werden?', q08n: 'Name der Anlage', q08a: 'Wann wird sie fällig?', q08b: 'Welche Summe wird frei?', q08c: 'Banktage nach Fälligkeit', w_addDep: 'Fälligkeit hinzufügen',
     w_procTip: 'Das Geld ist erst nach diesen Tagen und den Überweisungstagen der Bank auf dem Girokonto, gezählt wie bei der Bank eingestellt. Die Optimierung rechnet in ganzen Monaten: Kommt das Geld erst im Folgemonat an, zählt es dort.',
@@ -210,7 +210,7 @@
     wf_shades: 'Kräftigere Farbe ab {a} und ab {b}',
     th_dark: 'Dunkler Modus', analysis: 'Analyse',
     w_lead: 'Sechs Kapitel, nur die ersten beiden sind Pflicht. Alles lässt sich später ändern.', w_example: 'Demo-Szenario laden', w_exampleLoaded: 'Demo-Szenario geladen.',
-    w_allCh: 'Alle Kapitel', w_finish: 'Zur Analyse', w_reqShort: 'Pflicht', w_doneShort: 'erledigt',
+    w_allCh: 'Alle Kapitel', w_finish: 'Zur Analyse', w_reqShort: 'Pflicht', w_doneShort: 'erledigt', w_nEvents: 'Schritt|Schritte', w_nBanks: 'Bank|Banken', w_nDeps: 'Anlage|Anlagen', w_nFlows: 'Zahlung|Zahlungen',
     e_title: 'Noch keine Daten', e_text: 'Für eine Analyse braucht Liquiplan ein Startguthaben oder einen monatlichen Bedarf. Beides im Assistenten erfassen – oder zuerst ein vollständiges Beispiel ansehen.',
     e_wizard: 'Assistent öffnen', e_example: 'Demo-Szenario laden', e_status: 'Keine Daten', s_notRun: 'Noch nicht berechnet',
     e_readyTitle: 'Daten geladen', e_readyEx: '„{p}“ ist geladen.', e_readyOwn: 'Die Eingaben sind erfasst.', e_readyRun: 'Mit „Optimieren“ beginnt die Berechnung. Sie dauert etwa 20 Sekunden.',
@@ -220,14 +220,14 @@
     c_type: 'Art', c_amount: 'Betrag', c_product: 'Produkt', c_bank: 'Bank', c_rate: 'Zins p. a.', c_due: 'Fällig am', sum_place: 'Anlagen {a}', sum_mat: 'Fälligkeiten {a}'
     // Rechenweg (views/replay.js): the steps of the last run, one at a time
     , rp_btn: 'Rechenweg', rp_btnRun: 'Optimieren und Rechenweg zeigen', rp_see: 'Rechenweg ansehen', rp_title: 'Rechenweg: So entstand der Plan',
-    rp_lead: '{p} mit dem Zinsszenario „{s}“. Das sind die Schritte der letzten Berechnung in ihrer tatsächlichen Reihenfolge.',
+    rp_lead: '{p}, Zinsszenario „{s}“: die Schritte der letzten Berechnung.',
     rp_noData: 'Den Rechenweg gibt es, sobald Daten eingegeben sind oder ein Beispiel geladen ist.', rp_none: 'Für diese Berechnung ist kein Rechenweg verfügbar.', rp_all: 'Alle Schritte', rp_menu: 'Schritte', rp_pos: 'Schritt {n} von {N}', rp_finish: 'Zurück zur Analyse',
     rp_g_start: 'Ausgangslage', rp_g_find: 'Horizont finden', rp_g_build: 'Plan bauen', rp_g_check: 'Prüfen',
     rp_l_start: 'Ohne neue Anlagen', rp_l_probe: 'Reicht es?', rp_l_wealthLP: 'Bestfall', rp_l_tieLP: 'Kürzere Laufzeiten', rp_l_milp: 'Ganze Schritte', rp_l_widen: 'Breitere Auswahl',
     rp_l_ask: 'Frage an HiGHS', rp_l_back: 'Ein Monat zurück', rp_l_tie: 'Kürzer, ganze Schritte', rp_l_slack: 'Ein Monat mehr?', rp_l_verify: 'Gegenprobe',
     rp_yes: 'Ja', rp_no: 'Nein', rp_notFound: 'Nicht gefunden', rp_noAnswer: 'Keine Antwort', rp_same: 'Unverändert', rp_checked: 'Bestätigt',
     rp_q_start: 'Ausgangslage: Was passiert ohne neue Festgelder?', rp_q_probe: 'Reicht das Geld bis {m}?', rp_q_wealthLP: 'Wie viel Vermögen kann im {m} höchstens übrig sein?',
-    rp_q_tieLP: 'Geht dasselbe Vermögen mit kürzeren Laufzeiten?', rp_q_milp: 'Gibt es bis {m} einen Plan mit ganzen Schritten und Mindestbeträgen?', rp_q_widen: 'Hilft eine breitere Auswahl an Anlagemonaten?',
+    rp_q_tieLP: 'Geht dasselbe Vermögen mit kürzeren Laufzeiten?', rp_q_milp: 'Geht es auch mit ganzen Schritten und Mindestbeträgen?', rp_q_widen: 'Hilft eine breitere Auswahl an Anlagemonaten?',
     rp_q_ask: 'Gibt es überhaupt einen Plan mit ganzen Schritten bis {m}?', rp_q_back: 'Ein Monat zurück: Ziel ist jetzt {m} statt {m2}', rp_q_tie: 'Kürzere Laufzeiten auch mit ganzen Schritten?',
     rp_q_slack: 'Was fehlt für einen weiteren Monat ({m})?', rp_q_verify: 'Unabhängige Prüfung des fertigen Plans',
     rp_w_sockel: 'Mindestliquidität', rp_w_div: 'frei teilbaren Beträgen', rp_w_denom: 'ganzen Schritten',
@@ -314,11 +314,11 @@
     lx_chk: 'Prüfung: Summe der Festgelder − Endbestand (= 0)', lx_chk2: 'Prüfung: Endbestand − Monatsplan am Jahresende (= 0)',
     lx_cash: 'Liquide Konten (Girokonto und Tagesgeld)', lx_cPl: 'Anlagen (Abfluss)', lx_cRep: 'Rückzahlungen (Zufluss)', lx_cInt: 'Zinsen (Zufluss)', lx_cNet: 'Netto-Zahlungsstrom'
     // Handbuch (app/handbook.js); the long texts are in i18n/handbook-de.js
-    , hb_btn: 'Handbuch', hb_title: 'Handbuch', hb_lead: 'Liquiplan von den ersten Schritten bis zur Theorie. Die Suche findet jeden Begriff; die Taste / springt hinein.',
+    , hb_btn: 'Handbuch', hb_title: 'Handbuch', hb_lead: 'Liquiplan von den ersten Schritten bis zur Theorie.',
     hb_allCh: 'Alle Kapitel', hb_menu: 'Kapitel', hb_ch: 'Kapitel {n} von {N}', hb_toc: 'In diesem Kapitel', hb_pager: 'Vorheriges und nächstes Kapitel', hb_prev: 'Zurück', hb_next: 'Weiter',
     hb_g_start: 'Einstieg', hb_g_use: 'Bedienung', hb_g_bg: 'Hintergrund', hb_g_theory: 'Theorie', hb_g_ref: 'Nachschlagen',
     hb_search: 'Im Handbuch suchen', hb_ph: 'Handbuch durchsuchen', hb_clear: 'Suche leeren', hb_results: 'Treffer',
-    hb_hit1: '1 Treffer für „{q}“', hb_hitN: '{n} Treffer für „{q}“', hb_shown: '(die ersten {n} angezeigt)', hb_none: 'Keine Treffer für „{q}“.', hb_noneHint: 'Ein kürzeres Wort oder eine andere Schreibweise hilft oft. Oder direkt nachschlagen:',
+    hb_hit1: '1 Treffer für „{q}“', hb_hitN: '{n} Treffer für „{q}“', hb_shown: 'Angezeigt sind die ersten {n}.', hb_none: 'Keine Treffer für „{q}“.', hb_noneHint: 'Ein kürzeres Wort oder eine andere Schreibweise hilft oft. Oder direkt nachschlagen:',
     hb_version: 'Version {v}', hb_versionOf: 'Version {v} vom {d}', hb_or: 'oder', hb_whatsNew: 'Was ist neu', hb_k_new: 'Neu', hb_k_improved: 'Verbessert', hb_k_fixed: 'Behoben',
     hb_err: 'Dieses Kapitel konnte nicht angezeigt werden.', hb_esLink: 'Neu hier? Das Handbuch erklärt Liquiplan Schritt für Schritt.'
     // Höchstzahl neuer Anlagen und Suche ohne Zeitlimit (inputs, progress dialog, result tile, Rechenweg, self-test)

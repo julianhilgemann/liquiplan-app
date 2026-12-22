@@ -1,5 +1,6 @@
 /* ---------- setup wizard ---------- */
 .wiz .shell { display: none; }
+@media (min-width: 721px) and (max-width: 1359.98px) { #wizSteps .w-unit { display: none; } } /* the narrower menu: the number alone, or the chapters' names would wrap */
 /* the questions of a chapter: one per row under a hairline, its text at the left, its field at the right. --q-field is the
    width of the field column; a question that belongs to the one above indents its text only, and an entry takes its own
    inset off the column, so all fields of a chapter start on one line */
@@ -7,10 +8,9 @@
 .q-list > :not(.q) { margin: 0 0 var(--sp-3); }
 .q-list > :last-child:not(.q) { margin-bottom: 0; }
 .q { display: grid; grid-template-columns: minmax(0, 1fr) var(--q-field); gap: var(--sp-1) var(--sp-4); align-items: center; padding: var(--sp-3) 0; border-top: 1px solid var(--line); }
-.q .ql { display: grid; grid-template-columns: var(--sp-8) minmax(0, 1fr); gap: var(--sp-1) var(--sp-2); align-items: baseline; }
+.q .ql { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-1); }
 .q.sub .ql { padding-left: var(--sp-6); }
-.q .qn { color: var(--muted); font-weight: 600; font-size: var(--fs-sm); }
-.q .qh { grid-column: 2; font-size: var(--fs-sm); color: var(--muted); line-height: 1.4; }
+.q .qh { font-size: var(--fs-sm); color: var(--muted); line-height: 1.4; text-wrap: pretty; }
 .q input, .q select { width: 100%; min-width: 0; color: var(--input); }
 .q :is(input, select, button) { scroll-margin-block: var(--top-h) calc(2 * var(--sp-10) + var(--sp-4)); } /* a field reached by keyboard stops clear of the toolbar and of back and next */
 @media (max-width: 720px) { .q :is(input, select, button) { scroll-margin-bottom: var(--sp-6); } } /* the page's own scroll padding does most of it */
@@ -26,6 +26,12 @@
 .q-entries .tools { margin-inline: calc(-1 * var(--sp-3)); }
 .q-acts > .ghost { margin-right: calc(-1 * var(--sp-3)); }
 .q-entries .q { border-top-color: var(--line-2); }
+/* two entries side by side where the page has the analysis's width; an open contract does not stretch its neighbour */
+@media (min-width: 1360px) {
+  .q-entries { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .q-entries > :is(p, .q-acts) { grid-column: 1 / -1; }
+  .q-entries > .inset { --q-field: 200px; }
+}
 .q-acts { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--sp-2); }
 /* a holding's contract: a closed fold at the end of its entry */
 .q-more { padding-top: var(--sp-2); border-top: 1px solid var(--line-2); }
@@ -34,8 +40,7 @@
 @media (max-width: 720px) {
   .q { grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); }
   .q.sub .ql { padding-left: 0; }
-  .q .qn:empty { display: none; }
-  .q .qn:empty ~ * { grid-column: 1 / -1; }
+  .q-entries .head { grid-template-rows: auto; row-gap: 0; } /* the entry's name directly above its two buttons */
   .q > .f-err, .q > p[data-giro-guess] { grid-column: 1; }
 }
 /* iOS draws date fields with an intrinsic width; let them fit the column */

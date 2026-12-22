@@ -11,8 +11,10 @@
     <div class="page-main" id="rpMain">
       <button class="page-back" id="rpToMenu" type="button"><i class="chev l" aria-hidden="true"></i><span data-i18n="rp_all">Alle Schritte</span></button>
       <div class="note hide" id="rpNone" role="status" data-i18n="rp_none">Für diese Berechnung ist kein Rechenweg verfügbar.</div>
-      <div class="card rp-hz" id="rpHz"></div>
-      <div class="card rp-q" id="rpQ" tabindex="-1" aria-live="polite"></div>
+      <div class="rp-pair">
+        <div class="card rp-hz" id="rpHz"></div>
+        <div class="card rp-q" id="rpQ" tabindex="-1" aria-live="polite"></div>
+      </div>
       <div class="card rp-vis" id="rpVis">
         <div class="head"><h2 id="rpVisTitle"></h2><p class="sub" id="rpCap"></p>
           <div class="tools"><div class="seg" role="group" id="rpSeg"><button type="button" id="rpSegSearch" aria-pressed="true" data-i18n="rp_m_search">Suchverlauf</button><button type="button" id="rpSegPlan" aria-pressed="false" data-i18n="rp_m_plan">Monatsstände</button></div></div></div>

@@ -338,6 +338,7 @@
     };
     $('selScenario').onchange = function () { A.state.rateScenario = $('selScenario').value; A.save(); A.markStale(); };
     $('btnOptimize').onclick = function () { A.run(); }; $('btnStaleRun').onclick = function () { A.run(); };
+    $('readyRun').onclick = function () { $('btnOptimize').focus({ preventScroll: true }); A.run(); }; // its card goes with the result: the focus returns to the toolbar's button
     $('emptyWizard').onclick = function () { A.wizard.show(0); };
     $('asideSave').onclick = saveAside; $('asideDrop').onclick = dropAside;
     $('emptyExample').onclick = function () { // load the demo scenario; the analysis waits for "Optimieren"

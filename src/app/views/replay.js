@@ -498,17 +498,18 @@
   // ---------- entering and leaving ----------
   /* Step by step belongs to the optimiser's plans. Why it is not available now, or null: with a current result from
      FIFORev on screen (pointing to "Angezeigtes Ergebnis" when the same comparison holds the optimiser's), and without a
-     current result when the next run would not include the optimiser (method FIFORev). Otherwise a current result of the
-     optimiser opens at once, and without one "Optimieren" runs first. */
+     current result when the next run would not include the optimiser (method FIFORev), and with nothing entered yet.
+     Otherwise a current result of the optimiser opens at once, and without one "Optimieren" runs first. */
   function blocked() {
+    if (!hasData(A.state)) return 'rp_noData';
     if (A.view && !A.stale) return A.view.engine === 'fifo' ? (A.comparisonHas && A.comparisonHas('milp') ? 'fre_rpSwitch' : 'fre_rpFifo') : null;
     return A.engineChoice && A.engineChoice() === 'fifo' ? 'fre_rpMethod' : null;
   }
   function reason(why) { return t(why, { m: t('fre_optMilp'), b: t('fre_both'), v: t('fre_view') }); } // the option and control names as the toolbar shows them
-  function sync() { // the toolbar button (and the other entry points): label, state, what a click will do
+  function sync() { // the toolbar button, and the links with the class rp-link (result tile, handbook): label, state, what a click will do
     var b = $('btnReplay'); if (!b) return;
     /* Not available: the button stays focusable and says why, on hover and on a tap (touch devices have no hover),
-       as the ladder's download does. Without anything to plan with it is disabled, like "Optimieren". */
+       as the ladder's download does. Without anything to plan with the toolbar's button is disabled, like "Optimieren". */
     var why = S.on ? null : blocked();
     var need = (!A.view || !!A.stale) && !why, lab = b.querySelector('span'), key = S.on ? 'analysis' : 'rp_btn', name = S.on ? t('analysis') : t(need ? 'rp_btnRun' : 'rp_btn');
     lab.setAttribute('data-i18n', key); lab.textContent = t(key);
@@ -518,7 +519,7 @@
     b.setAttribute('aria-label', why ? name + '. ' + reason(why) : name);
     var others = Array.prototype.slice.call(document.querySelectorAll('.rp-link'));
     others.forEach(function (n) {
-      n.disabled = !hasData(A.state); n.setAttribute('aria-disabled', why ? 'true' : 'false');
+      n.setAttribute('aria-disabled', why ? 'true' : 'false');
       if (why) { n.title = reason(why); n.setAttribute('aria-label', t('rp_see') + '. ' + reason(why)); }
       else { n.removeAttribute('aria-label'); if (need) n.title = t('rp_btnRun'); else n.removeAttribute('title'); }
     });
@@ -543,8 +544,11 @@
   }
   function open() {
     if (S.on) { go(0); return; }
-    if (!hasData(A.state)) return;
-    var why = blocked(); if (why) { A.toast(reason(why)); return; } // not for this plan or this method: say why
+    var why = blocked(); if (why) { A.toast(reason(why)); return; } // not for this plan or this method, or nothing to plan with: say why
+    if (A.handbook.isOpen()) { // from the handbook: leave it, and the wizard where it was opened from there. Back returns to the chapter
+      A.handbook.close();
+      if (A.wizard.open) A.wizard.finish();
+    }
     if (A.view && !A.stale && !A.busy) { show(); return; }
     if (A.busy) return;
     A.run(); S.want = A.runId; // optimise first (a comparison too); runDone opens the page on the optimiser's plan once the whole run has finished

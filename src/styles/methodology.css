@@ -1,20 +1,8 @@
-/* ---------- methodology / glossary / tests ---------- */
-.prose { max-width: var(--measure); font-size: var(--fs-read); line-height: 1.6; }
-.prose h3 { margin: var(--sp-6) 0 var(--sp-2); font-size: var(--fs-read); }
-.prose h3:first-child { margin-top: 0; }
-.prose ul, .prose ol { margin: 0 0 var(--sp-3); padding-left: var(--sp-5); }
-.prose li { margin-bottom: var(--sp-1); }
-/* the model as text: the ground and radius of an inset; long lines wrap, so nothing is cut */
+/* ---------- the model as text, glossary terms ---------- */
+/* the methodology chapter of the handbook: the ground and radius of an inset; long lines wrap, so nothing is cut */
 pre.lp { margin: 0; background: var(--surface-2); border-radius: var(--r-lg); padding: var(--sp-3) var(--sp-4); font: var(--fs-sm)/1.55 var(--mono); max-width: 100%; white-space: pre-wrap; overflow-wrap: break-word; }
-/* the section on the page: two columns of a readable width where the card has room for them, the model across both */
-#methodBody { max-width: none; columns: 2 400px; column-gap: var(--sp-10); }
-#methodBody > p, #methodBody > ul, #methodBody > ol { max-width: var(--measure); }
-#methodBody > pre, #methodBody > h3:has(+ pre) { column-span: all; }
-#methodBody > pre { margin-bottom: var(--sp-6); }
-#methodBody > pre + h3 { margin-top: 0; }
-#methodBody > h3 { break-after: avoid; }
-#methodBody > :last-child, #methodBody li:last-child { margin-bottom: 0; }
-#methodBody li { break-inside: avoid; }
+pre.lp > span { display: block; padding-left: 2ch; text-indent: -2ch; }
+pre.lp > .in { padding-left: 4ch; }
 .term { text-decoration: underline dotted; text-decoration-color: var(--muted); text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: help; }
 .term:hover { text-decoration-color: currentColor; }
 /* the tooltip of a glossary term: the opposite tone, like a toast */

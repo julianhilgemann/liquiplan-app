@@ -217,7 +217,7 @@
     // Rechenweg (views/replay.js): the steps of the last run, one at a time
     , rp_btn: 'Rechenweg', rp_btnRun: 'Optimieren und Rechenweg zeigen', rp_see: 'Rechenweg ansehen', rp_title: 'Rechenweg: So entstand der Plan',
     rp_lead: '{p} mit dem Zinsszenario „{s}“. Das sind die Schritte der letzten Berechnung in ihrer tatsächlichen Reihenfolge.',
-    rp_none: 'Für diese Berechnung ist kein Rechenweg verfügbar.', rp_all: 'Alle Schritte', rp_menu: 'Schritte', rp_pos: 'Schritt {n} von {N}', rp_finish: 'Zurück zur Analyse',
+    rp_noData: 'Den Rechenweg gibt es, sobald Daten eingegeben sind oder ein Beispiel geladen ist.', rp_none: 'Für diese Berechnung ist kein Rechenweg verfügbar.', rp_all: 'Alle Schritte', rp_menu: 'Schritte', rp_pos: 'Schritt {n} von {N}', rp_finish: 'Zurück zur Analyse',
     rp_g_start: 'Ausgangslage', rp_g_find: 'Horizont finden', rp_g_build: 'Plan bauen', rp_g_check: 'Prüfen',
     rp_l_start: 'Ohne neue Anlagen', rp_l_probe: 'Reicht es?', rp_l_wealthLP: 'Bestfall', rp_l_tieLP: 'Kürzere Laufzeiten', rp_l_milp: 'Ganze Schritte', rp_l_widen: 'Breitere Auswahl',
     rp_l_ask: 'Frage an HiGHS', rp_l_back: 'Ein Monat zurück', rp_l_tie: 'Kürzer, ganze Schritte', rp_l_slack: 'Ein Monat mehr?', rp_l_verify: 'Gegenprobe',

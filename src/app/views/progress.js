@@ -51,7 +51,7 @@
     $('runAbort').textContent = t(RS.phase === 'scen' ? 'sc_stop' : 'r_abort'); $('runAbort').disabled = RS.step >= STEPS.length;
     $('runKeep').classList.toggle('hide', !keep);
     $('runBest').classList.toggle('hide', !(keep && b));
-    if (keep && b) $('runBest').textContent = t('r_best', { m: month(b.T), n: b.n }) + (b.wealth != null ? ', ' + t('r_bestW', { w: Math.abs(b.wealth) < 1000 ? A.eur2(b.wealth) : A.eur(b.wealth) }) : '');
+    if (keep && b) $('runBest').textContent = t('r_best', { m: month(b.T), n: b.n }) + (b.wealth != null ? ', ' + t('r_bestW', { w: A.eur(b.wealth) }) : '');
   }
   function runStep(k, p) {
     var i = STEPS.indexOf(k); if (i < 0) return;
@@ -72,7 +72,7 @@
   }
   function elapsed(ms) {
     var secs=ms/1000, two=function(n){return (n<10?'0':'')+n;};
-    return secs<120?new Intl.NumberFormat('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1}).format(secs)+' s':(secs>=3600?Math.floor(secs/3600)+':'+two(Math.floor(secs/60)%60):String(Math.floor(secs/60)))+':'+two(Math.floor(secs)%60);
+    return secs<120?A.secs(ms):(secs>=3600?Math.floor(secs/3600)+':'+two(Math.floor(secs/60)%60):String(Math.floor(secs/60)))+':'+two(Math.floor(secs)%60);
   }
   function paintEngines(list) {
     var c=RS.engines, finished=!!c.finished;

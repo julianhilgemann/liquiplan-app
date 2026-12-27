@@ -50,7 +50,7 @@
      case 'savings_model':return t(p.given?'fre_is_savings_model':'fre_is_savings_modelGuess',{d:day(p.date)});
      case 'scenario_override':return t('fre_is_scenario_override',{a:t('sc_'+p.from),b:t('sc_'+p.to)});
      case 'credit_roll':return t('fre_is_credit_roll',{a:day(p.from),b:day(p.to)});
-     case 'past_maturity':return t('fre_is_past_maturity',{p:quote(p.name),a:A.eur2(p.amount)});
+     case 'past_maturity':return t('fre_is_past_maturity',{p:quote(p.name),a:A.eurSome(p.amount)});
      case 'denomination':return t(p.rounding==='CEILING'?'fre_roundIs':'fre_is_denomination'); // the rounding chosen for FIFORev (#20)
      case 'holding_type':return t('fre_is_holding_type',{p:quote(p.name),t:LP.i18n.de['ty_'+p.type]!=null?t('ty_'+p.type):p.type}); // the type as the inputs name it
    }
@@ -98,7 +98,7 @@
  // ---------- above the tiles: a refusal, and the notes on a FIFORev plan ----------
  function capText(x){
    const who=x.group?t('fre_capGroup',{g:x.id}):x.bank==null?t('fre_nameGiro'):x.bank;
-   return t(x.last?'fre_capNoteTo':'fre_capNote',{b:who,max:A.eur2(x.max),cap:A.eur(x.cap),ex:A.eur2(x.excess),d:day(x.first),e:day(x.last)});
+   return t(x.last?'fre_capNoteTo':'fre_capNote',{b:who,max:A.eur(x.max),cap:A.eur(x.cap),ex:A.eurSome(x.excess),d:day(x.first),e:day(x.last)});
  }
  function capNotes(v){
    const caps=v.diagnostics.notes.caps;if(!caps.length)return [];
@@ -153,9 +153,9 @@
    row(t('fre_rowMonths'),s=>s.view?V.monthsText(s.view.sim.Tstar+1):'–');
    row(t('fre_rowUntil'),s=>{if(!s.view)return '–';const T=s.view.sim.Tstar,P=s.view.P;return T<0?t('k_none'):(T>=P.H-1?'≥ ':'')+V.mLabel(P,T,true);});
    if(good.some(s=>s.kind==='fifo'))row(t('fre_rowOwn'),s=>s.view&&s.kind==='fifo'?V.monthsText(s.view.sim.nativeRunway):'–');
-   row(common>0?t('fre_rowInterest',{m:V.mLabel(P0,common-1,true)}):t('fre_rowInterestNone'),s=>s.view&&common>0?A.eur2(s.view.audit.rows[common-1].realizedInterest):'–');
+   row(common>0?t('fre_rowInterest',{m:V.mLabel(P0,common-1,true)}):t('fre_rowInterestNone'),s=>s.view&&common>0?A.eurSome(s.view.audit.rows[common-1].realizedInterest):'–');
    row(t('fre_rowDeposits'),s=>s.view?A.n0(s.view.sim.tranches.filter(x=>x.kind==='new').length):'–');
-   row(t('fre_rowTime'),s=>s.view?new Intl.NumberFormat('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1}).format((s.ms||0)/1000)+' s':'–'); // German numbers in both languages, as the status shows them
+   row(t('fre_rowTime'),s=>s.view?A.secs(s.ms||0):'–');
    row(t('fre_rowVersion'),s=>s.kind==='fifo'?'FIFORev '+((s.view&&s.view.diagnostics.notes.search.version)||'35.3'):(s.view&&s.view.res.solver)||A.solver.info.solver||'–');
    // the figures and how they are counted; beside them, where there is room, what FIFORev says about its plan
    table.append(body);const main=el('div',{class:'fre-part'},V.scrollCue(el('div',{class:'frame'},table)),el('p',{id:'freDisclaimer',class:'small muted',text:t('fre_differs')+' '+t('fre_sameRule')}));host.append(main);

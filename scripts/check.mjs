@@ -70,6 +70,10 @@
 //      width, and so does the title, out of the handbook too, and the round button of a window lower than 500 px; from a
 //      scrolled handbook chapter the first entry of the menu (390 px) and the button at the bottom (1024 px) lead there;
 //      up to 1100 px the inputs drawer keeps the focus and the page behind it is out of reach only while it is open;
+//      every number on the pages above, in the inputs and in the charts' tooltips is written by one rule (oddNumbers,
+//      numberFields): money in whole euros, percentages and percentage points with two decimals, seconds with one, in the
+//      analysis of both methods, the comparison's details, the wizard and every step of the step-by-step view, in German
+//      and English; a field shows what is stored;
 //  13. the in-app consistency check (the last group of the inputs) passes every line;
 //  14. README links into the code such as [`name()`](src/app/x.js#L42) point at a line that contains the name;
 //  15. CHANGELOG.md and the README's "What's new" are what scripts/changelog.mjs writes from the app's changelog.
@@ -626,6 +630,21 @@ async function inBrowser(name) {
     await page.evaluate(() => document.getElementById('langDe').click()); await page.setViewportSize({ width: 1280, height: 900 }); await settle(300);
     check(!moved.length, tag('step by step holds still: over all steps of the demo at 1440 and 390 px, German and English, every part keeps its place and height, the chart its plot and value axis, and the page its scroll position'), moved.slice(0, 8).join('; '));
 
+    // ----- one rule for the numbers (src/app/ui/format.js), with the optimiser's result of the demo on screen -----
+    const odd = [];
+    const fieldsBad = await numberFields(page);
+    check(!fieldsBad.length, tag('number fields: amounts whole or with both cents, rates with at least two decimals and all that were typed, counts as they are; the formats for reading round as they should'), fieldsBad.join('; '));
+    for (const l of ['de', 'en']) {
+      await page.evaluate((x) => document.getElementById(x === 'de' ? 'langDe' : 'langEn').click(), l); await settle(150);
+      odd.push(...await oddNumbers(page, `${l}, the optimiser's analysis`));
+      await page.evaluate(() => LP.app.replay.open()); await settle(150);
+      for (let i = 0, n = await page.locator('#rpSteps .step').count(); i < n; i++) { await page.evaluate((i) => document.getElementById('rpStep' + i).click(), i); odd.push(...await oddNumbers(page, `${l}, step ${i + 1}`)); }
+      await page.evaluate(() => { LP.app.replay.close(); document.getElementById('btnWizard').click(); });
+      for (let i = 0; i < 6; i++) { await page.evaluate((i) => LP.app.wizard.go(i), i); odd.push(...await oddNumbers(page, `${l}, the wizard's chapter ${i + 1}`)); }
+      await page.click('#btnAnalysis'); await settle(150);
+    }
+    await page.evaluate(() => document.getElementById('langDe').click()); await settle(200);
+
     // ----- FIFORev: every example it accepts, compared with its own baseline; the ones it refuses -----
     section(tag('FIFORev plans'));
     const lang = (l) => page.evaluate((x) => document.getElementById(x === 'de' ? 'langDe' : 'langEn').click(), l).then(() => settle(150));
@@ -775,6 +794,9 @@ async function inBrowser(name) {
         tag("the optimiser's plan in the comparison is the demo's baseline plan"), `baseline T* ${ref && ref.Tstar} digest ${ref && ref.digest}, comparison T* ${milpInCmp.Tstar} digest ${milpInCmp.digest}`);
       check(!!fref && fifoInCmp.digest === fref.digest && fifoInCmp.Tstar === fref.Tstar && fifoInCmp.nativeRunway === fref.nativeRunway && fifoInCmp.interestCents === fref.interestCents,
         tag("FIFORev's plan in the comparison is the one of its single run"), `single ${fref && fref.digest}, comparison ${fifoInCmp.digest}`);
+      await pick('fifo'); await settle(300);
+      for (const l of ['de', 'en']) { await lang(l); await page.evaluate(() => { document.getElementById('freResults').open = true; }); odd.push(...await oddNumbers(page, `${l}, FIFORev's analysis and the comparison`)); }
+      await pick('milp'); await lang('de');
       // layout: the details panel open; the toolbar with the fourth select at 1280 px in both languages
       for (const l of ['de', 'en']) {
         await lang(l);
@@ -831,6 +853,7 @@ async function inBrowser(name) {
       check(!tall.length, tag('from 721 to 1359 px the toolbar is two rows, the title, the navigation and the settings above the analysis\'s own controls, for one method and for two, in German and English'), tall.join('; '));
     }
     await engine('milp');
+    check(!odd.length, tag('every number follows one rule: whole euros, two decimals for percentages and percentage points, one for seconds, in the analysis of both methods, the comparison, the wizard and every step of the step-by-step view, in German and English'), odd.slice(0, 8).join('; ') + (odd.length > 8 ? ` and ${odd.length - 8} more` : ''));
 
     // ----- runs that are cancelled, that fail, and step by step with each method: a page of their own -----
     await runEnds(browser, url, tag);
@@ -854,19 +877,64 @@ async function inBrowser(name) {
   }
 }
 
+/* The numbers on the page that do not follow the app's one rule (the head of src/app/ui/format.js): money with cents,
+   percentages or percentage points without exactly two decimals, seconds and average terms without one, and any other
+   number with one or more than two; read from every visible text, the words for hovering and for screen readers, one
+   tooltip of each chart, and the fields (after a comma at least two decimals). The inputs are drawn with every fold open.
+   Left out: what the app says with cents on purpose (the consistency check, a rejected plan, FIFORev's threshold), names of
+   the rate scenarios ("um 1 Pp"), church tax, planning years, and the handbook, whose prose also cites laws and history. */
+function oddNumbers(page, where) {
+  return page.evaluate((where) => {
+    const A = LP.app, bad = new Set(), charts = Object.values(LP.views.charts).filter((c) => c && c.getDom && c.getDom().offsetParent), i18n = Object.values(LP.i18n).filter((d) => d.sc_events);
+    const names = i18n.flatMap((d) => Object.keys(d).filter((k) => /^sc_/.test(k)).map((k) => d[k])).filter((s) => /\d/.test(s));
+    const allowed = i18n.map((d) => d.fre_work.split('{q}')[0].split('{n}')[1]); // "… plan variants calculated; interest differences below 1,00 €"
+    const open = Array.from(document.querySelectorAll('details:not([open])')); open.forEach((d) => { d.open = true; });
+    charts.forEach((c) => { try { c.dispatchAction({ type: 'showTip', seriesIndex: 0, dataIndex: 1 }); } catch (e) { /* a chart without that point */ } });
+    const read = (text) => {
+      if (!/\d/.test(text) || allowed.some((s) => text.includes(s))) return;
+      let s = text.replace(/\s+/g, ' '); names.forEach((n) => { s = s.split(n.replace(/\s+/g, ' ')).join(''); });
+      for (const m of s.matchAll(/(\d[\d.]*)(?:,(\d+))? ?(€|%|Pp\b|pp\b|s\b|M\b|m\b|Jahre\b|years\b)?/g)) {
+        const unit = m[3] || '', dec = (m[2] || '').length, ok = unit === '€' ? !dec : /%|pp/i.test(unit) ? dec === 2 : unit === 's' ? dec === 1 : /^(M|m|Jahre|years)$/.test(unit) ? dec <= 1 : dec === 0 || dec === 2;
+        if (!ok) bad.add(`${m[0]} in "${s.trim().slice(0, 70)}"`);
+      }
+    };
+    const seen = (e) => e && e.checkVisibility({ visibilityProperty: true }) && !e.closest('script, style, code, .toasts, #tests, #verifyError, #handbook, #in-church');
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (walk.nextNode()) if (seen(walk.currentNode.parentElement)) read(walk.currentNode.nodeValue);
+    for (const e of document.querySelectorAll('[title], [aria-label], [aria-valuetext]')) if (seen(e)) for (const a of ['title', 'aria-label', 'aria-valuetext']) read(e.getAttribute(a) || '');
+    for (const e of document.querySelectorAll('input[type="text"]')) if (seen(e) && e.id !== 'wq06') for (const s of [e.value, e.placeholder]) if (/^[+-]?[\d.]+,\d$/.test(s)) bad.add(`the field ${e.id} with ${s}`);
+    charts.forEach((c) => c.dispatchAction({ type: 'hideTip' })); open.forEach((d) => { d.open = false; });
+    return Array.from(bad).map((s) => `${where}: ${s}`);
+  }, where);
+}
+/* What the formats make of single values, and one field of each kind: what is typed is echoed in the field's format and
+   stored as shown; leaving a field without typing stores nothing. The inputs of the page are not changed. */
+function numberFields(page) {
+  return page.evaluate(() => {
+    const A = LP.app, bad = [], flat = (s) => s.replace(/\u00a0/g, ' '), is = (what, got, want) => { if (got !== want) bad.push(`${what}: ${got} instead of ${want}`); };
+    for (const [v, kind, want] of [[1500, 'eur', '1.500'], [1234.5, 'eur', '1.234,50'], [-300, 'eur', '-300'], [0, 'eur', '0'], [2.5, 'rate', '2,50'], [2.75, 'rate', '2,75'], [3.125, 'rate', '3,125'], [2, 'rate', '2,00'], [-0.25, 'rate', '-0,25'], [12, '', '12'], [3.5, '', '3,5'], [null, 'eur', '']]) is(`${v} in a field`, A.numStr(v, kind), want);
+    for (const [got, want] of [[A.eur(9306.36), '9.306 €'], [A.eur(-0.2), '0 €'], [A.eurSome(0), '0 €'], [A.eurSome(0.3), '< 1 €'], [A.eurSome(0.5), '1 €'], [A.eur2(0.3), '0,30 €'], [A.pct(76.4), '76,40 %'], [A.pp(0.25), '+0,25 ' + A.t('unit_pp')], [A.pp(-1), '\u22121,00 ' + A.t('unit_pp')], [A.secs(2000), '2,0 s']]) is('for reading', flat(got), want);
+    for (const [o, typed, shown, stored] of [[{ eur: true, value: 1234.567 }, '1234,567', '1.234,57', 1234.57], [{ eur: true, value: 5 }, '99,5', '99,50', 99.5], [{ rate: true, value: 2.5 }, '3,125', '3,125', 3.125], [{ rate: true, value: 2.5 }, '3', '3,00', 3], [{ value: 6 }, '7', '7', 7]]) {
+      const got = [], inp = A.numField(Object.assign({ id: 'check-number' }, o), (v) => got.push(v)); document.body.appendChild(inp);
+      inp.focus(); inp.blur(); if (got.length) bad.push(`${JSON.stringify(o)}: ${got} stored without typing`);
+      inp.value = typed; inp.dispatchEvent(new Event('change')); is(`${typed} typed`, inp.value, shown); is(`${typed} stored`, got.join(), String(stored)); inp.remove();
+    }
+    return bad;
+  });
+}
 /* The tile "Als Nächstes" of the FIFORev result on screen against the action list, both read from the page: where the first
-   date places deposits, the tile's amount is the sum of the list's deposits of that date (its "Anlagen", where it writes
-   one) and its sentence names as many. The count behind the tile (LP.views.dayMoney) is compared on every date of the plan. */
+   date places deposits, the tile's amount is the sum of the list's deposits of that date, from their cents, in whole euros
+   (its "Anlagen", where it writes one) and its sentence names as many. The count behind the tile (LP.views.dayMoney) is compared on every date of the plan. */
 function nextStep(page) {
   return page.evaluate(() => {
     const A = LP.app, bad = [], tile = document.querySelector('#kpis .ov-next'), text = (s) => tile.querySelector(s).textContent;
-    const val = text('.val'), sub = text('.fig > .sub'), when = text('.ov-when > .small'), num = (s) => Math.round(100 * Number(s.replace(/[^\d,]/g, '').replace(',', '.')));
+    const val = text('.val'), sub = text('.fig > .sub'), when = text('.ov-when > .small'), made = A.buildActions(A.view).filter((a) => a.type === 'place' && a.when === when);
     const body = Array.from(document.querySelectorAll('#acts tbody')).find((b) => b.querySelector('.grp-when').textContent === when);
-    const listed = body ? Array.from(body.querySelectorAll('tr.place .amt')).map((n) => num(n.textContent)) : [], sum = listed.reduce((n, x) => n + x, 0), head = body ? body.querySelector('.grp').lastElementChild.textContent : '';
+    const listed = body ? Array.from(body.querySelectorAll('tr.place .amt')).map((n) => n.textContent) : [], sum = A.eurSome(made.reduce((n, a) => n + Math.round(100 * a.amount), 0) / 100), head = body ? body.querySelector('.grp').lastElementChild.textContent : '';
     if (!body) bad.push(`the list has no ${when}`);
+    if (listed.join() !== made.map((a) => A.eurSome(a.amount)).join()) bad.push(`${when}: the list shows ${listed.join(', ')}`);
     if (listed.length) {
-      if (num(val) !== sum) bad.push(`${when}: the tile says ${val}, the list places ${A.eur2(sum / 100)}`);
-      if (listed.length > 1 && !head.includes(A.t('sum_place', { a: A.money(num(val) / 100) }))) bad.push(`${when}: the tile says ${val}, the list's head "${head}"`);
+      if (val !== sum) bad.push(`${when}: the tile says ${val}, the list places ${sum}`);
+      if (listed.length > 1 && !head.includes(A.t('sum_place', { a: sum }))) bad.push(`${when}: the tile says ${val}, the list's head "${head}"`);
       if (sub !== A.t(listed.length === 1 ? 'ov_nextFifo1' : 'ov_nextFifo', { n: listed.length })) bad.push(`${when}: ${listed.length} deposits in the list, the tile says "${sub}"`);
     }
     const days = {}, cents = (l) => l.reduce((n, a) => n + Math.round(100 * a.amount), 0);

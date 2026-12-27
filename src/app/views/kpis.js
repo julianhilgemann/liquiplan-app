@@ -101,7 +101,7 @@
     ys.forEach(function (x) {
       x.v = x.at.reduce(function (sum, i) { var all = s.s[i] + s.locked[i] + (s.transit ? s.transit[i] : 0); return sum + (all > 0 ? s.locked[i] / all : 0); }, 0) / x.at.length;
     });
-    return yearBars(ys, { label: t('ov_lockYears'), full: 1, say: function (x) { return A.pct(100 * x, 0); }, track: true });
+    return yearBars(ys, { label: t('ov_lockYears'), full: 1, say: function (x) { return A.pct(100 * x); }, track: true });
   }
 
   // how far each of the three plans reaches, as bars on the horizon, each in its plan's colour as the strategy charts draw
@@ -160,7 +160,7 @@
     }
     var group = list.filter(function (a) { return a.when === list[0].when; }), k = group.length, m = dayMoney(group), n = m.deposits || k;
     var says = !fifo ? 'ov_nextSum' : m.deposits ? 'ov_nextFifo' : m.sum ? 'ov_nextMove' : 'ov_nextEmpty'; // the sentence says what the sum counts; an account that is closed empty has none
-    var f = box.appendChild(figure('', esc(t('ov_next')), esc(!m.sum ? t('fre_action_' + group[0].type) : fifo ? A.eur2(m.sum) : A.eur(m.sum)), [esc(t(says + (n === 1 && m.sum ? '1' : ''), { n: n }))]));
+    var f = box.appendChild(figure('', esc(t('ov_next')), esc(!m.sum ? t('fre_action_' + group[0].type) : A.eurSome(m.sum)), [esc(t(says + (n === 1 && m.sum ? '1' : ''), { n: n }))]));
     f.firstChild.classList.add('ov-when'); f.firstChild.innerHTML = '<span>' + esc(t('ov_next')) + '</span><span class="small">' + esc(list[0].when) + '</span>'; // the date in the label's row
     var ul = box.appendChild(el('ul', { class: 'kvs lg' })), more = box.appendChild(div('small muted', ''));
     function row(a) {
@@ -170,7 +170,7 @@
         if (to && a.fromRef && a.toRef && a.fromRef.bank != null && a.fromRef.bank === a.toRef.bank && !(a.viaRefs || []).length) to = accountIn(a.toRef) || to;
         title = t('fre_action_' + a.type); sub = from + (to ? ' → ' + to : '');
       } else { title = a.title; sub = a.sub; }
-      return el('li', { class: 'kv' }, el('span', { class: 'k' }, title, sub ? el('small', { text: sub }) : null), el('span', { class: 'v', text: fifo ? A.eur2(a.amount) : A.eur(a.amount) }));
+      return el('li', { class: 'kv' }, el('span', { class: 'k' }, title, sub ? el('small', { text: sub }) : null), el('span', { class: 'v', text: A.eurSome(a.amount) }));
     }
     box._day = k; box._max = list.length;
     box._rows = function (n) {
@@ -227,7 +227,7 @@
       else {
         s = t('k_max', { n: c.max });
         if (f.T > res.T) s += ' ' + t('k_maxT', { m: mLabel(P, f.T), f: f.n + P.pins.length }) + ((res.notes || []).some(function (x) { return x.indexOf('cap_timeout_at_') === 0; }) ? ' ' + t('k_maxOpen', { m: mLabel(P, res.T + 1) }) : '');
-        else if (f.wealth != null && res.wealth != null && f.wealth - res.wealth >= 0.005) s += ' ' + t('k_maxW', { f: f.n + P.pins.length, d: f.wealth - res.wealth < 1000 ? A.eur2(f.wealth - res.wealth) : A.eur(f.wealth - res.wealth) });
+        else if (f.wealth != null && res.wealth != null && f.wealth - res.wealth >= 0.005) s += ' ' + t('k_maxW', { f: f.n + P.pins.length, d: A.eurSome(f.wealth - res.wealth) });
         else s += ' ' + t('k_maxSame', { f: f.n + P.pins.length });
       }
       out.push(esc(s));
@@ -252,7 +252,7 @@
         var pr = P.products[p.k] || {};
         return t('pn_pinItem', { a: A.eur(p.amount), b: V.depName(pr.bank, pr.label) || t('fg'), L: pr.term });
       });
-      n.appendChild(el('p', { text: t(pins.length === 1 ? 'pn_pins1' : 'pn_pinsN', { m: mLabel(P, w.month, true), list: pins.join('; '), d: A.dateStr(w.date, true), a: A.eur2(w.missing) }) }));
+      n.appendChild(el('p', { text: t(pins.length === 1 ? 'pn_pins1' : 'pn_pinsN', { m: mLabel(P, w.month, true), list: pins.join('; '), d: A.dateStr(w.date, true), a: A.eurSome(w.missing) }) }));
     });
     n.appendChild(el('p', { text: t('pn_fix') }));
   }
@@ -282,18 +282,18 @@
     else if (fifo) { // what falls short first: the minimum liquidity at month end, or a payment
       var sm = v.sim, fs = sm.firstShort;
       o.val = esc(mLabel(P, T, true));
-      o.sub = esc(t('za_gapFrom', { m: mLabel(P, T + 1, true) })) + (fs >= 0 ? ', ' + esc(sm.shortKind === 'payment' ? t('fre_shortPay', { a: A.eur(sm.shortfall) }) : t('fre_shortFloor', { b: A.eur(sm.shortBalance), f: A.eur(P.floor[fs]) })) : '');
+      o.sub = esc(t('za_gapFrom', { m: mLabel(P, T + 1, true) })) + (fs >= 0 ? ', ' + esc(sm.shortKind === 'payment' ? t('fre_shortPay', { a: A.eurSome(sm.shortfall) }) : t('fre_shortFloor', { b: A.eur(sm.shortBalance), f: A.eur(P.floor[fs]) })) : '');
     } else {
       var slack = res.slack != null && res.slack > 0.005 ? res.slack : (res.slackLP != null && res.slackLP > 0.005 ? res.slackLP : null);
       o.val = esc(mLabel(P, T, true));
-      o.sub = esc(t('za_gapFrom', { m: mLabel(P, T + 1, true) })) + ', ' + A.term('slack', slack != null ? t('k_slack', { a: A.eur(slack) }) : t('k_slackPlan', { a: A.eur(v.sim.shortfall) }));
+      o.sub = esc(t('za_gapFrom', { m: mLabel(P, T + 1, true) })) + ', ' + A.term('slack', slack != null ? t('k_slack', { a: A.eurSome(slack) }) : t('k_slackPlan', { a: A.eurSome(v.sim.shortfall) }));
     }
     var h = add(hero(o));
     if (!fifo) { h.appendChild(el('button', { type: 'button', class: 'rp-link', 'aria-controls': 'replay', text: t('rp_see'), onclick: function () { A.replay.open(); } })); A.replay.sync(); } // the step-by-step view of this result
     add(nextTile(v));
     // the total counts overnight money and deposits; the line below says how much the deposits earn (the ladder spreadsheet holds only those)
     add(fig('k-int', esc(V.interestLabel(T, H)), esc(A.eur(v.sim.interestToT)), [esc(t('k_interestDep', { d: A.eur(v.sim.interestDepToT) })), esc(t('k_interestSub', { t: A.eur(v.sim.taxToT) }))], interestBars(v)));
-    add(fig('k-lock', esc(t('k_locked')), esc(A.pct(100 * v.sim.lockShareAvg, 0)), [esc(t(T >= H - 1 ? 'k_lockedSubAll' : 'k_lockedSub')), esc(t('k_lockedPeak', { p: A.pct(100 * v.sim.lockSharePeak, 0) }))], lockBars(v)));
+    add(fig('k-lock', esc(t('k_locked')), esc(A.pct(100 * v.sim.lockShareAvg)), [esc(t(T >= H - 1 ? 'k_lockedSubAll' : 'k_lockedSub')), esc(t('k_lockedPeak', { p: A.pct(100 * v.sim.lockSharePeak) }))], lockBars(v)));
     add(fig('k-gain', A.term('base', t('k_gain')), el('div', { class: 'figs ov-duo' }, figure('', '', monthsGained(g1), [esc(t('k_gainTG'))]), figure('', '', monthsGained(g2), [esc(t('k_gainNaive'))])),
       [fifo ? esc(t('fre_gainNote')) : ''], // FIFORev plans by date, the comparison plans by month
       runs(P, [[V.planLabel('leg_opt'), T + 1, 'opt'], [t('leg_tg'), v.base.tg.Tstar + 1, 'tg'], [t('leg_naive'), v.base.naive.Tstar + 1, 'nv']])));

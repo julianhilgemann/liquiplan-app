@@ -51,9 +51,9 @@
   }
 
   // ---------- controls ----------
-  function numIn(val, set, o) { // o: { id, min, max, eur (an amount), ph, keepZero }
+  function numIn(val, set, o) { // o: { id, min, max, eur (an amount), rate (a rate or percentage), ph, keepZero }
     o = o || {};
-    return A.numField({ id: o.id || ('w' + (++uid)), value: val, min: o.min, max: o.max, eur: o.eur, ph: o.ph, empty: 0, blank: val == null || val === '' || (!o.keepZero && +val === 0) }, set);
+    return A.numField({ id: o.id || ('w' + (++uid)), value: val, min: o.min, max: o.max, eur: o.eur, rate: o.rate, ph: o.ph, empty: 0, blank: val == null || val === '' || (!o.keepZero && +val === 0) }, set);
   }
   function txtIn(val, set, o) { o = o || {}; var inp = el('input', { type: o.type || 'text', id: o.id || ('w' + (++uid)), placeholder: o.ph, value: val || '' }); inp.addEventListener('change', function () { set(inp.value); }); return inp; }
   function selIn(val, opts, set, o) { o = o || {}; var s = el('select', { id: o.id || ('w' + (++uid)), 'data-names': o.names }); opts.forEach(function (op) { s.appendChild(el('option', { value: op[0], text: op[1] })); }); s.value = String(val); s.addEventListener('change', function () { set(s.value); }); return s; }
@@ -128,15 +128,15 @@
       b.appendChild(q(t('q01a'), yesNo(on, setWeekly, 'wq01a')));
       if (on) {
         b.appendChild(q(t('q01b'), numIn(s.tg, function (v) { change(function (st) { st.tg = v; }); }, { id: 'wq01b', min: 0, eur: true, ph: '10.000' }), null, true));
-        b.appendChild(q(t('q01c'), numIn(s.tgRate, function (v) { change(function (st) { st.tgRate = v; }); }, { id: 'wq01c', min: 0, step: 0.05, ph: '2,5' }), null, true));
+        b.appendChild(q(t('q01c'), numIn(s.tgRate, function (v) { change(function (st) { st.tgRate = v; }); }, { id: 'wq01c', min: 0, rate: true, ph: '2,50' }), null, true));
         b.appendChild(q(t('q01d'), txtIn(s.weekly.nextDate, function (v) { change(function (st) { st.weekly.nextDate = v; }); }, { type: 'date', id: 'wq01d' }), t('w_accessTip'), true));
       }
       b.appendChild(q(t('q02'), txtIn(s.needStart, function (v) { change(function (st) { st.needStart = v; }); }, { type: 'date', id: 'wq02' }), t('q02_tip')));
       b.appendChild(q(t('q03'), numIn(s.need, function (v) { change(function (st) { st.need = v; }); }, { id: 'wq03', min: 0, eur: true, ph: '1.500' })));
     },
     function (s, b) { // 2 economic baseline
-      b.appendChild(q(t('q04'), numIn(s.needIdx, function (v) { change(function (st) { st.needIdx = v; }); }, { id: 'wq04', step: 0.1, ph: '3,0', keepZero: true }), t('q04_tip')));
-      b.appendChild(q(t('q05'), numIn(s.baseRate, function (v) { change(function (st) { st.baseRate = v; }); }, { id: 'wq05', step: 0.05, ph: '2,5', keepZero: true }), t('q05_tip')));
+      b.appendChild(q(t('q04'), numIn(s.needIdx, function (v) { change(function (st) { st.needIdx = v; }); }, { id: 'wq04', rate: true, ph: '3,00', keepZero: true }), t('q04_tip')));
+      b.appendChild(q(t('q05'), numIn(s.baseRate, function (v) { change(function (st) { st.baseRate = v; }); }, { id: 'wq05', rate: true, ph: '2,50', keepZero: true }), t('q05_tip')));
       b.appendChild(q(t('q06'), numIn(Math.round(s.horizon / 12 * 10) / 10, function (v) { change(function (st) { st.horizon = Math.max(12, Math.min(360, Math.round(v * 12))); }, true); }, { id: 'wq06', min: 1, max: 30, step: 1, ph: '10' })));
     },
     function (s, b) { // 3 rate events
@@ -144,7 +144,7 @@
       b.appendChild(q(t('q07'), yesNo(on, function (v) { setSec('events', v); }, 'wq07'), t('q07_tip')));
       if (on) b.appendChild(rows('events', function (r, i) {
         return [q(t('q07a'), txtIn(r.date, function (v) { change(function () { r.date = v; }); }, { type: 'date', id: 'wq07a' + i })),
-          q(t('q07b'), numIn(r.change, function (v) { change(function () { r.change = v; }); }, { id: 'wq07b' + i, step: 0.05, ph: '+0,25 / -0,25' }))];
+          q(t('q07b'), numIn(r.change, function (v) { change(function () { r.change = v; }); }, { id: 'wq07b' + i, rate: true, ph: '+0,25 / -0,25' }))];
       }, function (r) { return r.date ? A.dateStr(C.parseISO(r.date)) + ', ' + A.pp(+r.change || 0) : ''; }, t('w_addEvent')));
     },
     function (s, b) { // 4 banks and products (before holdings)
@@ -175,7 +175,7 @@
           q(t('f_bank'), selIn(r.bankId, A.bankOptions(), function (v) { change(function () { r.bankId = v; }, true); }, { id: 'wq08bank' + i, names: 'bank' })),
           q(t('q08a'), mat),
           q(t('q08b'), numIn(r.amount, function (v) { change(function () { r.amount = v; }); }, { id: 'wq08b' + i, min: 0, eur: true, ph: '10.000' })),
-          q(t('f_rate'), numIn(r.rate, function (v) { change(function () { r.rate = v; }); }, { min: 0, id: 'wfreRate' + i })),
+          q(t('f_rate'), numIn(r.rate, function (v) { change(function () { r.rate = v; }); }, { min: 0, rate: true, id: 'wfreRate' + i })),
           more(r, i)];
       }, function (r) { return r.label; }, t('w_addDep')));
     },

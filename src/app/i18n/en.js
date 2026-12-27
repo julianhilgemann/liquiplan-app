@@ -17,7 +17,7 @@
     p_g: 'Legacy example G', p_demo: 'Demo Scenario', p_ruhestand: 'Retirement with rental income', p_zinsfalle: 'Rate trap', p_custom: 'Own data',
     sc_current: 'Current (example)', sc_fall2028: 'Rates fall by 1 pp from 2028', sc_rise: 'Rates rise', sc_inverse: 'Inverted curve',
     note_demo: 'Fictional demo: five banks, nine products, three existing deposits, limits per bank, recurring income, a one-off expense and two anticipated rate events. All rates and amounts are illustrative.',
-    note_g: 'Example G: 2.222 € cash account, 9.999 € weekly-access account, three maturities at the end of 2026, 1.500 € withdrawal from February 2027 with 3 % inflation, 200 € a month for the sublet parking space, eleven offers and three anticipated rate events.',
+    note_g: 'Example G: 2.222 € cash account, 9.999 € weekly-access account, three maturities at the end of 2026, 1.500 € withdrawal from February 2027 with 3,00 % inflation, 200 € a month for the sublet parking space, eleven offers and three anticipated rate events.',
     note_ruhestand: 'Larger lump sum, pension from 2028, rental income and irregular large expenses.',
     note_zinsfalle: 'Like the legacy reference example plus a tempting 10-year deposit at 5,90 %. “Always the highest rate” takes it and lasts only a few months; the optimiser leaves it alone, and the money stays secured for just as long.',
     k_safe: 'Liquidity secured until', k_safeAll: 'No shortfall inside the planning horizon', k_none: 'Immediate shortfall',
@@ -194,7 +194,7 @@
     q01a: 'Do you have a weekly-access account (easy savings)?', q01b: 'Current balance', q01c: 'Annual interest rate (%)', q01d: 'Next weekly access date',
     
     q02: 'What date will you begin with the first cash requirement?', q02_tip: 'Withdrawals begin on the first 1st of a month on or after this date. Empty = at once.', q03: 'What is the initial monthly withdrawal?',
-    q04: 'What is CPI inflation today? (%)', q04_tip: 'The withdrawal rises by this rate every year. Example: 3,0', q05: 'What is the central bank base rate today? (%)', q05_tip: 'Reference only, no effect on the calculation. Example: 2,5', q06: 'How many years should the plan cover?',
+    q04: 'What is CPI inflation today? (%)', q04_tip: 'The withdrawal rises by this rate every year. Example: 3,00', q05: 'What is the central bank base rate today? (%)', q05_tip: 'Reference only, no effect on the calculation. Example: 2,50', q06: 'How many years should the plan cover?',
     q07: 'Are central bank rate events anticipated?', q07_tip: 'From the following month each step shifts all offer rates and the weekly-access rate by the same amount.', q07a: 'When?', q07b: 'How many percentage points?', w_addEvent: 'Add event',
     q08: 'Are there ongoing deposits that will mature?', q08n: 'Deposit name', q08a: 'When does it mature?', q08b: 'What sum becomes available?', q08c: 'Bank processing days after maturity', w_addDep: 'Add deposit',
     w_procTip: 'The money reaches the current account only after these days and the bank’s transfer days, counted as set for the bank. The optimiser works in whole months: money that arrives in the following month counts there.',

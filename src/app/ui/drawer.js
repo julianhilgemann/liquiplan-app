@@ -4,13 +4,13 @@
   var LP = window.LP, A = LP.app, C = LP.core, $ = A.$, el = A.el, t = A.t, S = A.solver;
 
   var uid = 0;
-  function field(o) { // {label(html), type (default: a number), value, set(v), min, max, eur (an amount), options:[[v,label]], id, inputmode}
+  function field(o) { // {label(html), type (default: a number), value, set(v), min, max, eur (an amount), rate (a rate or percentage), options:[[v,label]], id, inputmode}
     var id = o.id || ('f' + (++uid)), inp;
     if (o.type === 'select') {
       inp = el('select', { id: id, 'data-names': o.names }); // names: 'bank' or 'product' when the options are those (see A.refreshNames)
       o.options.forEach(function (op) { inp.appendChild(el('option', { value: op[0], text: op[1] })); });
       inp.value = String(o.value);
-    } else if (!o.type || o.type === 'number') inp = A.numField({ id: id, value: o.value, min: o.min, max: o.max, eur: o.eur, blank: o.value == null, empty: Object.prototype.hasOwnProperty.call(o, 'empty') ? o.empty : 0, noNeg: o.noNeg, bad: o.bad }, o.set);
+    } else if (!o.type || o.type === 'number') inp = A.numField({ id: id, value: o.value, min: o.min, max: o.max, eur: o.eur, rate: o.rate, blank: o.value == null, empty: Object.prototype.hasOwnProperty.call(o, 'empty') ? o.empty : 0, noNeg: o.noNeg, bad: o.bad }, o.set);
     else inp = el('input', { id: id, type: o.type, value: o.value == null ? '' : o.value });
     if (o.inputmode) inp.setAttribute('inputmode', o.inputmode); // a field without a minimum that still takes no minus sign (it refuses negatives itself)
     if (o.bad) inp.setAttribute('data-bad', o.bad); // the words for refused text, also below the field once it is flagged
@@ -170,9 +170,9 @@
     function btn(label, fn, disabled, look) { return el('button', { type: 'button', class: 'btn sm' + (look || ''), text: label, onclick: fn, disabled: !!disabled }); }
     function num(label, o, k, opt, fix) { // a number of a bank or product, stored as `fix` makes it and shown as stored
       opt = opt || {};
-      var f = field({ label: label, value: o[k] == null ? opt.dflt : o[k], min: opt.min, max: opt.max, eur: opt.eur, noNeg: opt.noNeg, bad: opt.bad, empty: 'empty' in opt ? opt.empty : 0, set: function (v) {
+      var f = field({ label: label, value: o[k] == null ? opt.dflt : o[k], min: opt.min, max: opt.max, eur: opt.eur, rate: opt.rate, noNeg: opt.noNeg, bad: opt.bad, empty: 'empty' in opt ? opt.empty : 0, set: function (v) {
         if (opt.set && opt.set(v) === false) return;
-        update(o, k, fix ? fix(v) : v); f.querySelector('input').value = A.numStr(o[k], opt.eur);
+        update(o, k, fix ? fix(v) : v); f.querySelector('input').value = A.numStr(o[k], A.kindOf(opt));
       } });
       return f;
     }
@@ -258,7 +258,7 @@
           key(field({ label: t('bim_productName'), type: 'text', value: p.label || '', set: function (v) { update(p, 'label', v.trim()); } }), pk + ':label'),
           hinted(key(move, pk + ':bank'), pinned ? t('bim_productStays') : null),
           key(check(t('f_on'), p.on !== false, function (v) { update(p, 'on', v); }), pk + ':on'),
-          el('div', { class: 'f2' }, key(num(t('f_term'), p, 'term', { min: 1, max: 240 }, function (v) { return Math.max(1, Math.round(v)); }), pk + ':term'), key(num(t('f_rate'), p, 'rate', { min: 0 }), pk + ':rate')),
+          el('div', { class: 'f2' }, key(num(t('f_term'), p, 'term', { min: 1, max: 240 }, function (v) { return Math.max(1, Math.round(v)); }), pk + ':term'), key(num(t('f_rate'), p, 'rate', { min: 0, rate: true }), pk + ':rate')),
           el('div', { class: 'f2' }, key(num(t('f_min'), p, 'min', { min: 0, eur: true }), pk + ':min'), key(num(t('f_max'), p, 'max', { min: 0, eur: true }), pk + ':max')),
           key(field({ label: t('f_conv'), type: 'select', value: p.conv || 'simple', options: convOpts, set: function (v) { update(p, 'conv', v); } }), pk + ':conv'),
           hinted(key(days(t('q10d'), p, 'procDays'), pk + ':procDays'), t('w_procTip')),
@@ -310,7 +310,7 @@
         A.giroGuessNote()),
       el('div', { class: 'f2' }, field({ id: 'in-tg', label: A.term('tg', t('f_tg')), value: s.tg, min: 0, eur: true, set: function (v) { touch(function (st) { st.tg = v; }); } }),
         field({ id: 'in-tgbank', label: t('f_tgBank'), type: 'select', value: s.tgBankId || '', options: [['', t('bim_noBank')]].concat(A.bankOptions()), names: 'bank', set: function (v) { touch(function (st) { st.tgBankId = v || undefined; st.tgBank = ''; }); } })),
-      el('div', { class: 'f2' }, field({ id: 'in-tgrate', label: t('f_tgRate'), value: s.tgRate, min: 0, step: 0.05, set: function (v) { touch(function (st) { st.tgRate = v; }); } }), el('span'))
+      el('div', { class: 'f2' }, field({ id: 'in-tgrate', label: t('f_tgRate'), value: s.tgRate, min: 0, rate: true, set: function (v) { touch(function (st) { st.tgRate = v; }); } }), el('span'))
     ]));
     /* The overnight account's access and interest credit. Without an interval the two calculations differ (MILP credits
        monthly as in 1.6, FIFORev yearly), so the select offers "not set" and the hint below it says what each assumes. */
@@ -331,7 +331,7 @@
       el('p', { class: 'small muted', text: t('fre_savingsNote') })]));
     body.appendChild(group('need', t('grp_need'), isOpen('need', true), [
       el('div', { class: 'f2' }, field({ id: 'in-need', label: t('f_need'), value: s.need, min: 0, eur: true, set: function (v) { touch(function (st) { st.need = v; }); } }),
-        field({ id: 'in-needidx', label: A.term('idx', t('f_needIdx')), value: s.needIdx, step: 0.1, set: function (v) { touch(function (st) { st.needIdx = v; }); } })),
+        field({ id: 'in-needidx', label: A.term('idx', t('f_needIdx')), value: s.needIdx, rate: true, set: function (v) { touch(function (st) { st.needIdx = v; }); } })),
       el('div', { class: 'f2' }, field({ id: 'in-buffer', label: A.term('sockel', t('f_buffer')), value: s.buffer, min: 0, eur: true, set: function (v) { touch(function (st) { st.buffer = v; }); } }),
         field({ id: 'in-denom', label: A.term('denom', t('f_denom')), type: 'select', value: s.denom, options: [[50, '50'], [100, '100'], [500, '500'], [1000, '1.000']], set: function (v) { touch(function (st) { st.denom = +v; }); } })),
       field({ id: 'in-needstart', label: t('f_needStart'), type: 'date', value: s.needStart || '', set: function (v) { touch(function (st) { st.needStart = v; }); } }),
@@ -346,7 +346,7 @@
         el('div', { class: 'f2' }, field({ id: xid + 'label', label: t('f_label'), type: 'text', value: x.label || '', set: function (v) { touch(function () { x.label = v; }, true); } }),
           field({ id: xid + 'type', label: t('f_type'), type: 'select', value: x.type || 'festgeld', options: [['festgeld', t('ty_festgeld')], ['spar', t('ty_spar')]], set: function (v) { touch(function () { x.type = v; }); } })),
         el('div', { class: 'f2' }, field({ id: xid + 'amount', label: t('f_amount'), value: x.amount, min: 0, eur: true, set: function (v) { touch(function () { x.amount = v; }); } }),
-          field({ id: xid + 'rate', label: t('f_rate'), value: x.rate, min: 0, step: 0.05, set: function (v) { touch(function () { x.rate = v; }); } })),
+          field({ id: xid + 'rate', label: t('f_rate'), value: x.rate, min: 0, rate: true, set: function (v) { touch(function () { x.rate = v; }); } })),
         el('div', { class: 'f2' }, field({ id: xid + 'mat', label: t('f_maturity'), type: 'date', value: x.maturity, set: function (v) {
           var inp = $(xid + 'mat'), why = C.parseISO(v) ? A.maturityProblem(v, x.startDate) : '';
           if (why) { A.refuse(inp, why, x.maturity || ''); return; }
@@ -381,7 +381,7 @@
         el('div', { class: 'f2' }, field({ id: rid + 'name', label: t('f_name'), type: 'text', value: r.name || '', set: function (v) { touch(function () { r.name = v; }, true); } }),
           field({ id: rid + 'amt', label: t('f_amountPM'), value: r.amount, eur: true, set: function (v) { touch(function () { r.amount = v; }); } })),
         el('div', { class: 'f2' }, field({ id: rid + 'freq', label: t('f_freq'), type: 'select', value: r.freq || 'm', options: [['m', t('fr_m')], ['q', t('fr_q')], ['y', t('fr_y')]], set: function (v) { touch(function () { r.freq = v; }); } }),
-          field({ id: rid + 'idx', label: t('f_idx'), value: r.idx || 0, step: 0.1, set: function (v) { touch(function () { r.idx = v; }); } })),
+          field({ id: rid + 'idx', label: t('f_idx'), value: r.idx || 0, rate: true, set: function (v) { touch(function () { r.idx = v; }); } })),
         el('div', { class: 'f2' }, field({ id: rid + 'from', label: t('f_from'), type: 'date', value: r.start || '', set: function (v) { touch(function () { r.start = v; }); } }),
           field({ id: rid + 'to', label: t('f_to'), type: 'date', value: r.end || '', set: function (v) { touch(function () { r.end = v; }); } })));
     });

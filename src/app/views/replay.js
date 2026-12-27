@@ -41,9 +41,10 @@
   function h(key, vars) { var s = esc(t(key)); if (vars) for (var k in vars) s = s.split('{' + k + '}').join(vars[k]); return s; }
   var NF1 = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   function termFmt(v) { return v == null ? '–' : NF1.format(v) + '\u00a0' + t('months_short'); }
-  // amounts next to a small best case (example G ends with about 50 €) are shown with cents, so that the figures add up
-  function cents(ref) { return ref != null && Math.abs(ref) < 1000; }
-  function money(x, ref) { return cents(ref == null ? x : ref) ? A.eur2(x) : A.eur(x); }
+  var EVEN = 0.005; // a gap below half a cent is none
+  // how far a plan stays below the best case: the difference of the two amounts as they are shown beside it, in whole euros,
+  // so that the three add up; "< 1 €" where they read the same and are not
+  function gapText(best, have) { var d = Math.round(best) - Math.round(have); return d >= 1 ? A.eur(d) : best - have >= EVEN ? '<\u00a01\u00a0€' : A.eur(0); }
 
   // ---------- the steps ----------
   function build(v) {
@@ -143,7 +144,7 @@
   // ---------- question and answer ----------
   function qa(s) {
     var st = S.steps, P = S.view.P, H = P.H, T0 = st[0].T, m = esc(mon(s.T, true)), a = [], q = '', pill = null;
-    var YES = { cls: 'ok', text: t('rp_yes') }, NO = { cls: 'bad', text: t('rp_no') }, eur = function (x, ref) { return esc(ref == null ? A.eur(x) : money(x, ref)); };
+    var YES = { cls: 'ok', text: t('rp_yes') }, NO = { cls: 'bad', text: t('rp_no') }, eur = function (x) { return esc(A.eur(x)); }, some = function (x) { return esc(A.eurSome(x)); };
     var div = A.term('lprel', t('rp_w_div')), cap = P.trancheCap || {}, capN = String(cap.left);
     switch (s.kind) {
       case 'limit':
@@ -202,7 +203,7 @@
         break;
       case 'wealthLP':
         q = t('rp_q_wealthLP', { m: mon(s.T, true) });
-        a.push(num(s.obj) != null ? h('rp_a_wealthLP', { a: eur(s.obj, s.obj), div: div }) : h('rp_a_wealthLPno'));
+        a.push(num(s.obj) != null ? h('rp_a_wealthLP', { a: eur(s.obj), div: div }) : h('rp_a_wealthLPno'));
         break;
       case 'tieLP':
         q = t('rp_q_tieLP');
@@ -212,12 +213,12 @@
         q = s.more ? t(s.climb ? 'rp_q_moreMonth' : 'rp_q_more', { m: mon(s.T, true), r: String(s.more) }) : t(s.limit ? 'rp_q_milpLimit' : 'rp_q_milp', { m: mon(s.T, true), n: capN });
         if (s.ok) {
           pill = YES;
-          var bd = bound(s), w = num(s.obj), g = bd != null && w != null ? Math.max(0, bd - w) : null, tiny = cents(bd) ? 0.005 : 0.5;
+          var bd = bound(s), w = num(s.obj), g = bd != null && w != null ? Math.max(0, bd - w) : null, gap = g == null ? '' : esc(gapText(bd, w));
           if (w == null) w = 0;
           var tl = Array.isArray(s.trail) && s.trail.length;
-          a.push(g == null ? h('rp_a_milpYesB', { a: eur(w) }) : g < tiny ? h('rp_a_milpYes0', { a: eur(w, bd) }) : h('rp_a_milpYes', { a: eur(w, bd), g: eur(g, bd) }));
+          a.push(g == null ? h('rp_a_milpYesB', { a: eur(w) }) : g < EVEN ? h('rp_a_milpYes0', { a: eur(w) }) : h('rp_a_milpYes', { a: eur(w), g: gap }));
           if (s.status === 'optimal' && tl) a.push(h('rp_a_optimal'));
-          else if (s.status === 'feasible' && g != null && g >= tiny) a.push(h('rp_a_feasible', { g: eur(g, bd) }));
+          else if (s.status === 'feasible' && g != null && g >= EVEN) a.push(h('rp_a_feasible', { g: gap }));
         } else {
           pill = s.status === 'unknown' ? { cls: 'warn', text: t('rp_notFound') } : NO;
           a.push(s.status === 'infeasible' ? (s.limit ? h('rp_a_capNo', { m: m, n: capN }) : h('rp_a_milpNo', { m: m, denom: A.term('denom', t('rp_w_denom')) })) : h('rp_a_milpUnknown', { m: m }));
@@ -226,7 +227,7 @@
       case 'widen':
         q = t('rp_q_widen');
         if (s.ok) { pill = YES; a.push(h('rp_a_widenYes', { m: m })); }
-        else { pill = NO; a.push((s.status === 'feasible' || s.status === 'optimal') && num(s.obj) != null && s.obj > 0.005 ? h('rp_a_widenShort', { m: m, a: eur(s.obj) }) : h('rp_a_widenNo', { m: m })); }
+        else { pill = NO; a.push((s.status === 'feasible' || s.status === 'optimal') && num(s.obj) != null && s.obj > 0.005 ? h('rp_a_widenShort', { m: m, a: some(s.obj) }) : h('rp_a_widenNo', { m: m })); }
         break;
       case 'ask':
         q = t('rp_q_ask', { m: mon(s.T, true) });
@@ -252,8 +253,8 @@
         q = t('rp_q_slack', { m: mon(s.T, true) });
         var lp = num(s.slackLP) != null ? s.slackLP : num(s.obj), real = num(s.obj) != null ? s.obj : lp;
         if (lp == null) a.push(h('rp_a_wealthLPno'));
-        else if (lp > 0.005) { a.push(h('rp_a_slack', { a: eur(lp), m: m, div: div })); if (real > lp + 0.5) a.push(h('rp_a_slackReal', { b: eur(real) })); }
-        else a.push(real > 0.005 ? h('rp_a_slack0Real', { b: eur(real) }) : h('rp_a_slack0'));
+        else if (lp > 0.005) { a.push(h('rp_a_slack', { a: some(lp), m: m, div: div })); if (real > lp + 0.5) a.push(h('rp_a_slackReal', { b: some(real) })); }
+        else a.push(real > 0.005 ? h('rp_a_slack0Real', { b: some(real) }) : h('rp_a_slack0'));
         break;
       case 'verify':
         q = t('rp_q_verify'); pill = { cls: 'ok', text: t('rp_checked') };
@@ -278,7 +279,7 @@
     }
     if (sd != null) a.push(h(tl ? 'rp_a_seeded' : 'rp_a_seededKept', { n: String(sd + 1) }));
     if (s.status === 'feasible' && tl) a.push(h('rp_a_budget'));
-    if (s.limit && bd != null && num(s.obj) != null && bd - s.obj >= (cents(bd) ? 0.005 : 0.5)) a.push(h('rp_a_milpLimit'));
+    if (s.limit && bd != null && num(s.obj) != null && bd - s.obj >= EVEN) a.push(h('rp_a_milpLimit'));
     return a.join(' ');
   }
 
@@ -374,8 +375,8 @@
   // a value axis between round numbers: { min, max, interval, label(v) }
   function axisFor(lo, hi) {
     var step = V.niceStep(Math.max(0.01, (hi - lo) / 6)), a = Math.floor(lo / step + 1e-9) * step, b = Math.max(a + step, Math.ceil(hi / step - 1e-9) * step);
-    var short = step % 1000 === 0 || (step % 1 === 0 && b < 10000), dec = step % 1 === 0 ? 0 : 2;
-    return { min: a, max: b, interval: step, label: function (v) { return short ? compact(v) : dec ? A.numStr(v, dec) : A.n0(v); } };
+    var short = step % 1000 === 0 || (step % 1 === 0 && b < 10000), whole = step % 1 === 0;
+    return { min: a, max: b, interval: step, label: function (v) { return short ? compact(v) : whole ? A.n0(v) : A.n2(v); } };
   }
   function planAxis(from, to) { // over the months from … to, for all steps and the series that are switched on
     var P = S.view.P, hi = 0, lo = 0;
@@ -457,15 +458,15 @@
     if (bd != null) {
       var gap = Math.max(0, bd - lt.v);
       series.push({ name: t('rp_s_bound'), type: 'line', data: [[1, bd], [N, bd]], symbol: 'none', silent: true, z: 3, lineStyle: { opacity: 0 }, tooltip: { show: false },
-        markArea: gap >= 0.005 ? { silent: true, itemStyle: { color: c, opacity: 0.08 }, data: [[{ yAxis: lt.v }, { yAxis: bd }]] } : undefined,
-        markLine: { silent: true, symbol: 'none', lineStyle: { color: ink, width: 1.5, type: 'dashed' }, label: { position: 'insideEndTop', color: A.css('--ink-2'), fontFamily: A.css('--font'), fontSize: V.px('--fs-xs'), fontWeight: 600, formatter: gap >= (cents(bd) ? 0.005 : 0.5) ? t('rp_s_gap', { g: money(gap, bd) }) : t('rp_s_atBound') }, data: [{ yAxis: bd }] } });
+        markArea: gap >= EVEN ? { silent: true, itemStyle: { color: c, opacity: 0.08 }, data: [[{ yAxis: lt.v }, { yAxis: bd }]] } : undefined,
+        markLine: { silent: true, symbol: 'none', lineStyle: { color: ink, width: 1.5, type: 'dashed' }, label: { position: 'insideEndTop', color: A.css('--ink-2'), fontFamily: A.css('--font'), fontSize: V.px('--fs-xs'), fontWeight: 600, formatter: gap >= EVEN ? t('rp_s_gap', { g: gapText(bd, lt.v) }) : t('rp_s_atBound') }, data: [{ yAxis: bd }] } });
     }
     ch.setOption({
       animation: false, grid: plot(val),
       xAxis: Object.assign({ type: 'log', logBase: 10, min: 1, max: N, name: t('rp_s_axis'), nameLocation: 'middle', nameGap: 28, nameTextStyle: { color: A.css('--muted'), fontFamily: A.css('--font'), fontSize: V.px('--fs-xs') } }, ax,
         { splitLine: { show: false }, axisLabel: Object.assign({}, ax.axisLabel, { formatter: function (x) { return A.n0(x); } }) }),
       yAxis: yAxis(val),
-      tooltip: Object.assign({ trigger: 'item', formatter: function (p) { var i = p.dataIndex; if (p.seriesIndex !== 0 || i >= tl.length) return ''; return esc(t('rp_s_tip', { n: A.n0(tl[i].n), v: money(tl[i].v, bd != null ? bd : tl[i].v) })); } }, tipStyle()),
+      tooltip: Object.assign({ trigger: 'item', formatter: function (p) { var i = p.dataIndex; if (p.seriesIndex !== 0 || i >= tl.length) return ''; return esc(t('rp_s_tip', { n: A.n0(tl[i].n), v: A.eur(tl[i].v) })); } }, tipStyle()),
       series: series
     }, true);
     S.drawn = 'search';
@@ -476,7 +477,7 @@
     switch (s.kind) {
       case 'start':
         f.push([L('rp_f_reach'), s.T < 0 ? t('k_none') : (s.T >= H - 1 ? '≥ ' : '') + mon(s.T)]);
-        if (s.sim.firstShort >= 0) { f.push([L('rp_f_first'), mon(s.sim.firstShort)]); f.push([L('rp_f_short'), E(s.sim.shortfall)]); }
+        if (s.sim.firstShort >= 0) { f.push([L('rp_f_first'), mon(s.sim.firstShort)]); f.push([L('rp_f_short'), A.eurSome(s.sim.shortfall)]); }
         break;
       case 'again':
         if (s.first && s.first.T != null) { f.push([L('rp_f_firstT'), s.first.T < 0 ? t('k_none') : mon(s.first.T)]); f.push([L('rp_f_firstN'), A.n0(s.first.n || 0)]); }
@@ -488,23 +489,23 @@
         if (s.T != null && s.T > T0) f.push([L('rp_f_beyond'), '+' + months(s.T - T0)]);
         break;
       case 'wealthLP':
-        if (num(s.obj) != null) f.push([A.term('lprel', t('rp_f_best')), money(s.obj)]);
+        if (num(s.obj) != null) f.push([A.term('lprel', t('rp_f_best')), E(s.obj)]);
         if (s.own) { b1 = termOf(s.plan); f.push([L('rp_f_tr'), A.n0(b1.n)]); f.push([L('rp_f_term'), termFmt(b1.avg)]); }
         break;
       case 'tieLP':
-        bd = bound(s); if (bd != null) f.push([A.term('lprel', t('rp_f_best')), money(bd)]);
+        bd = bound(s); if (bd != null) f.push([A.term('lprel', t('rp_f_best')), E(bd)]);
         if (s.own) { b0 = termOf(st[s.prev].plan); b1 = termOf(s.plan); f.push([L('rp_f_term'), arrow(termFmt(b0.avg), termFmt(b1.avg))]); f.push([L('rp_f_tr'), arrow(A.n0(b0.n), A.n0(b1.n))]); }
         break;
       case 'milp':
         bd = bound(s);
         if (s.ok && num(s.obj) != null) {
-          f.push([L('rp_f_wealth'), money(s.obj, bd)]);
-          if (bd != null) { var g = Math.max(0, bd - s.obj); f.push([A.term('lprel', t('rp_f_best')), money(bd)]); f.push([L('rp_f_gap'), money(g, bd), bd > 0 ? A.pct(100 * g / bd, 2) : null]); }
-        } else if (bd != null) f.push([A.term('lprel', t('rp_f_best')), money(bd)]);
+          f.push([L('rp_f_wealth'), E(s.obj)]);
+          if (bd != null) { var g = Math.max(0, bd - s.obj); f.push([A.term('lprel', t('rp_f_best')), E(bd)]); f.push([L('rp_f_gap'), gapText(bd, s.obj), bd > 0 ? A.pct(100 * g / bd) : null]); }
+        } else if (bd != null) f.push([A.term('lprel', t('rp_f_best')), E(bd)]);
         if (s.own) f.push([L('rp_f_tr'), A.n0(termOf(s.plan).n)]);
         break; // the search nodes and the plans found on the way are below, under the hood
       case 'widen':
-        if (!s.ok && num(s.obj) != null && s.obj > 0.005) f.push([L('rp_f_short2', { m: mon(s.T) }), E(s.obj)]);
+        if (!s.ok && num(s.obj) != null && s.obj > 0.005) f.push([L('rp_f_short2', { m: mon(s.T) }), A.eurSome(s.obj)]);
         if (s.own) f.push([L('rp_f_tr'), A.n0(termOf(s.plan).n)]);
         if (num(s.nodes) != null) f.push([L('rp_f_nodes'), A.n0(s.nodes)]);
         break;
@@ -530,12 +531,12 @@
         break;
       case 'slack':
         var lp = num(s.slackLP) != null ? s.slackLP : num(s.obj);
-        if (lp != null) f.push([A.term('slack', t('rp_f_slackLP')), E(lp), t('rp_f_slackSub')]);
-        if (num(s.obj) != null && lp != null && s.obj > lp + 0.5) f.push([L('rp_f_slackReal'), E(s.obj)]);
+        if (lp != null) f.push([A.term('slack', t('rp_f_slackLP')), A.eurSome(lp), t('rp_f_slackSub')]);
+        if (num(s.obj) != null && lp != null && s.obj > lp + 0.5) f.push([L('rp_f_slackReal'), A.eurSome(s.obj)]);
         break;
       case 'verify':
         f.push([L('rp_f_reach'), s.T < 0 ? t('k_none') : (s.T >= H - 1 ? '≥ ' : '') + mon(s.T)]);
-        if (num(v.res.wealth) != null) f.push([L('rp_f_wealth'), money(v.res.wealth)]);
+        if (num(v.res.wealth) != null) f.push([L('rp_f_wealth'), E(v.res.wealth)]);
         f.push([L('rp_f_newDep'), A.n0(termOf(v.res.placements).n)]);
         f.push([A.term('tstar', V.interestLabel(s.T, H)), E(s.sim.interestToT)]);
         break;

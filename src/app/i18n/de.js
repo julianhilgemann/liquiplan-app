@@ -17,7 +17,7 @@
     p_g: 'Früheres Beispiel G', p_demo: 'Demo-Szenario', p_ruhestand: 'Ruhestand mit Mieteinnahmen', p_zinsfalle: 'Zinsfalle', p_custom: 'Eigene Daten',
     sc_current: 'Aktuell (Beispiel)', sc_fall2028: 'Zinsen fallen ab 2028 um 1 Pp', sc_rise: 'Zinsen steigen', sc_inverse: 'Inverse Zinskurve',
     note_demo: 'Fiktives Szenario: fünf Banken, neun Produkte, drei bestehende Anlagen, Limits je Bank, laufende Einnahmen, eine Einmalausgabe und zwei erwartete Leitzinsschritte. Alle Zinsen und Beträge dienen nur zur Illustration.',
-    note_g: 'Beispiel G: 2.222 € Girokonto, 9.999 € Tagesgeld, drei Fälligkeiten Ende 2026, 1.500 € Entnahme ab Februar 2027 mit 3 % Inflation, 200 € Stellplatzmiete pro Monat, elf Angebote und drei erwartete Leitzinsschritte.',
+    note_g: 'Beispiel G: 2.222 € Girokonto, 9.999 € Tagesgeld, drei Fälligkeiten Ende 2026, 1.500 € Entnahme ab Februar 2027 mit 3,00 % Inflation, 200 € Stellplatzmiete pro Monat, elf Angebote und drei erwartete Leitzinsschritte.',
     note_ruhestand: 'Größere Einmalsumme, Rente ab 2028, Mieteinnahmen und unregelmäßige große Ausgaben.',
     note_zinsfalle: 'Wie das frühere Referenzbeispiel, zusätzlich lockt ein 10-Jahres-Festgeld mit 5,90 %. „Immer höchster Zins“ greift zu und reicht nur wenige Monate; der Optimierer lässt es liegen, und das Geld bleibt genauso lange gesichert.',
     k_safe: 'Liquidität gesichert bis', k_safeAll: 'Kein Engpass im Planungshorizont', k_none: 'Sofortiger Engpass',
@@ -196,7 +196,7 @@
     q01a: 'Haben Sie ein Konto mit wöchentlichem Zugriff (Tagesgeld)?', q01b: 'Aktueller Kontostand', q01c: 'Zinssatz pro Jahr (%)', q01d: 'Nächster Zugriffstermin',
     
     q02: 'Ab welchem Datum beginnt der erste Bargeldbedarf?', q02_tip: 'Die Entnahmen beginnen am ersten Monatsersten ab diesem Datum. Leer = sofort.', q03: 'Wie hoch ist die erste monatliche Entnahme?',
-    q04: 'Wie hoch ist die Inflation (VPI) heute? (%)', q04_tip: 'Die Entnahme steigt jährlich um diesen Satz. Beispiel: 3,0', q05: 'Wie hoch ist der Leitzins heute? (%)', q05_tip: 'Nur Referenzwert, ohne Einfluss auf die Rechnung. Beispiel: 2,5', q06: 'Für wie viele Jahre wird geplant?',
+    q04: 'Wie hoch ist die Inflation (VPI) heute? (%)', q04_tip: 'Die Entnahme steigt jährlich um diesen Satz. Beispiel: 3,00', q05: 'Wie hoch ist der Leitzins heute? (%)', q05_tip: 'Nur Referenzwert, ohne Einfluss auf die Rechnung. Beispiel: 2,50', q06: 'Für wie viele Jahre wird geplant?',
     q07: 'Werden Leitzinsschritte erwartet?', q07_tip: 'Jeder Schritt verschiebt ab dem Folgemonat alle Angebotszinsen und den Tagesgeld-Zins um denselben Betrag.', q07a: 'Wann?', q07b: 'Um wie viele Prozentpunkte?', w_addEvent: 'Zinsschritt hinzufügen',
     q08: 'Gibt es laufende Anlagen, die fällig werden?', q08n: 'Name der Anlage', q08a: 'Wann wird sie fällig?', q08b: 'Welche Summe wird frei?', q08c: 'Banktage nach Fälligkeit', w_addDep: 'Anlage hinzufügen',
     w_procTip: 'Das Geld ist erst nach diesen Tagen und den Überweisungstagen der Bank auf dem Girokonto, gezählt wie bei der Bank eingestellt. Die Optimierung rechnet in ganzen Monaten: Kommt das Geld erst im Folgemonat an, zählt es dort.',

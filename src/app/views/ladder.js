@@ -7,7 +7,7 @@
   function trancheName(P, tr) { return tr.kind === 'existing' ? (tr.label || t('d_existing')) : t('fg') + ' ' + tr.term + '\u00a0' + t('months_short'); }
   // the detail's Product field, beside its Bank field: a new deposit adds its product's name to the term
   function trancheProduct(P, tr) { var l = tr.kind === 'existing' ? '' : String((P.products[tr.k] || {}).label || '').trim(); return trancheName(P, tr) + (l ? ', ' + l : ''); }
-  function amountAt(tr) { return t('l_at', { a: A.money(tr.amount), r: A.pct(tr.rate * 100) }); } // "3.000 € zu 3,25 %"
+  function amountAt(tr) { return t('l_at', { a: A.eurSome(tr.amount), r: A.pct(tr.rate * 100) }); } // "3.000 € zu 3,25 %"
   function trancheDates(P, tr) {
     if(tr.exactDates){var e=tr.exactDates;return {order:e.order?C.parseISO(e.order):null,value:e.value?C.parseISO(e.value):null,due:C.parseISO(e.due),release:C.parseISO(e.release),arrival:e.arrival?C.parseISO(e.arrival):null,now:false};}
     var idx0 = P.idx0, dm =C.ymOf(idx0 + (tr.kind==='new'?tr.start+tr.term:tr.due)), out = {};
@@ -130,7 +130,7 @@
        end, else beside the bar, clear of the shortfall's line and of the right edge. With a row of its own a deposit keeps the full
        text beside a short bar; where deposits share a row only the amount stands beside it, and the row is taken up to its end. */
     var place = function (tr, x0, w) {
-      var full = amountAt(tr), bank = trancheBank(P, tr), txt = [bank ? full + ', ' + bank : full, full, A.money(tr.amount)], e = x0 + w, out = null;
+      var full = amountAt(tr), bank = trancheBank(P, tr), txt = [bank ? full + ', ' + bank : full, full, A.eurSome(tr.amount)], e = x0 + w, out = null;
       var fit = function (side, s) {
         var n = textW(s, 500), a, b;
         if (side === 'in') return n + 16 <= w && (out = { side: side, text: s, from: x0, to: e + 2 });
@@ -217,13 +217,13 @@
     function kv(k, val) { return el('li', { class: 'kv' }, el('span', { class: 'k', text: k }), el('span', { class: 'v', text: val })); }
     function kvs(rows) { return el('ul', { class: 'kvs plain wrap' }, rows); }
     // what it is, its dates, what it pays
-    var what = [kv(t('d_product'), trancheProduct(P, tr) + (tr.pinned ? ' (' + t('d_pinned') + ')' : '')), kv(t('d_bank'), tr.bank || '–'), kv(t('d_amount'), A.money(tr.amount)), kv(t('d_rate'), A.pct(tr.rate * 100))], when = [];
+    var what = [kv(t('d_product'), trancheProduct(P, tr) + (tr.pinned ? ' (' + t('d_pinned') + ')' : '')), kv(t('d_bank'), tr.bank || '–'), kv(t('d_amount'), A.eurSome(tr.amount)), kv(t('d_rate'), A.pct(tr.rate * 100))], when = [];
     if (tr.kind !== 'existing') { when.push(kv(t('d_order'), d.now ? t('a_now', { d: A.dateStr(d.order, true) }) : A.dateStr(d.order, true))); when.push(kv(t('d_placed'), A.dateStr(d.value, true))); }
     else if (tr.exactDates && d.value) when.push(kv(t('d_placed'), A.dateStr(d.value, true)));
     when.push(kv(t('d_due'), d.due ? A.dateStr(d.due, true) : '–'));
     if (tr.exactDates && d.release) when.push(kv(t('fre_release'), A.dateStr(d.release, true)));
     if (tr.exactDates && d.arrival) when.push(kv(t('fre_arrival'), A.dateStr(d.arrival, true)));
-    var pays = [kv(t('d_conv'), t('conv_' + tr.conv)), kv(t('d_interest'), A.eur2(tot.interest)), kv(t('d_payout'), A.eur2(tot.payout)), kv(t('d_yield'), A.pct(tot.yield * 100))];
+    var pays = [kv(t('d_conv'), t('conv_' + tr.conv)), kv(t('d_interest'), A.eurSome(tot.interest)), kv(t('d_payout'), A.eurSome(tot.payout)), kv(t('d_yield'), A.pct(tot.yield * 100))];
     var btn = null;
     if (tr.kind !== 'existing' && !tr.exactDates) {
       if (tr.pinned) btn = el('button', { class: 'btn sm', type: 'button', text: t('d_unpin'), onclick: function () { A.touch(function (st) { st.pins = st.pins.filter(function (p) { return p.id !== tr.pinId; }); }, true); } });

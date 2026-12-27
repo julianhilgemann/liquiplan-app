@@ -128,7 +128,7 @@
       inputs[key] = { inp: inp, sync: sync }; sync();
       return el('div', { class: 'th-sl' }, el('div', { class: 'th-sl-h' }, el('label', { for: id, text: label }), out), inp);
     }
-    var pct = function (v) { return A.pct(v, 2); }, keur = function (v) { return A.eur(v * 1000); };
+    var pct = A.pct, keur = function (v) { return A.eur(v * 1000); };
     var gridBox = el('input', { type: 'checkbox', onchange: function () { st.grid = gridBox.checked; drawModel(); describe(); } });
     var fig = el('figure', { class: 'th-fig tex2jax_ignore' },
       el('figcaption', { class: 'head' }, el('strong', { text: L.title }), el('span', { class: 'sub', text: L.sub })),

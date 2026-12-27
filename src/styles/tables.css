@@ -35,14 +35,14 @@ table.tbl { border-collapse: separate; border-spacing: 0; width: 100%; font-size
 .tbl .in + :not(.in) { padding-left: var(--sp-5); }
 .tbl td.in input { width: var(--field); min-height: var(--h-ctl-sm); padding: 0 var(--sp-2); text-align: right; color: var(--input); background: var(--surface-2); border-color: transparent; font-size: var(--fs-sm); }
 @media (prefers-contrast: more) { .tbl td.in input { border-color: var(--field-line); } }
-.tbl td.in input:hover { border-color: var(--field-line); }
+@media (hover: hover) { .tbl td.in input:hover { border-color: var(--field-line); } }
 .tbl td.in input:focus-visible { border-color: var(--focus); }
 @media (max-width: 720px) { .tbl td.in { --field: 104px; } } /* its text is 16px there (responsive.css) */
 @media (pointer: coarse) { .tbl td.in input { min-height: var(--h-ctl-lg); } }
 .tbl td.in.is-set input { background: var(--override); border-color: var(--warn); padding-left: var(--sp-6); }
 .tbl td.in input[aria-invalid="true"] { border-color: var(--crit); background: var(--crit-bg); }
 .tbl td.in .rs { position: absolute; right: calc(var(--field) - var(--sp-6)); /* inside the field, however wide the column is */ top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: var(--sp-6); height: var(--sp-6); padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink-2); visibility: hidden; }
-.tbl td.in .rs:hover { background: var(--fill-2); }
+@media (hover: hover) { .tbl td.in .rs:hover { background: var(--fill-2); } }
 .tbl td.in.is-set .rs { visibility: visible; }
 /* the scenario table: names in full on a phone too, so that the first figure stands beside them */
 #scenTable td:first-child { font-weight: 500; }

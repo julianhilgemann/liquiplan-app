@@ -27,7 +27,8 @@
     $('strLiq').setAttribute('aria-pressed', strat.mode === 'liq'); $('strTot').setAttribute('aria-pressed', strat.mode === 'tot');
     $('strLiq').onclick = function () { strat.mode = 'liq'; renderStrat(); }; $('strTot').onclick = function () { strat.mode = 'tot'; renderStrat(); };
     var items = STRATS.map(function (s) { return { key: s[0], name: V.planLabel(s[1]), color: A.css(s[2]), mark: 'line' }; });
-    if (v && strat.mode === 'liq' && v.P.floor.some(function (f) { return f > 0; })) items.push({ key: 'floor', name: t('seriesFloor'), color: A.css('--ink'), mark: 'dash' });
+    // the minimum liquidity is no part of the total wealth: there its entry stays, pale, so that the switch moves nothing
+    if (v && v.P.floor.some(function (f) { return f > 0; })) items.push({ key: 'floor', name: t('seriesFloor'), color: A.css('--ink'), mark: 'dash', absent: strat.mode === 'tot' });
     var legendOpt = toggleLegend($('cmpLegend'), 'chartStrat', items, stratOff);
     if (!v) $('cmpLegend').innerHTML = '';
     var P = v && v.P, sims = v ? { opt: v.sim, tg: v.base.tg, nv: v.base.naive } : null, desc = {};
@@ -80,7 +81,7 @@
         if (!tot && tt >= 0 && !stratOff.floor) html += V.tipRow('', t('seriesFloor'), A.eur(P.floor[tt]));
         return html;
       } }, tipStyle()),
-      dataZoom: [{ type: 'inside', startValue: 0, endValue: zoomEnd }, V.zoomSlider(zoomEnd)],
+      dataZoom: V.zooms(zoomEnd),
       series: series
     };
     V.yearAxis(ch, P, opt, zoomEnd);

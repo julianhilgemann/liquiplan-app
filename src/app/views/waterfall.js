@@ -42,7 +42,7 @@
   var KIND = { in: 'wf_up', out: 'wf_down', move: 'wf_move', tot: 'wf_tot' }; // the words of the legend and the tooltip
   function wfLegend(leg, moves, top) {
     ['in', 'out', 'move', 'tot'].forEach(function (k) { if (k !== 'move' || moves) leg.appendChild(el('span', null, el('i', { class: 'key wf-' + k }), t(KIND[k]))); });
-    if (top) leg.appendChild(el('span', { text: t('wf_shades', { a: A.eur(top / 10), b: A.eur(top) }) }));
+    if (top) leg.appendChild(el('span', { class: 'wf-shades', text: t('wf_shades', { a: A.eur(top / 10), b: A.eur(top) }) }));
   }
   var GAP = 8, drawnW = 0; // px between a bar and its amount; the width the chart was last drawn at
   /* The value axis: from zero (or the lowest total below it) to the first round value past the highest, in the number of
@@ -82,8 +82,9 @@
       r.end = run; rows.push(r);
     });
     var d = close - open;
-    $('wfSum').innerHTML = '<strong>' + esc(p.label) + ':</strong> ' + esc(t('wf_open')) + ' ' + esc(A.eur(open)) + ' → ' + esc(t('wf_close')) + ' <strong>' + esc(A.eur(close)) + '</strong> (' + esc((d < 0 ? '−' : '+') + A.eur(Math.abs(d))) + ')';
-    if(sim.fifo){var unpaid=sim.unpaid.slice(p.a,p.b+1).reduce(function(a,b){return a+b;},0);$('wfSum').appendChild(document.createTextNode('. '+t('fre_wfUnpaid',{a:A.eur2(unpaid)})));}
+    // the period and its change, then its two balances; a phone gives each of the two a line of its own, whatever the period (waterfall.css)
+    $('wfSum').innerHTML = '<strong>' + esc(p.label) + ':</strong> <span class="wf-diff">' + esc((d < 0 ? '−' : '+') + A.eur(Math.abs(d))) + '</span> <span class="wf-ends">' + esc(t('wf_open')) + ' ' + esc(A.eur(open)) + ' → ' + esc(t('wf_close')) + ' <strong>' + esc(A.eur(close)) + '</strong></span>';
+    if(sim.fifo){var unpaid=sim.unpaid.slice(p.a,p.b+1).reduce(function(a,b){return a+b;},0);$('wfSum').appendChild(el('span',{class:'wf-unpaid',text:t('fre_wfUnpaid',{a:A.eurSome(unpaid)})}));}
     var host = $('chartWf'), hNew = Math.max(260, rows.length * 40 + 40) + 'px';
     if (host.style.height !== hNew) { host.style.height = hNew; if (charts.chartWf) charts.chartWf.resize(); }
     var ch = chart('chartWf'); if (!ch) return;
@@ -102,7 +103,8 @@
       yAxis: Object.assign({ type: 'category', inverse: true, data: rows.map(function (r) { return r.name; }) }, ax, { axisLine: { show: false }, splitLine: { show: false },
         axisLabel: Object.assign({}, ax.axisLabel, { color: ink2, fontSize: fs, lineHeight: 15 }, { width: nameW, overflow: narrow ? 'break' : 'truncate' }) }),
       xAxis: Object.assign({ type: 'value', min: x.min, max: x.max, interval: x.step }, ax, { axisLine: { show: false }, axisLabel: Object.assign({}, ax.axisLabel, { formatter: compact, hideOverlap: true }) }),
-      tooltip: Object.assign({ trigger: 'item', formatter: function (q) { var r = rows[q.dataIndex]; return '<strong>' + esc(lab(r)) + '</strong><br><span style="color:' + ink2 + '">' + esc(r.name) + ', ' + esc(p.label) + (r.zero || r.kind === 'tot' ? '' : '<br><i class="key" style="background:' + r.fill + '"></i> ' + esc(t(KIND[r.flow]))) + '</span>'; } }, tipStyle()),
+      // it repeats the name and the amount beside the bar and adds its kind: for a pointer that rests on a bar, not for a tap
+      tooltip: !V.hovers() ? { show: false } : Object.assign({ trigger: 'item', formatter: function (q) { var r = rows[q.dataIndex]; return '<strong>' + esc(lab(r)) + '</strong><br><span style="color:' + ink2 + '">' + esc(r.name) + ', ' + esc(p.label) + (r.zero || r.kind === 'tot' ? '' : '<br><i class="key" style="background:' + r.fill + '"></i> ' + esc(t(KIND[r.flow]))) + '</span>'; } }, tipStyle()),
       series: [{
         type: 'custom', encode: { x: [0, 1], y: 2 }, data: rows.map(function (r, k) { return [r.lo, r.hi, k]; }),
         renderItem: function (params, api) {

@@ -74,6 +74,10 @@
 //      numberFields): money in whole euros, percentages and percentage points with two decimals, seconds with one, in the
 //      analysis of both methods, the comparison's details, the wizard and every step of the step-by-step view, in German
 //      and English; a field shows what is stored;
+//      on a touch phone (Chromium and WebKit, onTouch): the waterfall's switch and pager, the maturities' checkbox and the
+//      comparison's switch move nothing below them, at 360, 393 and 440 px, with either method; every
+//      legend stands below its chart (there and at 1440 px); the navigation lies over an open tooltip, which goes on
+//      scrolling and on a tap elsewhere; a finger that starts on a chart scrolls the page;
 //  13. the in-app consistency check (the last group of the inputs) passes every line;
 //  14. README links into the code such as [`name()`](src/app/x.js#L42) point at a line that contains the name;
 //  15. CHANGELOG.md and the README's "What's new" are what scripts/changelog.mjs writes from the app's changelog.
@@ -858,6 +862,9 @@ async function inBrowser(name) {
     // ----- runs that are cancelled, that fail, and step by step with each method: a page of their own -----
     await runEnds(browser, url, tag);
 
+    // ----- a phone that is touched: a page of its own (Playwright's Firefox has no such page) -----
+    if (name === 'firefox') note(tag('the touch checks are skipped: no touch phone in Firefox')); else await onTouch(browser, url, tag);
+
     // ----- the in-app consistency check: the last group of the inputs, closed until it is opened -----
     if (flag('quick')) note(tag('consistency check skipped (--quick)'));
     else {
@@ -921,6 +928,72 @@ function numberFields(page) {
     return bad;
   });
 }
+/* What a phone does under a finger, on the demo; the page of an iPhone 14 Pro (393 px, a coarse pointer that does not hover). */
+async function onTouch(browser, url, tag) {
+  section(tag('Touch'));
+  const { defaultBrowserType, ...phone } = pw.devices['iPhone 14 Pro'], ctx = await browser.newContext({ ...phone, locale: 'de-DE' }), page = await ctx.newPage(), errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  const settle = async (ms = 200) => { await page.waitForTimeout(ms); await still(page); };
+  const run = async () => { await page.evaluate(() => document.getElementById('btnOptimize').click()); await page.waitForFunction(() => LP.app.view && !LP.app.busy && !LP.app.stale, null, { timeout: 200000, polling: 100 }); await settle(400); };
+  // the places below each switch, in every state it has: one entry each when nothing moves
+  const places = () => page.evaluate(() => {
+    const q = (id) => document.getElementById(id), A = LP.app, out = {};
+    const at = (sec, ...ids) => ids.map((id) => { const r = q(id).getBoundingClientRect(); return Math.round(r.top - q(sec).getBoundingClientRect().top) + '+' + Math.round(r.height); }).join(' ');
+    const add = (k, v) => { (out[k] = out[k] || new Set()).add(v); }, below = (chart, leg) => q(leg).getBoundingClientRect().top >= q(chart).getBoundingClientRect().bottom;
+    for (const m of ['wfMonth', 'wfYear']) { q(m).click(); const n = q('wfSel').options.length; for (let i = 0; i < n; i++) { add('waterfall', at('sec-waterfall', 'wfYear', 'chartWf', 'wfLegend')); q('wfNext').click(); } A.wf.idx = 0; }
+    for (let i = 0; i < 2; i++) { q('actShowMat').click(); add('actions', at('sec-actions', 'actShowMat') + ' ' + Math.round(q('acts').getBoundingClientRect().top - q('sec-actions').getBoundingClientRect().top)); }
+    for (const m of ['strTot', 'strLiq']) { q(m).click(); add('comparison', at('sec-comp', 'chartStrat', 'cmpLegend', 'chartScen', 'scenTable')); }
+    const moved = Object.entries(out).filter(([, v]) => v.size > 1).map(([k, v]) => k + ' ' + [...v].join(' or '));
+    const above = [['chartWf', 'wfLegend'], ['gantt', 'ladderLegend'], ['chartStrat', 'cmpLegend']].filter(([c, l]) => !below(c, l)).map(([, l]) => l);
+    if (innerWidth < 720 && !(q('cmpLegend').getBoundingClientRect().bottom <= q('chartScen').getBoundingClientRect().top)) above.push('cmpLegend not between the charts');
+    if (innerWidth > 1000 && !below('chartScen', 'cmpLegend')) above.push('cmpLegend beside chartScen');
+    return { moved, above, box: q('actShowMat').parentNode.offsetHeight };
+  });
+  const tip = (id) => page.evaluate((id) => { const n = [...document.getElementById(id).children].find((x) => x.style.zIndex); return !!n && n.style.visibility !== 'hidden' && n.style.display !== 'none'; }, id);
+  const to = (id, y) => page.evaluate(([id, y]) => window.scrollTo({ top: document.getElementById(id).getBoundingClientRect().top + window.scrollY - y, behavior: 'instant' }), [id, y]).then(() => settle(300));
+  const tapAt = async (id, x, y) => { const r = await page.locator('#' + id).boundingBox(); await page.touchscreen.tap(r.x + x, r.y + y); await settle(200); };
+  try {
+    await page.goto(url); await page.waitForFunction(() => !!(window.LP && LP.app && LP.app.wizard && window.echarts), null, { timeout: 30000 });
+    await page.evaluate(() => document.getElementById('emptyExample').click()); await settle(400);
+    const moved = [], above = [], small = [];
+    for (const kind of ['milp', 'fifo']) {
+      await page.evaluate((k) => { const n = document.getElementById('freEngine'); n.value = k; n.dispatchEvent(new Event('change', { bubbles: true })); }, kind); await settle(200); await run();
+      for (const [w, l] of kind === 'milp' ? [[360, 'de'], [360, 'en'], [393, 'de'], [440, 'en'], [1440, 'de']] : [[360, 'de'], [393, 'en']]) {
+        await page.setViewportSize({ width: w, height: 760 }); await page.evaluate((x) => document.getElementById(x === 'de' ? 'langDe' : 'langEn').click(), l); await settle(300);
+        const r = await places(), on = `${kind} ${l} ${w}px: `;
+        moved.push(...r.moved.map((x) => on + x)); above.push(...r.above.map((x) => on + x)); if (w < 720 && r.box < 44) small.push(on + r.box);
+      }
+    }
+    check(!moved.length, tag('the waterfall in every year and month, the action list with and without maturities and the comparison\'s two charts keep the place of everything below their switches: 360 to 1440 px, with either method'), moved.join('; '));
+    check(!above.length, tag('every legend stands below its chart; on a phone the comparison\'s stands between its two'), above.join('; '));
+    check(!small.length, tag('the maturities\' checkbox is a row of 44 px on a phone'), small.join('; '));
+
+    await page.setViewportSize({ width: 393, height: 660 }); await page.evaluate(() => document.getElementById('langDe').click()); await settle(400);
+    const wrong = [];
+    await to('chartWf', 200); await tapAt('chartWf', 180, 20); if (await tip('chartWf')) wrong.push('a tap opens the waterfall\'s tooltip');
+    await to('chartStrat', -75); await tapAt('chartStrat', 170, 215);
+    if (!await tip('chartStrat')) wrong.push('a tap opens no tooltip in the line chart');
+    const cover = await page.evaluate(() => {
+      const box = [...document.getElementById('chartStrat').children].find((x) => x.style.zIndex); box.style.pointerEvents = 'auto'; // ECharts lets the pointer through it, and elementFromPoint would too
+      const t = box.getBoundingClientRect(), n = document.querySelector('#nav .nav').getBoundingClientRect(), y = Math.max(t.top, n.top) + 4;
+      return { over: Math.min(t.bottom, n.bottom) - Math.max(t.top, n.top), nav: [0.1, 0.5, 0.9].every((k) => !!document.elementFromPoint(n.left + n.width * k, y).closest('#nav')) };
+    });
+    if (!(cover.over > 8) || !cover.nav) wrong.push('the navigation over an open tooltip: ' + JSON.stringify(cover));
+    await page.evaluate(() => window.scrollBy({ top: 40, behavior: 'instant' })); await settle(300); if (await tip('chartStrat')) wrong.push('the tooltip stays while the page scrolls');
+    await to('chartStrat', 200); await tapAt('chartStrat', 170, 100); const open = await tip('chartStrat'); await tapAt('chartStrat', 60, -100); if (!open || await tip('chartStrat')) wrong.push('the tooltip stays after a tap outside its chart');
+    const held = await page.evaluate(() => ['chartStrat'].filter((id) => LP.views.charts[id].getOption().dataZoom.some((z) => z.type === 'inside'))); if (held.length) wrong.push(held + ' takes a finger\'s drag');
+    if (browser.browserType().name() === 'chromium') { // a real swipe, which WebKit's driver does not have
+      const cdp = await ctx.newCDPSession(page), r = await page.locator('#chartStrat').boundingBox(), y0 = await page.evaluate(() => window.scrollY); let y = r.y + 200;
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: r.x + 170, y }] });
+      for (let k = 0; k < 8; k++) { y -= 15; await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: r.x + 170, y }] }); await page.waitForTimeout(12); }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await settle(400);
+      const by = await page.evaluate(() => window.scrollY) - y0; if (!(by > 60) || await tip('chartStrat')) wrong.push(`a swipe on the line chart scrolled ${by}px, tooltip ${await tip('chartStrat')}`);
+    }
+    check(!wrong.length, tag('a chart under a finger: a tap opens a tooltip below the navigation, scrolling and a tap elsewhere close it, a swipe scrolls the page, and the waterfall has none'), wrong.join('; '));
+    check(!errors.length, tag('no page errors on the touch phone'), errors.slice(0, 3).join(' | '));
+  } catch (e) { check(false, tag('the touch checks'), e.message.split('\n')[0]); } finally { await ctx.close(); }
+}
+
 /* The tile "Als Nächstes" of the FIFORev result on screen against the action list, both read from the page: where the first
    date places deposits, the tile's amount is the sum of the list's deposits of that date, from their cents, in whole euros
    (its "Anlagen", where it writes one) and its sentence names as many. The count behind the tile (LP.views.dayMoney) is compared on every date of the plan. */

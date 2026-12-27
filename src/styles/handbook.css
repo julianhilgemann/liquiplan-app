@@ -20,7 +20,7 @@
 .hb-key { position: absolute; right: var(--sp-2); pointer-events: none; }
 .has-q .hb-key, .hb-field #hbQ:focus ~ .hb-key { display: none; }
 .hb-clear { position: absolute; right: var(--sp-1); width: var(--h-ctl-sm); height: var(--h-ctl-sm); display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--muted); }
-.hb-clear:hover { background: var(--fill); color: var(--ink); }
+@media (hover: hover) { .hb-clear:hover { background: var(--fill); color: var(--ink); } }
 .hb-clear svg { width: var(--sp-4); height: var(--sp-4); }
 /* From tablet width up, where the window has the height for it, title and lead stay above the chapter while it scrolls and
    the search stands at the right of the title, as the tools of a head do. The block takes in the page's top padding and the
@@ -44,7 +44,7 @@
 .hb-text ul, .hb-text ol { margin: 0 0 var(--sp-3); padding-left: var(--sp-5); }
 .hb-text li { margin-bottom: var(--sp-1); }
 .hb-text a:not(.btn) { color: var(--link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
-.hb-text a:not(.btn):hover { text-decoration-thickness: 2px; }
+@media (hover: hover) { .hb-text a:not(.btn):hover { text-decoration-thickness: 2px; } }
 .hb-text strong, .hb-ui, .hb-text dt { font-weight: 600; }
 .hb-text code { font: var(--fs-sm) var(--mono); padding: 1px var(--sp-1); border-radius: var(--sp-1); background: var(--fill); overflow-wrap: anywhere; }
 #handbook kbd { min-width: var(--sp-5); font: var(--fs-xs)/1.4 var(--mono); padding: 1px var(--sp-1); border: 1px solid var(--line-2); border-radius: var(--sp-1); background: var(--surface-2); color: var(--muted); text-align: center; white-space: nowrap; }
@@ -54,7 +54,7 @@
 .hb-text pre.lp { margin: 0 0 var(--sp-3); }
 /* the way into the step-by-step view: a link in the running text's size; quiet while it only says why it does nothing */
 .hb-text .rp-link { margin: 0; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
-.hb-text .rp-link:hover { text-decoration-thickness: 2px; }
+@media (hover: hover) { .hb-text .rp-link:hover { text-decoration-thickness: 2px; } }
 .hb-text .rp-link .hb-ui { font-weight: 500; }
 .hb-text .rp-link[aria-disabled="true"] { color: var(--muted); cursor: default; }
 
@@ -69,7 +69,8 @@
 /* a heading is a link to itself: copy it, or open it in a new tab */
 .hb-text a.hb-self { color: inherit; text-decoration: none; }
 .hb-hash { margin-left: var(--sp-2); color: var(--muted); font-weight: 400; opacity: 0; }
-.hb-self:hover .hb-hash, .hb-self:focus-visible .hb-hash { opacity: 1; }
+.hb-self:focus-visible .hb-hash { opacity: 1; }
+@media (hover: hover) { .hb-self:hover .hb-hash { opacity: 1; } }
 @media (hover: none) { .hb-hash { display: none; } }
 .hb-alt { margin-left: var(--sp-2); font-size: var(--fs-sm); font-weight: 400; color: var(--muted); }
 /* where a search result or a link led: a highlight that fades (with Reduce Motion it stays a moment, then goes) */
@@ -85,7 +86,7 @@
 #hbBody .hb-toc ul { max-width: none; margin: var(--sp-1) 0 0; padding: 0; list-style: none; columns: 2 220px; column-gap: var(--sp-6); font-size: var(--fs-md); }
 .hb-toc li { margin: 0; padding: 2px 0; break-inside: avoid; }
 .hb-text .hb-toc a { text-decoration: none; }
-.hb-text .hb-toc a:hover { text-decoration: underline; }
+@media (hover: hover) { .hb-text .hb-toc a:hover { text-decoration: underline; } }
 @media (min-width: 1360px) {
   #handbook { --hb-measure: calc(38 * var(--fs-read)); }
   #hbBody:has(> .hb-toc) { display: grid; grid-template-columns: minmax(0, calc(48 * var(--fs-read))) minmax(240px, 1fr); column-gap: var(--sp-10); align-items: start; }
@@ -116,7 +117,7 @@
 #hbCount { overflow-wrap: anywhere; } /* the title of the results holds what was searched for */
 #hbHits { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; margin: 0 calc(-1 * var(--sp-3)); padding: 0; list-style: none; } /* a hit's text, not its ground, stands on the title's edge */
 .hb-hit { display: grid; gap: 2px; padding: var(--sp-3); border-radius: var(--r); cursor: pointer; transition: background-color var(--t-fast); }
-.hb-hit:hover { background: var(--fill); }
+@media (hover: hover) { .hb-hit:hover { background: var(--fill); } }
 .hb-hit[aria-selected="true"] { background: var(--fill-2); }
 .hb-hit-path { font-size: var(--fs-xs); color: var(--muted); }
 .hb-hit[aria-selected="true"] > .hb-hit-path { color: var(--ink-2); } /* as .step's .meta on this fill */
@@ -128,7 +129,7 @@
 /* the foot of the analysis: version and the way into the handbook */
 .app-foot { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--sp-1) var(--sp-3); padding: var(--sp-1) 0; font-size: var(--fs-sm); color: var(--muted); }
 .app-foot a { color: var(--muted); text-decoration: none; }
-.app-foot a:hover { color: var(--link); text-decoration: underline; }
+@media (hover: hover) { .app-foot a:hover { color: var(--link); text-decoration: underline; } }
 .app-foot a:empty { display: none; }
 
 @media (pointer: coarse) {

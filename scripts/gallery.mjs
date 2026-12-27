@@ -83,7 +83,8 @@ const STATES = [[/:focus-visible\b/g, '.is-focus'], [/:focus-within\b/g, '.is-fo
 function stateCopies(nodes) {
   let out = '';
   for (const n of nodes) {
-    if (n.type === 'group') { const inner = stateCopies(n.children); if (inner) out += `${n.prelude} {\n${inner}}\n`; }
+    // hover rules hold only for a pointer that hovers; their copies show on every screen
+    if (n.type === 'group') { const inner = stateCopies(n.children); if (inner) out += /^@media\s*\(hover:\s*hover\)$/.test(n.prelude) ? inner : `${n.prelude} {\n${inner}}\n`; }
     else if (n.type === 'rule' && !n.sel.startsWith('@')) {
       const parts = splitSel(n.sel).map((s) => { let x = s; for (const [re, cls] of STATES) x = x.replace(re, cls); return x === s ? null : x; }).filter(Boolean);
       if (parts.length) out += `${parts.join(', ')} {${n.body}}\n`;

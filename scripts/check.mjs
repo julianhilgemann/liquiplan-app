@@ -70,6 +70,16 @@
 //      width, and so does the title, out of the handbook too, and the round button of a window lower than 500 px; from a
 //      scrolled handbook chapter the first entry of the menu (390 px) and the button at the bottom (1024 px) lead there;
 //      up to 1100 px the inputs drawer keeps the focus and the page behind it is out of reach only while it is open;
+//      every number on the pages above, in the inputs and in the charts' tooltips is written by one rule (oddNumbers,
+//      numberFields): money in whole euros, percentages and percentage points with two decimals, seconds with one, in the
+//      analysis of both methods, the comparison's details, the wizard and every step of the step-by-step view, in German
+//      and English; a field shows what is stored;
+//      on a touch phone (Chromium and WebKit, onTouch): the waterfall's switch and pager, the maturities' checkbox and the
+//      comparison's switch move nothing below them, at 360, 393 and 440 px, with either method; every
+//      legend stands below its chart (there and at 1440 px); the navigation lies over an open tooltip, which goes on
+//      scrolling and on a tap elsewhere; a finger that starts on a chart scrolls the page;
+//      undo after changed inputs brings back those of the result without a run, and "restore" the changes (undoes(), with
+//      the optimiser's result here and with FIFORev's in 11.); the assistant leads to the analysis after loading the demo;
 //  13. the in-app consistency check (the last group of the inputs) passes every line;
 //  14. README links into the code such as [`name()`](src/app/x.js#L42) point at a line that contains the name;
 //  15. CHANGELOG.md and the README's "What's new" are what scripts/changelog.mjs writes from the app's changelog.
@@ -626,6 +636,29 @@ async function inBrowser(name) {
     await page.evaluate(() => document.getElementById('langDe').click()); await page.setViewportSize({ width: 1280, height: 900 }); await settle(300);
     check(!moved.length, tag('step by step holds still: over all steps of the demo at 1440 and 390 px, German and English, every part keeps its place and height, the chart its plot and value axis, and the page its scroll position'), moved.slice(0, 8).join('; '));
 
+    // ----- one rule for the numbers (src/app/ui/format.js), with the optimiser's result of the demo on screen -----
+    const odd = [];
+    const fieldsBad = await numberFields(page);
+    check(!fieldsBad.length, tag('number fields: amounts whole or with both cents, rates with at least two decimals and all that were typed, counts as they are; the formats for reading round as they should'), fieldsBad.join('; '));
+    for (const l of ['de', 'en']) {
+      await page.evaluate((x) => document.getElementById(x === 'de' ? 'langDe' : 'langEn').click(), l); await settle(150);
+      odd.push(...await oddNumbers(page, `${l}, the optimiser's analysis`));
+      await page.evaluate(() => LP.app.replay.open()); await settle(150);
+      for (let i = 0, n = await page.locator('#rpSteps .step').count(); i < n; i++) { await page.evaluate((i) => document.getElementById('rpStep' + i).click(), i); odd.push(...await oddNumbers(page, `${l}, step ${i + 1}`)); }
+      await page.evaluate(() => { LP.app.replay.close(); document.getElementById('btnWizard').click(); });
+      for (let i = 0; i < 6; i++) { await page.evaluate((i) => LP.app.wizard.go(i), i); odd.push(...await oddNumbers(page, `${l}, the wizard's chapter ${i + 1}`)); }
+      await page.click('#btnAnalysis'); await settle(150);
+    }
+    await page.evaluate(() => document.getElementById('langDe').click()); await settle(200);
+    // undo, and the assistant's way on after the demo was loaded: to the analysis, here with the earlier result and its note
+    await undoes(page, tag, settle, "the optimiser's result");
+    await page.click('#btnWizard'); await settle(300); await page.click('#wizExample'); await settle(200);
+    const onward = await page.evaluate(() => { const q = (id) => document.getElementById(id), r = q('wizToAnalysis').getBoundingClientRect(); return { shown: r.height > 0 && r.bottom <= window.innerHeight, said: q('wizSays').textContent === LP.app.t('w_exampleLoaded') }; });
+    await page.click('#wizToAnalysis'); await settle(300);
+    const landed = await page.evaluate(() => { const A = LP.app, q = (id) => document.getElementById(id); return { analysis: !A.wizard.open && !q('app').classList.contains('wiz') && A.state.wizDone, demo: A.state.presetId === 'demo', note: !!q('btnStaleRun').offsetParent, idle: !A.busy, gone: q('wizLoaded').classList.contains('hide') && !A.wizard.loaded }; });
+    check(Object.values(onward).concat(Object.values(landed)).every(Boolean), tag('the assistant, after loading the demo: a confirmation in view, announced, whose button leads to the analysis; it is gone afterwards'), JSON.stringify({ onward, landed }));
+    await page.click('#btnStaleUndo'); await settle(200);
+
     // ----- FIFORev: every example it accepts, compared with its own baseline; the ones it refuses -----
     section(tag('FIFORev plans'));
     const lang = (l) => page.evaluate((x) => document.getElementById(x === 'de' ? 'langDe' : 'langEn').click(), l).then(() => settle(150));
@@ -775,6 +808,9 @@ async function inBrowser(name) {
         tag("the optimiser's plan in the comparison is the demo's baseline plan"), `baseline T* ${ref && ref.Tstar} digest ${ref && ref.digest}, comparison T* ${milpInCmp.Tstar} digest ${milpInCmp.digest}`);
       check(!!fref && fifoInCmp.digest === fref.digest && fifoInCmp.Tstar === fref.Tstar && fifoInCmp.nativeRunway === fref.nativeRunway && fifoInCmp.interestCents === fref.interestCents,
         tag("FIFORev's plan in the comparison is the one of its single run"), `single ${fref && fref.digest}, comparison ${fifoInCmp.digest}`);
+      await pick('fifo'); await settle(300);
+      for (const l of ['de', 'en']) { await lang(l); await page.evaluate(() => { document.getElementById('freResults').open = true; }); odd.push(...await oddNumbers(page, `${l}, FIFORev's analysis and the comparison`)); }
+      await pick('milp'); await lang('de');
       // layout: the details panel open; the toolbar with the fourth select at 1280 px in both languages
       for (const l of ['de', 'en']) {
         await lang(l);
@@ -831,9 +867,13 @@ async function inBrowser(name) {
       check(!tall.length, tag('from 721 to 1359 px the toolbar is two rows, the title, the navigation and the settings above the analysis\'s own controls, for one method and for two, in German and English'), tall.join('; '));
     }
     await engine('milp');
+    check(!odd.length, tag('every number follows one rule: whole euros, two decimals for percentages and percentage points, one for seconds, in the analysis of both methods, the comparison, the wizard and every step of the step-by-step view, in German and English'), odd.slice(0, 8).join('; ') + (odd.length > 8 ? ` and ${odd.length - 8} more` : ''));
 
     // ----- runs that are cancelled, that fail, and step by step with each method: a page of their own -----
     await runEnds(browser, url, tag);
+
+    // ----- a phone that is touched: a page of its own (Playwright's Firefox has no such page) -----
+    if (name === 'firefox') note(tag('the touch checks are skipped: no touch phone in Firefox')); else await onTouch(browser, url, tag);
 
     // ----- the in-app consistency check: the last group of the inputs, closed until it is opened -----
     if (flag('quick')) note(tag('consistency check skipped (--quick)'));
@@ -854,19 +894,130 @@ async function inBrowser(name) {
   }
 }
 
+/* The numbers on the page that do not follow the app's one rule (the head of src/app/ui/format.js): money with cents,
+   percentages or percentage points without exactly two decimals, seconds and average terms without one, and any other
+   number with one or more than two; read from every visible text, the words for hovering and for screen readers, one
+   tooltip of each chart, and the fields (after a comma at least two decimals). The inputs are drawn with every fold open.
+   Left out: what the app says with cents on purpose (the consistency check, a rejected plan, FIFORev's threshold), names of
+   the rate scenarios ("um 1 Pp"), church tax, planning years, and the handbook, whose prose also cites laws and history. */
+function oddNumbers(page, where) {
+  return page.evaluate((where) => {
+    const A = LP.app, bad = new Set(), charts = Object.values(LP.views.charts).filter((c) => c && c.getDom && c.getDom().offsetParent), i18n = Object.values(LP.i18n).filter((d) => d.sc_events);
+    const names = i18n.flatMap((d) => Object.keys(d).filter((k) => /^sc_/.test(k)).map((k) => d[k])).filter((s) => /\d/.test(s));
+    const allowed = i18n.map((d) => d.fre_work.split('{q}')[0].split('{n}')[1]); // "… plan variants calculated; interest differences below 1,00 €"
+    const open = Array.from(document.querySelectorAll('details:not([open])')); open.forEach((d) => { d.open = true; });
+    charts.forEach((c) => { try { c.dispatchAction({ type: 'showTip', seriesIndex: 0, dataIndex: 1 }); } catch (e) { /* a chart without that point */ } });
+    const read = (text) => {
+      if (!/\d/.test(text) || allowed.some((s) => text.includes(s))) return;
+      let s = text.replace(/\s+/g, ' '); names.forEach((n) => { s = s.split(n.replace(/\s+/g, ' ')).join(''); });
+      for (const m of s.matchAll(/(\d[\d.]*)(?:,(\d+))? ?(€|%|Pp\b|pp\b|s\b|M\b|m\b|Jahre\b|years\b)?/g)) {
+        const unit = m[3] || '', dec = (m[2] || '').length, ok = unit === '€' ? !dec : /%|pp/i.test(unit) ? dec === 2 : unit === 's' ? dec === 1 : /^(M|m|Jahre|years)$/.test(unit) ? dec <= 1 : dec === 0 || dec === 2;
+        if (!ok) bad.add(`${m[0]} in "${s.trim().slice(0, 70)}"`);
+      }
+    };
+    const seen = (e) => e && e.checkVisibility({ visibilityProperty: true }) && !e.closest('script, style, code, .toasts, #tests, #verifyError, #handbook, #in-church');
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (walk.nextNode()) if (seen(walk.currentNode.parentElement)) read(walk.currentNode.nodeValue);
+    for (const e of document.querySelectorAll('[title], [aria-label], [aria-valuetext]')) if (seen(e)) for (const a of ['title', 'aria-label', 'aria-valuetext']) read(e.getAttribute(a) || '');
+    for (const e of document.querySelectorAll('input[type="text"]')) if (seen(e) && e.id !== 'wq06') for (const s of [e.value, e.placeholder]) if (/^[+-]?[\d.]+,\d$/.test(s)) bad.add(`the field ${e.id} with ${s}`);
+    charts.forEach((c) => c.dispatchAction({ type: 'hideTip' })); open.forEach((d) => { d.open = false; });
+    return Array.from(bad).map((s) => `${where}: ${s}`);
+  }, where);
+}
+/* What the formats make of single values, and one field of each kind: what is typed is echoed in the field's format and
+   stored as shown; leaving a field without typing stores nothing. The inputs of the page are not changed. */
+function numberFields(page) {
+  return page.evaluate(() => {
+    const A = LP.app, bad = [], flat = (s) => s.replace(/\u00a0/g, ' '), is = (what, got, want) => { if (got !== want) bad.push(`${what}: ${got} instead of ${want}`); };
+    for (const [v, kind, want] of [[1500, 'eur', '1.500'], [1234.5, 'eur', '1.234,50'], [-300, 'eur', '-300'], [0, 'eur', '0'], [2.5, 'rate', '2,50'], [2.75, 'rate', '2,75'], [3.125, 'rate', '3,125'], [2, 'rate', '2,00'], [-0.25, 'rate', '-0,25'], [12, '', '12'], [3.5, '', '3,5'], [null, 'eur', '']]) is(`${v} in a field`, A.numStr(v, kind), want);
+    for (const [got, want] of [[A.eur(9306.36), '9.306 €'], [A.eur(-0.2), '0 €'], [A.eurSome(0), '0 €'], [A.eurSome(0.3), '< 1 €'], [A.eurSome(0.5), '1 €'], [A.eur2(0.3), '0,30 €'], [A.pct(76.4), '76,40 %'], [A.pp(0.25), '+0,25 ' + A.t('unit_pp')], [A.pp(-1), '\u22121,00 ' + A.t('unit_pp')], [A.secs(2000), '2,0 s']]) is('for reading', flat(got), want);
+    for (const [o, typed, shown, stored] of [[{ eur: true, value: 1234.567 }, '1234,567', '1.234,57', 1234.57], [{ eur: true, value: 5 }, '99,5', '99,50', 99.5], [{ rate: true, value: 2.5 }, '3,125', '3,125', 3.125], [{ rate: true, value: 2.5 }, '3', '3,00', 3], [{ value: 6 }, '7', '7', 7]]) {
+      const got = [], inp = A.numField(Object.assign({ id: 'check-number' }, o), (v) => got.push(v)); document.body.appendChild(inp);
+      inp.focus(); inp.blur(); if (got.length) bad.push(`${JSON.stringify(o)}: ${got} stored without typing`);
+      inp.value = typed; inp.dispatchEvent(new Event('change')); is(`${typed} typed`, inp.value, shown); is(`${typed} stored`, got.join(), String(stored)); inp.remove();
+    }
+    return bad;
+  });
+}
+/* What a phone does under a finger, on the demo; the page of an iPhone 14 Pro (393 px, a coarse pointer that does not hover). */
+async function onTouch(browser, url, tag) {
+  section(tag('Touch'));
+  const { defaultBrowserType, ...phone } = pw.devices['iPhone 14 Pro'], ctx = await browser.newContext({ ...phone, locale: 'de-DE' }), page = await ctx.newPage(), errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  const settle = async (ms = 200) => { await page.waitForTimeout(ms); await still(page); };
+  const run = async () => { await page.evaluate(() => document.getElementById('btnOptimize').click()); await page.waitForFunction(() => LP.app.view && !LP.app.busy && !LP.app.stale, null, { timeout: 200000, polling: 100 }); await settle(400); };
+  // the places below each switch, in every state it has: one entry each when nothing moves
+  const places = () => page.evaluate(() => {
+    const q = (id) => document.getElementById(id), A = LP.app, out = {};
+    const at = (sec, ...ids) => ids.map((id) => { const r = q(id).getBoundingClientRect(); return Math.round(r.top - q(sec).getBoundingClientRect().top) + '+' + Math.round(r.height); }).join(' ');
+    const add = (k, v) => { (out[k] = out[k] || new Set()).add(v); }, below = (chart, leg) => q(leg).getBoundingClientRect().top >= q(chart).getBoundingClientRect().bottom;
+    for (const m of ['wfMonth', 'wfYear']) { q(m).click(); const n = q('wfSel').options.length; for (let i = 0; i < n; i++) { add('waterfall', at('sec-waterfall', 'wfYear', 'chartWf', 'wfLegend')); q('wfNext').click(); } A.wf.idx = 0; }
+    for (let i = 0; i < 2; i++) { q('actShowMat').click(); add('actions', at('sec-actions', 'actShowMat') + ' ' + Math.round(q('acts').getBoundingClientRect().top - q('sec-actions').getBoundingClientRect().top)); }
+    for (const m of ['strTot', 'strLiq']) { q(m).click(); add('comparison', at('sec-comp', 'chartStrat', 'cmpLegend', 'chartScen', 'scenTable')); }
+    const moved = Object.entries(out).filter(([, v]) => v.size > 1).map(([k, v]) => k + ' ' + [...v].join(' or '));
+    const above = [['chartWf', 'wfLegend'], ['gantt', 'ladderLegend'], ['chartStrat', 'cmpLegend']].filter(([c, l]) => !below(c, l)).map(([, l]) => l);
+    if (innerWidth < 720 && !(q('cmpLegend').getBoundingClientRect().bottom <= q('chartScen').getBoundingClientRect().top)) above.push('cmpLegend not between the charts');
+    if (innerWidth > 1000 && !below('chartScen', 'cmpLegend')) above.push('cmpLegend beside chartScen');
+    return { moved, above, box: q('actShowMat').parentNode.offsetHeight };
+  });
+  const tip = (id) => page.evaluate((id) => { const n = [...document.getElementById(id).children].find((x) => x.style.zIndex); return !!n && n.style.visibility !== 'hidden' && n.style.display !== 'none'; }, id);
+  const to = (id, y) => page.evaluate(([id, y]) => window.scrollTo({ top: document.getElementById(id).getBoundingClientRect().top + window.scrollY - y, behavior: 'instant' }), [id, y]).then(() => settle(300));
+  const tapAt = async (id, x, y) => { const r = await page.locator('#' + id).boundingBox(); await page.touchscreen.tap(r.x + x, r.y + y); await settle(200); };
+  try {
+    await page.goto(url); await page.waitForFunction(() => !!(window.LP && LP.app && LP.app.wizard && window.echarts), null, { timeout: 30000 });
+    await page.evaluate(() => document.getElementById('emptyExample').click()); await settle(400);
+    const moved = [], above = [], small = [];
+    for (const kind of ['milp', 'fifo']) {
+      await page.evaluate((k) => { const n = document.getElementById('freEngine'); n.value = k; n.dispatchEvent(new Event('change', { bubbles: true })); }, kind); await settle(200); await run();
+      for (const [w, l] of kind === 'milp' ? [[360, 'de'], [360, 'en'], [393, 'de'], [440, 'en'], [1440, 'de']] : [[360, 'de'], [393, 'en']]) {
+        await page.setViewportSize({ width: w, height: 760 }); await page.evaluate((x) => document.getElementById(x === 'de' ? 'langDe' : 'langEn').click(), l); await settle(300);
+        const r = await places(), on = `${kind} ${l} ${w}px: `;
+        moved.push(...r.moved.map((x) => on + x)); above.push(...r.above.map((x) => on + x)); if (w < 720 && r.box < 44) small.push(on + r.box);
+      }
+    }
+    check(!moved.length, tag('the waterfall in every year and month, the action list with and without maturities and the comparison\'s two charts keep the place of everything below their switches: 360 to 1440 px, with either method'), moved.join('; '));
+    check(!above.length, tag('every legend stands below its chart; on a phone the comparison\'s stands between its two'), above.join('; '));
+    check(!small.length, tag('the maturities\' checkbox is a row of 44 px on a phone'), small.join('; '));
+
+    await page.setViewportSize({ width: 393, height: 660 }); await page.evaluate(() => document.getElementById('langDe').click()); await settle(400);
+    const wrong = [];
+    await to('chartWf', 200); await tapAt('chartWf', 180, 20); if (await tip('chartWf')) wrong.push('a tap opens the waterfall\'s tooltip');
+    await to('chartStrat', -75); await tapAt('chartStrat', 170, 215);
+    if (!await tip('chartStrat')) wrong.push('a tap opens no tooltip in the line chart');
+    const cover = await page.evaluate(() => {
+      const box = [...document.getElementById('chartStrat').children].find((x) => x.style.zIndex); box.style.pointerEvents = 'auto'; // ECharts lets the pointer through it, and elementFromPoint would too
+      const t = box.getBoundingClientRect(), n = document.querySelector('#nav .nav').getBoundingClientRect(), y = Math.max(t.top, n.top) + 4;
+      return { over: Math.min(t.bottom, n.bottom) - Math.max(t.top, n.top), nav: [0.1, 0.5, 0.9].every((k) => !!document.elementFromPoint(n.left + n.width * k, y).closest('#nav')) };
+    });
+    if (!(cover.over > 8) || !cover.nav) wrong.push('the navigation over an open tooltip: ' + JSON.stringify(cover));
+    await page.evaluate(() => window.scrollBy({ top: 40, behavior: 'instant' })); await settle(300); if (await tip('chartStrat')) wrong.push('the tooltip stays while the page scrolls');
+    await to('chartStrat', 200); await tapAt('chartStrat', 170, 100); const open = await tip('chartStrat'); await tapAt('chartStrat', 60, -100); if (!open || await tip('chartStrat')) wrong.push('the tooltip stays after a tap outside its chart');
+    const held = await page.evaluate(() => ['chartStrat'].filter((id) => LP.views.charts[id].getOption().dataZoom.some((z) => z.type === 'inside'))); if (held.length) wrong.push(held + ' takes a finger\'s drag');
+    if (browser.browserType().name() === 'chromium') { // a real swipe, which WebKit's driver does not have
+      const cdp = await ctx.newCDPSession(page), r = await page.locator('#chartStrat').boundingBox(), y0 = await page.evaluate(() => window.scrollY); let y = r.y + 200;
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: r.x + 170, y }] });
+      for (let k = 0; k < 8; k++) { y -= 15; await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: r.x + 170, y }] }); await page.waitForTimeout(12); }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await settle(400);
+      const by = await page.evaluate(() => window.scrollY) - y0; if (!(by > 60) || await tip('chartStrat')) wrong.push(`a swipe on the line chart scrolled ${by}px, tooltip ${await tip('chartStrat')}`);
+    }
+    check(!wrong.length, tag('a chart under a finger: a tap opens a tooltip below the navigation, scrolling and a tap elsewhere close it, a swipe scrolls the page, and the waterfall has none'), wrong.join('; '));
+    check(!errors.length, tag('no page errors on the touch phone'), errors.slice(0, 3).join(' | '));
+  } catch (e) { check(false, tag('the touch checks'), e.message.split('\n')[0]); } finally { await ctx.close(); }
+}
+
 /* The tile "Als Nächstes" of the FIFORev result on screen against the action list, both read from the page: where the first
-   date places deposits, the tile's amount is the sum of the list's deposits of that date (its "Anlagen", where it writes
-   one) and its sentence names as many. The count behind the tile (LP.views.dayMoney) is compared on every date of the plan. */
+   date places deposits, the tile's amount is the sum of the list's deposits of that date, from their cents, in whole euros
+   (its "Anlagen", where it writes one) and its sentence names as many. The count behind the tile (LP.views.dayMoney) is compared on every date of the plan. */
 function nextStep(page) {
   return page.evaluate(() => {
     const A = LP.app, bad = [], tile = document.querySelector('#kpis .ov-next'), text = (s) => tile.querySelector(s).textContent;
-    const val = text('.val'), sub = text('.fig > .sub'), when = text('.ov-when > .small'), num = (s) => Math.round(100 * Number(s.replace(/[^\d,]/g, '').replace(',', '.')));
+    const val = text('.val'), sub = text('.fig > .sub'), when = text('.ov-when > .small'), made = A.buildActions(A.view).filter((a) => a.type === 'place' && a.when === when);
     const body = Array.from(document.querySelectorAll('#acts tbody')).find((b) => b.querySelector('.grp-when').textContent === when);
-    const listed = body ? Array.from(body.querySelectorAll('tr.place .amt')).map((n) => num(n.textContent)) : [], sum = listed.reduce((n, x) => n + x, 0), head = body ? body.querySelector('.grp').lastElementChild.textContent : '';
+    const listed = body ? Array.from(body.querySelectorAll('tr.place .amt')).map((n) => n.textContent) : [], sum = A.eurSome(made.reduce((n, a) => n + Math.round(100 * a.amount), 0) / 100), head = body ? body.querySelector('.grp').lastElementChild.textContent : '';
     if (!body) bad.push(`the list has no ${when}`);
+    if (listed.join() !== made.map((a) => A.eurSome(a.amount)).join()) bad.push(`${when}: the list shows ${listed.join(', ')}`);
     if (listed.length) {
-      if (num(val) !== sum) bad.push(`${when}: the tile says ${val}, the list places ${A.eur2(sum / 100)}`);
-      if (listed.length > 1 && !head.includes(A.t('sum_place', { a: A.money(num(val) / 100) }))) bad.push(`${when}: the tile says ${val}, the list's head "${head}"`);
+      if (val !== sum) bad.push(`${when}: the tile says ${val}, the list places ${sum}`);
+      if (listed.length > 1 && !head.includes(A.t('sum_place', { a: sum }))) bad.push(`${when}: the tile says ${val}, the list's head "${head}"`);
       if (sub !== A.t(listed.length === 1 ? 'ov_nextFifo1' : 'ov_nextFifo', { n: listed.length })) bad.push(`${when}: ${listed.length} deposits in the list, the tile says "${sub}"`);
     }
     const days = {}, cents = (l) => l.reduce((n, a) => n + Math.round(100 * a.amount), 0);
@@ -960,6 +1111,33 @@ async function sameBar(page, tag, settle) {
    - the retirement example with "both" (FIFORev refuses it): the optimiser runs alone and goes on to the rate scenarios;
    - a comparison in which FIFORev fails: the optimiser's plan, and the failed method named above the key figures;
    - a start date that does not fit a plan's balance date: refused at the field. */
+/* Undo of changed inputs, with a result on the page: a field, the rate scenario and a month of the grid are changed; one
+   press puts all of them back and the result is current without a run; the toast's button brings the changes back, and the
+   last press leaves the page as it was found. */
+async function undoes(page, tag, settle, what) {
+  const look = () => page.evaluate(() => {
+    const A = LP.app, q = (id) => document.getElementById(id);
+    const plain = (s) => JSON.stringify(Object.assign({}, s, { sec: null })); // sec: which chapters of the wizard are answered with yes, filled in as they are shown; not an input
+    return { inputs: plain(A.state), saved: plain(JSON.parse(localStorage.getItem('liquiditaetsplaner:' + A.docId))), run: A.runId, idle: !A.busy && !LP.views.RS.open, stale: A.stale, quiet: q('main').classList.contains('stale'), note: q('staleNote').getClientRects().length > 0, badge: q('solverBadge').className + ' ' + q('solverText').textContent,
+      due: q('btnOptimize').classList.contains('due'), selects: q('selPreset').value + ' ' + q('selScenario').value, field: q('in-giro').value, months: document.querySelectorAll('#gridTable .is-set').length, line: q('freResultLine').className, panel: q('freResults').className,
+      fifo: A.comparisonHas('fifo'), rates: q('btnCompareRates').disabled, step: q('btnReplay').getAttribute('aria-disabled'), y: window.scrollY };
+  });
+  const back = () => page.click('.toast .btn'), undo = () => page.click('#btnStaleUndo');
+  const same = (a, b) => Object.keys(a).filter((k) => a[k] !== b[k]).map((k) => `${k} ${String(b[k]).slice(0, 60)} instead of ${String(a[k]).slice(0, 60)}`);
+  await page.evaluate(() => { LP.app.save(true); window.__view = LP.app.view; }); const before = await look();
+  await page.evaluate(() => {
+    const q = (id) => document.getElementById(id), set = (n, v) => { n.value = v; n.dispatchEvent(new Event('change', { bubbles: true })); };
+    set(q('in-giro'), '7.777'); set(q('selScenario'), Array.from(q('selScenario').options).find((o) => o.value !== LP.app.state.rateScenario).value); set(document.querySelector('#gridTable input'), '500');
+  }); await settle(500);
+  const changed = await look(); await undo(); await settle(500);
+  const undone = await look(); await back(); await settle(500);
+  const restored = await look(); await undo(); await settle(500);
+  const end = await look(), kept = await page.evaluate(() => LP.app.view === window.__view), bad = [];
+  if (!(before.idle && !before.stale && changed.stale && changed.note && changed.field === '7.777' && changed.months === before.months + 1 && changed.inputs !== before.inputs)) bad.push('the changes: ' + JSON.stringify({ ...changed, inputs: '', saved: '' }));
+  bad.push(...same(before, undone).map((x) => 'undone: ' + x), ...same(changed, restored).map((x) => 'restored: ' + x), ...same(before, end).map((x) => 'undone again: ' + x));
+  check(kept && !bad.length, tag(`undo with ${what}: the inputs, the fields, the badge and all that belongs to the result are as before the changes, no run starts; "restore" brings the changes back`), (kept ? '' : 'another result; ') + bad.slice(0, 6).join('; '));
+}
+
 async function runEnds(browser, url, tag) {
   section(tag('Runs that are cancelled or fail, and step by step'));
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
@@ -1014,7 +1192,9 @@ async function runEnds(browser, url, tag) {
         return { rule: [...new Set(seen.map((n) => css(n).filter))], note: seen.some((n) => n.id === 'freNote'), pale, tiles: [...new Set(Array.from(document.querySelectorAll('#kpis .tile')).map((n) => css(n).backgroundColor))] };
       });
       check(quiet.rule.length === 1 && quiet.rule[0] !== 'none' && quiet.note && !quiet.pale.length && quiet.tiles.length === 1, tag("an out-of-date FIFORev result: the tiles, the timeline, every section and FIFORev's notes go quiet by one rule, in colour and not in opacity, and the tiles have one ground"), JSON.stringify(quiet));
-      await page.evaluate(() => LP.app.touch((st) => { st.need -= 1; })); await settle(200);
+      await page.click('#btnStaleUndo'); await settle(200);
+      await undoes(page, tag, settle, "FIFORev's result");
+      await page.evaluate(() => LP.app.touch(() => {})); await settle(200); // out of date again, with the inputs of the result
 
       // inputs that prepare() refuses
       await page.evaluate(() => { window.__view = LP.app.view; LP.app.touch((st) => { st.existing[0].startDate = '2099-01-01'; }); }); await settle(200);

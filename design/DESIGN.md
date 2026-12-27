@@ -143,6 +143,8 @@ Names are an interface: stylesheets, charts and the gallery read them. Changing 
 
 The system font stack (`--font`), as the live app has it. Figures are proportional-width tabular numerals of the same font (`font-variant-numeric: tabular-nums`); `--mono` is for code and raw data only. Weight carries hierarchy before size does: 400 body, 500 labels, 600 titles and figures, 700 the headline figure. Large figures on a tile and in the comparison stand still and take proportional numerals, so that a 1 leaves no hole; figures that change under the pointer or from step to step, and all tables and rows, stay tabular. Large figures tighten their letter-spacing; text at body size keeps it at zero. Numbers are formatted the German way in both languages (`A.eur`, `A.pct`).
 
+**One precision everywhere:** money in whole euros, percentages and percentage points with two decimals, seconds with one, counts with none; axes round (*50 Tsd.*). Cents stand only where the sentence is about an amount that can be smaller than a euro, and in the exports. A total is computed from the exact amounts and rounded once. A field shows what is stored: an amount whole or with exactly two decimals, a rate with at least two. The rule is written at the head of `src/app/ui/format.js`, and the check reads every page for numbers that break it.
+
 ## Shape and controls
 
 - Controls are pills (`--r-pill`): buttons, the segmented control, tabs, chips. Icon buttons are circles.
@@ -153,12 +155,18 @@ The system font stack (`--font`), as the live app has it. Figures are proportion
 - A quiet button (`.btn.ghost`) takes the ink under the pointer; the red one keeps its colour on `--crit-bg`.
 - The start without data is a card of 640 px with the month dots as the app's sign. When data is loaded the card has its own neutral *Optimieren*, except on a phone.
 - Touch targets are at least 44 px on coarse pointers (`--h-ctl-lg`).
+- Hover is for a pointer that hovers: every `:hover` rule stands under `@media (hover: hover)`, never in one rule with another state, because a phone keeps the hover after a tap. The lint checks it. Pressed (`:active`) answers a finger.
+- The grey mark of a selected or pointed-at row stands clear of the hairlines above and below it.
+- The note that the inputs changed has two buttons: undo is quiet, *Optimieren* the strong one. A toast may carry one action. What replaces many edits at once is not asked about beforehand and can be taken back from its toast.
+- A switch moves nothing below it: text whose length changes has a line of its own.
 - Figures side by side share their rows (subgrid), so a label of two lines moves its neighbour's value too.
 - `--page-in` is the side inset of the page modes; the entries of the wizard stand in one column while one of them is open.
 - The action list has the same columns for both methods: kind, from, to, rate, dates or locked total, and the amount last. Its dates stand a line each; a chosen deposit whose money is missing on its order date carries the warning tag.
 
 ## Charts
 
+- A legend stands below its chart. One legend for two charts stands below both, or, where they are stacked, below the first. It keeps all its entries in every mode and pales what the present one does not draw. The timeline's readout is its legend.
+- A chart isolates its stacking context, so no tooltip covers what is pinned. With a finger a tooltip opens on a tap and goes on scrolling or a tap elsewhere, and a drag scrolls the page. A chart whose amounts stand beside its bars (the waterfall) has no tooltip there.
 - A chart shows where the money is, by kind, over time. The series order and meaning are fixed: current account, call money, new deposits by term, existing holdings.
 - The palette is one family: liquid money (current account, call money) in jade, new deposits as a cobalt ramp from light (short term) to dark (long term), existing holdings in stone, the shortfall in the critical colour and nowhere else. The timeline's flows (money back, money placed) are neutral. In the waterfall green is income, red is expenses, blue is money going into and out of deposits, which is neither; deposit interest is income and has its own row. The strength of a colour follows the amount in steps of ten on one scale for all years and one for all months of the plan, and the legend names the amounts. The red is a relative of the shortfall's and not the same. Neighbouring series differ in lightness as well as hue, so the stack reads in greyscale and for colour-vision deficiencies. Both themes use the same hues, adjusted in lightness for their ground.
 - A difference between plans is drawn from zero, the benchmark, on one linear axis; the value stands to the right of its bar, so small and large differences read in one column. Beside a figure it is a neutral pill.
@@ -195,6 +203,7 @@ The system font stack (`--font`), as the live app has it. Figures are proportion
 | 2026-12-22 | A page that is stepped through holds still ("the eyes have to catch up with the changes"): the drawing that stays comes first, everything whose length changes has the room of its longest content over all steps (measured in a hidden copy, never a fixed number), a chart keeps its plot, its value axis and the reader's zoom, a legend keeps all its entries and pales the absent ones (where the horizon's card is narrow its legend leaves out the frame of the current month, the same in every step), and the page never scrolls by itself. |
 | 2026-12-22 | Sweep with the `impeccable` skill, asked for by the owner ("looks kinda goof … fix what comes up without asking me"): one row per deposit, monthly steps in the timeline, one bar shape in the waterfall, tiles in balance with one small chart per figure, a calm month grid, plain step names. The example's note stands below the tiles at every width, and *Als Nächstes* fills its room with the next dates. Wizard, step-by-step view and handbook stand on the analysis's grid; horizon and question stand side by side so that the chart is in view; the wizard's questions carry no numbers, and what a menu counts is named where there is room. Titles of cards and dialogs are one step larger (20 px); body sizes are unchanged. |
 | 2026-12-22 | Released as version 2.0 together with the calculation of 1.8 and 1.9, on the owner's word ("I approve what I already saw"). The open points below did not hold it up. |
+| 2026-12-27 | From the owner's use on an iPhone 14 Pro (2.1): one precision for all numbers, legends below their charts, no hover on touch, tooltips under what is pinned, switches that move nothing, *Rückgängig* beside *Optimieren*, and the way from the wizard's demo scenario to the analysis. |
 
 ## Open
 

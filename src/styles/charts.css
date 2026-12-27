@@ -1,5 +1,6 @@
 /* ---------- charts: the box a chart is drawn in and the legends that switch its series (keys and rows: molecules.css) ---------- */
-.chart { width: 100%; height: 400px; }
+/* isolate: ECharts gives its tooltip a z-index of nine sevens and more; it stays inside its chart, below whatever is pinned over the page */
+.chart { width: 100%; height: 400px; isolation: isolate; }
 .chart.sm { height: 320px; }
 @media (max-width: 720px) { .chart { height: 320px; } .chart.sm { height: 290px; } }
 .legend:empty { display: none; }
@@ -7,11 +8,13 @@
    gap, so the names stand where they stand in a legend without buttons */
 .legend:has(> .lg) { column-gap: 0; margin: 0 calc(-1 * var(--sp-2)); }
 .legend .lg, .legend .lg-all { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: var(--sp-6); padding: 0 var(--sp-2); border: 0; border-radius: var(--r-pill); background: transparent; color: inherit; transition: background-color var(--t-fast); }
-.legend .lg:hover, .legend .lg-all:hover { background: var(--fill); }
+@media (hover: hover) { .legend .lg:not(:disabled):hover, .legend .lg-all:hover { background: var(--fill); } }
 .legend .lg[aria-pressed="false"] { color: var(--muted); }
 .legend .lg[aria-pressed="false"] span { text-decoration: line-through; text-decoration-color: var(--muted); }
 .legend .lg[aria-pressed="false"] .key:not(.ln) { background: transparent !important; box-shadow: inset 0 0 0 1.5px var(--muted); }
 .legend .lg[aria-pressed="false"] .key.ln { border-top-color: var(--muted) !important; }
+/* what the chart does not draw now keeps its place, pale (views/shared.js, toggleLegend) */
+.legend .lg:disabled { opacity: var(--o-disabled); background: transparent; cursor: default; }
 .legend .lg-all { color: var(--link); }
 @media (pointer: coarse) { .legend:has(> .lg) { row-gap: 0; } .legend .lg, .legend .lg-all { min-height: var(--h-ctl-lg); } }
 /* a key in a chart's tooltip: a hairline ring, so the lightest series still shows on the tooltip's ground */

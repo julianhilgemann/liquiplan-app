@@ -14,6 +14,8 @@
     return bank;
   }
   V.freAccount = freAccount;
+  // the amount in a row's `text`, which only the JSON export holds: with its cents where it has any
+  function exact(v) { return Math.abs(v - Math.round(v)) < 0.005 ? A.eur(v) : A.eur2(v); }
 
   /* The action list of either method, in reading order: { type, when, sort, text, amount, rate, … }. `type` is one of
      FIFORev's kinds (place, mat, transfer, top-up, withdrawal, closure, remains); the optimiser's plan uses place, mat,
@@ -51,7 +53,7 @@
           Object.assign(row, { from: deposit, to: via(dest, r.toHome ? r.route.slice(0, -1) : r.route), via: r.toHome ? r.route.slice(0, -1) : r.route, maturity: r.maturity, arrival: r.arrival,
             dates: [t('mv_dDue', { d: day(r.maturity) }), t('mv_dArrive', { d: day(r.arrival) })], bank: r.bank, due: '',
             product: r.source === 'existing' ? (r.label && r.label !== r.bank ? r.label : t('seriesEx')) : t('fg') + ' ' + r.product.term + '\u00a0' + t('months_short') + (r.product.label ? ', ' + r.product.label : '') });
-          row.text = sentence('mat', A.money(r.amount), row.from, row.to);
+          row.text = sentence('mat', exact(r.amount), row.from, row.to);
         } else if (r.type === 'transfer') {
           Object.assign(row, { from: pool, to: via(r.bank || '–', r.via), via: r.via, bank: r.bank, send: r.send, by: r.by, dates: [t('mv_dSend', { d: day(r.send) }), t('mv_dBy', { d: day(r.by) })] });
           row.text = sentence('transfer', A.eur(r.amount), row.from, row.to);
@@ -66,13 +68,13 @@
           Object.assign(row, { from: pool, to: t('mv_stay'), asOf: r.asOf, buffer: r.buffer,
             // the plan checks the buffer at the month's end, after the month's income; what stays until then may be less
             dates: [t('mv_dOrderCash', { d: day(r.asOf) }), t('mv_dRemains')].concat(r.amount < r.buffer - 0.005 ? [t('mv_dBuffer', { b: A.eur(r.buffer) })] : []) });
-          row.text = sentence('remains', A.money(r.amount), row.from, row.to);
+          row.text = sentence('remains', exact(r.amount), row.from, row.to);
         } else if (r.type === 'income') {
           /* Only pinned tranches can cost more than the money on their order date (sim.js verify, warning 'order_pins'):
              the user's own order, which the money on the account does not cover on that date */
           var od = day(r.asOf);
           Object.assign(row, { pinGap: true, from: t('mv_pinFrom', { d: od }), to: t('mv_pinTo'), asOf: r.asOf, before: r.before, pins: r.pins,
-            dates: [t('mv_pinOwn'), t('mv_pinHad', { b: A.eur2(r.before) })],
+            dates: [t('mv_pinOwn'), t('mv_pinHad', { b: A.eurSome(r.before) })],
             text: t('mv_pinText', { a: A.eur2(r.amount), d: od }) });
         }
         out.push(row);
@@ -108,17 +110,17 @@
     tbl.appendChild(el('thead', null, el('tr', null, cols.map(function (c,i) { return el('th', { class: c[1], scope: 'col', text: t(c[0]) }); }))));
     groups.forEach(function (gr) {
       var sp = 0, sm = 0, np=0, nm=0; gr.items.forEach(function (a) { if (a.type === 'place') {sp += a.amount;np++;} else if(a.type==='mat') {sm += a.amount;nm++;} });
-      var sum = [(fifo?np>1:sp) ? t('sum_place', { a: A.money(sp) }) : '', (fifo?nm>1:sm) ? t('sum_mat', { a: A.money(sm) }) : ''].filter(Boolean).join(', ');
+      var sum = [(fifo?np>1:sp) ? t('sum_place', { a: A.eurSome(sp) }) : '', (fifo?nm>1:sm) ? t('sum_mat', { a: A.eurSome(sm) }) : ''].filter(Boolean).join(', ');
       var body = el('tbody', null, el('tr', { class: 'grp' }, el('td', { colspan: 3 }, el('span', { class: 'grp-when', text: gr.when })), el('td', { colspan: 3, text: sum })));
       gr.items.forEach(function (a) {
         var cell = function (cls, val) { return el('td', { class: cls + (val ? '' : ' nil'), text: val || '–' }); };
-        var last = fifo ? cell('end', a.locked == null ? '' : A.money(a.locked)) : el('td', { class: 'l end dates' + (a.type === 'remains' || a.type === 'income' ? ' says' : '') }, (a.dates || ['–']).map(function (s) { return el('span', { text: s }); }));
+        var last = fifo ? cell('end', a.locked == null ? '' : A.eurSome(a.locked)) : el('td', { class: 'l end dates' + (a.type === 'remains' || a.type === 'income' ? ' says' : '') }, (a.dates || ['–']).map(function (s) { return el('span', { text: s }); }));
         last.setAttribute('data-l', t(cols[4][0]));
         var kind = a.pinGap ? 'mv_pinShort' : a.pinned ? 't_pinned' : 'fre_action_' + a.type;
         body.appendChild(el('tr', { class: a.type },
           el('td', { class: 'l' }, el('span', { class: a.type === 'place' && !a.pinned ? null : a.pinGap ? 'tag tag-warn' : 'tag', text: t(kind) })), // the usual kind is plain text
           cell('l p', fifo ? a.bank : a.from), cell('l to', fifo ? a.product : a.to), cell('', a.rate ? A.pct(a.rate * 100) : ''), last,
-          el('td', { class: 'amt', text: A.money(a.amount) })));
+          el('td', { class: 'amt', text: A.eurSome(a.amount) })));
       });
       tbl.appendChild(body);
     });

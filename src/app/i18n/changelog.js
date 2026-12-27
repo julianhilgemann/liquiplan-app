@@ -17,6 +17,24 @@
   var LP = root.LP;
 
   LP.changelog = [
+    { version: '2.1', date: '2026-12-27', title: { de: 'Ruhiger auf dem Telefon', en: 'Calmer on the phone' }, items: [
+      { kind: 'new', de: 'Nach einer Änderung an den Eingaben bringt „Rückgängig“ neben „Optimieren“ die Eingaben der letzten Berechnung zurück. Das Ergebnis gilt dann wieder, ohne neue Rechnung. „Wiederherstellen“ holt die Änderungen zurück.',
+        en: 'After a change to the inputs, “Undo” beside “Optimise” brings back the inputs of the last calculation. The result is current again without a new run. “Restore” brings the changes back.' },
+      { kind: 'new', de: 'Nach dem Laden des Demo-Szenarios zeigt der Assistent, wie es weitergeht: „Zur Analyse“ führt direkt dorthin.',
+        en: 'After loading the demo scenario, the wizard shows what comes next: “Go to the analysis” leads straight there.' },
+      { kind: 'improved', de: 'Zahlen haben überall dieselbe Genauigkeit: Beträge in vollen Euro, Prozentwerte und Prozentpunkte mit zwei Nachkommastellen. Die Cent stehen weiterhin in den Exporten.',
+        en: 'Numbers have the same precision everywhere: amounts in whole euros, percentages and percentage points with two decimals. The exports still hold the cents.' },
+      { kind: 'improved', de: 'Legenden stehen unter ihrem Diagramm.',
+        en: 'Legends are below their chart.' },
+      { kind: 'improved', de: 'Auf dem Telefon reagieren Flächen nur noch auf das Antippen und bleiben danach nicht eingefärbt. Wer auf einem Diagramm zu wischen beginnt, scrollt die Seite.',
+        en: 'On a phone, controls respond only to a tap and do not stay tinted afterwards. A swipe that starts on a chart scrolls the page.' },
+      { kind: 'improved', de: 'Die graue Markierung einer ausgewählten Anlage hat Abstand zu den Linien ihrer Zeile.',
+        en: 'The grey mark of a selected deposit stands clear of the lines of its row.' },
+      { kind: 'fixed', de: 'Der Tooltip eines Diagramms lag über der Navigation und blieb beim Scrollen stehen. Jetzt bleibt er im Diagramm und verschwindet beim Scrollen.',
+        en: 'A chart’s tooltip lay over the navigation and stayed while scrolling. It now stays inside its chart and goes away on scrolling.' },
+      { kind: 'fixed', de: 'Nichts springt mehr beim Wechsel zwischen Jahr und Monat, zwischen „Verfügbar“ und „Gesamtvermögen“, beim Einblenden der Fälligkeiten und beim ersten überschriebenen Wert im Monatsraster.',
+        en: 'Nothing jumps any more when switching between year and month, between “Available” and “Total wealth”, when showing maturities, or at the first overridden value in the monthly grid.' }
+    ] },
     { version: '2.0', date: '2026-12-22', title: { de: 'Neues Design', en: 'New design' }, items: [
       { kind: 'new', de: 'Ein neues Aussehen für die ganze App, hell und dunkel aus einem Guss: Kacheln, ruhige Flächen, größere Schrift und Blau als eine Farbe für das Wichtigste. Alle Ansichten bestehen aus denselben Bausteinen.',
         en: 'A new look for the whole app, light and dark from one mould: tiles, calm surfaces, larger type and blue as the one colour for what matters most. All views are built from the same parts.' },

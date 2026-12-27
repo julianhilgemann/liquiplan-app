@@ -12,7 +12,7 @@ select { -webkit-appearance: none; appearance: none; padding-right: calc(var(--s
   background-repeat: no-repeat; background-position: right var(--sp-2) center; background-size: 10px 14px; }
 input[type="date"], input[type="month"] { padding-top: 2px; padding-bottom: 2px; } /* their inner date parts add to the height: same height as a text field */
 input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--crit); background-color: var(--crit-bg); } /* a number that could not be read: the last valid value stays in force */
-select:hover:not(:disabled), input[type="text"]:hover:not(:disabled), input[type="number"]:hover:not(:disabled), input[type="date"]:hover:not(:disabled), input[type="month"]:hover:not(:disabled), textarea:hover:not(:disabled) { border-color: var(--ink-2); }
+@media (hover: hover) { select:hover:not(:disabled), input[type="text"]:hover:not(:disabled), input[type="number"]:hover:not(:disabled), input[type="date"]:hover:not(:disabled), input[type="month"]:hover:not(:disabled), textarea:hover:not(:disabled) { border-color: var(--ink-2); } }
 select:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--ring); outline-offset: 0; border-color: var(--focus); }
 input[type="file"] { border-radius: var(--r-pill); }
 input:is([type="checkbox"], [type="range"], [type="file"]):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; } /* without a border the pale ring alone would not be seen */
@@ -24,20 +24,22 @@ textarea { width: 100%; min-height: 110px; font: var(--fs-sm)/1.5 var(--mono); }
 
 /* buttons: a pill on a neutral fill; hover, pressed and focus change the ground, never the size */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); min-height: var(--h-ctl); padding: 0 var(--sp-4); border: 0; border-radius: var(--r-pill); background: var(--fill); color: var(--ink); font-size: var(--fs-md); font-weight: 500; white-space: nowrap; transition: background-color var(--t-fast), color var(--t-fast); }
-.btn:hover:not([disabled]) { background: var(--fill-2); }
+@media (hover: hover) { .btn:hover:not([disabled]) { background: var(--fill-2); } }
 .btn:active:not([disabled]) { background: var(--fill-3); }
 .btn[disabled], .btn[aria-disabled="true"] { opacity: var(--o-disabled); cursor: default; }
 /* aria-disabled: still reachable, because its title says why it does nothing */
-.btn[aria-disabled="true"]:hover, .btn[aria-disabled="true"]:active { background: var(--fill); }
+@media (hover: hover) { .btn[aria-disabled="true"]:hover { background: var(--fill); } }
+.btn[aria-disabled="true"]:active { background: var(--fill); }
 /* a link that looks like a button is one: underlined is only a link in running text */
-a.btn, a.btn:hover { text-decoration: none; }
+a.btn { text-decoration: none; }
+@media (hover: hover) { a.btn:hover { text-decoration: none; } }
 /* the strongest neutral button: one per group (Weiter, Übernehmen) */
 .btn.primary { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
-.btn.primary:hover:not([disabled]) { background: var(--accent-hover); }
+@media (hover: hover) { .btn.primary:hover:not([disabled]) { background: var(--accent-hover); } }
 .btn.primary:active:not([disabled]) { background: var(--accent-hover); box-shadow: inset 0 0 0 100vmax var(--fill-2); }
 /* the one main action (Optimieren): flat, in the main-action colour, and nothing else on the screen carries that colour */
 .btn.cta { position: relative; padding: 0 var(--sp-4) 0 var(--sp-3); background: var(--cta); color: var(--cta-ink); font-weight: 600; }
-.btn.cta:hover:not([disabled]) { background: var(--cta-hover); }
+@media (hover: hover) { .btn.cta:hover:not([disabled]) { background: var(--cta-hover); } }
 .btn.cta:active:not([disabled]) { background: var(--cta-active); }
 .btn.cta svg { width: 15px; height: 15px; flex: none; }
 .btn.cta.sm { padding: 0 var(--sp-3) 0 var(--sp-2); }
@@ -52,19 +54,21 @@ a.btn, a.btn:hover { text-decoration: none; }
    The stale note's Optimieren repeats the toolbar's, which already carries the main-action colour, so it takes this look. */
 .btn.on-inverse, .stale-note .btn.cta { background: var(--inverse-ink); color: var(--inverse); font-weight: 600; }
 /* hover and pressed: a neutral fill over the same ground, clearly brighter than the disabled button */
-.btn.on-inverse:hover:not([disabled]), .stale-note .btn.cta:hover:not([disabled]) { background: var(--inverse-ink); box-shadow: inset 0 0 0 100vmax var(--fill-2); }
+@media (hover: hover) { .btn.on-inverse:hover:not([disabled]), .stale-note .btn.cta:hover:not([disabled]) { background: var(--inverse-ink); box-shadow: inset 0 0 0 100vmax var(--fill-2); } }
 .btn.on-inverse:active:not([disabled]), .stale-note .btn.cta:active:not([disabled]) { background: var(--inverse-ink); box-shadow: inset 0 0 0 100vmax var(--fill-3); }
 .btn.on-inverse:focus-visible, .stale-note .btn.cta:focus-visible { outline-color: var(--inverse-ink); }
-@media (max-width: 720px) { .stale-note .btn.cta { font-size: var(--fs-md); } } /* there it is as large as the dock's buttons beside it */
+@media (max-width: 720px) { .stale-note .btn, .toast > .btn { font-size: var(--fs-md); } } /* there it is as large as the dock's buttons beside it */
 .btn.on-inverse[disabled] { opacity: var(--o-disabled); }
 /* a quiet action written as a link; under the pointer its text is the ink, the red one keeps its colour on its own tint */
 .btn.ghost { background: transparent; color: var(--link); }
-.btn.ghost:hover:not([disabled]) { background: var(--fill); color: var(--ink); }
+@media (hover: hover) { .btn.ghost:hover:not([disabled]) { background: var(--fill); color: var(--ink); } }
 .btn.ghost:active:not([disabled]) { background: var(--fill-2); color: var(--ink); }
 .btn.ghost.danger { color: var(--crit); }
-.btn.ghost.danger:is(:hover, :active):not([disabled], .armed) { background: var(--crit-bg); color: var(--crit); }
+@media (hover: hover) { .btn.ghost.danger:hover:not([disabled], .armed) { background: var(--crit-bg); color: var(--crit); } }
+.btn.ghost.danger:active:not([disabled], .armed) { background: var(--crit-bg); color: var(--crit); }
 .btn.ghost.danger:active:not([disabled], .armed) { box-shadow: inset 0 0 0 1px currentColor; }
-.btn.ghost.danger.armed, .btn.ghost.danger.armed:hover { background: var(--crit); color: var(--crit-ink); }
+.btn.ghost.danger.armed { background: var(--crit); color: var(--crit-ink); }
+@media (hover: hover) { .btn.ghost.danger.armed:hover { background: var(--crit); color: var(--crit-ink); } }
 /* a button with only an icon: a circle */
 .btn.icon { width: var(--h-ctl); padding: 0; }
 .btn.icon svg { width: 18px; height: 18px; flex: none; }
@@ -86,7 +90,7 @@ a.btn, a.btn:hover { text-decoration: none; }
 .disclosure > summary::-webkit-details-marker { display: none; }
 .disclosure > summary::before { content: ""; flex: none; width: 7px; height: 7px; margin: 0 2px 0 var(--sp-1); border: solid var(--muted); border-width: 0 1.6px 1.6px 0; transform: translateX(-1px) rotate(-45deg); transition: transform 0.15s ease-out; }
 .disclosure[open] > summary::before { transform: translateY(-1px) rotate(45deg); }
-.disclosure > summary:hover::before { border-color: var(--ink); }
+@media (hover: hover) { .disclosure > summary:hover::before { border-color: var(--ink); } }
 .disclosure > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 /* .row: the summary is a whole row, its label at the left and the chevron at the right (the groups of the inputs drawer) */
 .disclosure.row > summary { display: flex; justify-content: space-between; min-height: var(--h-ctl-lg); padding: var(--sp-2) 0; border-radius: var(--r-sm); font-weight: 600; }
@@ -97,7 +101,7 @@ a.btn, a.btn:hover { text-decoration: none; }
 /* segmented control: equal segments in a pill, a raised thumb marks the selection, the label weight never changes */
 .seg { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 2px; background: var(--fill); border-radius: var(--r-pill); flex: none; }
 .seg button { border: 0; background: transparent; border-radius: var(--r-pill); padding: 0 var(--sp-3); min-height: var(--h-ctl-sm); font-size: var(--fs-sm); font-weight: 500; color: var(--ink); white-space: nowrap; transition: background-color var(--t-fast), box-shadow var(--t-fast); }
-.seg button:hover:not([aria-pressed="true"]) { background: var(--fill); }
+@media (hover: hover) { .seg button:hover:not([aria-pressed="true"]) { background: var(--fill); } }
 .seg button:active:not([aria-pressed="true"]) { background: var(--fill-2); }
 .seg button[aria-pressed="true"] { background: var(--thumb); box-shadow: var(--shadow-thumb); }
 /* the narrowest phones: a pair of long labels stays inside its card, and the three pages of the dock's menu inside their pills */
@@ -117,7 +121,7 @@ a.btn, a.btn:hover { text-decoration: none; }
 /* the years are as high as the arrows beside them (--h-ctl); on touch every year keeps the 44 px target (responsive.css) */
 .yrs { padding: 2px; }
 .yrs button { min-height: calc(var(--h-ctl) - 4px); }
-.nav button:hover, .yrs button:hover:not([aria-pressed="true"]) { background: var(--fill); color: var(--ink); }
+@media (hover: hover) { .nav button:hover, .yrs button:hover:not([aria-pressed="true"]) { background: var(--fill); color: var(--ink); } }
 .nav button:active, .yrs button:active:not([aria-pressed="true"]) { background: var(--fill-2); }
 .nav button:focus-visible, .yrs button:focus-visible { outline-offset: -2px; } /* inside the pill, which clips what stands out */
 /* selected: the raised thumb, as in the segmented control; the label's weight never changes, so nothing moves */

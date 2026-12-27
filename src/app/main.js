@@ -137,7 +137,7 @@
   function commit(next) {
     var prev = A.state;
     if (LP.presetIds.indexOf(next.presetId) >= 0) next.presetId = 'custom';
-    A.state = next;
+    A.state = next; A.wizard.loaded = false;
     try { A.renderStatic(); A.renderSide(); A.wizard.render(); }
     catch (e) { A.state = prev; A.renderStatic(); A.renderSide(); A.wizard.render(); throw e; }
     A.save(); A.markStale(); // imported inputs wait for "Optimieren" like any other change
@@ -245,7 +245,7 @@
     A.resizeCharts();
   }
   function setLang(l) { A.lang = l; A.state.lang = l; A.save(); A.renderStatic(); A.renderSide(); A.renderAll(); A.onSolverInfo(); A.wizard.render(); A.replay.render(); A.handbook.render(); syncAside(); toolbarNames(); }
-  function toolbarNames() { $('modes').setAttribute('aria-label', t('tb_modes')); $('btnMenu').title = t('exportMenu'); } // names renderStatic does not set
+  function toolbarNames() { $('modes').setAttribute('aria-label', t('tb_modes')); $('btnMenu').title = t('exportMenu'); $('btnStaleUndo').title = t('undo_title'); } // names renderStatic does not set
   /* ---------- the toolbar (toolbar.css) ----------
      Where one can go (.modes) and the settings (.sets) are the same in every mode; the current page is marked. The analysis's
      own controls (.ctl) stand between them where the bar is one row (from 1360 px) and below them where it is two.
@@ -359,6 +359,7 @@
     };
     $('selScenario').onchange = function () { A.state.rateScenario = $('selScenario').value; A.save(); A.markStale(); };
     $('btnOptimize').onclick = function () { A.run(); }; $('btnStaleRun').onclick = function () { A.run(); };
+    $('btnStaleUndo').onclick = function (e) { A.undoInputs(!e.detail); }; // no click count: pressed from the keyboard
     $('readyRun').onclick = function () { $('btnOptimize').focus({ preventScroll: true }); A.run(); }; // its card goes with the result: the focus returns to the toolbar's button
     $('emptyWizard').onclick = function () { A.wizard.show(0); };
     $('asideSave').onclick = saveAside; $('asideDrop').onclick = dropAside;

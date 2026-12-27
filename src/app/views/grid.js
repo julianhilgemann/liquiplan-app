@@ -58,10 +58,10 @@
     var ov = (A.state.overrides[key] || {})[fieldName];
     return ov != null && ov !== '' && isFinite(+ov) && (fieldName === 'minLiq' || +ov !== 0) ? +ov : null;
   }
-  function syncReset() { // the button is there while there is something to reset
+  function syncReset() { // the button works while there is something to reset; it keeps its place, so the first override moves nothing
     var btn = $('btnResetOv'), none = !Object.keys(A.state.overrides).length;
-    if (none && document.activeElement === btn) frame.focus({ preventScroll: true }); // it is about to go
-    btn.parentNode.classList.toggle('hide', none);
+    if (none && document.activeElement === btn) frame.focus({ preventScroll: true }); // it is about to be switched off
+    btn.disabled = none;
   }
   A.resetOverrides = function () { A.touch(function (st) { st.overrides = {}; }); renderGrid(); };
 

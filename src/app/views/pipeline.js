@@ -115,13 +115,14 @@
     if (ms == null && A.view) ms = A.view.ms; // the time of the plan on screen, also after a worker restart
     var fifo = !!(A.view && A.view.engine === 'fifo'), notes = fifo ? A.view.diagnostics && A.view.diagnostics.notes && A.view.diagnostics.notes.caps.length // a bank above its limit: checked, but with notes
       : A.view && (A.view.warnings || []).length; // the optimiser: a pinned tranche its order date's money does not cover (kpis.js renderPlanNote)
-    var name = (fifo ? t('fre_nameFifo') : A.solver.info.solver) || '…', secs = ms ? ', ' + new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 }).format(ms / 1000) + ' s' : '', ver = t(notes ? 'fre_verifiedNotes' : 's_verified');
+    var name = (fifo ? t('fre_nameFifo') : A.solver.info.solver) || '…', secs = ms ? ', ' + A.secs(ms) : '', ver = t(notes ? 'fre_verifiedNotes' : 's_verified');
     var full = (fifo ? name : t('s_ready') + ': ' + name) + (A.view ? ', ' + ver + secs : ''); // "Solver: HiGHS", but a plan from FIFORev is named by its method
     setBusy(false, A.view ? ver.charAt(0).toUpperCase() + ver.slice(1) + (notes ? '' : secs) : full); // identify the displayed result, not the next-run selection; with notes the two lines are full, the tooltip has the time
     $('solverBadge').title = full;
   }
   A.onSolverInfo = function () { if (!A.busy) badgeDone(); A.renderChainInfo(); };
   A.markStale = function () { // inputs changed: no calculation until "Optimieren" is pressed
+    dropRestore();
     var any = hasData(A.state);
     clearTimeout(debounce); A.stale = true; $('main').classList.add('stale'); $('staleNote').classList.toggle('hide', !(any && A.view)); $('btnOptimize').classList.toggle('due', any); $('btnOptimize').disabled = !any; $('app').classList.toggle('blank', !any);
     runSeq++; A.solver.cancelAll(); // a run for the previous inputs is of no use any more
@@ -130,6 +131,44 @@
     if (!A.view || !any) renderAll(); // placeholders switch to "not calculated yet", or to the empty state
   };
   function fresh() { $('main').classList.remove('stale'); } // results on screen match the inputs again
+
+  /* ---------- undo: back to the inputs of the result on screen ----------
+     Every result carries the inputs it was calculated with (A.view.inputs, a copy no edit reaches). Undo puts them back, so
+     the result is current again and nothing has to be calculated. All changes since then go together: the states between
+     have no result. The toast offers the edited inputs back until the inputs change again or a run starts.
+     The language and wizDone are no inputs and stay as they are now. */
+  var restoreToast = null;
+  function clone(x) { return JSON.parse(JSON.stringify(x)); }
+  function dropRestore() { if (restoreToast) { restoreToast.close(); restoreToast = null; } }
+  function canUndo() { return !!(A.view && A.view.inputs && A.stale && !A.busy); }
+  function putInputs(next) { // the inputs, and everything that shows them, as after an import
+    next.lang = A.lang; next.wizDone = A.state.wizDone;
+    A.state = next; A.wizard.loaded = false;
+    A.renderStatic(); A.renderSide(); A.wizard.render(); A.save();
+  }
+  function inPlace(fn) { // what is drawn again would lose its scroll position, and a page that is shorter for a moment its own
+    var y = window.pageYOffset, boxes = Array.prototype.map.call(document.querySelectorAll('.main .frame, #side'), function (n) { return [n, n.scrollLeft, n.scrollTop]; });
+    fn();
+    boxes.forEach(function (b) { b[0].scrollLeft = b[1]; b[0].scrollTop = b[2]; });
+    window.scrollTo({ top: y, behavior: 'instant' });
+  }
+  A.undoInputs = function (byKey) { // byKey: pressed from the keyboard, whose focus then goes to the toast's button
+    if (!canUndo()) return;
+    var edited = A.state;
+    clearTimeout(debounce); dropRestore();
+    inPlace(function () {
+      putInputs(clone(A.view.inputs));
+      A.stale = false; A.lastError = null; fresh(); $('staleNote').classList.add('hide'); $('verifyError').classList.add('hide');
+      A.renderAll(); badgeDone(A.view.ms); // A.renderAll: with FIFORev's part (fiforev-comparison.js)
+    });
+    restoreToast = A.toast(t('undo_done'), false, { label: t('undo_restore'), run: function () {
+      restoreToast = null;
+      inPlace(function () { putInputs(edited); A.markStale(); if (A.view) A.renderAll(); }); // the month grid shows inputs, and renderStatic put some lines back to their first text
+      if ($('btnStaleUndo').offsetParent) $('btnStaleUndo').focus({ preventScroll: true });
+    } });
+    (byKey ? restoreToast.button : $('btnOptimize')).focus({ preventScroll: true }); // the button pressed is gone
+  };
+  V.canUndo = canUndo; V.dropRestore = dropRestore;
 
   A.keepRun = function () { // search without a time limit: end it and go on with the best plan found so far
     if (!RS.open || RS.phase !== 'main' || !RS.keep) return;
@@ -152,7 +191,8 @@
       $('staleNote').classList.add('hide'); $('btnOptimize').classList.remove('due'); $('main').classList.remove('stale');
       renderAll(); setBusy(false, t('e_status')); return;
     }
-    var my = ++runSeq, st = A.state, t0 = Date.now();
+    dropRestore();
+    var my = ++runSeq, st = clone(A.state), t0 = Date.now(); // the run's own copy: undo returns to it
     A.runId = my; // lets "Rechenweg" open once this run is done
     A.solver.cancelAll();
     RS.wasStale = A.stale || !A.view;
@@ -175,7 +215,7 @@
         runClose(); fresh(); renderAll(); badgeDone(); showFailure(); return;
       }
       $('verifyError').classList.add('hide');
-      A.view = LP.resultModel.prepare('milp',st,st.rateScenario,r,Date.now()-t0);
+      A.view = LP.resultModel.prepare('milp',st,st.rateScenario,r,Date.now()-t0); A.view.inputs = st;
       lad.open = null;
       fresh(); renderAll(); badgeDone(A.view.ms); A.renderChainInfo();
       if (others.length) { // the optimiser alone: the other rate scenarios follow automatically

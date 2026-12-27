@@ -58,7 +58,7 @@ p, li, dd { text-wrap: pretty; }
 .key { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: var(--r-pill); }
 .key.ln { width: var(--sp-4); height: 0; border-top: 2px solid var(--ink); }
 .key.ln.dash { -webkit-mask: linear-gradient(90deg, currentColor 6px, transparent 6px 10px, currentColor 10px); mask: linear-gradient(90deg, currentColor 6px, transparent 6px 10px, currentColor 10px); } /* two dashes: a dashed border this short is drawn as one stroke */
-/* legend: keys with their names in one row, at the left below the head; only what the chart shows is listed (in the step-by-step view, whose steps share one legend, what a step does not hold is pale) */
+/* legend: keys with their names in one row, at the left below the chart they belong to; only what the chart shows is listed (where steps or modes share one legend, what the present one does not draw is pale) */
 .legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-4); font-size: var(--fs-sm); color: var(--ink-2); }
 .legend > span { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: var(--sp-6); }
 
@@ -76,7 +76,7 @@ p, li, dd { text-wrap: pretty; }
 .steps .group-l { padding: var(--sp-3) var(--sp-3) var(--sp-1); }
 .steps > .group-l:first-child, .steps > li:first-child > .group-l { padding-top: var(--sp-1); }
 .step { width: 100%; display: grid; grid-template-columns: var(--sp-6) minmax(0, 1fr) auto; align-items: center; column-gap: var(--sp-2); min-height: var(--sp-10); padding: var(--sp-1) var(--sp-3); border: 0; border-radius: var(--r); background: transparent; color: var(--ink); font-size: var(--fs-md); line-height: 1.35; text-align: left; text-decoration: none; transition: background-color var(--t-fast); }
-.step:hover { background: var(--fill); }
+@media (hover: hover) { .step:hover { background: var(--fill); } }
 .step:active { background: var(--fill-2); }
 .step:focus-visible { outline-offset: -2px; }
 .step[aria-current] { background: var(--fill-2); } /* the fill and the number mark it; a bolder title would wrap differently and move the list */

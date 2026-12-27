@@ -28,6 +28,27 @@
     }
     return charts[id];
   }
+  /* Whether the pointer hovers (a mouse, a trackpad). With a finger a chart answers a tap: its tooltip opens on it, and the
+     finger that starts on a chart and moves scrolls the page. Asked at every drawing, as in the stylesheets (@media (hover: hover)). */
+  function hovers() { return window.matchMedia('(hover: hover)').matches; }
+  /* What a tap opened in a chart, its tooltip and the line at the month, goes when the page scrolls and on a tap anywhere
+     else; a mouse closes it by leaving the chart. ECharts also counts a short swipe that scrolled the page as a tap, so a touch
+     that scrolled closes at its end what it opened. The touchstart listener has a second use: iOS Safari shows a pressed state
+     (:active) only on a page that listens for touches. */
+  var touch = { on: false, scrolled: false };
+  function closeTips(except) {
+    Object.keys(charts).forEach(function (id) {
+      var c = charts[id]; if (id === except || !c.dispatchAction) return;
+      c.dispatchAction({ type: 'hideTip' }); c.dispatchAction({ type: 'updateAxisPointer', currTrigger: 'leave' });
+    });
+  }
+  document.addEventListener('touchstart', function (e) {
+    var box = e.target.closest && e.target.closest('.chart'); touch.on = true; touch.scrolled = false; closeTips(box && box.id);
+  }, { passive: true });
+  document.addEventListener('touchend', function () { if (touch.scrolled) closeTips(); }, { passive: true }); // after the chart's own listener
+  document.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') touch.on = false; }, { passive: true });
+  window.addEventListener('scroll', function () { if (touch.on) { touch.scrolled = true; closeTips(); } }, { passive: true, capture: true });
+
   function px(token) { return parseFloat(A.css(token)) || 0; } // a size token ("11.5px") as a number for ECharts
   /* The colour a chart stands on: the background of the nearest ancestor that has one (a white tile in light, the page in
      dark). Stacked areas are separated by a line of it, and markers wear a ring of it, so they read as gaps, not strokes. */
@@ -46,7 +67,7 @@
   // one line of a tooltip: key and name, the amount at the right, never apart
   function tipRow(key, name, amount) { return '<div class="tip-row">' + key + '<span>' + esc(name) + '</span><strong>' + amount + '</strong></div>'; }
   function tipStyle() {
-    return { transitionDuration: 0, confine: true, padding: [px('--sp-2'), px('--sp-3')], backgroundColor: A.css('--surface'), borderWidth: 0, textStyle: { color: A.css('--ink'), fontFamily: A.css('--font'), fontSize: px('--fs-sm') },
+    return { transitionDuration: 0, confine: true, triggerOn: hovers() ? 'mousemove|click' : 'click', padding: [px('--sp-2'), px('--sp-3')], backgroundColor: A.css('--surface'), borderWidth: 0, textStyle: { color: A.css('--ink'), fontFamily: A.css('--font'), fontSize: px('--fs-sm') },
       extraCssText: 'border-radius:' + A.css('--r') + ';box-shadow:' + A.css('--shadow-pop') + ';max-width:300px;white-space:normal;' };
   }
   // the zoom slider under a time chart: a quiet track with the series' outline, the window in the neutral fill, round handles
@@ -59,6 +80,9 @@
       dataBackground: { lineStyle: { color: line2, width: 1 }, areaStyle: { color: A.css('--line'), opacity: 1 } },
       selectedDataBackground: { lineStyle: { color: A.css('--muted'), width: 1 }, areaStyle: { color: A.css('--fill-2'), opacity: 1 } } };
   }
+  /* The zoom of a time chart: the slider and, with a pointer that hovers, the wheel and a drag inside the chart. A finger's
+     drag there scrolls the page. */
+  function zooms(endValue) { return (hovers() ? [{ type: 'inside', startValue: 0, endValue: endValue }] : []).concat(zoomSlider(endValue)); }
   function compact(v) { return (v < 0 ? '\u2212' : '') + (Math.abs(v) >= 10000 ? t('ax_k', { n: A.n0(Math.abs(v) / 1000) }) : A.n0(Math.abs(v))); } // an axis value, with a true minus sign
   function niceStep(x) { var p = Math.pow(10, Math.floor(Math.log(x) / Math.LN10)), f = x / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; } // a round distance between value lines, at least x
   function floorLine() { return { width: 1.5, type: [4, 3], color: A.css('--ink') }; } // the minimum liquidity: one dash pattern everywhere (.za-floor in zeitachse.css draws the same)
@@ -134,12 +158,13 @@
   }
 
   // ---------- legend whose entries switch series on and off (state survives re-renders) ----------
-  // items: [{ key, name, color, mark: 'area' | 'line' | 'dash' }], off: { key: true } for hidden series
+  // items: [{ key, name, color, mark: 'area' | 'line' | 'dash', absent }], off: { key: true } for hidden series. absent: the
+  // chart does not draw it now; its entry keeps its place, pale, so that the legend is the same in every mode of the chart
   function toggleLegend(box, chartId, items, off) {
     box.innerHTML = '';
     var btns = items.map(function (it) {
       var sw = el('i', { class: 'key' + (it.mark === 'area' ? '' : ' ln') + (it.mark === 'dash' ? ' dash' : ''), style: it.mark === 'area' ? 'background:' + it.color : 'border-top-color:' + it.color });
-      var b = el('button', { type: 'button', class: 'lg', onclick: function () { off[it.key] = !off[it.key]; sync(); } }, sw, el('span', { text: it.name }));
+      var b = el('button', { type: 'button', class: 'lg', disabled: it.absent ? true : null, onclick: function () { off[it.key] = !off[it.key]; sync(); } }, sw, el('span', { text: it.name }));
       box.appendChild(b); return b;
     });
     var all = el('button', { type: 'button', class: 'lg-all', text: t('showAll'), onclick: function () { items.forEach(function (it) { off[it.key] = false; }); sync(); } });
@@ -152,7 +177,7 @@
       ch.setOption({ legend: { selected: sel } }); // merge: keeps the zoom; the value axis rescales to the visible series
     }
     sync();
-    return function () { var sel = {}; items.forEach(function (it) { sel[it.name] = !off[it.key]; }); return { show: false, data: items.map(function (it) { return it.name; }), selected: sel }; };
+    return function () { var sel = {}, drawn = items.filter(function (it) { return !it.absent; }); drawn.forEach(function (it) { sel[it.name] = !off[it.key]; }); return { show: false, data: drawn.map(function (it) { return it.name; }), selected: sel }; };
   }
 
   /* A frame that holds more than it shows fades at that edge (.more right, .more-l left, .more-b below) until it is scrolled to
@@ -184,7 +209,7 @@
   }
   V.scrollCue = scrollCue; V.edgeCue = edgeCue;
   V.charts = charts; V.hasData = hasData; V.mLabel = mLabel; V.bucketOf = bucketOf; V.SERIES = SERIES; V.chart = chart; V.axisStyle = axisStyle;
-  V.tipStyle = tipStyle; V.tipRow = tipRow; V.zoomSlider = zoomSlider; V.ground = ground; V.px = px; V.compact = compact; V.niceStep = niceStep; V.floorLine = floorLine; V.markShort = markShort; V.fitMark = fitMark; V.yearAxis = yearAxis; V.sw = sw; V.solverNote = solverNote; V.gridNote = gridNote; V.toggleLegend = toggleLegend;
+  V.tipStyle = tipStyle; V.tipRow = tipRow; V.zooms = zooms; V.hovers = hovers; V.ground = ground; V.px = px; V.compact = compact; V.niceStep = niceStep; V.floorLine = floorLine; V.markShort = markShort; V.fitMark = fitMark; V.yearAxis = yearAxis; V.sw = sw; V.solverNote = solverNote; V.gridNote = gridNote; V.toggleLegend = toggleLegend;
   V.depName = depName; V.trancheBank = trancheBank;
   /* The plan on screen in legends, cards and columns: the optimiser's words for its own plans, the method's for a plan
      from FIFORev ("Optimiert" → "FIFORev", also as a column of the scenario table; the scenario card's hint). */

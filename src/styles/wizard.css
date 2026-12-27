@@ -46,3 +46,8 @@
 }
 /* iOS draws date fields with an intrinsic width; let them fit the column */
 @supports (-webkit-touch-callout: none) { .q input[type="date"], .f input[type="date"] { -webkit-appearance: none; appearance: none; min-height: var(--h-ctl-lg); text-align: left; } }
+/* the demo scenario was loaded: said in the menu, below the button that did it, with the way on */
+.w-loaded { display: grid; gap: var(--sp-3); }
+.w-loaded > p { display: flex; gap: var(--sp-2); margin: 0; }
+.w-loaded .mark { margin-top: 0.15em; }
+@media (max-width: 720px) { .w-loaded > .btn { min-height: var(--h-ctl-lg); } }

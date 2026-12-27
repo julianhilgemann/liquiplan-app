@@ -6,6 +6,19 @@ What changed in Liquiplan for the people who use it, newest release first. The a
 
 Version numbers are MAJOR.MINOR, with a third number for a release that only fixes things. MINOR goes up with every release that adds or changes something users see, MAJOR only when saved inputs or exported JSON stop working with the new version.
 
+## 2.1 · Calmer on the phone
+
+*27 December 2026*
+
+- **New:** After a change to the inputs, “Undo” beside “Optimise” brings back the inputs of the last calculation. The result is current again without a new run. “Restore” brings the changes back.
+- **New:** After loading the demo scenario, the wizard shows what comes next: “Go to the analysis” leads straight there.
+- **Improved:** Numbers have the same precision everywhere: amounts in whole euros, percentages and percentage points with two decimals. The exports still hold the cents.
+- **Improved:** Legends are below their chart.
+- **Improved:** On a phone, controls respond only to a tap and do not stay tinted afterwards. A swipe that starts on a chart scrolls the page.
+- **Improved:** The grey mark of a selected deposit stands clear of the lines of its row.
+- **Fixed:** A chart’s tooltip lay over the navigation and stayed while scrolling. It now stays inside its chart and goes away on scrolling.
+- **Fixed:** Nothing jumps any more when switching between year and month, between “Available” and “Total wealth”, when showing maturities, or at the first overridden value in the monthly grid.
+
 ## 2.0 · New design
 
 *22 December 2026*

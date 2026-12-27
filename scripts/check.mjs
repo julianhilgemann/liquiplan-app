@@ -1117,7 +1117,8 @@ async function sameBar(page, tag, settle) {
 async function undoes(page, tag, settle, what) {
   const look = () => page.evaluate(() => {
     const A = LP.app, q = (id) => document.getElementById(id);
-    return { inputs: JSON.stringify(A.state), saved: localStorage.getItem('liquiditaetsplaner:' + A.docId), run: A.runId, idle: !A.busy && !LP.views.RS.open, stale: A.stale, quiet: q('main').classList.contains('stale'), note: q('staleNote').getClientRects().length > 0, badge: q('solverBadge').className + ' ' + q('solverText').textContent,
+    const plain = (s) => JSON.stringify(Object.assign({}, s, { sec: null })); // sec: which chapters of the wizard are answered with yes, filled in as they are shown; not an input
+    return { inputs: plain(A.state), saved: plain(JSON.parse(localStorage.getItem('liquiditaetsplaner:' + A.docId))), run: A.runId, idle: !A.busy && !LP.views.RS.open, stale: A.stale, quiet: q('main').classList.contains('stale'), note: q('staleNote').getClientRects().length > 0, badge: q('solverBadge').className + ' ' + q('solverText').textContent,
       due: q('btnOptimize').classList.contains('due'), selects: q('selPreset').value + ' ' + q('selScenario').value, field: q('in-giro').value, months: document.querySelectorAll('#gridTable .is-set').length, line: q('freResultLine').className, panel: q('freResults').className,
       fifo: A.comparisonHas('fifo'), rates: q('btnCompareRates').disabled, step: q('btnReplay').getAttribute('aria-disabled'), y: window.scrollY };
   });

@@ -93,5 +93,21 @@
     });
     return inp;
   };
-  A.toast = function (msg, isErr) { var n = el('div', { class: 'toast' + (isErr ? ' err' : ''), text: msg }); $('toasts').appendChild(n); setTimeout(function () { n.remove(); }, isErr ? 9000 : 4000); };
+  /* A short message over the page. `action` { label, run }: a button in it that takes the message away and calls run(); such
+     a message stays 10 seconds, and longer while the button has the keyboard's focus or the mouse rests on the message.
+     Returns { close(), button }. */
+  A.toast = function (msg, isErr, action) {
+    var n = el('div', { class: 'toast' + (isErr ? ' err' : '') }, el('span', { text: msg })), b = null;
+    function close() { n.remove(); }
+    function end() {
+      if (b && n.isConnected && (b.matches(':focus-visible') || (window.matchMedia('(hover: hover)').matches && n.matches(':hover')))) setTimeout(end, 2000); else close();
+    }
+    if (action) {
+      b = el('button', { class: 'btn sm', type: 'button', text: action.label, onclick: function () { close(); action.run(); } });
+      b.addEventListener('keydown', function (e) { if (e.repeat) e.preventDefault(); }); // a key still held from the button that led here presses nothing
+      n.appendChild(b);
+    }
+    $('toasts').appendChild(n); setTimeout(end, action ? 10000 : isErr ? 9000 : 4000);
+    return { close: close, button: b };
+  };
 })();

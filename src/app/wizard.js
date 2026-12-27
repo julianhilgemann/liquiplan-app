@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var LP = window.LP, A = LP.app, C = LP.core, $ = A.$, el = A.el, t = A.t;
-  var W = A.wizard = { open: false, step: 0 };
+  var W = A.wizard = { open: false, step: 0, loaded: false }; // loaded: the demo scenario was just loaded here (the confirmation in the menu)
   var LIST = { events: 'rateEvents', deposits: 'existing', flows: 'streams', offers: 'products' };
   var uid = 0;
 
@@ -223,8 +223,10 @@
     body.appendChild(form);
     CH[W.step](s, form);
     $('wizBack').disabled = W.step === 0;
+    syncLoaded();
     $('wizNext').textContent = W.step >= 5 ? t('w_finish') : t('w_next');
   };
+  function syncLoaded() { $('wizLoaded').classList.toggle('hide', !W.loaded); if (!W.loaded) $('wizSays').textContent = ''; }
   W.go = function (k) { sortRows(A.state); W.step = Math.max(0, Math.min(CH.length - 1, k)); W.seen[W.step] = true; W.render(); window.scrollTo(0, 0); };
   W.show = function (k) {
     W.open = true; if (k != null) W.step = k; W.menu = narrow(); W.seen[W.step] = true; // phones start on the chapter list
@@ -233,7 +235,7 @@
     W.render(); window.scrollTo(0, 0);
   };
   W.hide = function () {
-    W.open = false; $('app').classList.remove('wiz'); $('wizard').classList.add('hide');
+    W.open = false; W.loaded = false; syncLoaded(); $('app').classList.remove('wiz'); $('wizard').classList.add('hide');
     if (A.busy && A.runSheet) A.runSheet.show();
     A.renderSide(); A.fillSelects(); A.renderAll(); A.resizeCharts();
   };
@@ -247,15 +249,17 @@
     if (!armed) { b.textContent = t('w_reset') + '?'; b.classList.add('armed'); armed = setTimeout(function () { armed = null; b.textContent = t('w_reset'); b.classList.remove('armed'); }, 4000); return; }
     clearTimeout(armed); armed = null; b.textContent = t('w_reset'); b.classList.remove('armed');
     A.state = A.blankState(A.lang);
-    A.view = null; A.save(); A.fillSelects(); A.markStale(); W.step = 0; W.seen = {}; W.render();
+    A.view = null; A.save(); A.fillSelects(); A.markStale(); W.loaded = false; W.step = 0; W.seen = {}; W.render();
   }
   $('wizBack').onclick = function () { W.go(W.step - 1); };
   $('wizNext').onclick = function () { if (W.step >= 5) W.finish(); else W.go(W.step + 1); };
   $('wizToMenu').onclick = function () { W.menu = true; W.render(); window.scrollTo(0, 0); };
   $('wizExample').onclick = function () { // fill the wizard with the demo scenario; nothing is calculated until the analysis is opened
     var keep = A.lang; A.state = A.normalize(LP.presets.demo()); A.state.lang = keep;
-    A.save(); A.fillSelects(); A.renderSide(); A.markStale(); W.seen = {}; W.step = 0; W.menu = narrow(); W.render(); A.toast(t('w_exampleLoaded'));
+    A.save(); A.fillSelects(); A.renderSide(); A.markStale(); W.seen = {}; W.step = 0; W.menu = narrow(); W.loaded = true; W.render();
+    $('wizLoaded').scrollIntoView({ block: 'nearest' }); $('wizSays').textContent = t('w_exampleLoaded'); // the note appears with its text: a live region that was there before says it
   };
+  $('wizToAnalysis').onclick = function () { W.finish(); };
   $('wizReset').onclick = reset;
   /* The toolbar's entry: from the step-by-step view and the handbook it leads here, and from a handbook opened over the
      wizard back to the chapter it was opened from. In the wizard itself it leads back to the analysis, as "Analyse" does. */

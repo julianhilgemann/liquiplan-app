@@ -78,6 +78,8 @@
 //      comparison's switch move nothing below them, at 360, 393 and 440 px, with either method; every
 //      legend stands below its chart (there and at 1440 px); the navigation lies over an open tooltip, which goes on
 //      scrolling and on a tap elsewhere; a finger that starts on a chart scrolls the page;
+//      undo after changed inputs brings back those of the result without a run, and "restore" the changes (undoes(), with
+//      the optimiser's result here and with FIFORev's in 11.); the assistant leads to the analysis after loading the demo;
 //  13. the in-app consistency check (the last group of the inputs) passes every line;
 //  14. README links into the code such as [`name()`](src/app/x.js#L42) point at a line that contains the name;
 //  15. CHANGELOG.md and the README's "What's new" are what scripts/changelog.mjs writes from the app's changelog.
@@ -648,6 +650,14 @@ async function inBrowser(name) {
       await page.click('#btnAnalysis'); await settle(150);
     }
     await page.evaluate(() => document.getElementById('langDe').click()); await settle(200);
+    // undo, and the assistant's way on after the demo was loaded: to the analysis, here with the earlier result and its note
+    await undoes(page, tag, settle, "the optimiser's result");
+    await page.click('#btnWizard'); await settle(300); await page.click('#wizExample'); await settle(200);
+    const onward = await page.evaluate(() => { const q = (id) => document.getElementById(id), r = q('wizToAnalysis').getBoundingClientRect(); return { shown: r.height > 0 && r.bottom <= window.innerHeight, said: q('wizSays').textContent === LP.app.t('w_exampleLoaded') }; });
+    await page.click('#wizToAnalysis'); await settle(300);
+    const landed = await page.evaluate(() => { const A = LP.app, q = (id) => document.getElementById(id); return { analysis: !A.wizard.open && !q('app').classList.contains('wiz') && A.state.wizDone, demo: A.state.presetId === 'demo', note: !!q('btnStaleRun').offsetParent, idle: !A.busy, gone: q('wizLoaded').classList.contains('hide') && !A.wizard.loaded }; });
+    check(Object.values(onward).concat(Object.values(landed)).every(Boolean), tag('the assistant, after loading the demo: a confirmation in view, announced, whose button leads to the analysis; it is gone afterwards'), JSON.stringify({ onward, landed }));
+    await page.click('#btnStaleUndo'); await settle(200);
 
     // ----- FIFORev: every example it accepts, compared with its own baseline; the ones it refuses -----
     section(tag('FIFORev plans'));
@@ -1101,6 +1111,32 @@ async function sameBar(page, tag, settle) {
    - the retirement example with "both" (FIFORev refuses it): the optimiser runs alone and goes on to the rate scenarios;
    - a comparison in which FIFORev fails: the optimiser's plan, and the failed method named above the key figures;
    - a start date that does not fit a plan's balance date: refused at the field. */
+/* Undo of changed inputs, with a result on the page: a field, the rate scenario and a month of the grid are changed; one
+   press puts all of them back and the result is current without a run; the toast's button brings the changes back, and the
+   last press leaves the page as it was found. */
+async function undoes(page, tag, settle, what) {
+  const look = () => page.evaluate(() => {
+    const A = LP.app, q = (id) => document.getElementById(id);
+    return { inputs: JSON.stringify(A.state), saved: localStorage.getItem('liquiditaetsplaner:' + A.docId), run: A.runId, idle: !A.busy && !LP.views.RS.open, stale: A.stale, quiet: q('main').classList.contains('stale'), note: q('staleNote').getClientRects().length > 0, badge: q('solverBadge').className + ' ' + q('solverText').textContent,
+      due: q('btnOptimize').classList.contains('due'), selects: q('selPreset').value + ' ' + q('selScenario').value, field: q('in-giro').value, months: document.querySelectorAll('#gridTable .is-set').length, line: q('freResultLine').className, panel: q('freResults').className,
+      fifo: A.comparisonHas('fifo'), rates: q('btnCompareRates').disabled, step: q('btnReplay').getAttribute('aria-disabled'), y: window.scrollY };
+  });
+  const back = () => page.click('.toast .btn'), undo = () => page.click('#btnStaleUndo');
+  const same = (a, b) => Object.keys(a).filter((k) => a[k] !== b[k]).map((k) => `${k} ${String(b[k]).slice(0, 60)} instead of ${String(a[k]).slice(0, 60)}`);
+  await page.evaluate(() => { LP.app.save(true); window.__view = LP.app.view; }); const before = await look();
+  await page.evaluate(() => {
+    const q = (id) => document.getElementById(id), set = (n, v) => { n.value = v; n.dispatchEvent(new Event('change', { bubbles: true })); };
+    set(q('in-giro'), '7.777'); set(q('selScenario'), Array.from(q('selScenario').options).find((o) => o.value !== LP.app.state.rateScenario).value); set(document.querySelector('#gridTable input'), '500');
+  }); await settle(500);
+  const changed = await look(); await undo(); await settle(500);
+  const undone = await look(); await back(); await settle(500);
+  const restored = await look(); await undo(); await settle(500);
+  const end = await look(), kept = await page.evaluate(() => LP.app.view === window.__view), bad = [];
+  if (!(before.idle && !before.stale && changed.stale && changed.note && changed.field === '7.777' && changed.months === before.months + 1 && changed.inputs !== before.inputs)) bad.push('the changes: ' + JSON.stringify({ ...changed, inputs: '', saved: '' }));
+  bad.push(...same(before, undone).map((x) => 'undone: ' + x), ...same(changed, restored).map((x) => 'restored: ' + x), ...same(before, end).map((x) => 'undone again: ' + x));
+  check(kept && !bad.length, tag(`undo with ${what}: the inputs, the fields, the badge and all that belongs to the result are as before the changes, no run starts; "restore" brings the changes back`), (kept ? '' : 'another result; ') + bad.slice(0, 6).join('; '));
+}
+
 async function runEnds(browser, url, tag) {
   section(tag('Runs that are cancelled or fail, and step by step'));
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
@@ -1155,7 +1191,9 @@ async function runEnds(browser, url, tag) {
         return { rule: [...new Set(seen.map((n) => css(n).filter))], note: seen.some((n) => n.id === 'freNote'), pale, tiles: [...new Set(Array.from(document.querySelectorAll('#kpis .tile')).map((n) => css(n).backgroundColor))] };
       });
       check(quiet.rule.length === 1 && quiet.rule[0] !== 'none' && quiet.note && !quiet.pale.length && quiet.tiles.length === 1, tag("an out-of-date FIFORev result: the tiles, the timeline, every section and FIFORev's notes go quiet by one rule, in colour and not in opacity, and the tiles have one ground"), JSON.stringify(quiet));
-      await page.evaluate(() => LP.app.touch((st) => { st.need -= 1; })); await settle(200);
+      await page.click('#btnStaleUndo'); await settle(200);
+      await undoes(page, tag, settle, "FIFORev's result");
+      await page.evaluate(() => LP.app.touch(() => {})); await settle(200); // out of date again, with the inputs of the result
 
       // inputs that prepare() refuses
       await page.evaluate(() => { window.__view = LP.app.view; LP.app.touch((st) => { st.existing[0].startDate = '2099-01-01'; }); }); await settle(200);

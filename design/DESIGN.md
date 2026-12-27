@@ -157,6 +157,7 @@ The system font stack (`--font`), as the live app has it. Figures are proportion
 - Touch targets are at least 44 px on coarse pointers (`--h-ctl-lg`).
 - Hover is for a pointer that hovers: every `:hover` rule stands under `@media (hover: hover)`, never in one rule with another state, because a phone keeps the hover after a tap. The lint checks it. Pressed (`:active`) answers a finger.
 - The grey mark of a selected or pointed-at row stands clear of the hairlines above and below it.
+- The note that the inputs changed has two buttons: undo is quiet, *Optimieren* the strong one. A toast may carry one action. What replaces many edits at once is not asked about beforehand and can be taken back from its toast.
 - A switch moves nothing below it: text whose length changes has a line of its own.
 - Figures side by side share their rows (subgrid), so a label of two lines moves its neighbour's value too.
 - `--page-in` is the side inset of the page modes; the entries of the wizard stand in one column while one of them is open.

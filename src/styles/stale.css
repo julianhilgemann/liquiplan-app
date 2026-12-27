@@ -17,7 +17,7 @@
 .stale-note .btn { flex: none; } /* its Optimieren takes .btn.on-inverse's look (controls.css) */
 /* the quiet button on the opposite tone: undo beside Optimieren, a toast's action */
 .stale-note .btn:not(.cta), .toast > .btn { background: var(--inverse-line); color: var(--inverse-ink); }
-.stale-note .btn:not(.cta):hover, .toast > .btn:hover { background: var(--inverse-line); box-shadow: inset 0 0 0 100vmax var(--fill-2); }
+@media (hover: hover) { .stale-note .btn:not(.cta):hover, .toast > .btn:hover { background: var(--inverse-line); box-shadow: inset 0 0 0 100vmax var(--fill-2); } }
 .stale-note .btn:not(.cta):active, .toast > .btn:active { background: var(--inverse-line); box-shadow: inset 0 0 0 100vmax var(--fill-3); }
 .stale-note .btn:not(.cta):focus-visible, .toast > .btn:focus-visible { outline-color: var(--inverse-ink); }
 .stale-note .btn:not(.cta) svg { flex: none; width: 13px; height: 13px; }

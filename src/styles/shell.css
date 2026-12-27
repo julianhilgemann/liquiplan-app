@@ -28,7 +28,7 @@ html:has(#app:not(.hb, .rp, .wiz) :is(#nav, .top) :focus) { --nav-focus: var(--p
    it leaves the page, so it says where to: a pill with its word, in the handbook at the bottom right, in the page modes with
    a foot (.page-foot.stay) in that foot, in the middle between back and next */
 .btn.to-top { display: none; position: fixed; z-index: 26; right: var(--sp-4); bottom: var(--dock-b); width: var(--h-ctl-lg); min-height: var(--h-ctl-lg); padding: 0; background: var(--surface); box-shadow: var(--shadow-pop); }
-.btn.to-top:hover { background: linear-gradient(var(--fill), var(--fill)) var(--surface); }
+@media (hover: hover) { .btn.to-top:hover { background: linear-gradient(var(--fill), var(--fill)) var(--surface); } }
 .btn.to-top:active { background: linear-gradient(var(--fill-3), var(--fill-3)) var(--surface); }
 .to-top svg { flex: none; width: var(--sp-5); height: var(--sp-5); }
 .to-top span { display: none; }

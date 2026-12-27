@@ -92,7 +92,6 @@
 /* the chart: a legend whose entries switch series has round grounds that stand out by their own padding; an entry this
    step's chart does not hold keeps its place, pale */
 .rp-vis > .legend:has(.lg) { gap: 2px; margin-left: calc(-1 * var(--sp-2)); }
-.rp-vis > .legend .lg:disabled { opacity: var(--o-disabled); background: transparent; cursor: default; }
 /* the choice between the search and the balances keeps its place in every step. Beside the title where there is room; on a
    narrower page it stands in the title's row in place of the title, which it says itself (screen readers keep the title) */
 .rp-vis:not(.two) .seg { visibility: hidden; }
@@ -108,5 +107,5 @@
 
 /* the KPI tile's way in */
 .rp-link { justify-self: start; margin-top: var(--sp-1); padding: 0; min-height: var(--sp-6); border: 0; background: transparent; color: var(--link); font-size: var(--fs-sm); font-weight: 500; }
-.rp-link:hover { text-decoration: underline; }
+@media (hover: hover) { .rp-link:hover { text-decoration: underline; } }
 @media (pointer: coarse) { .rp-link { min-height: var(--h-ctl-lg); margin-top: 0; } }

@@ -27,6 +27,8 @@
 //   dot     a middle dot (the character, \\u00b7 or &middot;) in a text a user reads: a string in src/app, the markup, a
 //           stylesheet's content. Write a comma, a sentence or two elements instead (design/DESIGN.md, Wording). It is the
 //           multiplication sign in formulas, so the files that hold formulas are exempt, and so is the changelog's history.
+//   hover   a rule with :hover outside "@media (hover: hover)" in a stylesheet: iOS keeps the state after a tap. A selector
+//           for another state (:active, .sel, :focus-visible) stands in a rule of its own, outside that query.
 //
 // Paths may be absolute or relative and may lie in another git worktree of this repository: each file's repository
 // root is the nearest folder above it that holds build.mjs, and that root's baseline is used. A file outside
@@ -174,6 +176,21 @@ function cssDecls(text) {
   return out;
 }
 
+// ---------- :hover outside a query for a pointer that hovers ----------
+function looseHovers(text) {
+  const clean = text.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' ')), lineAt = lineIndex(clean), out = [], open = [];
+  let from = 0;
+  for (const m of clean.matchAll(/[{};]/g)) {
+    const head = clean.slice(from, m.index); from = m.index + 1;
+    if (m[0] === '}') { open.pop(); continue; }
+    if (m[0] === ';') continue;
+    const at = head.search(/:hover\b/);
+    if (at >= 0 && !head.trimStart().startsWith('@') && !open.some((q) => /^@media\b.*\(\s*hover\s*:\s*hover\s*\)/.test(q))) out.push({ line: lineAt(m.index - head.length + at), value: head.trim().replace(/\s+/g, ' ').slice(0, 60), where: '' });
+    open.push(head.trim());
+  }
+  return out;
+}
+
 // ---------- the middle dot in text ----------
 const DOT = /·|\\u00b7|&middot;|&#183;|&#xb7;/gi;
 function dots(text, rel) {
@@ -196,6 +213,8 @@ const RULES = [
   { id: 'type', label: 'type set in a view', total: 'type set in a view instead of a part', fix: 'use a part, see Parts in design/DESIGN.md',
     applies: (rel) => rel.startsWith('src/styles/') && rel.endsWith('.css') && !PARTS.includes(rel),
     find: (text) => cssDecls(text).filter((d) => d.prop === 'font-size' || d.prop === 'font').map((d) => ({ line: d.line, value: d.value.trim(), where: `in ${d.prop}` })) },
+  { id: 'hover', label: ':hover rule for every pointer', total: 'hover rules outside @media (hover: hover)', fix: 'put it under @media (hover: hover), with its other states in a rule of their own',
+    applies: (rel) => rel.startsWith('src/styles/') && rel.endsWith('.css'), find: looseHovers },
   { id: 'dot', label: 'middle dot', total: 'middle dots in text outside formulas', fix: 'write a comma, a sentence or two elements, see Wording in design/DESIGN.md',
     applies: (rel) => !EXEMPT.dot.includes(rel) && /\.(?:js|css|html)$/.test(rel), find: dots },
 ];

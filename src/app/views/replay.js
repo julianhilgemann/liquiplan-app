@@ -337,8 +337,8 @@
       if (tickAt(m, stp)) ax.appendChild(el('span', { style: 'left:' + at(m), text: m < 0 ? t('start') : stp >= 12 ? String(P.months[m].y) : A.monthLabel(P.months[m]) }));
     }
     box.appendChild(hzHead(s));
-    box.appendChild(leg);
     box.appendChild(el('div', null, track, ax));
+    box.appendChild(leg);
   }
   function canSearch(s) { return s.kind === 'milp' && s.ok === true && Array.isArray(s.trail) && s.trail.length >= 3 && num(s.obj) != null; }
   function searchMode(s) { return canSearch(s) && S.mode !== 'plan'; }

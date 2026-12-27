@@ -1,6 +1,13 @@
 /* ---------- actions: what the action list adds to the table (tables.css): the chips, and two lines per entry on a phone ---------- */
 .acts-tbl td.p, .acts-tbl td.to { white-space: normal; } /* a long name wraps before the amount leaves the card */
 #actCount { margin-right: var(--sp-3); } /* a fact about the list, not a label of the switch beside it */
+@media (pointer: coarse) { #sec-actions .chk { min-height: var(--h-ctl-lg); } }
+/* on a phone the count and the switch have a line each, however long the count is or whether there is one: the switch moves neither */
+@media (max-width: 720px) {
+  #sec-actions .tools { row-gap: 0; }
+  #sec-actions .tools > * { flex: 0 0 100%; }
+  #actCount { margin-right: 0; min-height: 1.45em; }
+}
 .acts-tbl td.amt { font-weight: 600; }
 .acts-tbl tr.mat td:not(.nil) { color: var(--ink-2); }
 .acts-tbl tr.mat td.amt { font-weight: 400; }

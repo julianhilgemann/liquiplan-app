@@ -53,7 +53,8 @@ mjx-container[jax="SVG"] { color: inherit; }
 .th-knob { fill: var(--surface); stroke: var(--ink-2); stroke-width: 1.5; }
 .th-grip { stroke: var(--ink-2); stroke-width: 1; }
 .th-knob, .th-grip { pointer-events: none; } /* the 44 px circle under them takes the pointer */
-.th-hd.drag .th-knob, .th-hd:hover .th-knob { stroke: var(--ink); fill: var(--fill-2); }
+.th-hd.drag .th-knob { stroke: var(--ink); fill: var(--fill-2); }
+@media (hover: hover) { .th-hd:hover .th-knob { stroke: var(--ink); fill: var(--fill-2); } }
 .th-ctl { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-3); }
 .th-status { margin-top: var(--sp-3); }
 #hbBody .th-status p { margin: 0 0 var(--sp-1); }

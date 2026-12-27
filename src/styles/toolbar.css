@@ -19,7 +19,7 @@
 /* the title is the way to the overview: a button that looks like the heading it stands in, with a touch target around it */
 .brand h1 > button { position: relative; display: block; padding: 0; border: 0; border-radius: var(--r-sm); background: none; white-space: nowrap; }
 .brand h1 > button::after { content: ""; position: absolute; inset: calc(-1 * var(--sp-3)) calc(-1 * var(--sp-2)); }
-.brand h1 > button:hover { color: var(--ink-2); }
+@media (hover: hover) { .brand h1 > button:hover { color: var(--ink-2); } }
 .modes, .sets, .ctl { display: flex; align-items: center; }
 .sets { flex: none; gap: var(--sp-1); margin-left: auto; }
 .top .ctl { gap: var(--sp-1); min-width: 0; }
@@ -35,13 +35,13 @@
 #app:is(.wiz, .rp, .hb) :is(.top .ctl, .dock-menu > label, #btnInputs) { display: none; }
 /* a select in the toolbar and in the phone's menu is a pill on a fill, like the buttons beside it */
 .top select { padding-left: var(--sp-3); padding-right: var(--sp-6); border-color: transparent; border-radius: var(--r-pill); background-color: var(--fill); color: var(--ink); }
-.top select:hover:not(:disabled) { border-color: transparent; background-color: var(--fill-2); }
+@media (hover: hover) { .top select:hover:not(:disabled) { border-color: transparent; background-color: var(--fill-2); } }
 .top select:focus-visible:not(:disabled) { border-color: var(--focus); }
 .top select > option { background: var(--surface); } /* the open list is opaque */
 /* in the row its name stands inside the pill, small above the value; a click on the name opens the list as well */
 .top .ctl > label { position: relative; font-weight: 500; }
 .top .ctl > label > span { position: absolute; top: var(--sp-1); left: calc(var(--sp-3) + 1px); font-size: var(--fs-xs); line-height: 1.2; color: var(--muted); white-space: nowrap; pointer-events: none; }
-.top .ctl > label:hover > span { color: var(--ink-2); }
+@media (hover: hover) { .top .ctl > label:hover > span { color: var(--ink-2); } }
 .top .ctl select { min-height: var(--sp-10); padding-top: var(--sp-4); padding-bottom: 1px; }
 .top .ctl > #btnInputs[aria-expanded="true"] { background: var(--fill-3); } /* the drawer is open */
 .top .btn { padding: 0 var(--sp-3); }
@@ -55,7 +55,7 @@
 @media (min-width: 721px) {
   .modes { flex: none; gap: 2px; padding: 2px; background: var(--fill); border-radius: var(--r-pill); }
   .modes > .btn { min-height: var(--h-ctl-sm); background: transparent; }
-  .modes > .btn:hover:not([aria-current], [aria-disabled="true"]) { background: var(--fill); }
+  @media (hover: hover) { .modes > .btn:hover:not([aria-current], [aria-disabled="true"]) { background: var(--fill); } }
   .modes > .btn:active:not([aria-current], [aria-disabled="true"]) { background: var(--fill-2); }
   .modes > .btn[aria-current] { background: var(--thumb); box-shadow: var(--shadow-thumb); }
   .modes > .btn[aria-disabled="true"] { background: transparent; }
@@ -90,7 +90,7 @@
 .menu.open .menu-pop { display: grid; gap: 1px; }
 @starting-style { .menu.open .menu-pop { opacity: 0; } }
 .menu-pop button { text-align: left; border: 0; background: transparent; padding: var(--sp-2) var(--sp-3); border-radius: var(--r); font-size: var(--fs-md); transition: background-color var(--t-fast); }
-.menu-pop button:hover { background: var(--fill); }
+@media (hover: hover) { .menu-pop button:hover { background: var(--fill); } }
 .menu-pop button:active { background: var(--fill-2); }
 .menu-pop button:focus-visible { background: var(--fill); outline: 2px solid var(--focus); outline-offset: -2px; }
 .menu-pop button[aria-disabled="true"] { opacity: var(--o-disabled); }
@@ -150,7 +150,7 @@
 @media (min-width: 721px) { .top > .dock { display: none; } }
 .dock > .btn { width: var(--h-ctl-lg); min-height: var(--h-ctl-lg); background: var(--surface); box-shadow: var(--shadow-pop); }
 /* hover and pressed: the fills over its own opaque ground */
-.dock > .btn:hover:not([disabled]) { background: linear-gradient(var(--fill), var(--fill)) var(--surface); }
+@media (hover: hover) { .dock > .btn:hover:not([disabled]) { background: linear-gradient(var(--fill), var(--fill)) var(--surface); } }
 .dock > .btn:active:not([disabled]) { background: linear-gradient(var(--fill-3), var(--fill-3)) var(--surface); }
 .dock > .btn svg { width: var(--sp-5); height: var(--sp-5); }
 .dock > .btn[aria-expanded="false"] .tb-x, .dock > .btn[aria-expanded="true"] .tb-lines { display: none; }

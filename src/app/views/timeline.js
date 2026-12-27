@@ -83,7 +83,7 @@
     }
     return { x: x, none: none, series: series, tip: tip, look: look };
   }
-  // the chart options around those parts: axes, tooltip, zoom (inside and the slider below) up to index zoomEnd
+  // the chart options around those parts: axes, tooltip, zoom (V.zooms) up to index zoomEnd
   function balanceOption(b, legend, zoomEnd) {
     var ax = axisStyle();
     return {
@@ -91,7 +91,7 @@
       xAxis: Object.assign({ type: 'category', boundaryGap: false, data: b.x }, ax, { splitLine: { show: false } }),
       yAxis: Object.assign({ type: 'value' }, ax, { axisLine: { show: false }, axisLabel: Object.assign({}, ax.axisLabel, { formatter: compact }) }),
       tooltip: Object.assign({ trigger: 'axis', axisPointer: { type: 'line', lineStyle: { color: A.css('--muted'), width: 1, type: 'solid' } }, formatter: b.tip }, tipStyle()),
-      dataZoom: [{ type: 'inside', startValue: 0, endValue: zoomEnd }, V.zoomSlider(zoomEnd)],
+      dataZoom: V.zooms(zoomEnd),
       series: b.series
     };
   }

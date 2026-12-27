@@ -1,13 +1,18 @@
-/* ---------- waterfall: the period's sum in the head, its opening label and closing balance in ink ---------- */
+/* ---------- waterfall: the period and its change, then its balances, in the head: one line, two on a phone, for every period ---------- */
+#wfSum { display: flex; flex-wrap: wrap; column-gap: var(--sp-1); max-width: none; }
 #wfSum strong { color: var(--ink); font-weight: 600; }
+.wf-ends { margin-left: var(--sp-2); }
+.wf-unpaid { flex-basis: 100%; } /* FIFORev's plans: a line of its own */
 /* the legend's keys: a kind of money in its three shades, small amount to large; the balance has one colour */
 .key.wf-in, .key.wf-out, .key.wf-move { width: var(--sp-8); background: linear-gradient(90deg, var(--wf-1) 0 33.3%, var(--wf-2) 33.3% 66.7%, var(--wf-3) 66.7%); }
 .key.wf-in { --wf-1: var(--c-in-1); --wf-2: var(--c-in-2); --wf-3: var(--c-in-3); }
 .key.wf-out { --wf-1: var(--c-out-1); --wf-2: var(--c-out-2); --wf-3: var(--c-out-3); }
 .key.wf-move { --wf-1: var(--c-move-1); --wf-2: var(--c-move-2); --wf-3: var(--c-move-3); }
 .key.wf-tot { background: var(--c-tot); }
-/* on a phone the switch and the pager are two rows of the card's full width, the same for years and months */
+/* on a phone the balances and the legend's sentence have a line of their own, and the switch and the pager are two rows of the card's full width, the same for years and months */
 @media (max-width: 520px) {
+  .wf-ends { flex-basis: 100%; margin-left: 0; }
+  .legend > .wf-shades { flex-basis: 100%; }
   #sec-waterfall .tools > * { flex: 1 0 100%; }
   #sec-waterfall .pager > select { flex: 1; }
 }

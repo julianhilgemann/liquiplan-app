@@ -11,7 +11,7 @@
 .aside-note p { flex: 1 1 28ch; min-width: 0; margin: 0; }
 .aside-acts { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .aside-note .btn { background: var(--surface); } /* on the note's fill the neutral button lifts */
-.aside-note .btn:hover { background: var(--surface-2); }
+@media (hover: hover) { .aside-note .btn:hover { background: var(--surface-2); } }
 @media (max-width: 720px) { .aside-acts { width: 100%; } .aside-acts .btn { flex: 1 1 0; min-height: var(--h-ctl-lg); } }
 /* the app's own sign: the overview's month dots, covered ones full, the others hollow */
 .es-dots { display: grid; grid-template-columns: repeat(12, var(--sp-2)); gap: var(--sp-2); margin-bottom: var(--sp-3); }

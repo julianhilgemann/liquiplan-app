@@ -45,7 +45,7 @@ A single-file web app that answers one question: **how long will my money safely
 - **Improved:** On a phone, controls respond only to a tap and do not stay tinted afterwards. A swipe that starts on a chart scrolls the page.
 - **Improved:** The grey mark of a selected deposit stands clear of the lines of its row.
 - **Fixed:** A chart’s tooltip lay over the navigation and stayed while scrolling. It now stays inside its chart and goes away on scrolling.
-- **Fixed:** Nothing jumps any more when switching between year and month, between “Available” and “Total wealth”, or when showing maturities.
+- **Fixed:** Nothing jumps any more when switching between year and month, between “Available” and “Total wealth”, when showing maturities, or at the first overridden value in the monthly grid.
 
 <details>
 <summary>Before that: 2.0 and 1.9</summary>

@@ -35,7 +35,7 @@
 $$\max\; z = c_{12}\,a + c_{24}\,b$$
 $$c_{12} = (r_{12} - g)(1 + g)$$
 $$c_{24} = (1 + 2\,r_{24}) - (1 + g)^2$$
-<p>$c_{12}$ ist der Mehrertrag eines Euros im 12-Monats-Festgeld: ein Jahr Festgeldzins statt Tagesgeldzins, danach liegt er wieder auf dem Tagesgeld. $c_{24}$ vergleicht zwei Jahre Festgeld (einfacher Zins am Ende) mit zwei Jahren Tagesgeld samt Zinseszins. Mit den Startwerten der Grafik (2,6 % und 2,2 %) bringt jeder Tausender rund 13,8 € mehr im 24-Monats- und 11,2 € im 12-Monats-Festgeld. Die Bedingungen, nummeriert wie in der Grafik:</p>
+<p>$c_{12}$ ist der Mehrertrag eines Euros im 12-Monats-Festgeld: ein Jahr Festgeldzins statt Tagesgeldzins, danach liegt er wieder auf dem Tagesgeld. $c_{24}$ vergleicht zwei Jahre Festgeld (einfacher Zins am Ende) mit zwei Jahren Tagesgeld samt Zinseszins. Mit den Startwerten der Grafik (2,6 % und 2,2 %) bringt jeder Tausender rund 13,80 € mehr im 24-Monats- und 11,20 € im 12-Monats-Festgeld. Die Bedingungen, nummeriert wie in der Grafik:</p>
 <ol class="th-cons">
 <li>Heute bleibt die Mindestliquidität auf dem Konto. $$a + b \le 90$$</li>
 <li>In Monat 12 tragen das nicht angelegte Geld mit einem Jahr Zins und das zurückgezahlte 12-Monats-Festgeld die Zahlung, und danach ist die Mindestliquidität noch da. Das 24-Monats-Festgeld ist noch gebunden. $$\begin{aligned} &(1+g)(100 - a - b) \\ &\quad + (1 + r_{12})\,a - Z \;\ge\; 10 \end{aligned}$$</li>

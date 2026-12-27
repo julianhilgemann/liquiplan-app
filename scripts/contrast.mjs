@@ -82,6 +82,8 @@ const PAIRS = [
   ['--hero-off', ['--bg', '--hero-bg'], MARK, 'the headline tile: the ring of a month that is not covered'],
   ['--inverse-ink', '--inverse', TEXT, 'text on the opposite tile'],
   ['--inverse-muted', '--inverse', TEXT, 'secondary text on the opposite tile'],
+  ['--inverse-ink', ['--inverse', '--inverse-line'], TEXT, 'the quiet button on the opposite tone (undo, a toast\'s action)'],
+  ['--inverse-ink', ['--inverse', '--inverse-line', '--fill-3'], TEXT, 'the same, pressed'],
   ['--inverse', '--inverse-ink', TEXT, 'the button on the opposite tile (.btn.on-inverse)'],
   ['--inverse', ['--inverse-ink', '--fill-2'], TEXT, 'the button on the opposite tile, hover'],
   ['--inverse', ['--inverse-ink', '--fill-3'], TEXT, 'the button on the opposite tile, pressed'],

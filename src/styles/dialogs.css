@@ -19,5 +19,7 @@
 .toast, .tip { --ink: var(--inverse-ink); --ink-2: var(--inverse-muted); --muted: var(--inverse-muted); --line: var(--inverse-line); --link: var(--inverse-ink); background: var(--inverse); color: var(--ink); box-shadow: var(--shadow-pop); }
 .toasts { position: fixed; right: var(--sp-4); bottom: var(--sp-4); z-index: 120; display: grid; gap: var(--sp-2); max-width: min(420px, calc(100vw - var(--sp-8))); }
 .toast { padding: var(--sp-3) var(--sp-4); border-radius: var(--r-lg); font-size: var(--fs-md); }
+.toast:has(> .btn) { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-4); }
+.toast > .btn { flex: none; } /* its look: stale.css, with the stale note's undo */
 .toast.err { --ink: var(--crit-ink); background: var(--crit); }
 .empty { padding: var(--sp-6) var(--sp-3); text-align: center; color: var(--muted); }

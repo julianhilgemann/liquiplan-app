@@ -4,9 +4,14 @@
 (function(){
  'use strict';
  const LP=window.LP,A=LP.app,V=LP.views,$=A.$,el=A.el,C=LP.core,t=A.t;
- const nativeRun=A.run,nativeStale=A.markStale,nativeAbort=A.abortRun,nativeRates=A.compareRemainingRates,setRates=A.setCompareRates,renderAll=A.renderAll;
+ const nativeRun=A.run,nativeStale=A.markStale,nativeAbort=A.abortRun,nativeUndo=A.undoInputs,nativeRates=A.compareRemainingRates,setRates=A.setCompareRates,renderAll=A.renderAll;
  const clone=x=>JSON.parse(JSON.stringify(x)),engine=$('freEngine'),mode=$('freMode');
  let current=null,serial=0,rateJob=null,refusal=null;
+ /* For undo (pipeline.js): the run whose result is on screen, kept when the inputs change or another run starts, and the
+    refusal that stood above that result ({view, refusal}). */
+ let kept=null,keptRefusal=null;
+ const shows=c=>!!c&&!!A.view&&c.slots.some(s=>s.view===A.view);
+ function keep(){let c=current;while(c&&!shows(c))c=c.prev;kept=c||(shows(kept)?kept:null);}
  const engineName=kind=>t(kind==='fifo'?'fre_nameFifo':'fre_nameMilp');
  const quote=s=>t('imp_q',{s:s});
  const day=d=>d?A.dateStr(C.parseISO(d),false):'–';
@@ -25,7 +30,7 @@
    $('freModeLabel').classList.toggle('hide',engine.value!=='both');$('app').classList.toggle('cmp',engine.value==='both'); // toolbar.css makes room for the fourth select
    document.querySelectorAll('.fre-rates').forEach(n=>n.classList.toggle('hide',engine.value==='milp'));
  }
- engine.onchange=()=>{syncEngine();A.replay.sync();if(refusal){refusal=null;drawResults();}}; // step by step depends on the method of the next run
+ engine.onchange=()=>{syncEngine();A.replay.sync();keptRefusal=null;if(refusal){refusal=null;drawResults();}}; // step by step depends on the method of the next run
  A.engineChoice=()=>engine.value;
  // whether the comparison on screen (current, not out of date) holds a result of that method
  A.comparisonHas=kind=>!!current&&!current.stale&&!current.running&&current.slots.some(s=>s.kind===kind&&s.view);
@@ -92,7 +97,7 @@
  function milpJob(state,scenario,onProgress){return {promise:A.solveState(state,{rateScenario:scenario},1,onProgress,false),cancel:()=>A.solver.cancelAll()};}
  const makeJob=(kind,...args)=>(kind==='fifo'?fifoJob:milpJob)(...args);
  function summary(v){return {T:v.sim.Tstar,Ttg:v.base.tg.Tstar,Tnv:v.base.naive.Tstar,interest:v.sim.interestToT,H:v.P.H};}
- function makeView(s,r,state,scenario){return LP.resultModel.prepare(s.kind,state,scenario,r,s.ms);}
+ function makeView(s,r,state,scenario){return Object.assign(LP.resultModel.prepare(s.kind,state,scenario,r,s.ms),{inputs:state});}
  function select(s){if(!current||current.stale||current.running||!s?.view)return;current.selected=s.kind;A.view=s.view;A.stale=false;A.lastError=null;V.lad.open=null;V.lad.year=null;$('main').classList.remove('stale');$('staleNote').classList.add('hide');$('verifyError').classList.add('hide');A.renderAll();if(!current.running)V.badgeDone(s.ms);}
 
  // ---------- above the tiles: a refusal, and the notes on a FIFORev plan ----------
@@ -184,7 +189,13 @@
  function stopSlot(s){if(s.status==='queued'||s.status==='running'){s.status=s.status==='running'?'cancelled':'skipped';if(s.started)s.ms=performance.now()-s.started;s.job?.cancel();report();}}
  function stopAll(c){c.stop=true;c.slots.forEach(stopSlot);rateJob?.cancel();}
  A.setCompareRates=function(on){setRates(on);if(!on&&current?.running&&current.phase==='rates'&&!current.forceRates)rateJob?.cancel();};
- A.markStale=function(){refusal=null;if(current){const c=current;c.stale=true;current=null;stopAll(c);}const ret=nativeStale.apply(this,arguments);drawResults();return ret;};
+ A.undoInputs=function(){
+   if(!V.canUndo())return;
+   keep();current=kept;if(current){current.stale=false;current.running=false;current.forceRates=false;}
+   refusal=keptRefusal&&keptRefusal.view===A.view?keptRefusal.refusal:null;
+   return nativeUndo.apply(this,arguments); // draws everything, this file's part included
+ };
+ A.markStale=function(){keep();if(refusal?.both&&A.view&&refusal.before!==A.view)keptRefusal={view:A.view,refusal};refusal=null;if(current){const c=current;c.stale=true;current=null;stopAll(c);}const ret=nativeStale.apply(this,arguments);drawResults();return ret;};
  // Cancel: during the extra rate scenarios only those stop (the plan stays); otherwise every method of the run stops
  A.abortRun=function(){if(current?.running&&V.RS.engines&&V.RS.token===current.id){if(current.phase==='rates'){current.stop=true;rateJob?.cancel();A.toast(t('sc_stopped'));}else{current.cancelled=true;stopAll(current);}return;}return nativeAbort.apply(this,arguments);};
  const stages={load:3,search:15,wealthLP:32,tieLP:45,milp:55,milp2:72,tie:80,cap:85,slack:93,more:95};
@@ -240,7 +251,7 @@
  function restoreBadge(){if(A.view&&A.stale){$('solverBadge').className='badge';$('solverText').textContent=t('s_stale');$('solverBadge').title=t('s_stale');}else V.badgeDone();}
  A.run=async function(){
    if(A.busy&&current?.running)return;
-   const kind=engine.value;refusal=null;
+   const kind=engine.value;refusal=null;keep();
    const milpAlone=()=>{A.runKind='milp';current=null;$('freResults').open=false;drawResults();return nativeRun.apply(this,arguments).finally(drawResults);};
    if(kind==='milp')return milpAlone();
    if(A.busy)return;
@@ -248,8 +259,9 @@
    const blocked=blockers(A.state);
    if(blocked.length){
      if(kind==='fifo'){refusal={issues:blocked,both:false};restoreBadge();drawResults();$('freRefusal').scrollIntoView({block:'nearest'});return;} // FIFORev alone: nothing to run
-     const r=milpAlone();refusal={issues:blocked,both:true};drawResults();return r; // a comparison without FIFORev is the optimiser's run, rate scenarios included
+     const before=A.view,r=milpAlone();refusal={issues:blocked,both:true,before};drawResults();return r; // a comparison without FIFORev is the optimiser's run, rate scenarios included
    }
+   V.dropRestore();
    const c={id:++serial,state:clone(A.state),mode:kind==='both'?mode.value:'single',running:true,phase:'main',stop:false,prev:current,
      slots:(kind==='both'?['milp','fifo']:['fifo']).map(k=>({kind:k,status:'queued',ms:0,pct:0}))};
    A.runKind=kind;A.lastError=null;$('verifyError').classList.add('hide');

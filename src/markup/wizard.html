@@ -4,6 +4,8 @@
     <nav class="card list page-menu" aria-label="Kapitel" id="wizMenu">
       <ol class="steps" id="wizSteps"></ol>
       <div class="menu-foot"><button class="btn sm ghost" id="wizExample" type="button" data-i18n="w_example">Beispiel „G“ laden</button><button class="btn sm ghost danger" id="wizReset" type="button" data-i18n="w_reset">Neu beginnen</button></div>
+      <div class="note w-loaded hide" id="wizLoaded"><p><span class="mark ok" aria-hidden="true"></span><span data-i18n="w_exampleLoaded">Das Demo-Szenario ist geladen. „Optimieren“ in der Analyse berechnet den Plan.</span></p><button class="btn primary" id="wizToAnalysis" type="button" data-i18n="w_toAnalysis">Zur Analyse</button></div>
+      <span class="sr" id="wizSays" role="status"></span>
     </nav>
     <div class="page-main">
       <button class="page-back" id="wizToMenu" type="button"><i class="chev l" aria-hidden="true"></i><span data-i18n="w_allCh">Alle Kapitel</span></button>
